@@ -32,27 +32,13 @@ class BuildQueueCancelTest extends IsolatedAccountTestCase
         $response = $this->get('/resources');
         $this->assertObjectInQueue($response, 'metal_mine', 3, 'Metal mine level 3 is expected in build queue but cannot be found.');
 
-        // Extract first and second number on page which looks like this where num1/num2 are ints:
-        // "cancelProduction(num1,num2,"
-        $response->assertSee('cancelbuilding(');
-
-        // Extract the first and second number from the first cancelProduction call
-        $cancelProductionCall = $response->getContent();
-        if (empty($cancelProductionCall)) {
-            $cancelProductionCall = '';
-        }
-        $cancelProductionCall = explode('onclick="cancelbuilding(', $cancelProductionCall);
-        $cancelProductionCall = explode(',', $cancelProductionCall[1]);
-        $number1 = (int)trim($cancelProductionCall[0]);
-        $number2 = (int)trim($cancelProductionCall[1]);
-
-        // Check if both numbers are integers. If not, throw an exception.
-        if (empty($number1) || empty($number2)) {
-            throw new BindingResolutionException('Could not extract the building queue ID from the page.');
+        $item = $this->queuedOnPage($response, 'metal_mine');
+        if ($item === null) {
+            $this->fail('The item to cancel is not in the queue.');
         }
 
         // Cancel build queue item:
-        $this->cancelResourceBuildRequest($number1, $number2);
+        $this->cancelResourceBuildRequest($item['objectId'], $item['id']);
 
         // Assert the response status is successful
         $response->assertStatus(200);
@@ -87,27 +73,13 @@ class BuildQueueCancelTest extends IsolatedAccountTestCase
         $response = $this->get('/resources');
         $this->assertObjectInQueue($response, 'metal_mine', 1, 'Metal mine level 1 is not in build queue.');
 
-        // Extract first and second number on page which looks like this where num1/num2 are ints:
-        // "cancelProduction(num1,num2,"
-        $response->assertSee('cancelbuilding(');
-
-        // Extract the first and second number from the first cancelProduction call
-        $cancelProductionCall = $response->getContent();
-        if (empty($cancelProductionCall)) {
-            $cancelProductionCall = '';
-        }
-        $cancelProductionCall = explode('onclick="cancelbuilding(', $cancelProductionCall);
-        $cancelProductionCall = explode(',', $cancelProductionCall[1]);
-        $number1 = (int)trim($cancelProductionCall[0]);
-        $number2 = (int)trim($cancelProductionCall[1]);
-
-        // Check if both numbers are integers. If not, throw an exception.
-        if (empty($number1) || empty($number2)) {
-            throw new BindingResolutionException('Could not extract the building queue ID from the page.');
+        $item = $this->queuedOnPage($response, 'metal_mine');
+        if ($item === null) {
+            $this->fail('The item to cancel is not in the queue.');
         }
 
         // Cancel build queue item:
-        $this->cancelResourceBuildRequest($number1, $number2);
+        $this->cancelResourceBuildRequest($item['objectId'], $item['id']);
 
         $response = $this->get('/resources');
         $response->assertStatus(200);
@@ -133,36 +105,17 @@ class BuildQueueCancelTest extends IsolatedAccountTestCase
         $response = $this->get('/resources');
         $response->assertStatus(200);
 
-        // Extract first and second number on page which looks like this where num1/num2 are ints:
-        // "cancelbuilding(num1,num2,"
         $this->assertObjectInQueue($response, 'crystal_mine', 1, 'Crystal mine level 1 is not in build queue.');
 
-        // Extract the content from the response
-        $pageContent = $response->getContent();
-        if (empty($pageContent)) {
-            $pageContent = '';
+        $item = $this->queuedOnPage($response, 'crystal_mine');
+        if ($item === null) {
+            $this->fail('The item to cancel is not in the queue.');
         }
+        $this->cancelResourceBuildRequest($item['objectId'], $item['id']);
 
-        // Use a regular expression to find all matches of 'onclick="cancelProduction(num1,num2,'
-        preg_match_all('/onclick="cancelbuilding\((\d+),(\d+),/', $pageContent, $matches);
-
-        // Check if there are at least three matches
-        // First active build queue has two cancelbuilding buttons.
-        // The second active build queue has one cancelbuilding button which will be the third.
-        if (count($matches[0]) >= 3) {
-            // Access the numbers from the second occurrence
-            $number1 = (int)trim($matches[1][2]);  // Second occurrence, first number
-            $number2 = (int)trim($matches[2][2]);  // Second occurrence, second number
-
-            // Cancel build queue item:
-            $this->cancelResourceBuildRequest($number1, $number2);
-
-            // Assert that cancel build queue for crystal mine is no longer visible
-            $response = $this->get('/resources');
-            $this->assertObjectNotInQueue($response, 'crystal_mine', 'Crystal mine is not in build queue.');
-        } else {
-            $this->throwException(new BindingResolutionException('Less than two "cancelProduction" calls found.'));
-        }
+        // Assert that cancel build queue for crystal mine is no longer visible
+        $response = $this->get('/resources');
+        $this->assertObjectNotInQueue($response, 'crystal_mine', 'Crystal mine is not in build queue.');
     }
 
     /**
@@ -187,23 +140,13 @@ class BuildQueueCancelTest extends IsolatedAccountTestCase
         $response = $this->get('/facilities');
         $this->assertObjectInQueue($response, 'shipyard', 1, 'Shipyard level 1 is not in build queue.');
 
-        // Extract the first and second number from the first cancelbuilding call
-        $cancelProductionCall = $response->getContent();
-        if (empty($cancelProductionCall)) {
-            $cancelProductionCall = '';
-        }
-        $cancelProductionCall = explode('onclick="cancelbuilding(', $cancelProductionCall);
-        $cancelProductionCall = explode(',', $cancelProductionCall[1]);
-        $number1 = (int)$cancelProductionCall[0];
-        $number2 = (int)$cancelProductionCall[1];
-
-        // Check if both numbers are integers. If not, throw an exception.
-        if (empty($number1) || empty($number2)) {
-            throw new BindingResolutionException('Could not extract the building queue ID from the page.');
+        $item = $this->queuedOnPage($response, 'robot_factory');
+        if ($item === null) {
+            $this->fail('The item to cancel is not in the queue.');
         }
 
         // Cancel Robotics Factory level 1, this will cancel also Robotics Factory level 2 and Shipyard level 1
-        $this->cancelFacilitiesBuildRequest($number1, $number2);
+        $this->cancelFacilitiesBuildRequest($item['objectId'], $item['id']);
 
         // Assert that building queue is empty
         $response = $this->get('/facilities');

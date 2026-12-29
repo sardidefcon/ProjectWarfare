@@ -5,8 +5,8 @@ namespace OGame\Services;
 use OGame\Enums\Climate;
 
 /**
- * Artwork of a base on the Resources and Facilities pages: a background for its climate
- * with one transparent layer on top for each building that has been constructed.
+ * Artwork of a base: a background for its climate with one transparent layer on top for each
+ * building that has been constructed.
  */
 class BaseSceneService
 {
@@ -45,27 +45,64 @@ class BaseSceneService
     }
 
     /**
-     * Image paths for a page of the given base, from back to front. The first one is the background.
+     * Everything needed to draw a page of the given base: the background, a layer for each
+     * constructed building and the place where each building can be selected.
+     *
+     * Boxes are [x, y, width, height] in the pixels of the background. Those of the layers start
+     * at their top left corner, those of the markers are centered.
      *
      * @param key-of<self::LAYERS> $page
-     * @return array<int, string>
+     * @return array{background: string, layers: array<int, array{object: string, image: string, box: array<int, int>}>, markers: array<string, array<int, int>>}
      */
-    public function images(PlanetService $planet, string $page): array
+    public function scene(PlanetService $planet, string $page): array
+    {
+        $directory = $this->directory($planet) . "/{$page}";
+        $boxes = json_decode((string)file_get_contents(public_path("{$directory}/layers.json")), true)['layers'];
+
+        $layers = [];
+        foreach (self::LAYERS[$page] as $building) {
+            if ($planet->getObjectLevel($building) > 0) {
+                $layers[] = ['object' => $building, 'image' => "{$directory}/{$building}.webp", 'box' => $boxes[$building]];
+            }
+        }
+
+        return [
+            'background' => "{$directory}/background.webp",
+            'layers' => $layers,
+            'markers' => config("base-scene.{$page}"),
+        ];
+    }
+
+    /**
+     * The defenses have a single painting for now, the same in all climates.
+     *
+     * @return array{background: string, layers: array{}, markers: array<string, array<int, int>>}
+     */
+    public function defenses(): array
+    {
+        return [
+            'background' => '/img/interface/defense.jpg',
+            'layers' => [],
+            'markers' => config('base-scene.defenses'),
+        ];
+    }
+
+    /**
+     * Small picture of the base for lists.
+     */
+    public function thumbnail(PlanetService $planet): string
+    {
+        return $this->directory($planet) . '/thumb.webp';
+    }
+
+    private function directory(PlanetService $planet): string
     {
         $climate = $planet->getClimate();
 
         // Fall back to the first scene if the stored one is no longer available.
         $scene = $planet->getScene() <= $this->count($climate) ? $planet->getScene() : 1;
-        $directory = "img/bases/{$climate->value}/{$scene}/{$page}";
 
-        $images = ["{$directory}/background.webp"];
-        foreach (self::LAYERS[$page] as $building) {
-            if ($planet->getObjectLevel($building) > 0) {
-                $images[] = "{$directory}/{$building}.webp";
-            }
-        }
-
-        return $images;
+        return "/img/bases/{$climate->value}/{$scene}";
     }
 
     /**

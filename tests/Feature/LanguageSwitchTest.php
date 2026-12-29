@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
+use Illuminate\Testing\TestResponse;
 use OGame\Http\Middleware\Locale;
 use OGame\Models\User;
 use Tests\IsolatedAccountTestCase;
@@ -45,7 +47,7 @@ class LanguageSwitchTest extends IsolatedAccountTestCase
     {
         $response = $this->get('/overview');
         $response->assertStatus(200);
-        $response->assertDontSee(route('language.switch', ['lang' => 'fr']), false);
+        $this->assertNotContains(route('language.switch', ['lang' => 'fr']), $this->menuItems($response)->pluck('url'));
     }
 
     /**
@@ -57,7 +59,17 @@ class LanguageSwitchTest extends IsolatedAccountTestCase
 
         $response = $this->get('/overview');
         $response->assertStatus(200);
-        $response->assertSee(route('language.switch', ['lang' => 'fr']), false);
-        $response->assertSee('>FR</a>', false);
+        $this->assertSame(route('language.switch', ['lang' => 'fr']), $this->menuItems($response)->firstWhere('label', 'FR')['url'] ?? null);
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function menuItems(TestResponse $response): Collection
+    {
+        /** @var array<int, array{items: array<int, array<string, mixed>>}> $menu */
+        $menu = $this->interfaceSetup($response)['menu'];
+
+        return collect($menu)->flatMap(fn (array $section): array => $section['items']);
     }
 }

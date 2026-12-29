@@ -103,8 +103,10 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
-                'resources/css/ingame.css',
+                'resources/css/stratcom.css',
+                'resources/css/old-pages.css',
                 'resources/css/outgame.css',
+                'resources/js/stratcom/main.js',
             ],
             refresh: [
                 'resources/js/**',

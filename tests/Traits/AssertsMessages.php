@@ -11,6 +11,7 @@ use OGame\Services\PlayerService;
  * or the database.
  *
  * @method \Illuminate\Testing\TestResponse get(string $uri, array $headers = [])
+ * @method array<string, mixed> interfaceState(\Illuminate\Testing\TestResponse $response)
  * @method void assertEquals(mixed $expected, mixed $actual, string $message = '')
  */
 trait AssertsMessages
@@ -50,8 +51,7 @@ trait AssertsMessages
     protected function assertMessageNotReceived(): void
     {
         $response = $this->get('/overview');
-        $response->assertStatus(200);
-        $response->assertSee('0 unread message(s)');
+        $this->assertEquals(0, $this->interfaceState($response)['counts']['messages'], 'An unread message is shown.');
     }
 
     /**

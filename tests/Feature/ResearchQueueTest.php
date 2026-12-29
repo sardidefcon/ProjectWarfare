@@ -150,26 +150,12 @@ class ResearchQueueTest extends IsolatedAccountTestCase
         // Assert that the research is in the queue
         $this->assertObjectInQueue($response, 'energy_technology', 1, 'Energy Technology level 1 is not in build queue.');
 
-        // Extract first and second number on page which looks like this where num1/num2 are ints:
-        // "cancelProduction(num1,num2,"
-        $response->assertSee('cancelbuilding(');
-
-        // Extract the first and second number from the first cancelbuilding call
-        $cancelProductionCall = $response->getContent();
-        if (empty($cancelProductionCall)) {
-            $cancelProductionCall = '';
-        }
-        $cancelProductionCall = explode('onclick="cancelbuilding(', $cancelProductionCall);
-        $cancelProductionCall = explode(',', $cancelProductionCall[1]);
-        $number1 = (int)$cancelProductionCall[0];
-        $number2 = (int)$cancelProductionCall[1];
-
-        // Check if both numbers are integers. If not, throw an exception.
-        if (empty($number1) || empty($number2)) {
-            throw new BindingResolutionException('Could not extract the research queue ID from the page.');
+        $item = $this->queuedOnPage($response, 'energy_technology');
+        if ($item === null) {
+            $this->fail('The item to cancel is not in the queue.');
         }
 
-        $this->cancelResearchBuildRequest($number1, $number2);
+        $this->cancelResearchBuildRequest($item['objectId'], $item['id']);
 
         // ---------
         $response = $this->get('/research');

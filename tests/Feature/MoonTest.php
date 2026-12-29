@@ -44,7 +44,9 @@ class MoonTest extends MoonTestCase
         // Assert that metal mine is not built after 1 hour
         $this->travel(1)->hours();
         $response = $this->get('/resources');
-        $this->assertObjectLevelOnPage($response, 'metal_mine', 0, 'Metal mine is built on moon while it can only be built on a planet.');
+        $this->assertArrayNotHasKey('metal_mine', $this->interfaceState($response)['objects'], 'Metal mine is offered on moon while it can only be built on a planet.');
+        $this->moonService->reloadPlanet();
+        $this->assertEquals(0, $this->moonService->getObjectLevel('metal_mine'), 'Metal mine is built on moon while it can only be built on a planet.');
     }
 
     /**
@@ -55,8 +57,7 @@ class MoonTest extends MoonTestCase
         $response = $this->get('/resources');
         $response->assertStatus(200);
 
-        $content = $response->getContent() ?: '';
-        $this->assertStringNotContainsString('data-technology="217"', $content, 'Crawler should not be shown on moon resources page');
+        $this->assertArrayNotHasKey('crawler', $this->interfaceState($response)['objects'], 'Crawler should not be shown on moon resources page');
     }
 
     /**
@@ -71,7 +72,6 @@ class MoonTest extends MoonTestCase
         $response = $this->get('/resources');
         $response->assertStatus(200);
 
-        $content = $response->getContent() ?: '';
-        $this->assertStringContainsString('data-technology="217"', $content, 'Crawler should be shown on planet resources page');
+        $this->assertArrayHasKey('crawler', $this->interfaceState($response)['objects'], 'Crawler should be shown on planet resources page');
     }
 }

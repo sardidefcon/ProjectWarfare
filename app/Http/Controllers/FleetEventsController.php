@@ -8,7 +8,6 @@ use Illuminate\View\View;
 use OGame\Enums\FleetMissionStatus;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\Models\Enums\PlanetType;
-use OGame\Models\FleetMission;
 use OGame\Models\FleetUnion;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
@@ -93,11 +92,11 @@ class FleetEventsController extends OGameController
         if ($nextMission !== null) {
             $typeNextMission = $fleetMissionService->missionTypeToLabel($nextMission->mission_type) . ($nextMission->parent_id ? ' (R)' : '');
             $timeNextMission = $nextEventTime - $currentTime;
-            $eventType = $this->determineFriendly($nextMission, $player);
+            $eventType = FleetMissionStatus::forMission($nextMission, $player);
 
             // Loop through all missions to calculate all mission counts.
             foreach ($activeMissionRows as $row) {
-                switch ($this->determineFriendly($row, $player)) {
+                switch (FleetMissionStatus::forMission($row, $player)) {
                     case FleetMissionStatus::Friendly:
                         $friendlyMissionCount++;
                         break;
@@ -272,7 +271,7 @@ class FleetEventsController extends OGameController
             $eventRowViewModel->union_slot = $row->union_slot;
             $eventRowViewModel->user_id = $row->user_id;
 
-            $friendlyStatus = $this->determineFriendly($row, $player);
+            $friendlyStatus = FleetMissionStatus::forMission($row, $player);
             $eventRowViewModel->friendly_status = $friendlyStatus->value;
 
             $eventRowViewModel->is_recallable = false;
@@ -572,39 +571,5 @@ class FleetEventsController extends OGameController
                 'espionage_probe_count' => $player->getEspionageProbesAmount() ?? 3,
             ]
         );
-    }
-
-    /**
-     * Returns whether the fleet mission is friendly, neutral or hostile.
-     *
-     * @param FleetMission $mission
-     * @param PlayerService $player
-     *
-     * @return FleetMissionStatus
-     */
-    private function determineFriendly(FleetMission $mission, PlayerService $player): FleetMissionStatus
-    {
-        // Determine if the next mission is a friendly, hostile or neutral mission
-        if ($mission->user_id != $player->getId()) {
-            // Not from the current player, check mission type.
-            switch ($mission->mission_type) {
-                case 1:
-                case 2:
-                case 6:
-                case 9:
-                case 10: // Missile attack
-                    // Hostile
-                    return FleetMissionStatus::Hostile;
-                case 3:
-                    // Neutral;
-                    return FleetMissionStatus::Neutral;
-                case 5: // ACS Defend
-                    // Neutral (displays as "friendly" in UI with gold color)
-                    return FleetMissionStatus::Neutral;
-            }
-        }
-
-        // From current player, it is a friendly mission.
-        return FleetMissionStatus::Friendly;
     }
 }

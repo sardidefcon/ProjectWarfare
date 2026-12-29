@@ -9,6 +9,7 @@ use Illuminate\Support\ServiceProvider;
 use OGame\Exceptions\Handler;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\Factories\PlayerServiceFactory;
+use OGame\Http\ViewComposers\InterfaceComposer;
 use OGame\Models\User;
 use OGame\Observers\UserObserver;
 use OGame\Services\SettingsService;
@@ -30,8 +31,8 @@ class AppServiceProvider extends ServiceProvider
         // and must not be treated as ES modules.
         Vite::useScriptTagAttributes(['type' => false]);
 
-        // Register composer file for the main ingame layout.
-        view()->composer('ingame.layouts.main', 'OGame\Http\ViewComposers\IngameMainComposer');
+        // Prepares the frame that surrounds every ingame page.
+        view()->composer(['ingame.layouts.frame', 'ingame.layouts.main'], InterfaceComposer::class);
 
         // Register model observers
         User::observe(UserObserver::class);

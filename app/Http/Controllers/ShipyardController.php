@@ -8,51 +8,19 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use OGame\Http\Controllers\Abstracts\AbstractUnitsController;
 use OGame\Services\HalvingService;
+use OGame\Services\InterfaceStateService;
 use OGame\Services\PlayerService;
-use OGame\Services\UnitQueueService;
 
 class ShipyardController extends AbstractUnitsController
 {
     /**
-     * ShipyardController constructor.
+     * Shows the Naval Arsenal of the current base.
      *
-     * @param UnitQueueService $queue
-     */
-    public function __construct(UnitQueueService $queue)
-    {
-        $this->route_view_index = 'shipyard.index';
-        parent::__construct($queue);
-    }
-
-    /**
-     * Shows the shipyard index page
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return View
      * @throws Exception
      */
-    public function index(Request $request, PlayerService $player): View
+    public function index(InterfaceStateService $interface): View
     {
-        $this->setBodyId('shipyard');
-
-        // Prepare custom properties
-        $this->objects = [
-            0 => ['light_fighter', 'heavy_fighter', 'cruiser', 'battle_ship', 'battlecruiser', 'bomber', 'destroyer', 'deathstar', 'reaper', 'pathfinder'],
-            1 => $player->planets->current()->isMoon()
-                ? ['small_cargo', 'large_cargo', 'colony_ship', 'recycler', 'espionage_probe', 'solar_satellite']
-                : ['small_cargo', 'large_cargo', 'colony_ship', 'recycler', 'espionage_probe', 'solar_satellite', 'crawler'],
-        ];
-
-        return view(view: 'ingame.shipyard.index')->with(
-            array_merge(
-                [
-                    'shipyard_upgrading' => $player->planets->current()->isBuildingObject('shipyard'),
-                    'nanite_upgrading' => $player->planets->current()->isBuildingObject('nano_factory')
-                ],
-                parent::indexPage($request, $player)
-            )
-        );
+        return view('ingame.base')->with(['screen' => 'arsenal', 'state' => $interface->base()]);
     }
 
     /**

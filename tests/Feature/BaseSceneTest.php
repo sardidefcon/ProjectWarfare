@@ -11,7 +11,7 @@ use OGame\Services\PlanetService;
 use Tests\IsolatedAccountTestCase;
 
 /**
- * Test the artwork of the base on the Resources and Facilities pages.
+ * Test the artwork of the base on the Industry and Harbor screens.
  */
 class BaseSceneTest extends IsolatedAccountTestCase
 {
@@ -25,7 +25,12 @@ class BaseSceneTest extends IsolatedAccountTestCase
             $this->assertGreaterThanOrEqual(1, $scenes);
 
             foreach (range(1, $scenes) as $scene) {
+                $this->assertFileExists(public_path("img/bases/{$climate->value}/{$scene}/thumb.webp"));
+
                 foreach (BaseSceneService::LAYERS as $page => $buildings) {
+                    $layers = json_decode((string)file_get_contents(public_path("img/bases/{$climate->value}/{$scene}/{$page}/layers.json")), true)['layers'];
+                    $this->assertEqualsCanonicalizing($buildings, array_keys($layers));
+
                     foreach (['background', ...$buildings] as $image) {
                         $this->assertFileExists(public_path("img/bases/{$climate->value}/{$scene}/{$page}/{$image}.webp"));
                     }
@@ -35,30 +40,34 @@ class BaseSceneTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Only constructed buildings appear, each on its own page.
+     * Every building must have a place where it can be selected, also before it is constructed.
+     */
+    public function testAllBuildingsHaveAMarker(): void
+    {
+        foreach (BaseSceneService::LAYERS as $page => $buildings) {
+            $this->assertEmpty(array_diff($buildings, array_keys(config("base-scene.{$page}"))));
+        }
+    }
+
+    /**
+     * Only constructed buildings appear, each on its own screen.
      */
     public function testBuildingsAppearOnceConstructed(): void
     {
-        $directory = '/img/bases/' . $this->planetService->getClimate()->value . '/1';
         $this->planetSetObjectLevel('metal_mine', 0);
         $this->planetSetObjectLevel('shipyard', 0);
-
-        $this->get('/resources')->assertStatus(200)
-            ->assertSee("{$directory}/resources/background.webp")
-            ->assertDontSee("{$directory}/resources/metal_mine.webp");
-        $this->get('/facilities')->assertStatus(200)
-            ->assertSee("{$directory}/facilities/background.webp")
-            ->assertDontSee("{$directory}/facilities/shipyard.webp");
+        $scenes = $this->interfaceState($this->get('/overview'))['scenes'];
+        $this->assertNotContains('metal_mine', array_column($scenes['industry']['layers'], 'object'));
+        $this->assertNotContains('shipyard', array_column($scenes['harbor']['layers'], 'object'));
 
         $this->planetSetObjectLevel('metal_mine', 1);
         $this->planetSetObjectLevel('shipyard', 3);
-
-        $this->get('/resources')->assertStatus(200)
-            ->assertSee("{$directory}/resources/metal_mine.webp")
-            ->assertDontSee('shipyard.webp');
-        $this->get('/facilities')->assertStatus(200)
-            ->assertSee("{$directory}/facilities/shipyard.webp")
-            ->assertDontSee('metal_mine.webp');
+        $directory = '/img/bases/' . $this->planetService->getClimate()->value . '/1';
+        $scenes = $this->interfaceState($this->get('/overview'))['scenes'];
+        $this->assertContains("{$directory}/resources/metal_mine.webp", array_column($scenes['industry']['layers'], 'image'));
+        $this->assertNotContains('shipyard', array_column($scenes['industry']['layers'], 'object'));
+        $this->assertContains("{$directory}/facilities/shipyard.webp", array_column($scenes['harbor']['layers'], 'image'));
+        $this->assertNotContains('metal_mine', array_column($scenes['harbor']['layers'], 'object'));
     }
 
     /**
@@ -69,8 +78,9 @@ class BaseSceneTest extends IsolatedAccountTestCase
         foreach (Climate::cases() as $climate) {
             $this->moveBaseTo($climate);
 
-            $this->get('/resources')->assertStatus(200)->assertSee("/img/bases/{$climate->value}/1/resources/background.webp");
-            $this->get('/facilities')->assertStatus(200)->assertSee("/img/bases/{$climate->value}/1/facilities/background.webp");
+            $scenes = $this->interfaceState($this->get('/overview'))['scenes'];
+            $this->assertSame("/img/bases/{$climate->value}/1/resources/background.webp", $scenes['industry']['background']);
+            $this->assertSame("/img/bases/{$climate->value}/1/facilities/background.webp", $scenes['harbor']['background']);
         }
     }
 
@@ -83,14 +93,14 @@ class BaseSceneTest extends IsolatedAccountTestCase
         $climate = $this->planetService->getClimate();
         config(["climate.scenes.{$climate->value}" => 3]);
 
-        $this->assertStringContainsString("/{$climate->value}/1/", $scenes->images($this->planetService, 'resources')[0]);
+        $this->assertStringContainsString("/{$climate->value}/1/", $scenes->thumbnail($this->planetService));
 
         Planet::whereKey($this->planetService->getPlanetId())->update(['scene' => 3]);
-        $this->assertStringContainsString("/{$climate->value}/3/", $scenes->images($this->freshBase(), 'resources')[0]);
+        $this->assertStringContainsString("/{$climate->value}/3/", $scenes->thumbnail($this->freshBase()));
 
         // A scene that is no longer available falls back to the first one.
         config(["climate.scenes.{$climate->value}" => 2]);
-        $this->assertStringContainsString("/{$climate->value}/1/", $scenes->images($this->freshBase(), 'resources')[0]);
+        $this->assertStringContainsString("/{$climate->value}/1/", $scenes->thumbnail($this->freshBase()));
     }
 
     /**

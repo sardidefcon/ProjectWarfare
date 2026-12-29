@@ -37,9 +37,9 @@ class AdminTest extends IsolatedAccountTestCase
         }
         $this->artisan('ogamex:admin:remove-role', ['username' => $authUser->username]);
 
-        // Verify that on overview page the admin bar doesn't show up.
+        // Verify that on overview page the menu has no admin section.
         $response = $this->get('/overview');
-        $response->assertDontSee('Server admin');
+        $response->assertDontSee('Server Administration');
         $response->assertDontSee('Server settings');
 
         // Verify that for all admin routes the user is redirected to the overview page
@@ -61,9 +61,9 @@ class AdminTest extends IsolatedAccountTestCase
         }
         $this->artisan('ogamex:admin:assign-role', ['username' => $authUser->username]);
 
-        // Verify that on overview page the admin bar shows up.
+        // Verify that on overview page the menu has the admin section.
         $response = $this->get('/overview');
-        $response->assertSee('Server admin');
+        $response->assertSee('Server Administration');
         $response->assertSee('Server settings');
 
         // Verify that for all admin routes the user can access them with response 200.

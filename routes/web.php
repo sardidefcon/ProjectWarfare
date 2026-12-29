@@ -18,6 +18,7 @@ use OGame\Http\Controllers\FleetController;
 use OGame\Http\Controllers\FleetEventsController;
 use OGame\Http\Controllers\GalaxyController;
 use OGame\Http\Controllers\HighscoreController;
+use OGame\Http\Controllers\InterfaceController;
 use OGame\Http\Controllers\JumpGateController;
 use OGame\Http\Controllers\LanguageController;
 use OGame\Http\Controllers\MerchantController;
@@ -39,6 +40,7 @@ use OGame\Http\Controllers\ServerSettingsController;
 use OGame\Http\Controllers\ShipyardController;
 use OGame\Http\Controllers\ShopController;
 use OGame\Http\Controllers\TechtreeController;
+use OGame\Http\Controllers\ToolController;
 
 /*
 |--------------------------------------------------------------------------
@@ -67,6 +69,10 @@ Route::get('/ajax/main/contact', [RulesController::class, 'ajaxContact'])->name(
 Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->group(function () {
     // Overview
     Route::get('/overview', [OverviewController::class, 'index'])->name('overview.index');
+
+    // Interface
+    Route::get('/ajax/interface', [InterfaceController::class, 'state'])->name('interface.state');
+    Route::get('/tools/{tool}', [ToolController::class, 'show'])->name('tool.show');
 
     // Resources
     Route::get('/resources', [ResourcesController::class, 'index'])->name('resources.index');

@@ -5,48 +5,15 @@ namespace OGame\Http\Controllers\Abstracts;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use OGame\GameObjects\Models\Enums\GameObjectType;
 use OGame\Http\Controllers\OGameController;
 use OGame\Http\Controllers\ShipyardController;
 use OGame\Http\Traits\ObjectAjaxTrait;
-use OGame\Services\BaseSceneService;
 use OGame\Services\BuildingQueueService;
-use OGame\Services\ObjectService;
-use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
-use OGame\ViewModels\BuildingViewModel;
 
 abstract class AbstractBuildingsController extends OGameController
 {
     use ObjectAjaxTrait;
-
-    protected PlanetService $planet;
-
-    /**
-     * @var string Index view route (used for redirecting).
-     */
-    protected string $route_view_index;
-
-    /**
-     * Objects that are shown on this building page.
-     *
-     * @var array<array<string>>
-     */
-    protected array $objects = [];
-
-    /**
-     * Header filename objects (moons only).
-     *
-     * @var array<int>
-     */
-    protected array $header_filename_objects = [];
-
-    /**
-     * Page of the base scene shown in the header (planets only).
-     *
-     * @var key-of<BaseSceneService::LAYERS>
-     */
-    protected string $scene_page = 'resources';
 
     /**
      * AbstractBuildingsController constructor.
@@ -54,162 +21,6 @@ abstract class AbstractBuildingsController extends OGameController
     public function __construct(protected BuildingQueueService $queue)
     {
         parent::__construct();
-    }
-
-    /**
-     * Returns render data for the building index page.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return array<string, mixed>
-     * @throws Exception
-     */
-    public function indexPageParams(Request $request, PlayerService $player): array
-    {
-        $this->planet = $player->planets->current();
-
-        $count = 0;
-
-        // Parse build queue for this planet
-        $build_full_queue = $this->queue->retrieveQueue($this->planet);
-        $build_active = $build_full_queue->getCurrentlyBuildingFromQueue();
-        $build_queue = $build_full_queue->getQueuedFromQueue();
-
-        // Research Lab upgrading is disallowed when researching is ongoing
-        $research_in_progress = $player->isResearching();
-        $ship_or_defense_in_progress = $player->isBuildingShipsOrDefense();
-
-        $buildings = [];
-        foreach ($this->objects as $key_row => $objects_row) {
-            $buildings[$key_row] = [];
-            foreach ($objects_row as $object_machine_name) {
-                $count++;
-
-                // Get object
-                $object = ObjectService::getObjectByMachineName($object_machine_name);
-
-                // Get current level of building
-                $current_level = $this->planet->getObjectLevel($object_machine_name);
-                $next_level = $current_level + 1;
-
-                // Check requirements of this building
-                $requirements_met = ObjectService::objectRequirementsMetWithQueue($object_machine_name, $next_level, $this->planet);
-                // Check character class requirements (for class-specific ships like crawler)
-                $character_class_met = ObjectService::objectCharacterClassMet($object_machine_name, $this->planet);
-
-                $valid_planet_type = ObjectService::objectValidPlanetType($object_machine_name, $this->planet);
-
-                // Check if the current planet has enough resources to build this building.
-                $useProductionEnergy = in_array($object_machine_name, ['terraformer', 'space_dock']);
-                $enough_resources = $this->planet->hasResources(ObjectService::getObjectPrice($object_machine_name, $this->planet), $useProductionEnergy);
-
-                $view_model = new BuildingViewModel();
-                $view_model->count = $count;
-                $view_model->object = $object;
-                $view_model->current_level = $current_level;
-                $view_model->requirements_met = $requirements_met;
-                $view_model->character_class_met = $character_class_met;
-                $view_model->valid_planet_type = $valid_planet_type;
-                $view_model->enough_resources = $enough_resources;
-                $view_model->currently_building = ($build_active !== null && $build_active->object->machine_name === $object->machine_name);
-                if ($view_model->currently_building && $build_active !== null) {
-                    $view_model->target_level = $build_active->level_target;
-                    $view_model->is_downgrade = $build_active->is_downgrade;
-                }
-                $view_model->research_in_progress = $research_in_progress;
-                $view_model->ship_or_defense_in_progress = $ship_or_defense_in_progress;
-
-                // Check if this building would use the last available field or exceed field limit
-                // Ships, defense units, and certain other objects don't consume planet fields
-                if (($object->type === GameObjectType::Building || $object->type === GameObjectType::Station) && $object->consumesPlanetField) {
-                    $currentBuildingCount = $this->planet->getBuildingCount();
-                    $maxFields = $this->planet->getPlanetFieldMax();
-
-                    // Calculate the projected building count after all queued items complete
-                    $queuedFieldChange = 0;
-                    // Include the currently building item
-                    $all_queued = [];
-                    if ($build_active !== null) {
-                        $all_queued[] = $build_active;
-                    }
-                    $all_queued = array_merge($all_queued, $build_queue);
-
-                    foreach ($all_queued as $queueItem) {
-                        if ($queueItem->object->consumesPlanetField) {
-                            $current_item_level = $this->planet->getObjectLevel($queueItem->object->machine_name);
-                            $queuedFieldChange += ($queueItem->level_target - $current_item_level);
-                        }
-                    }
-
-                    // The projected building count after all queued items complete
-                    $projectedBuildingCount = $currentBuildingCount + $queuedFieldChange;
-
-                    // If projected building count + 1 equals max fields, this would use the last field
-                    $view_model->uses_last_field = ($projectedBuildingCount + 1) >= $maxFields;
-
-                    // If projected building count >= max fields, fields are already exceeded (after queue completes)
-                    $view_model->fields_exceeded = $projectedBuildingCount >= $maxFields;
-                } else {
-                    $view_model->uses_last_field = false;
-                    $view_model->fields_exceeded = false;
-                }
-
-                $buildings[$key_row][$object->id] = $view_model;
-            }
-        }
-
-        // Planets show the scene of their climate with the buildings constructed so far.
-        // Moons use a single image, named after the buildings in header_filename_objects.
-        $header_filename = '';
-        $scene_images = [];
-        if ($this->planet->isPlanet()) {
-            $scene_images = resolve(BaseSceneService::class)->images($this->planet, $this->scene_page);
-        } elseif ($this->planet->isMoon()) {
-            $header_filename = 'moon_' . $this->planet->getPlanetImageType();
-            foreach ($this->header_filename_objects as $building_id) {
-                $object = ObjectService::getObjectById($building_id);
-                if ($this->planet->getObjectLevel($object->machine_name) >= 1) {
-                    $header_filename .= '_' . $building_id;
-                }
-            }
-        }
-
-        // Max amount of buildings that can be in the queue in a given time.
-        $max_build_queue_count = 4; //@TODO: refactor into global / constant?
-        $build_queue_max = false;
-        if (count($build_queue) >= $max_build_queue_count) {
-            $build_queue_max = true;
-        }
-
-        // If openTech is in querystring, add client JS to open the technology tab.
-        $open_tech_id = 0;
-        if ($request->query->has('openTech')) {
-            $open_tech_id = $request->query('openTech');
-            if (!is_numeric($open_tech_id)) {
-                $open_tech_id = 0;
-            }
-        }
-
-        // Get Jump Gate level for moon header slot
-        $jump_gate_level = 0;
-        if ($this->planet->isMoon()) {
-            $jump_gate_level = $this->planet->getObjectLevel('jump_gate');
-        }
-
-        return [
-            'planet_id' => $this->planet->getPlanetId(),
-            'planet_name' => $this->planet->getPlanetName(),
-            'planet' => $this->planet,
-            'header_filename' => $header_filename,
-            'scene_images' => $scene_images,
-            'buildings' => $buildings,
-            'build_active' => $build_active,
-            'build_queue' => $build_queue,
-            'build_queue_max' => $build_queue_max,
-            'open_tech_id' => $open_tech_id,
-            'jump_gate_level' => $jump_gate_level,
-            'is_in_vacation_mode' => $player->isInVacationMode(),
-        ];
     }
 
     /**

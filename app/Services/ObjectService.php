@@ -3,6 +3,7 @@
 namespace OGame\Services;
 
 use Exception;
+use Illuminate\Support\Facades\App;
 use OGame\GameObjects\BuildingObjects;
 use OGame\GameObjects\CivilShipObjects;
 use OGame\GameObjects\DefenseObjects;
@@ -33,14 +34,43 @@ use RuntimeException;
 class ObjectService
 {
     /**
+     * Units of which a planet can only have one.
+     */
+    private const array ONE_PER_PLANET = ['small_shield_dome', 'large_shield_dome'];
+
+    /**
+     * Slots that each missile takes in the missile silo.
+     */
+    private const array SILO_SLOTS = ['interplanetary_missile' => 2, 'anti_ballistic_missile' => 1];
+
+    /**
+     * Objects that were already created, by language and class.
+     *
+     * @var array<string, array<class-string, array<mixed>>>
+     */
+    private static array $loaded = [];
+
+    /**
+     * Create the objects of a class only once: they never change, except for the language of their texts.
+     *
+     * @template T of BuildingObjects|StationObjects|ResearchObjects|MilitaryShipObjects|CivilShipObjects|DefenseObjects
+     * @param class-string<T> $class
+     * @return ($class is class-string<BuildingObjects> ? array<BuildingObject> : ($class is class-string<StationObjects> ? array<StationObject> : ($class is class-string<ResearchObjects> ? array<ResearchObject> : ($class is class-string<DefenseObjects> ? array<DefenseObject> : array<ShipObject>))))
+     */
+    private static function load(string $class): array
+    {
+        return self::$loaded[App::getLocale()][$class] ??= $class::get();
+    }
+
+    /**
      * Get all objects.
      *
      * @return array<GameObject>
      */
     public static function getObjects(): array
     {
-        return [...BuildingObjects::get(), ...StationObjects::get(), ...ResearchObjects::get(),
-                ...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
+        return [...self::load(BuildingObjects::class), ...self::load(StationObjects::class), ...self::load(ResearchObjects::class),
+                ...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class)];
     }
 
     /**
@@ -50,7 +80,7 @@ class ObjectService
      */
     public static function getBuildingObjects(): array
     {
-        return BuildingObjects::get();
+        return self::load(BuildingObjects::class);
     }
 
     /**
@@ -60,7 +90,7 @@ class ObjectService
      */
     public static function getStationObjects(): array
     {
-        return StationObjects::get();
+        return self::load(StationObjects::class);
     }
 
     /**
@@ -70,7 +100,7 @@ class ObjectService
      */
     public static function getResearchObjects(): array
     {
-        return ResearchObjects::get();
+        return self::load(ResearchObjects::class);
     }
 
     /**
@@ -80,7 +110,7 @@ class ObjectService
      */
     public static function getUnitObjects(): array
     {
-        return [...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
+        return [...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class)];
     }
 
     /**
@@ -90,7 +120,7 @@ class ObjectService
      */
     public static function getShipObjects(): array
     {
-        return [...MilitaryShipObjects::get(), ...CivilShipObjects::get()];
+        return [...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class)];
     }
 
     /**
@@ -100,7 +130,7 @@ class ObjectService
      */
     public static function getDefenseObjects(): array
     {
-        return DefenseObjects::get();
+        return self::load(DefenseObjects::class);
     }
 
     /**
@@ -110,7 +140,7 @@ class ObjectService
      */
     public static function getMilitaryShipObjects(): array
     {
-        return MilitaryShipObjects::get();
+        return self::load(MilitaryShipObjects::class);
     }
 
     /**
@@ -120,7 +150,7 @@ class ObjectService
      */
     public static function getCivilShipObjects(): array
     {
-        return CivilShipObjects::get();
+        return self::load(CivilShipObjects::class);
     }
 
     /**
@@ -132,7 +162,7 @@ class ObjectService
     public static function getBuildingObjectByMachineName(string $machine_name): BuildingObject
     {
         // Loop through all buildings and return the one with the matching UID
-        foreach (BuildingObjects::get() as $building) {
+        foreach (self::load(BuildingObjects::class) as $building) {
             if ($building->machine_name === $machine_name) {
                 return $building;
             }
@@ -149,7 +179,7 @@ class ObjectService
      */
     public static function getShipObjectByMachineName(string $machine_name): ShipObject
     {
-        $shipObjects = [...MilitaryShipObjects::get(), ...CivilShipObjects::get()];
+        $shipObjects = [...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class)];
         // Loop through all buildings and return the one with the matching UID
         foreach ($shipObjects as $ship) {
             if ($ship->machine_name === $machine_name) {
@@ -168,8 +198,8 @@ class ObjectService
      */
     public static function getObjectById(int $object_id): GameObject
     {
-        $allObjects = [...BuildingObjects::get(), ...StationObjects::get(), ...ResearchObjects::get(),
-                       ...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
+        $allObjects = [...self::load(BuildingObjects::class), ...self::load(StationObjects::class), ...self::load(ResearchObjects::class),
+                       ...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class)];
 
         // Loop through all buildings and return the one with the matching UID
         foreach ($allObjects as $object) {
@@ -189,8 +219,8 @@ class ObjectService
      */
     public static function getObjectByMachineName(string $machine_name): GameObject
     {
-        $allObjects = [...BuildingObjects::get(), ...StationObjects::get(), ...ResearchObjects::get(),
-                       ...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
+        $allObjects = [...self::load(BuildingObjects::class), ...self::load(StationObjects::class), ...self::load(ResearchObjects::class),
+                       ...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class)];
 
         // Loop through all buildings and return the one with the matching UID
         foreach ($allObjects as $object) {
@@ -211,7 +241,7 @@ class ObjectService
     public static function getResearchObjectByMachineName(string $machine_name): ResearchObject
     {
         // Loop through all buildings and return the one with the matching UID
-        $allObjects = ResearchObjects::get();
+        $allObjects = self::load(ResearchObjects::class);
         foreach ($allObjects as $object) {
             if ($object->machine_name === $machine_name) {
                 return $object;
@@ -230,7 +260,7 @@ class ObjectService
     public static function getResearchObjectById(int $object_id): ResearchObject
     {
         // Loop through all buildings and return the one with the matching UID
-        $allObjects = ResearchObjects::get();
+        $allObjects = self::load(ResearchObjects::class);
         foreach ($allObjects as $object) {
             if ($object->id === $object_id) {
                 return $object;
@@ -248,7 +278,7 @@ class ObjectService
      */
     public static function getUnitObjectById(int $object_id): UnitObject
     {
-        $allObjects = [...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
+        $allObjects = [...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class)];
         foreach ($allObjects as $object) {
             if ($object->id === $object_id) {
                 return $object;
@@ -266,7 +296,7 @@ class ObjectService
      */
     public static function getUnitObjectByMachineName(string $machine_name): UnitObject
     {
-        $allObjects = [...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
+        $allObjects = [...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class)];
 
         // Loop through all buildings and return the one with the matching UID
         foreach ($allObjects as $object) {
@@ -322,7 +352,7 @@ class ObjectService
     {
         $return = array();
 
-        foreach (BuildingObjects::get() as $value) {
+        foreach (self::load(BuildingObjects::class) as $value) {
             if (!empty(($value->storage))) {
                 $return[] = $value;
             }
@@ -453,6 +483,37 @@ class ObjectService
     }
 
     /**
+     * How many more units of this type fit on a planet, no matter the resources.
+     * Null if there is no limit.
+     *
+     * @throws Exception
+     */
+    public static function getObjectBuildLimit(string $machine_name, PlanetService $planet): int|null
+    {
+        if (in_array($machine_name, self::ONE_PER_PLANET)) {
+            return $planet->getObjectAmount($machine_name) > 0 ? 0 : 1;
+        }
+
+        if (!isset(self::SILO_SLOTS[$machine_name])) {
+            return null;
+        }
+
+        // Every level of the missile silo provides 10 slots, shared by all missiles
+        // including the ones that are still being built.
+        $free_slots = $planet->getObjectLevel('missile_silo') * 10;
+        foreach (self::SILO_SLOTS as $missile => $slots) {
+            $queued = UnitQueue::where('planet_id', $planet->getPlanetId())
+                ->where('object_id', self::getObjectByMachineName($missile)->id)
+                ->where('processed', 0)
+                ->sum('object_amount');
+
+            $free_slots -= ($planet->getObjectAmount($missile) + $queued) * $slots;
+        }
+
+        return max(0, (int)floor($free_slots / self::SILO_SLOTS[$machine_name]));
+    }
+
+    /**
      * Calculates the max build amount of an object (unit) based on available
      * planet resources.
      *
@@ -469,55 +530,12 @@ class ObjectService
             return 0;
         }
 
-        // Objects only be able to be built once
-        if ($machine_name === 'small_shield_dome' || $machine_name === 'large_shield_dome') {
-            return $planet->getObjectAmount($machine_name) ? 0 : 1;
+        // Objects that can only be built once do not depend on the available resources.
+        $limit = self::getObjectBuildLimit($machine_name, $planet);
+        if ($limit === 0 || in_array($machine_name, self::ONE_PER_PLANET)) {
+            return (int)$limit;
         }
 
-        // Check missile silo capacity for IPM and ABM
-        if ($machine_name === 'interplanetary_missile' || $machine_name === 'anti_ballistic_missile') {
-            $silo_level = $planet->getObjectLevel('missile_silo');
-            $total_capacity = $silo_level * 10; // Each silo level provides 10 slots
-
-            // Calculate current silo usage from built missiles
-            $current_ipm = $planet->getObjectAmount('interplanetary_missile');
-            $current_abm = $planet->getObjectAmount('anti_ballistic_missile');
-
-            // Get queued missiles from the unit queue
-            $ipm_object_id = self::getObjectByMachineName('interplanetary_missile')->id;
-            $abm_object_id = self::getObjectByMachineName('anti_ballistic_missile')->id;
-
-            $queued_ipm = UnitQueue::where('planet_id', $planet->getPlanetId())
-                ->where('object_id', $ipm_object_id)
-                ->where('processed', 0)
-                ->sum('object_amount');
-
-            $queued_abm = UnitQueue::where('planet_id', $planet->getPlanetId())
-                ->where('object_id', $abm_object_id)
-                ->where('processed', 0)
-                ->sum('object_amount');
-
-            // Calculate total usage including queue
-            $total_ipm = $current_ipm + $queued_ipm;
-            $total_abm = $current_abm + $queued_abm;
-            $used_capacity = ($total_ipm * 2) + $total_abm; // IPM = 2 slots, ABM = 1 slot
-
-            $remaining_capacity = $total_capacity - $used_capacity;
-
-            // Calculate max build amount based on silo capacity
-            if ($machine_name === 'interplanetary_missile') {
-                // IPM takes 2 slots, so divide remaining capacity by 2
-                $max_from_silo = floor($remaining_capacity / 2);
-            } else {
-                // ABM takes 1 slot
-                $max_from_silo = $remaining_capacity;
-            }
-
-            // Make sure we don't return negative numbers
-            if ($max_from_silo <= 0) {
-                return 0;
-            }
-        }
         $price = self::getObjectPrice($machine_name, $planet);
 
         // Calculate max build amount based on price
@@ -543,9 +561,8 @@ class ObjectService
             $max_build_amount[] = floor($energyAvailable / $price->energy->get());
         }
 
-        // Add silo capacity limit to the array for missiles
-        if (($machine_name === 'interplanetary_missile' || $machine_name === 'anti_ballistic_missile') && isset($max_from_silo)) {
-            $max_build_amount[] = $max_from_silo;
+        if ($limit !== null) {
+            $max_build_amount[] = $limit;
         }
 
         // Get the lowest divided value which is the maximum amount of times this ship

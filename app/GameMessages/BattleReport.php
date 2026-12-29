@@ -245,7 +245,7 @@ class BattleReport extends GameMessage
 
         // TODO: Expedition battle debris field collection
         // For expedition battles (when player classes are implemented with Discoverer class),
-        // the debris field will be at position 16 and can only be collected by Pathfinders,
+        // the debris field will be at the expedition position and can only be collected by Pathfinders,
         // not Recyclers. Update this section to:
         // 1. Check if this is an expedition battle (check $battleReportModel->general['expedition_battle'])
         // 2. If yes, calculate and display Pathfinders needed instead of Recyclers

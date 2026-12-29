@@ -130,7 +130,7 @@ abstract class FleetDispatchTestCase extends MoonTestCase
     }
 
     /**
-     * Check that fleet can be dispatched to position 16.
+     * Check that fleet can be dispatched to position 11.
      *
      * @param UnitCollection $units
      * @param bool $assertSuccess
@@ -139,7 +139,7 @@ abstract class FleetDispatchTestCase extends MoonTestCase
     protected function fleetCheckToPosition16(UnitCollection $units, bool $assertSuccess): void
     {
         $currentPlanetCoords = $this->planetService->getPlanetCoordinates();
-        $coordinates = new Coordinate($currentPlanetCoords->galaxy, $currentPlanetCoords->system, 16);
+        $coordinates = new Coordinate($currentPlanetCoords->galaxy, $currentPlanetCoords->system, 11);
         $this->checkTargetFleet($coordinates, $units, PlanetType::Planet, $assertSuccess);
     }
 
@@ -208,7 +208,7 @@ abstract class FleetDispatchTestCase extends MoonTestCase
     }
 
     /**
-     * Send a fleet to position 16.
+     * Send a fleet to position 11.
      *
      * @param UnitCollection $units
      * @param Resources $resources
@@ -219,9 +219,9 @@ abstract class FleetDispatchTestCase extends MoonTestCase
     protected function sendMissionToPosition16(UnitCollection $units, Resources $resources, bool $assertStatus = true, PlanetType $planetType = PlanetType::Planet): void
     {
         $planetCoords = $this->planetService->getPlanetCoordinates();
-        $coordinates = new Coordinate($planetCoords->galaxy, $planetCoords->system, 16);
+        $coordinates = new Coordinate($planetCoords->galaxy, $planetCoords->system, 11);
 
-        // Position 16 means expedition mission, so we set holdingHours to 1 hour which is the default time_holding (in hours) for expeditions.
+        // Position 11 means expedition mission, so we set holdingHours to 1 hour which is the default time_holding (in hours) for expeditions.
         $holdingHours = 1;
         $this->dispatchFleet($coordinates, $units, $resources, $planetType, $holdingHours, $assertStatus);
     }

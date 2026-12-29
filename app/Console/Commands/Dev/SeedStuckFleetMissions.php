@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\Planet;
 use OGame\Models\User;
+use OGame\Services\SettingsService;
 
 #[Description('Seed stuck (overdue, unprocessed) fleet missions for admin tool testing. Requires ogamex:dev:seed-users to have been run first.')]
 #[Signature('ogamex:dev:seed-stuck-fleet-missions
@@ -137,7 +138,7 @@ class SeedStuckFleetMissions extends Command
             'planet_id_from' => $planet1->id,
             'planet_id_to'   => null,
             'galaxy_from'    => $planet1->galaxy, 'system_from' => $planet1->system, 'position_from' => $planet1->planet,
-            'galaxy_to'      => 1, 'system_to' => 250, 'position_to' => 16,
+            'galaxy_to'      => 1, 'system_to' => 50, 'position_to' => resolve(SettingsService::class)->expeditionPosition(),
             'type_to'        => PlanetType::DeepSpace->value,
             'mission_type'   => 15,
             'time_departure' => $t - 4500, 'time_arrival' => $t - 900,

@@ -33,7 +33,7 @@
             var galaxy = {{ $current_galaxy }};
             var system = {{ $current_system }};
             var maxGalaxies = {{ $max_galaxies }};
-            var maxSystems = 499;
+            var maxSystems = {{ $max_systems }};
             var spionageAmount = 3;
             var contentLink = "{{ route('galaxy.ajax') }}";
             var galaxyContentLink = "{{ route('galaxy.ajax') }}";
@@ -238,7 +238,7 @@
             {
                 let expeditionLink = "{{ route('fleet.index') }}";
 
-                location.href = expeditionLink + "?mission=15&galaxy=" + galaxy + "&system=" + system + "&position=16&type=1";
+                location.href = expeditionLink + "?mission=15&galaxy=" + galaxy + "&system=" + system + "&position={{ $expedition_position }}&type=1";
             }
 
         </script>
@@ -279,6 +279,7 @@
                 <img src="/img/icons/6e0f46d7504242302bc8055ad9c8c2.gif" alt="">
             </div>
             <div id="galaxyContent">
+                <div id="regionClimate" style="text-align: center; padding: 6px 0;"></div>
                 <div class="galaxyTable">
                     <div class="galaxyRow ctGalaxyHead">
                         <div class="galaxyCell span11">
@@ -316,8 +317,9 @@
                         <div class="galaxyCell cellAlliance">{{ __('t_ingame.galaxy.alliance') }}</div>
                         <div class="galaxyCell cellAction">{{ __('t_ingame.galaxy.action') }}</div>
                     </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow1">
-                        <div class="galaxyCell cellPosition">1</div>
+                    @for ($position = 1; $position <= $max_positions; $position++)
+                    <div class="galaxyRow ctContentRow" id="galaxyRow{{ $position }}">
+                        <div class="galaxyCell cellPosition">{{ $position }}</div>
                         <div class="galaxyCell cellPlanet"></div>
                         <div class="galaxyCell cellPlanetName"></div>
                         <div class="galaxyCell cellMoon"></div>
@@ -326,149 +328,10 @@
                         <div class="galaxyCell cellAlliance"></div>
                         <div class="galaxyCell cellAction"></div>
                     </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow2">
-                        <div class="galaxyCell cellPosition">2</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow3">
-                        <div class="galaxyCell cellPosition">3</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow4">
-                        <div class="galaxyCell cellPosition">4</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow5">
-                        <div class="galaxyCell cellPosition">5</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow6">
-                        <div class="galaxyCell cellPosition">6</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow7">
-                        <div class="galaxyCell cellPosition">7</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow8">
-                        <div class="galaxyCell cellPosition">8</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow9">
-                        <div class="galaxyCell cellPosition">9</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow10">
-                        <div class="galaxyCell cellPosition">10</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow11">
-                        <div class="galaxyCell cellPosition">11</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow12">
-                        <div class="galaxyCell cellPosition">12</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow13">
-                        <div class="galaxyCell cellPosition">13</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow14">
-                        <div class="galaxyCell cellPosition">14</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
-                    <div class="galaxyRow ctContentRow" id="galaxyRow15">
-                        <div class="galaxyCell cellPosition">15</div>
-                        <div class="galaxyCell cellPlanet"></div>
-                        <div class="galaxyCell cellPlanetName"></div>
-                        <div class="galaxyCell cellMoon"></div>
-                        <div class="galaxyCell cellDebris"></div>
-                        <div class="galaxyCell cellPlayerName"></div>
-                        <div class="galaxyCell cellAlliance"></div>
-                        <div class="galaxyCell cellAction"></div>
-                    </div>
+                    @endfor
                     <div class="expeditionDebrisSlotBoxRow">
-                        <div class="expeditionDebrisSlotBoxCell cellPosition">16</div>
-                        <div class="expeditionDebrisSlotBox" id="galaxyRow16">
+                        <div class="expeditionDebrisSlotBoxCell cellPosition">{{ $expedition_position }}</div>
+                        <div class="expeditionDebrisSlotBox" id="galaxyRow{{ $expedition_position }}">
                             <div>
                                 <h3 class="title float_left">{{ __('t_ingame.fleet.deep_space') }}:</h3>
                             </div>
@@ -554,7 +417,7 @@
             var checkTargetUrl = "#?page=componentOnly&component=fleetdispatch&action=checkTarget&asJson=1"
             var missionExpedition = 15
             var spaceObjectTypePlanet = 1
-            var expeditionPosition = 16
+            var expeditionPosition = {{ $expedition_position }}
 
             // Update deuterium after phalanx scan
             function updateDeuteriumAfterScan(scanCost) {

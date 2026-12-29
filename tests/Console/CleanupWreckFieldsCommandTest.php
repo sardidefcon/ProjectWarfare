@@ -27,10 +27,10 @@ class CleanupWreckFieldsCommandTest extends TestCase
 
         $anchor = new Coordinate(
             1 + ($this->user->id % 9),
-            1 + ($this->user->id % 499),
+            1 + ($this->user->id % 99),
             1 + ($this->user->id % 15)
         );
-        $coordinate = $this->getSafeEmptyCoordinate($anchor, 1, 15);
+        $coordinate = $this->getSafeEmptyCoordinate($anchor, 1, 10);
 
         // Create a test planet with space dock
         $this->planet = Planet::factory()->create([

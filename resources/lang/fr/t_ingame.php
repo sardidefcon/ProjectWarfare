@@ -755,9 +755,6 @@ return [
         'plasma_deuterium_bonus' => '% de bonus de deutérium',
         'astrophysics_max_colonies' => 'Colonies maximales',
         'astrophysics_max_expeditions' => 'Expéditions maximales',
-        'astrophysics_note_1' => 'Les positions 3 et 13 peuvent être occupées à partir du niveau 4.',
-        'astrophysics_note_2' => 'Les positions 2 et 14 peuvent être occupées à partir du niveau 6.',
-        'astrophysics_note_3' => 'Les positions 1 et 15 peuvent être occupées à partir du niveau 8.',
     ],
     'options' => [
         'page_title' => 'Possibilités',

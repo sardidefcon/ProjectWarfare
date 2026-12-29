@@ -1727,7 +1727,7 @@ However, the Dry Dock's engineers think that some of the ships can be saved befo
                                        title="<b>{{ $planet->getPlanetName() }} [{{ $planet->getPlanetCoordinates()->asString() }}]</b><br/>
                                         {{-- @lang('Lifeform'): Humans<br/> --}}
                                         {{ OGame\Facades\AppUtil::formatNumber($planet->getPlanetDiameter()) }}km ({{ $planet->getBuildingCount() }}/{{ $planet->getPlanetFieldMax() }})<br>
-                                        {{ $planet->getPlanetTempMin() }} to {{ $planet->getPlanetTempMax() }}°C<br/>
+                                        {{ $planet->getClimate()->getName() }}, {{ $planet->getPlanetTempMin() }} to {{ $planet->getPlanetTempMax() }}°C<br/>
                                         <a href=&quot;{{ route('overview.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_overview') }}</a><br/>
                                         <a href=&quot;{{ route('resources.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_resources') }}</a><br/>
                                         <a href=&quot;{{ route('research.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_research') }}</a><br/>

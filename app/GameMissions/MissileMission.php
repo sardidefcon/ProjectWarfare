@@ -14,6 +14,7 @@ use OGame\GameObjects\Models\Units\UnitCollection;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
 use OGame\Models\Planet\Coordinate;
+use OGame\Services\CoordinateDistanceCalculator;
 use OGame\Services\MessageService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
@@ -116,8 +117,8 @@ class MissileMission extends GameMission
             return PHP_INT_MAX; // Return very large number to make it out of range
         }
 
-        // Same galaxy, different system
-        return abs($from->system - $to->system);
+        // Same galaxy, different system (the galaxy wraps around)
+        return resolve(CoordinateDistanceCalculator::class)->getSystemDistance($from->system, $to->system);
     }
 
     /**

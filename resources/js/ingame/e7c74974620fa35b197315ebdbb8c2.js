@@ -34803,6 +34803,7 @@ function renderContentGalaxy(json) {
   updateOverlayToken('phalanxDialog', json.token);
   toGalaxyLink = json.system.toGalaxyLink;
   $('#amountColonized').html(json.system.slotsColonized);
+  $('#regionClimate').text(json.system.climate);
   $('#probeValue').html(json.system.availableProbes);
   $('#recyclerValue').html(json.system.availableRecyclers);
   $('#missileValue').html(json.system.availableMissiles);
@@ -34841,9 +34842,9 @@ function renderContentGalaxy(json) {
   for (const galaxyContentObject of json.system.galaxyContent) {
     clearPosition(galaxyContentObject.position);
 
-    if (galaxyContentObject.position === 16) {
+    if (galaxyContentObject.position === expeditionPosition) {
       $("#expeditionDebrisSlotDebrisContainer").append(`
-                <div id="expeditionDebris" class="name float_left tooltipRel tooltipClose tooltipRight js_hideTipOnMobile js_bday_debris tpd-hideOnClickOutside" rel="debris16">
+                <div id="expeditionDebris" class="name float_left tooltipRel tooltipClose tooltipRight js_hideTipOnMobile js_bday_debris tpd-hideOnClickOutside" rel="debris${expeditionPosition}">
                     <div style="position: relative;width: 30px;height: 30px;display: inline-block;">
                         <img class="float_left" src="/img/icons/fa3e396b8af2ae31e28ef3b44eca91.gif" width="30" height="30"/>
                         ${addFleetContainer(galaxyContentObject.position, galaxyContentObject.planets.planetType)}
@@ -35304,7 +35305,7 @@ function getDebrisTooltip(planet, galaxyContentObject, systemData) {
     crystal,
     deuterium
   } = planet.resources;
-  let recyclersToSend = Math.min(planet.requiredShips, position === 16 ? systemData.availablePathfinders : systemData.availableRecyclers);
+  let recyclersToSend = Math.min(planet.requiredShips, position === expeditionPosition ? systemData.availablePathfinders : systemData.availableRecyclers);
   let linkHTML = "";
 
   if (!systemData.canFly) {
@@ -35313,7 +35314,7 @@ function getDebrisTooltip(planet, galaxyContentObject, systemData) {
     if (!systemData.hasAdmiral) {
       linkHTML += `<li><a href="${premiumLink}">${loca.LOCA_HEADER_GETADMIRAL}</a></li>`;
     }
-  } else if (recyclersToSend && (position === 16 ? systemData.availablePathfinders : systemData.availableRecyclers) && planet.recyclePossible) {
+  } else if (recyclersToSend && (position === expeditionPosition ? systemData.availablePathfinders : systemData.availableRecyclers) && planet.recyclePossible) {
     linkHTML = `<li><a href="#"
             onClick="sendShips(${8}, ${galaxyContentObject.galaxy}, ${galaxyContentObject.system}, ${galaxyContentObject.position}, ${planet.planetType}, ${recyclersToSend});return false;">
                 ${loca.LOCA_GALAXY_DEBRIS_REDUCE}
@@ -35334,7 +35335,7 @@ function getDebrisTooltip(planet, galaxyContentObject, systemData) {
                 <li class="debris-content">${loca.LOCA_ALL_METAL}: ${number_format(metal.amount, 0)}</li>
                 <li class="debris-content">${loca.LOCA_ALL_CRYSTAL}: ${number_format(crystal.amount, 0)}</li>
                 <li class="debris-content">${loca.LOCA_ALL_DEUTERIUM}: ${number_format(deuterium.amount, 0)}</li>
-                <li class="debris-recyclers">${position === 16 ? loca.LOCA_GALAXY_PATHFINDER_NEEDED : loca.LOCA_GALAXY_RECYCLER_NEEDED}: ${number_format(planet.requiredShips, 0)}</li>
+                <li class="debris-recyclers">${position === expeditionPosition ? loca.LOCA_GALAXY_PATHFINDER_NEEDED : loca.LOCA_GALAXY_RECYCLER_NEEDED}: ${number_format(planet.requiredShips, 0)}</li>
                 ${linkHTML}
             </ul>
         </div>

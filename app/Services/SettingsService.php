@@ -365,7 +365,37 @@ class SettingsService
      */
     public function numberOfGalaxies(): int
     {
-        return (int)$this->get('number_of_galaxies', 9);
+        return (int)$this->get('number_of_galaxies', 8);
+    }
+
+    /**
+     * Returns the number of systems in each galaxy.
+     *
+     * @return int
+     */
+    public function systemsPerGalaxy(): int
+    {
+        return (int)$this->get('systems_per_galaxy', 99);
+    }
+
+    /**
+     * Returns the number of planet positions in each system.
+     *
+     * @return int
+     */
+    public function positionsPerSystem(): int
+    {
+        return (int)$this->get('positions_per_system', 10);
+    }
+
+    /**
+     * Returns the position that expedition missions are sent to: the one after the last planet position.
+     *
+     * @return int
+     */
+    public function expeditionPosition(): int
+    {
+        return $this->positionsPerSystem() + 1;
     }
 
     /**

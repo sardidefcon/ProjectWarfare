@@ -23,21 +23,29 @@ final class UniverseConstants
     public const int MIN_PLANET_POSITION = 1;
 
     /**
-     * Maximum number of systems per galaxy.
-     * Each galaxy contains systems numbered from MIN_SYSTEM to MAX_SYSTEM_COUNT.
+     * Highest number of galaxies a server can be configured with.
+     */
+    public const int MAX_GALAXY_COUNT = 16;
+
+    /**
+     * Lowest number of systems per galaxy a server can be configured with.
+     */
+    public const int MIN_SYSTEM_COUNT = 10;
+
+    /**
+     * Lowest number of planet positions per system a server can be configured with.
+     */
+    public const int MIN_POSITION_COUNT = 5;
+
+    /**
+     * Highest number of systems per galaxy a server can be configured with.
+     * For the size of the current server, use SettingsService::systemsPerGalaxy().
      */
     public const int MAX_SYSTEM_COUNT = 499;
 
     /**
-     * Maximum number of planet positions per system.
-     * Planet positions are numbered from MIN_PLANET_POSITION to MAX_PLANET_POSITION.
+     * Highest number of planet positions per system a server can be configured with.
+     * For the size of the current server, use SettingsService::positionsPerSystem().
      */
     public const int MAX_PLANET_POSITION = 15;
-
-    /**
-     * The expedition position in a system.
-     * This is the special position where expedition missions are sent.
-     * It's one position beyond the last planet position.
-     */
-    public const int EXPEDITION_POSITION = 16;
 }

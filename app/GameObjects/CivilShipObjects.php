@@ -2,6 +2,7 @@
 
 namespace OGame\GameObjects;
 
+use OGame\Enums\ClimateEffect;
 use OGame\GameObjects\Models\Fields\GameObjectAssets;
 use OGame\GameObjects\Models\Fields\GameObjectPrice;
 use OGame\GameObjects\Models\Fields\GameObjectProduction;
@@ -166,9 +167,9 @@ class CivilShipObjects
         $solarSatellite->price = new GameObjectPrice(0, 2000, 500, 0);
 
         $solarSatellite->production = new GameObjectProduction();
-        // TODO: solar satellite production formula should be dependent on the planet position: proximity to sun.
+        // 31 is the original output at the middle position of a system (50 °C maximum on average).
         $solarSatellite->production->energy_formula = fn (GameObjectProduction $gameObjectProduction, int $level) =>
-            floor(($gameObjectProduction->planetService->getPlanetTempMax() + 140) / 6) * $level;
+            floor(31 * $gameObjectProduction->planetService->getClimateMultiplier(ClimateEffect::Solar)) * $level;
 
         $solarSatellite->properties = new GameObjectProperties($solarSatellite, 2000, 1, 0, 0, 0, 1);
 

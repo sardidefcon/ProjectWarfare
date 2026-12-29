@@ -15,9 +15,9 @@
         textContent[0] = "{{ __('t_ingame.overview.diameter') }}:";
         textContent[1] = "{!! $planet_diameter !!}km (<span>{{ $building_count }}<\/span>\/<span>{{ $max_building_count }}<\/span>)";
         textContent[2] = "{{ __('t_ingame.overview.temperature') }}:";
-        textContent[3] = "{!! $planet_temp_min !!}\u00b0C to {!! $planet_temp_max !!}\u00b0C";
+        textContent[3] = "{!! $planet_temp_min !!}\u00b0C to {!! $planet_temp_max !!}\u00b0C ({{ $planet_climate }})";
         textContent[4] = "{{ __('t_ingame.overview.position') }}:";
-        textContent[5] = "<a  href=\"{{ route('galaxy.index', ['galaxy' => 4, 'system' => 4, 'position' => 4])  }}\" >[{!! $planet_coordinates !!}]<\/a>";
+        textContent[5] = "<a  href=\"{{ route('galaxy.index', ['galaxy' => $planet_galaxy, 'system' => $planet_system, 'position' => $planet_position])  }}\" >[{!! $planet_coordinates !!}]<\/a>";
         textContent[6] = "{{ __('t_ingame.overview.points') }}:";
         textContent[7] = "<a href='{{ route('highscore.index')  }}'>{{ $user_points }} ({{ __('t_ingame.overview.score_place') }} {!! $user_rank !!} {{ __('t_ingame.overview.score_of') }} {!! $max_rank !!})<\/a>";
         textContent[8] = "{{ __('t_ingame.overview.honour_points') }}:";

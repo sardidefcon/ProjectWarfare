@@ -74,11 +74,6 @@ class CreateLegorMoon implements ShouldQueue
         $moon->field_max = 1;
         $moon->field_current = 0;
 
-        // Calculate temperature (average of planet range)
-        $avgTemp = (int)(($planet->temp_min + $planet->temp_max) / 2);
-        $moon->temp_max = $avgTemp;
-        $moon->temp_min = $avgTemp - 40;
-
         // No resources on moon
         $moon->metal = 0;
         $moon->crystal = 0;

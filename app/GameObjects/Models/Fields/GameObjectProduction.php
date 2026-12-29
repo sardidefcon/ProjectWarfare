@@ -3,6 +3,7 @@
 namespace OGame\GameObjects\Models\Fields;
 
 use Closure;
+use OGame\Enums\ClimateEffect;
 use OGame\Models\{
     ProductionIndex,
 };
@@ -117,10 +118,10 @@ class GameObjectProduction
         }
 
         $this->calculateMine($productionIndex, $level, $building_percentage);
-        // planet slot bonus is counted toward the mine's income
-        //    all other multiplier (plasma, officers) applies on top of planet slot bonus
+        // climate bonus is counted toward the mine's income
+        //    all other multiplier (plasma, officers) applies on top of climate bonus
         //    therefore, this value needs to be calculated right before other bonuses
-        $this->calculatePlanetSlot($productionIndex);
+        $this->calculateClimate($productionIndex);
         $this->calculatePlasmaTech($productionIndex);
         $this->calculateEngineer($productionIndex);
         $this->calculateGeologist($productionIndex);
@@ -172,12 +173,19 @@ class GameObjectProduction
                 $this->energy_formula->__invoke($this, $level)
                 * $building_percentage
             );
+
+            // Negative energy is consumption, which depends on the climate.
+            if ($productionIndex->mine->energy->get() < 0) {
+                $productionIndex->mine->energy->set(
+                    $productionIndex->mine->energy->get() * $this->planetService->getClimateMultiplier(ClimateEffect::Consumption)
+                );
+            }
         }
     }
 
     /**
      * Calculates Plasma Technology's production bonus amount
-     * Plasma Technology affects mine and planet slot bonus.
+     * Plasma Technology affects mine and climate bonus.
      *
      * @param ProductionIndex $productionIndex
      * @return void
@@ -189,7 +197,7 @@ class GameObjectProduction
         if ($this->metal_formula && $productionIndex->mine->metal->get() > 0) {
             $productionIndex->plasma_technology->metal->set(
                 floor(
-                    ($productionIndex->mine->metal->get() + $productionIndex->planet_slot->metal->get())
+                    ($productionIndex->mine->metal->get() + $productionIndex->climate->metal->get())
                     * 0.01 * $this->plasma_technology_level
                 )
             );
@@ -198,7 +206,7 @@ class GameObjectProduction
         if ($this->crystal_formula && $productionIndex->mine->crystal->get() > 0) {
             $productionIndex->plasma_technology->crystal->set(
                 floor(
-                    ($productionIndex->mine->crystal->get() + $productionIndex->planet_slot->crystal->get())
+                    ($productionIndex->mine->crystal->get() + $productionIndex->climate->crystal->get())
                     * 0.0066 * $this->plasma_technology_level
                 )
             );
@@ -207,7 +215,7 @@ class GameObjectProduction
         if ($this->deuterium_formula && $productionIndex->mine->deuterium->get() > 0) {
             $productionIndex->plasma_technology->deuterium->set(
                 floor(
-                    ($productionIndex->mine->deuterium->get() + $productionIndex->planet_slot->deuterium->get())
+                    ($productionIndex->mine->deuterium->get() + $productionIndex->climate->deuterium->get())
                     * 0.0033 * $this->plasma_technology_level
                 )
             );
@@ -215,27 +223,25 @@ class GameObjectProduction
     }
 
     /**
-     * Calculates Planet slot bonus only
+     * Calculates the change in mine production caused by the climate of the base.
      *
      * @param ProductionIndex $productionIndex
      * @return void
      */
-    private function calculatePlanetSlot(ProductionIndex $productionIndex): void
+    private function calculateClimate(ProductionIndex $productionIndex): void
     {
-        $coordinates = $this->planetService->getPlanetCoordinates();
-        $bonus = $this->planetService->getProductionForPositionBonuses($coordinates->position);
+        // Only applies to production. A Thermal Power Plant burns the same fuel in every climate.
+        if ($productionIndex->mine->crystal->get() > 0) {
+            $productionIndex->climate->crystal->set(
+                floor($productionIndex->mine->crystal->get() * ($this->planetService->getClimateMultiplier(ClimateEffect::Components) - 1))
+            );
+        }
 
-        $productionIndex->planet_slot->metal->set(
-            floor($productionIndex->mine->metal->get() * ($bonus['metal'] - 1))
-        );
-
-        $productionIndex->planet_slot->crystal->set(
-            floor($productionIndex->mine->crystal->get() * ($bonus['crystal'] - 1))
-        );
-
-        $productionIndex->planet_slot->deuterium->set(
-            floor($productionIndex->mine->deuterium->get() * ($bonus['deuterium'] - 1))
-        );
+        if ($productionIndex->mine->deuterium->get() > 0) {
+            $productionIndex->climate->deuterium->set(
+                floor($productionIndex->mine->deuterium->get() * ($this->planetService->getClimateMultiplier(ClimateEffect::Fuel) - 1))
+            );
+        }
     }
 
     /**
@@ -273,7 +279,7 @@ class GameObjectProduction
         if ($productionIndex->mine->metal->get() > 0) {
             $productionIndex->geologist->metal->set(
                 floor(
-                    ($productionIndex->mine->metal->get() + $productionIndex->planet_slot->metal->get())
+                    ($productionIndex->mine->metal->get() + $productionIndex->climate->metal->get())
                     * 0.1
                 )
             );
@@ -282,7 +288,7 @@ class GameObjectProduction
         if ($productionIndex->mine->crystal->get() > 0) {
             $productionIndex->geologist->crystal->set(
                 floor(
-                    ($productionIndex->mine->crystal->get() + $productionIndex->planet_slot->crystal->get())
+                    ($productionIndex->mine->crystal->get() + $productionIndex->climate->crystal->get())
                     * 0.1
                 )
             );
@@ -291,7 +297,7 @@ class GameObjectProduction
         if ($productionIndex->mine->deuterium->get() > 0) {
             $productionIndex->geologist->deuterium->set(
                 floor(
-                    ($productionIndex->mine->deuterium->get() + $productionIndex->planet_slot->deuterium->get())
+                    ($productionIndex->mine->deuterium->get() + $productionIndex->climate->deuterium->get())
                     * 0.1
                 )
             );
@@ -319,7 +325,7 @@ class GameObjectProduction
             if ($productionIndex->mine->metal->get() > 0) {
                 $productionIndex->character_class->metal->set(
                     floor(
-                        ($productionIndex->mine->metal->get() + $productionIndex->planet_slot->metal->get())
+                        ($productionIndex->mine->metal->get() + $productionIndex->climate->metal->get())
                         * ($mineBonus - 1.0)
                     )
                 );
@@ -328,7 +334,7 @@ class GameObjectProduction
             if ($productionIndex->mine->crystal->get() > 0) {
                 $productionIndex->character_class->crystal->set(
                     floor(
-                        ($productionIndex->mine->crystal->get() + $productionIndex->planet_slot->crystal->get())
+                        ($productionIndex->mine->crystal->get() + $productionIndex->climate->crystal->get())
                         * ($mineBonus - 1.0)
                     )
                 );
@@ -337,7 +343,7 @@ class GameObjectProduction
             if ($productionIndex->mine->deuterium->get() > 0) {
                 $productionIndex->character_class->deuterium->set(
                     floor(
-                        ($productionIndex->mine->deuterium->get() + $productionIndex->planet_slot->deuterium->get())
+                        ($productionIndex->mine->deuterium->get() + $productionIndex->climate->deuterium->get())
                         * ($mineBonus - 1.0)
                     )
                 );
@@ -403,7 +409,7 @@ class GameObjectProduction
         if ($productionIndex->mine->metal->get() > 0) {
             $productionIndex->crawler->metal->set(
                 floor(
-                    ($productionIndex->mine->metal->get() + $productionIndex->planet_slot->metal->get())
+                    ($productionIndex->mine->metal->get() + $productionIndex->climate->metal->get())
                     * $crawlerBaseBonus
                 )
             );
@@ -412,7 +418,7 @@ class GameObjectProduction
         if ($productionIndex->mine->crystal->get() > 0) {
             $productionIndex->crawler->crystal->set(
                 floor(
-                    ($productionIndex->mine->crystal->get() + $productionIndex->planet_slot->crystal->get())
+                    ($productionIndex->mine->crystal->get() + $productionIndex->climate->crystal->get())
                     * $crawlerBaseBonus
                 )
             );
@@ -421,7 +427,7 @@ class GameObjectProduction
         if ($productionIndex->mine->deuterium->get() > 0) {
             $productionIndex->crawler->deuterium->set(
                 floor(
-                    ($productionIndex->mine->deuterium->get() + $productionIndex->planet_slot->deuterium->get())
+                    ($productionIndex->mine->deuterium->get() + $productionIndex->climate->deuterium->get())
                     * $crawlerBaseBonus
                 )
             );
@@ -468,6 +474,8 @@ class GameObjectProduction
             $energyConsumption += $baseEnergy * ($crawlerPercentage - 1.0);
         }
 
+        $energyConsumption *= $this->planetService->getClimateMultiplier(ClimateEffect::Consumption);
+
         return -((int)floor($effectiveCrawlers * $energyConsumption));
     }
 
@@ -502,7 +510,7 @@ class GameObjectProduction
         if ($productionIndex->mine->metal->get() > 0) {
             $productionIndex->commanding_staff->metal->set(
                 floor(
-                    ($productionIndex->mine->metal->get() + $productionIndex->planet_slot->metal->get())
+                    ($productionIndex->mine->metal->get() + $productionIndex->climate->metal->get())
                     * 0.02
                 )
             );
@@ -511,7 +519,7 @@ class GameObjectProduction
         if ($productionIndex->mine->crystal->get() > 0) {
             $productionIndex->commanding_staff->crystal->set(
                 floor(
-                    ($productionIndex->mine->crystal->get() + $productionIndex->planet_slot->crystal->get())
+                    ($productionIndex->mine->crystal->get() + $productionIndex->climate->crystal->get())
                     * 0.02
                 )
             );
@@ -520,7 +528,7 @@ class GameObjectProduction
         if ($productionIndex->mine->deuterium->get() > 0) {
             $productionIndex->commanding_staff->deuterium->set(
                 floor(
-                    ($productionIndex->mine->deuterium->get() + $productionIndex->planet_slot->deuterium->get())
+                    ($productionIndex->mine->deuterium->get() + $productionIndex->climate->deuterium->get())
                     * 0.02
                 )
             );
@@ -556,7 +564,7 @@ class GameObjectProduction
         $productionIndex->total->add($productionIndex->basic);
         $productionIndex->total->add($productionIndex->mine);
         $productionIndex->total->add($productionIndex->plasma_technology);
-        $productionIndex->total->add($productionIndex->planet_slot);
+        $productionIndex->total->add($productionIndex->climate);
         $productionIndex->total->add($productionIndex->engineer);
         $productionIndex->total->add($productionIndex->geologist);
         $productionIndex->total->add($productionIndex->character_class);

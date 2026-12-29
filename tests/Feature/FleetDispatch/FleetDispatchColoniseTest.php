@@ -11,6 +11,7 @@ use OGame\Models\Resources;
 use OGame\Services\FleetMissionService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlayerService;
+use OGame\Services\SettingsService;
 use Tests\FleetDispatchTestCase;
 
 /**
@@ -306,123 +307,41 @@ class FleetDispatchColoniseTest extends FleetDispatchTestCase
     }
 
     /**
-     * Test that positions 3 and 13 require Astrophysics level 4.
+     * Every location of a region is open to any level of Astrophysics.
      */
-    public function testDispatchFleetColonizePosition3And13RequiresAstro4(): void
+    public function testDispatchFleetColonizeOuterPositionsWithoutExtraAstrophysics(): void
     {
         $this->basicSetup();
-
-        // Set Astrophysics to level 3 (insufficient for positions 3 and 13)
         $this->playerSetResearchLevel('astrophysics', 3);
 
-        // Try to colonize position 3 with Astrophysics level 3 (should fail)
         $unitCollection = new UnitCollection();
         $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('colony_ship'), 1);
 
-        // Create custom coordinates for position 3
-        $planetCoords = $this->planetService->getPlanetCoordinates();
-        $targetCoordinates = new Coordinate($planetCoords->galaxy, $planetCoords->system, 3);
-
-        // This should fail with 400 status
-        $this->dispatchFleet($targetCoordinates, $unitCollection, new Resources(0, 0, 0, 0), PlanetType::Planet, 0, false);
-
-        // Now set Astrophysics to level 4 (sufficient)
-        $this->playerSetResearchLevel('astrophysics', 4);
-
-        // Try again with position 3 (should succeed)
-        $this->dispatchFleet($targetCoordinates, $unitCollection, new Resources(0, 0, 0, 0), PlanetType::Planet, 0, true);
-
-        // Increase time by 10 hours to ensure the mission is done
-        $this->travel(10)->hours();
-
-        // Do a request to trigger the update logic
-        $response = $this->get('/overview');
-        $response->assertStatus(200);
-
-        // Assert that the new planet has been created
-        $planetServiceFactory = resolve(PlanetServiceFactory::class);
-        $newPlanet = $planetServiceFactory->makeForCoordinate($targetCoordinates);
-        $this->assertNotNull($newPlanet, 'Planet at position 3 should be created with Astrophysics level 4.');
-    }
-
-    /**
-     * Test that positions 2 and 14 require Astrophysics level 6.
-     */
-    public function testDispatchFleetColonizePosition2And14RequiresAstro6(): void
-    {
-        $this->basicSetup();
-
-        // Set Astrophysics to level 5 (insufficient for positions 2 and 14)
-        $this->playerSetResearchLevel('astrophysics', 5);
-
-        // Try to colonize position 2 with Astrophysics level 5 (should fail)
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('colony_ship'), 1);
-
-        // Create custom coordinates for position 2
-        $planetCoords = $this->planetService->getPlanetCoordinates();
-        $targetCoordinates = new Coordinate($planetCoords->galaxy, $planetCoords->system, 2);
-
-        // This should fail with 400 status
-        $this->dispatchFleet($targetCoordinates, $unitCollection, new Resources(0, 0, 0, 0), PlanetType::Planet, 0, false);
-
-        // Now set Astrophysics to level 6 (sufficient)
-        $this->playerSetResearchLevel('astrophysics', 6);
-
-        // Try again with position 2 (should succeed)
-        $this->dispatchFleet($targetCoordinates, $unitCollection, new Resources(0, 0, 0, 0), PlanetType::Planet, 0, true);
-
-        // Increase time by 10 hours to ensure the mission is done
-        $this->travel(10)->hours();
-
-        // Do a request to trigger the update logic
-        $response = $this->get('/overview');
-        $response->assertStatus(200);
-
-        // Assert that the new planet has been created
-        $planetServiceFactory = resolve(PlanetServiceFactory::class);
-        $newPlanet = $planetServiceFactory->makeForCoordinate($targetCoordinates);
-        $this->assertNotNull($newPlanet, 'Planet at position 2 should be created with Astrophysics level 6.');
-    }
-
-    /**
-     * Test that positions 1 and 15 require Astrophysics level 8.
-     */
-    public function testDispatchFleetColonizePosition1And15RequiresAstro8(): void
-    {
-        $this->basicSetup();
-
-        // Set Astrophysics to level 7 (insufficient for positions 1 and 15)
-        $this->playerSetResearchLevel('astrophysics', 7);
-
-        // Try to colonize position 1 with Astrophysics level 7 (should fail)
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('colony_ship'), 1);
-
-        // Create custom coordinates for position 1
         $planetCoords = $this->planetService->getPlanetCoordinates();
         $targetCoordinates = new Coordinate($planetCoords->galaxy, $planetCoords->system, 1);
-
-        // This should fail with 400 status
-        $this->dispatchFleet($targetCoordinates, $unitCollection, new Resources(0, 0, 0, 0), PlanetType::Planet, 0, false);
-
-        // Now set Astrophysics to level 8 (sufficient)
-        $this->playerSetResearchLevel('astrophysics', 8);
-
-        // Try again with position 1 (should succeed)
         $this->dispatchFleet($targetCoordinates, $unitCollection, new Resources(0, 0, 0, 0), PlanetType::Planet, 0, true);
 
-        // Increase time by 10 hours to ensure the mission is done
         $this->travel(10)->hours();
+        $this->get('/overview')->assertStatus(200);
 
-        // Do a request to trigger the update logic
-        $response = $this->get('/overview');
-        $response->assertStatus(200);
+        $newPlanet = resolve(PlanetServiceFactory::class)->makeForCoordinate($targetCoordinates);
+        $this->assertNotNull($newPlanet, 'Planet at position 1 should be created with Astrophysics level 3.');
+    }
 
-        // Assert that the new planet has been created
-        $planetServiceFactory = resolve(PlanetServiceFactory::class);
-        $newPlanet = $planetServiceFactory->makeForCoordinate($targetCoordinates);
-        $this->assertNotNull($newPlanet, 'Planet at position 1 should be created with Astrophysics level 8.');
+    /**
+     * Locations beyond the size of the region can't be settled on a server with fewer locations.
+     */
+    public function testDispatchFleetColonizeOutsideOfMapFails(): void
+    {
+        $this->basicSetup();
+        resolve(SettingsService::class)->set('positions_per_system', 8);
+
+        $unitCollection = new UnitCollection();
+        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('colony_ship'), 1);
+
+        $planetCoords = $this->planetService->getPlanetCoordinates();
+        $targetCoordinates = new Coordinate($planetCoords->galaxy, $planetCoords->system, 10);
+        $this->dispatchFleet($targetCoordinates, $unitCollection, new Resources(0, 0, 0, 0), PlanetType::Planet, 0, false);
     }
 
     /**

@@ -522,7 +522,7 @@ class DestroyedPlanetTest extends IsolatedAccountTestCase
         $outbound->position_from = $moonCoords->position;
         $outbound->galaxy_to = $targetCoords->galaxy;
         $outbound->system_to = $targetCoords->system;
-        $outbound->position_to = min(15, $targetCoords->position + 1);
+        $outbound->position_to = min(10, $targetCoords->position + 1);
         $outbound->type_from = PlanetType::Moon->value;
         $outbound->type_to = PlanetType::Planet->value;
         $outbound->mission_type = 3;

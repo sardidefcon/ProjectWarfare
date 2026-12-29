@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use OGame\Facades\AppUtil;
 use OGame\Factories\PlanetServiceFactory;
-use OGame\GameConstants\UniverseConstants;
 use OGame\Http\Controllers\OGameController;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
@@ -180,8 +179,8 @@ class DeveloperShortcutsController extends OGameController
         // Validate coordinates
         $validated = $request->validate([
             'galaxy' => 'required|integer|min:1|max:' . $settingsService->numberOfGalaxies(),
-            'system' => 'required|integer|min:1|max:' . UniverseConstants::MAX_SYSTEM_COUNT,
-            'position' => 'required|integer|min:1|max:' . UniverseConstants::MAX_PLANET_POSITION,
+            'system' => 'required|integer|min:1|max:' . $settingsService->systemsPerGalaxy(),
+            'position' => 'required|integer|min:1|max:' . $settingsService->positionsPerSystem(),
         ]);
 
         $coordinate = new Coordinate(
@@ -248,8 +247,8 @@ class DeveloperShortcutsController extends OGameController
         // Validate coordinates
         $validated = $request->validate([
             'galaxy' => 'required|integer|min:1|max:' . $settingsService->numberOfGalaxies(),
-            'system' => 'required|integer|min:1|max:' . UniverseConstants::MAX_SYSTEM_COUNT,
-            'position' => 'required|integer|min:1|max:' . UniverseConstants::MAX_PLANET_POSITION,
+            'system' => 'required|integer|min:1|max:' . $settingsService->systemsPerGalaxy(),
+            'position' => 'required|integer|min:1|max:' . $settingsService->positionsPerSystem(),
         ]);
 
         $coordinate = new Coordinate(
@@ -381,8 +380,8 @@ class DeveloperShortcutsController extends OGameController
         // Validate coordinates and amount
         $validated = $request->validate([
             'galaxy' => 'required|integer|min:1|max:' . $settingsService->numberOfGalaxies(),
-            'system' => 'required|integer|min:1|max:' . UniverseConstants::MAX_SYSTEM_COUNT,
-            'position' => 'required|integer|min:1|max:' . UniverseConstants::MAX_PLANET_POSITION,
+            'system' => 'required|integer|min:1|max:' . $settingsService->systemsPerGalaxy(),
+            'position' => 'required|integer|min:1|max:' . $settingsService->positionsPerSystem(),
             'dark_matter' => 'required',
         ]);
 

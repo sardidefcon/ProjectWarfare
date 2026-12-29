@@ -39,9 +39,9 @@ class CoordinateDistanceCalculatorTest extends TestCase
      */
     public function testGetSystemDistanceUsesWrapAround(): void
     {
-        $this->assertEquals(14, $this->calculator->getSystemDistance(490, 5));
-        $this->assertEquals(3, $this->calculator->getSystemDistance(100, 103));
-        $this->assertEquals(0, $this->calculator->getSystemDistance(250, 250));
+        $this->assertEquals(14, $this->calculator->getSystemDistance(90, 5));
+        $this->assertEquals(3, $this->calculator->getSystemDistance(50, 53));
+        $this->assertEquals(0, $this->calculator->getSystemDistance(70, 70));
     }
 
     /**

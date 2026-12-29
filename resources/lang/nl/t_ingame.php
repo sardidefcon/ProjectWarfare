@@ -950,9 +950,6 @@ return [
         // Astrofysicatabel
         'astrophysics_max_colonies'             => 'Maximale kolonies',
         'astrophysics_max_expeditions'          => 'Maximale expedities',
-        'astrophysics_note_1'                   => 'Posities 3 en 13 kunnen vanaf niveau 4 worden bevolkt.',
-        'astrophysics_note_2'                   => 'Posities 2 en 14 kunnen vanaf niveau 6 worden bevolkt.',
-        'astrophysics_note_3'                   => 'Posities 1 en 15 kunnen vanaf niveau 8 worden bevolkt.',
     ],
 
     // -------------------------------------------------------------------------

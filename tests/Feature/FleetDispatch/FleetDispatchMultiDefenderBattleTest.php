@@ -169,8 +169,8 @@ class FleetDispatchMultiDefenderBattleTest extends FleetDispatchTestCase
         // Place defender 1 system away from the buddy so fleet arrival is fast.
         $buddyGalaxy  = $this->buddyPlanet()->getPlanetCoordinates()->galaxy;
         $buddySystem  = $this->buddyPlanet()->getPlanetCoordinates()->system;
-        $defenderSystem = min(499, $buddySystem + 1);
-        $defenderPosition = collect([13, 14, 15, 1, 2, 3])->first(
+        $defenderSystem = min(resolve(SettingsService::class)->systemsPerGalaxy(), $buddySystem + 1);
+        $defenderPosition = collect([8, 9, 10, 1, 2, 3])->first(
             fn ($p) => !Planet::where('galaxy', $buddyGalaxy)->where('system', $defenderSystem)->where('planet', $p)->exists()
         );
         $defenderPlanet = Planet::factory()->create([
@@ -805,8 +805,8 @@ class FleetDispatchMultiDefenderBattleTest extends FleetDispatchTestCase
         $acsDefender2User = User::factory()->create();
         self::$allCreatedBuddyUserIds[] = $acsDefender2User->id;
         // Place second defender 2 systems away from buddy to keep fleet arrival fast.
-        $acsDefender2System = min(499, $this->buddyPlanet()->getPlanetCoordinates()->system + 2);
-        $acsDefender2Position = collect([13, 14, 15, 1, 2, 3])->first(
+        $acsDefender2System = min(resolve(SettingsService::class)->systemsPerGalaxy(), $this->buddyPlanet()->getPlanetCoordinates()->system + 2);
+        $acsDefender2Position = collect([8, 9, 10, 1, 2, 3])->first(
             fn ($p) => !Planet::where('galaxy', $this->buddyPlanet()->getPlanetCoordinates()->galaxy)->where('system', $acsDefender2System)->where('planet', $p)->exists()
         );
         $acsDefender2Planet = Planet::factory()->create([

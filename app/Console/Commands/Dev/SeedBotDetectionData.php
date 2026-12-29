@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use OGame\Models\Planet;
 use OGame\Models\User;
+use OGame\Services\SettingsService;
 
 #[Description('Seed fleet mission records to trigger all three bot-detection signals. Requires ogamex:dev:seed-users to have been run first.')]
 #[Signature('ogamex:dev:seed-bot-detection
@@ -159,8 +160,8 @@ class SeedBotDetectionData extends Command
                 'planet_id_from' => $planet->id,
                 'planet_id_to'   => null,
                 'galaxy_to'      => 1,
-                'system_to'      => rand(1, 499),
-                'position_to'    => 16,
+                'system_to'      => rand(1, 99),
+                'position_to'    => resolve(SettingsService::class)->expeditionPosition(),
                 'mission_type'   => 15,
                 'time_departure' => $departure,
                 'time_arrival'   => $departure + 3600,
@@ -194,8 +195,8 @@ class SeedBotDetectionData extends Command
                 'planet_id_from' => $planet->id,
                 'planet_id_to'   => null,
                 'galaxy_to'      => 1,
-                'system_to'      => rand(1, 499),
-                'position_to'    => 16,
+                'system_to'      => rand(1, 99),
+                'position_to'    => resolve(SettingsService::class)->expeditionPosition(),
                 'mission_type'   => 15,
                 'time_departure' => $base,
                 'time_arrival'   => $base + 3600,
@@ -228,8 +229,8 @@ class SeedBotDetectionData extends Command
                 'planet_id_from' => $planet->id,
                 'planet_id_to'   => null,
                 'galaxy_to'      => 1,
-                'system_to'      => rand(1, 499),
-                'position_to'    => 16,
+                'system_to'      => rand(1, 99),
+                'position_to'    => resolve(SettingsService::class)->expeditionPosition(),
                 'mission_type'   => 15,
                 'time_departure' => $returnArrival + 3,
                 'time_arrival'   => $returnArrival + 3 + 3600,
@@ -277,8 +278,8 @@ class SeedBotDetectionData extends Command
                 'planet_id_from' => $defenderPlanet->id,
                 'planet_id_to'   => null,
                 'galaxy_to'      => 1,
-                'system_to'      => rand(1, 499),
-                'position_to'    => 16,
+                'system_to'      => rand(1, 99),
+                'position_to'    => resolve(SettingsService::class)->expeditionPosition(),
                 'mission_type'   => 15,
                 'time_departure' => $attackTime + 2,
                 'time_arrival'   => $attackTime + 2 + 7200,

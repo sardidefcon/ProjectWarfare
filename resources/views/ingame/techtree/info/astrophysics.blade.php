@@ -25,7 +25,4 @@
 </table>
 
 <ul class="additional_information">
-    <li>{{ __('t_ingame.techtree.astrophysics_note_1') }}</li>
-    <li>{{ __('t_ingame.techtree.astrophysics_note_2') }}</li>
-    <li>{{ __('t_ingame.techtree.astrophysics_note_3') }}</li>
 </ul>

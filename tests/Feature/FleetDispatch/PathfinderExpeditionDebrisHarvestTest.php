@@ -13,7 +13,7 @@ use OGame\Services\ObjectService;
 use Tests\FleetDispatchTestCase;
 
 /**
- * Test that Pathfinder ships can harvest expedition debris fields at position 16.
+ * Test that Pathfinder ships can harvest expedition debris fields at position 11.
  */
 class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
 {
@@ -31,7 +31,7 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
     }
 
     /**
-     * Test that Pathfinders can harvest debris at position 16 (expedition debris).
+     * Test that Pathfinders can harvest debris at position 11 (expedition debris).
      *
      * @throws BindingResolutionException
      */
@@ -46,11 +46,11 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
         // Add deuterium for fleet travel
         $this->planetAddResources(new Resources(0, 0, 10000, 0));
 
-        // Create debris field at position 16 (expedition position)
+        // Create debris field at position 11 (expedition position)
         $debrisCoordinate = new Coordinate(
             $planet->getPlanetCoordinates()->galaxy,
             $planet->getPlanetCoordinates()->system,
-            16 // Expedition position
+            11 // Expedition position
         );
 
         $debrisFieldService = resolve(DebrisFieldService::class);
@@ -63,7 +63,7 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
         $initialDebris = $debrisFieldService->getResources()->sum();
         $this->assertGreaterThan(0, $initialDebris, 'Debris field should have resources');
 
-        // Send harvest mission with Pathfinders to position 16
+        // Send harvest mission with Pathfinders to position 11
         $units = new UnitCollection();
         $units->addUnit(ObjectService::getShipObjectByMachineName('pathfinder'), 10);
         $this->sendMissionToPosition16($units, new Resources(0, 0, 0, 0), true, PlanetType::DebrisField);
@@ -104,7 +104,7 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
     }
 
     /**
-     * Test that Recyclers CANNOT harvest debris at position 16.
+     * Test that Recyclers CANNOT harvest debris at position 11.
      *
      * @throws BindingResolutionException
      */
@@ -113,14 +113,14 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
         // Set up player and planet
         $planet = $this->planetService;
 
-        // Add Recyclers to the planet (wrong ship type for position 16)
+        // Add Recyclers to the planet (wrong ship type for position 11)
         $planet->addUnit('recycler', 10);
 
-        // Create debris field at position 16 (expedition position)
+        // Create debris field at position 11 (expedition position)
         $debrisCoordinate = new Coordinate(
             $planet->getPlanetCoordinates()->galaxy,
             $planet->getPlanetCoordinates()->system,
-            16 // Expedition position
+            11 // Expedition position
         );
 
         $debrisFieldService = resolve(DebrisFieldService::class);
@@ -128,8 +128,8 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
         $debrisFieldService->appendResources(new Resources(100000, 50000, 25000, 0));
         $debrisFieldService->save();
 
-        // Try to send harvest mission with Recyclers to position 16
-        // This should fail because Recyclers can only harvest regular debris (positions 1-15)
+        // Try to send harvest mission with Recyclers to position 11
+        // This should fail because Recyclers can only harvest regular debris (positions 1-10)
         $response = $this->post('/fleet/dispatch/send-fleet', [
             'galaxy' => $debrisCoordinate->galaxy,
             'system' => $debrisCoordinate->system,
@@ -144,7 +144,7 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
     }
 
     /**
-     * Test that Pathfinders CAN harvest regular debris at positions 1-15.
+     * Test that Pathfinders CAN harvest regular debris at positions 1-10.
      *
      * @throws BindingResolutionException
      */
@@ -159,7 +159,7 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
         // Add deuterium for fleet travel
         $this->planetAddResources(new Resources(0, 0, 10000, 0));
 
-        // Create debris field at a regular position (not 16)
+        // Create debris field at a regular position (not the expedition position)
         $debrisCoordinate = new Coordinate(
             $planet->getPlanetCoordinates()->galaxy,
             $planet->getPlanetCoordinates()->system,
@@ -177,7 +177,7 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
 
         // Try to send harvest mission with Pathfinders to regular position
         // According to OGame mechanics, Pathfinders should NOT be able to harvest regular debris
-        // Only Recyclers can harvest positions 1-15
+        // Only Recyclers can harvest positions 1-10
         $response = $this->post('/fleet/dispatch/send-fleet', [
             'galaxy' => $debrisCoordinate->galaxy,
             'system' => $debrisCoordinate->system,
@@ -188,6 +188,6 @@ class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
         ]);
 
         // This should fail - Pathfinders are for expedition debris only
-        $this->assertNotEquals(200, $response->getStatusCode(), 'Pathfinders should only harvest expedition debris (position 16)');
+        $this->assertNotEquals(200, $response->getStatusCode(), 'Pathfinders should only harvest expedition debris (position 11)');
     }
 }

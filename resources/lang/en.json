@@ -16,12 +16,12 @@
     "Espionage report from :planet": "Reconnaissance report from :planet",
     "Fleets cannot be sent to this target. You have to research Astrophysics first.": "Fleets cannot be sent to this target. You have to research Expeditionary Operations first.",
     "Fleets cannot target a destroyed moon.": "Fleets cannot target a destroyed outpost.",
-    "Galaxy:system:position": "Theater:sector:latitude",
+    "Galaxy:system:position": "Continent:region:location",
     "Here you can have the resource storage of your planets directly refilled by up to one daily production.": "Here you can have the resource storage of your bases directly refilled by up to one daily production.",
     "Interplanetary Missile(s)": "Ballistic Missile(s)",
-    "Invalid galaxy coordinate. Must be between :min and :max.": "Invalid theater coordinate. Must be between :min and :max.",
-    "Invalid position coordinate. Must be between :min and :max.": "Invalid latitude coordinate. Must be between :min and :max.",
-    "Invalid system coordinate. Must be between :min and :max.": "Invalid sector coordinate. Must be between :min and :max.",
+    "Invalid galaxy coordinate. Must be between :min and :max.": "Invalid continent coordinate. Must be between :min and :max.",
+    "Invalid position coordinate. Must be between :min and :max.": "Invalid location coordinate. Must be between :min and :max.",
+    "Invalid system coordinate. Must be between :min and :max.": "Invalid region coordinate. Must be between :min and :max.",
     "Invalid target moon.": "Invalid target outpost.",
     "Jump Gate can only be used from a moon.": "The Rapid Deployment Hub can only be used from an outpost.",
     "Jump Gate is not ready yet.": "The Rapid Deployment Hub is not ready yet.",
@@ -60,6 +60,5 @@
     "You do not have that many Anti-Ballistic Missiles": "You do not have that many Interceptor Missiles",
     "You do not have that many Interplanetary Missiles": "You do not have that many Ballistic Missiles",
     "You must have enough free storage capacity on the active planet or moon for the purchased resources. Otherwise the surplus resources are lost.": "You must have enough free storage capacity on the active base or outpost for the purchased resources. Otherwise the surplus resources are lost.",
-    "You need a colony ship to colonize a planet.": "You need an Amphibious Assault Ship to establish a base.",
-    "Your knowledge of astrophysics is not sufficient to colonize this planet position.": "Your knowledge of Expeditionary Operations is not sufficient to establish a base at this latitude."
+    "You need a colony ship to colonize a planet.": "You need an Amphibious Assault Ship to establish a base."
 }

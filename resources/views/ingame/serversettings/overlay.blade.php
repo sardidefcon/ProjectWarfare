@@ -57,6 +57,14 @@
     <span>{{ __('t_ingame.serversettings_overlay.num_galaxies') }} {{ $number_of_galaxies }}</span>
 </div>
 <div class="technology-fullrow" style="z-index: 2 !important;">
+    <server-settings-icon sq28 bordered class="number_galaxies"></server-settings-icon>
+    <span>{{ __('t_ingame.serversettings_overlay.num_systems') }} {{ $systems_per_galaxy }}</span>
+</div>
+<div class="technology-fullrow" style="z-index: 2 !important;">
+    <server-settings-icon sq28 bordered class="number_galaxies"></server-settings-icon>
+    <span>{{ __('t_ingame.serversettings_overlay.num_positions') }} {{ $positions_per_system }}</span>
+</div>
+<div class="technology-fullrow" style="z-index: 2 !important;">
     <server-settings-icon sq28 bordered class="planetfield_bonus"></server-settings-icon>
     <span>{{ __('t_ingame.serversettings_overlay.planet_field_bonus') }} {{ $planet_fields_bonus }}</span>
 </div>

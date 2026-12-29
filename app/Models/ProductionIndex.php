@@ -37,7 +37,7 @@ class ProductionIndex
      *
      * @var Resources
      */
-    public Resources $planet_slot;
+    public Resources $climate;
 
     /**
      * Engineer bonus amount (energy)
@@ -89,7 +89,7 @@ class ProductionIndex
         $this->mine = new Resources();
         $this->total = new Resources();
         $this->plasma_technology = new Resources();
-        $this->planet_slot = new Resources();
+        $this->climate = new Resources();
         $this->engineer = new Resources();
         $this->geologist = new Resources();
         $this->commanding_staff = new Resources();
@@ -110,7 +110,7 @@ class ProductionIndex
         $this->mine->add($productionIndex->mine);
         $this->total->add($productionIndex->total);
         $this->plasma_technology->add($productionIndex->plasma_technology);
-        $this->planet_slot->add($productionIndex->planet_slot);
+        $this->climate->add($productionIndex->climate);
         $this->engineer->add($productionIndex->engineer);
         $this->geologist->add($productionIndex->geologist);
         $this->commanding_staff->add($productionIndex->commanding_staff);

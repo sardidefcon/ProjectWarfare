@@ -2,6 +2,7 @@
 
 namespace OGame\GameObjects;
 
+use OGame\Enums\ClimateEffect;
 use OGame\GameObjects\Models\BuildingObject;
 use OGame\GameObjects\Models\Fields\GameObjectAssets;
 use OGame\GameObjects\Models\Fields\GameObjectPrice;
@@ -82,8 +83,10 @@ class BuildingObjects
         $deuteriumSynthesizer->valid_planet_types = [PlanetType::Planet];
 
         $deuteriumSynthesizer->production = new GameObjectProduction();
+        // 1.32 is the original temperature factor at the middle position of a system (30 °C on average).
+        // The climate bonus is added on top, see GameObjectProduction::calculateClimate().
         $deuteriumSynthesizer->production->deuterium_formula = fn (GameObjectProduction $gameObjectProduction, int $level) =>
-            10 * $level * 1.1 ** $level * (1.44 - 0.004 * $gameObjectProduction->planetService->getPlanetTempAvg());
+            10 * $level * 1.1 ** $level * 1.32;
         $deuteriumSynthesizer->production->energy_formula = fn (GameObjectProduction $gameObjectProduction, int $level) =>
             -20 * $level * 1.1 ** $level;
 
@@ -107,7 +110,7 @@ class BuildingObjects
 
         $solarPlant->production = new GameObjectProduction();
         $solarPlant->production->energy_formula = fn (GameObjectProduction $gameObjectProduction, int $level) =>
-            20 * $level * 1.1 ** $level;
+            20 * $level * 1.1 ** $level * $gameObjectProduction->planetService->getClimateMultiplier(ClimateEffect::Solar);
 
         $solarPlant->assets = new GameObjectAssets();
         $solarPlant->assets->imgMicro = 'solar_plant_micro.jpg';

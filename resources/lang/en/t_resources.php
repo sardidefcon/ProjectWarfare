@@ -20,7 +20,7 @@ return [
     'deuterium_synthesizer' => [
         'title'            => 'Refinery',
         'description'      => 'Refineries process crude oil into Fuel for ships, power plants and research.',
-        'description_long' => 'The Refinery turns crude oil into Fuel. Fuel is scarce and expensive to produce, and it is needed to move fleets, run Thermal Power Plants, operate the Long-Range Radar and carry out advanced research. Bases in colder latitudes sit closer to rich offshore fields and produce more. Every upgrade adds distillation capacity and raises output.',
+        'description_long' => 'The Refinery turns crude oil into Fuel. Fuel is scarce and expensive to produce, and it is needed to move fleets, run Thermal Power Plants, operate the Long-Range Radar and carry out advanced research. The crude comes from oil wells, and arid continents have the richest fields. Every upgrade adds distillation capacity and raises output.',
     ],
 
     'solar_plant' => [
@@ -300,7 +300,7 @@ Salvage Ships are refitted with Gas Turbines as soon as the technology reaches l
     'solar_satellite' => [
         'title'            => 'Floating Solar Array',
         'description'      => 'Floating Solar Arrays are simple platforms of solar panels, moored off the base. They supply Electricity without using Fuel or building plots.',
-        'description_long' => 'Floating Solar Arrays are moored in sheltered water and connected to the base by cable. Their output depends on the climate: bases in warm latitudes produce more Electricity per platform than bases in cold ones.
+        'description_long' => 'Floating Solar Arrays are moored in sheltered water and connected to the base by cable. Their output depends on the climate: arid continents produce more Electricity per platform, and arctic ones considerably less.
 They are cheap and can solve many supply problems. But beware: Floating Solar Arrays are easily destroyed in battle.',
     ],
 

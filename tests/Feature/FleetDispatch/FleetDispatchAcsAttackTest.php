@@ -217,7 +217,7 @@ class FleetDispatchAcsAttackTest extends FleetDispatchTestCase
 
         // Minimum 3-system distance ensures the ally (placed in target's system) is
         // always naturally faster than the initiator, which some tests depend on.
-        $this->targetPlanet = $this->createPlanetAtSafeCoordinate($targetUser->id, 13, 15, 3);
+        $this->targetPlanet = $this->createPlanetAtSafeCoordinate($targetUser->id, 8, 10, 3);
         $this->targetUser = $targetUser;
 
         // Give the target some resources to loot
@@ -236,13 +236,13 @@ class FleetDispatchAcsAttackTest extends FleetDispatchTestCase
 
         // Place ally in same system as the target to minimize travel time
         // (avoids exceeding the 30% delay limit when joining a union).
-        // Find an empty slot in the target's system outside the allocator range (4-12).
+        // Find an empty slot in the target's system outside the allocator range (4-7).
         $targetGalaxy  = $this->targetPlanet()->getPlanetCoordinates()->galaxy;
         $targetSystem  = $this->targetPlanet()->getPlanetCoordinates()->system;
-        // Prefer positions close to the target (13-15) to minimize same-system travel distance.
-        // Fall back to positions 1-3 if 13-15 are exhausted in this system.
+        // Prefer positions close to the target (8-10) to minimize same-system travel distance.
+        // Fall back to positions 1-3 if 8-10 are exhausted in this system.
         $targetPosition = $this->targetPlanet()->getPlanetCoordinates()->position;
-        $preferredOrder = array_filter([13, 14, 15, 1, 2, 3], fn ($p) => $p !== $targetPosition);
+        $preferredOrder = array_filter([8, 9, 10, 1, 2, 3], fn ($p) => $p !== $targetPosition);
         $allyPosition = collect(array_values($preferredOrder))->first(
             fn ($p) => !Planet::where('galaxy', $targetGalaxy)->where('system', $targetSystem)->where('planet', $p)->exists()
         );

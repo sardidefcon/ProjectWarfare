@@ -36,7 +36,7 @@ return [
         'arsenal_title'    => 'Arm your navy',
         'arsenal_text'     => 'From patrol boats to a supercarrier: every ship has its role and its price.',
         'fleet_title'      => 'Send your fleet',
-        'fleet_text'       => 'Scout, transport, salvage and attack across the theaters of the world.',
+        'fleet_text'       => 'Scout, transport, salvage and attack across the continents of the world.',
         'close'            => 'Close',
         'load_error'       => 'This page could not be loaded. Please try again.',
     ],
@@ -61,6 +61,6 @@ return [
         'aks_on'          => 'Alliance battle system activated',
         'planet_fields'   => 'The maximum amount of building slots has been increased.',
         'wreckfield'      => 'Dry Dock activated: some destroyed ships can be restored using the Dry Dock.',
-        'universe_big'    => 'Number of Theaters in the World',
+        'universe_big'    => 'Number of Continents in the World',
     ],
 ];

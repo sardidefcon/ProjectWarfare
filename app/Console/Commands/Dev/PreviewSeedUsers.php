@@ -18,6 +18,7 @@ use OGame\Models\UserTech;
 use OGame\Models\WreckField;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
+use OGame\Services\StartingPositionService;
 use RuntimeException;
 
 #[Description('Seed the database with test users. Recreates users on each run.')]
@@ -332,7 +333,7 @@ class PreviewSeedUsers extends Command
             );
         } else {
             // Create additional planet (colony) - factory will find available position
-            $coordinate = $planetServiceFactory->determineNewPlanetPosition();
+            $coordinate = resolve(StartingPositionService::class)->determine();
             $planetService = $planetServiceFactory->createAdditionalPlanetForPlayer(
                 $playerService,
                 $coordinate
@@ -492,15 +493,15 @@ class PreviewSeedUsers extends Command
             [
                 'key' => 'return_of_fleet',
                 'params' => fn () => [
-                    'from' => '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]',
-                    'to' => '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]',
+                    'from' => '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]',
+                    'to' => '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]',
                 ],
             ],
             [
                 'key' => 'return_of_fleet_with_resources',
                 'params' => fn () => [
-                    'from' => '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]',
-                    'to' => '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]',
+                    'from' => '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]',
+                    'to' => '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]',
                     'metal' => rand(10000, 500000),
                     'crystal' => rand(5000, 250000),
                     'deuterium' => rand(1000, 100000),
@@ -509,15 +510,15 @@ class PreviewSeedUsers extends Command
             [
                 'key' => 'fleet_deployment',
                 'params' => fn () => [
-                    'from' => '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]',
-                    'to' => '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]',
+                    'from' => '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]',
+                    'to' => '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]',
                 ],
             ],
             [
                 'key' => 'fleet_deployment_with_resources',
                 'params' => fn () => [
-                    'from' => '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]',
-                    'to' => '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]',
+                    'from' => '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]',
+                    'to' => '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]',
                     'metal' => rand(10000, 500000),
                     'crystal' => rand(5000, 250000),
                     'deuterium' => rand(1000, 100000),
@@ -534,7 +535,7 @@ class PreviewSeedUsers extends Command
             [
                 'key' => 'colony_established',
                 'params' => fn () => [
-                    'coordinates' => '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]',
+                    'coordinates' => '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]',
                 ],
             ],
         ];
@@ -588,7 +589,7 @@ class PreviewSeedUsers extends Command
      */
     public function generateDebrisFieldHarvestParams(): array
     {
-        $coordinate = '[coordinates]' . rand(1, 5) . ':' . rand(1, 499) . ':' . rand(1, 15) . '[/coordinates]';
+        $coordinate = '[coordinates]' . rand(1, 4) . ':' . rand(1, 99) . ':' . rand(1, 10) . '[/coordinates]';
         $metal = rand(10000, 500000);
         $crystal = rand(5000, 250000);
         $deuterium = rand(0, 100000);

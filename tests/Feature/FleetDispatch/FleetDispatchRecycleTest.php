@@ -248,7 +248,7 @@ class FleetDispatchRecycleTest extends FleetDispatchTestCase
         $this->moonService->addResources(new Resources(0, 0, 100000, 0));
 
         // Create debris at a DB-checked empty coordinate to avoid reusing crowded positions.
-        $targetCoordinate = $this->getNearbyEmptyCoordinate(13, 15);
+        $targetCoordinate = $this->getNearbyEmptyCoordinate(8, 10);
         $this->createdDebrisCoordinates[] = $targetCoordinate;
 
         $debrisFieldService = resolve(DebrisFieldService::class);

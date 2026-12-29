@@ -1653,6 +1653,7 @@ body {
         margin: 0;
         flex: none;
         accent-color: var(--go2);
+        color-scheme: light;
     }
 
     .options {
@@ -2369,6 +2370,869 @@ body {
     }
 }
 
+/* Reports, messages and comrades: what to look at on the left, its list or conversation on the right */
+.sc {
+    .desk {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template: auto minmax(0, 1fr)/272px minmax(0, 1fr);
+        background: #24261f url(/img/interface/steel.jpg) 0 0/512px;
+    }
+
+    .bar .seg em,
+    .pages em {
+        opacity: .75;
+    }
+
+    .bar .seg a {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .bar .seg .plate:not([aria-current]) em {
+        min-width: 22px;
+        height: 22px;
+        padding: 0 5px;
+        border-radius: 11px;
+        background: var(--bad);
+        color: #fff;
+        font: 700 14px/22px "Saira Condensed", sans-serif;
+        text-align: center;
+        opacity: 1;
+    }
+
+    .side {
+        overflow: auto;
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        padding: 10px 6px 110px calc(12px + var(--sl));
+        scrollbar-width: thin;
+        scrollbar-color: #666 transparent;
+    }
+
+    .desk > .lines {
+        padding: 10px calc(12px + var(--sr)) 110px 6px;
+        align-content: start;
+    }
+
+    .desk h2 {
+        margin: 10px 0 2px;
+        font-size: 19px;
+        line-height: 1.1;
+        color: var(--sand);
+    }
+
+    .desk .lines > h2:first-child,
+    .head h2 {
+        margin-top: 0;
+    }
+
+    .desk h2 small {
+        color: var(--dim);
+    }
+
+    .head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+
+        h2 {
+            flex: 1;
+        }
+
+        .sq {
+            width: 44px;
+            padding: 0;
+        }
+    }
+
+    .folder {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 50px;
+        padding: 3px 10px 3px 3px;
+        border-radius: 4px;
+        background: #1b1d17;
+        box-shadow: 0 0 0 1px #0d0e0a;
+        font-size: 18px;
+
+        img {
+            width: 62px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 3px;
+        }
+
+        span {
+            flex: 1;
+        }
+    }
+
+    .folder em,
+    .person em {
+        min-width: 24px;
+        height: 24px;
+        padding: 0 6px;
+        border-radius: 12px;
+        background: var(--bad);
+        color: #fff;
+        font: 700 15px/24px "Saira Condensed", sans-serif;
+        text-align: center;
+    }
+
+    .folder:hover,
+    button.line:hover {
+        background: #2a2d24;
+    }
+
+    .folder[aria-current],
+    button.line[aria-current] {
+        background: #45463a;
+        box-shadow: 0 0 0 2px var(--sand);
+    }
+
+    .line small {
+        display: block;
+    }
+
+    .report {
+        width: 100%;
+        gap: 12px;
+        min-height: 56px;
+        padding: 0 12px 0 0;
+        text-align: start;
+
+        > img {
+            align-self: stretch;
+            width: 76px;
+            min-height: 56px;
+            object-fit: cover;
+        }
+
+        time {
+            flex: none;
+            min-width: 96px;
+            text-align: end;
+            color: var(--dim);
+            font-size: 15px;
+        }
+    }
+
+    .report.new .tx > b {
+        color: var(--go);
+    }
+
+    .report.new > img {
+        box-shadow: 4px 0 0 var(--go);
+    }
+
+    .report.victory .tx > b {
+        color: #a9d07c;
+    }
+
+    .report.defeat .tx > b {
+        color: #f0a48c;
+    }
+
+    .report .tagged {
+        font-weight: 500;
+        color: var(--dim);
+    }
+
+    .figs {
+        flex: none;
+        display: grid;
+        gap: 3px;
+        justify-items: end;
+        max-width: 46%;
+    }
+
+    .figs .rs {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        color: var(--light);
+        font-size: 16px;
+
+        .ic {
+            color: var(--dim);
+        }
+
+        b {
+            display: inline;
+            font-size: inherit;
+        }
+    }
+
+    .find {
+        display: flex;
+        gap: 6px;
+
+        input {
+            flex: 1;
+            height: 44px;
+            padding: 0 12px;
+            border: 0;
+            border-radius: 4px;
+            background: #f0ecdd;
+            color: var(--ink);
+            font-size: 18px;
+        }
+
+        .sq {
+            width: 44px;
+            padding: 0;
+        }
+    }
+
+    .person {
+        min-height: 56px;
+        padding: 0;
+        text-align: start;
+
+        &.g {
+            position: relative;
+            width: 100%;
+            gap: 10px;
+            padding: 4px 10px 4px 6px;
+        }
+
+        .g {
+            min-height: 56px;
+            padding: 4px 6px 4px 6px;
+        }
+
+        .end {
+            max-width: none;
+            gap: 6px;
+            padding-right: 6px;
+        }
+
+        .end .plate {
+            padding: 0 12px;
+        }
+
+        .end .sq {
+            padding: 0;
+        }
+
+        .nr {
+            flex: none;
+        }
+    }
+
+    .face,
+    .crest {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 4px;
+        background: #43473a;
+        box-shadow: inset 0 0 0 1px #ffffff26;
+        color: var(--sand);
+        font: 400 22px/1 "Saira Stencil One", Impact, sans-serif;
+        position: relative;
+    }
+
+    .face .ic {
+        font-size: 18px;
+    }
+
+    .face.here:after,
+    .dot.here {
+        background: #7fc24a;
+    }
+
+    .face.here:after {
+        content: "";
+        position: absolute;
+        right: -3px;
+        bottom: -3px;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        border: 2px solid #1b1d17;
+    }
+
+    .crest {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        font-size: 17px;
+        color: var(--light);
+    }
+
+    .fig {
+        flex: none;
+        display: grid;
+        justify-items: end;
+        text-align: end;
+        line-height: 1.15;
+    }
+
+    .fig b {
+        font-size: 18px;
+    }
+
+    .tagged {
+        color: var(--sand);
+    }
+
+    .doc .tagged,
+    .doc .face {
+        color: inherit;
+    }
+}
+
+/* A conversation */
+.sc {
+    .chat {
+        grid-template-columns: 330px minmax(0, 1fr);
+    }
+
+    .chat .side {
+        padding-bottom: 12px;
+    }
+
+    .talk {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        margin: 10px calc(12px + var(--sr)) 12px 6px;
+        border-radius: 4px;
+        background: #1b1d17d9;
+        box-shadow: 0 0 0 1px #0d0e0a;
+        overflow: hidden;
+    }
+
+    .talk.none {
+        display: grid;
+        place-items: center;
+    }
+
+    .with {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 56px;
+        padding: 4px 10px;
+        background: #2c2f27;
+        border-bottom: 1px solid #0d0e0a;
+
+        .g {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: start;
+        }
+
+        .tx {
+            flex: 1;
+        }
+
+        b,
+        small {
+            display: block;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        small {
+            color: var(--dim);
+            font-size: 15px;
+        }
+
+        .back {
+            display: none;
+            width: 44px;
+            padding: 0;
+        }
+    }
+
+    .msgs {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px;
+        scrollbar-width: thin;
+        scrollbar-color: #666 transparent;
+
+        > .plate {
+            align-self: center;
+            flex: none;
+        }
+
+        > :first-child {
+            margin-top: auto;
+        }
+
+        > .nothing {
+            margin-bottom: auto;
+            text-align: center;
+        }
+    }
+
+    .msg {
+        flex: none;
+        align-self: flex-start;
+        max-width: min(82%, 620px);
+        padding: 5px 12px 8px;
+        border-radius: 3px;
+        background: #d3d3c7 url(/img/interface/paper.jpg) 0 0/520px;
+        color: var(--ink);
+        box-shadow: 0 2px 6px #0007;
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1.2;
+        }
+
+        small {
+            flex: 1;
+            color: var(--ink2);
+            font-size: 14px;
+        }
+
+        header button {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 30px;
+            margin: 0 -10px 0 0;
+            color: var(--ink2);
+        }
+
+        p {
+            font-size: 18px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        blockquote {
+            margin: 0 0 4px;
+            padding: 2px 8px;
+            border-left: 3px solid var(--go2);
+            background: #23271d14;
+            font-size: 15px;
+            color: var(--ink2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    .msg.mine {
+        align-self: flex-end;
+        background: var(--sand);
+    }
+
+    .compose {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        padding: 10px;
+        background: #2c2f27;
+        border-top: 1px solid #0d0e0a;
+
+        p {
+            grid-column: 1/-1;
+            display: flex;
+            align-items: center;
+            color: var(--sand);
+        }
+
+        p span {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        p button {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 34px;
+        }
+
+        .go {
+            align-self: stretch;
+            min-width: 58px;
+        }
+    }
+
+    textarea {
+        display: block;
+        width: 100%;
+        padding: 9px 12px;
+        border: 0;
+        border-radius: 4px;
+        background: #f7f5ec;
+        color: var(--ink);
+        color-scheme: light;
+        font: 500 18px/1.3 "Saira Condensed", "Arial Narrow", Arial, sans-serif;
+        resize: none;
+    }
+
+    .doc textarea {
+        box-shadow: inset 0 0 0 1px #23271d4d;
+        resize: vertical;
+    }
+}
+
+/* The conversation needs the whole height */
+#sc-app:has(.chat) #sc-ops {
+    display: none;
+}
+
+/* Reports on paper */
+.sc {
+    .lines-kept {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .doc p .txt {
+        display: inline;
+        min-height: 0;
+    }
+
+    .doc .ln a.txt {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .doc .facts {
+        padding: 5px 0;
+        font-size: 16px;
+        line-height: 1.25;
+        color: var(--ink2);
+    }
+
+    .verdict {
+        width: max-content;
+        margin: 4px 0 8px;
+        padding: 3px 12px;
+        border: 4px solid;
+        border-radius: 5px;
+        font: 400 26px/1 "Saira Stencil One", Impact, sans-serif;
+        color: var(--ink2);
+        transform: rotate(-2deg);
+    }
+
+    .verdict.victory {
+        color: #3d6b17;
+    }
+
+    .verdict.defeat {
+        color: #a5291b;
+    }
+
+    .doc table {
+        width: 100%;
+        border-collapse: collapse;
+        line-height: 1.15;
+    }
+
+    .doc :is(th, td) {
+        height: 34px;
+        padding: 1px 0 1px 8px;
+        border-bottom: 1px solid #23271d33;
+        text-align: end;
+        font-weight: 500;
+    }
+
+    .doc thead :is(th, td) {
+        height: 26px;
+        font-size: 15px;
+        color: var(--ink2);
+    }
+
+    .doc tbody th {
+        padding-left: 0;
+        text-align: start;
+    }
+
+    .doc tbody th img {
+        display: inline-block;
+        width: 34px;
+        height: 26px;
+        margin-right: 8px;
+        object-fit: cover;
+        border-radius: 2px;
+        vertical-align: middle;
+    }
+
+    .doc td.no {
+        color: #a5291b;
+    }
+
+    .doc .rounds :is(td, th) {
+        padding-inline: 4px;
+        text-align: center;
+    }
+
+    .wide-table {
+        overflow-x: auto;
+    }
+
+    .sign .three {
+        display: grid;
+        grid-template-columns: 58px 1fr 58px;
+        gap: 8px;
+    }
+
+    .sign .three .plate {
+        padding: 0;
+    }
+
+    .sign .two:empty {
+        display: none;
+    }
+
+    .sign .two > :only-child {
+        grid-column: 1/-1;
+    }
+
+    .field {
+        display: block;
+        margin-top: 12px;
+
+        span {
+            display: block;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+        }
+
+        small {
+            font-size: 15px;
+            color: var(--ink2);
+        }
+    }
+
+    .crest-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+        padding-right: 48px;
+    }
+}
+
+/* Alliance: a table of members with all their figures */
+.sc {
+    .hero > .crest {
+        width: 72px;
+        height: 72px;
+        font-size: 26px;
+        box-shadow: 0 0 0 2px var(--sand), 0 4px 14px #000a;
+    }
+
+    .hero .crest + div {
+        flex: 1 1 260px;
+    }
+
+    .alliance .hero h1 {
+        font-size: clamp(26px, 3vw, 38px);
+        overflow-wrap: anywhere;
+    }
+
+    .alliance .stack {
+        max-width: 980px;
+        margin: 0;
+    }
+
+    .pages {
+        margin: 14px 0 10px;
+    }
+
+    .totals {
+        margin: 10px 0 8px;
+        color: var(--dim);
+    }
+
+    .notice {
+        max-width: 980px;
+        margin-bottom: 8px;
+        padding: 10px 16px 12px;
+        border-radius: 3px;
+        color: var(--ink);
+        background: #d3d3c7 url(/img/interface/paper.jpg) 0 0/760px;
+        box-shadow: 0 3px 9px #000a;
+
+        h3 {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 18px;
+        }
+
+        p {
+            max-height: 220px;
+            overflow: auto;
+        }
+    }
+
+    .members {
+        display: grid;
+        grid-template-columns: 34px minmax(140px, 2fr) minmax(110px, 1.4fr) repeat(2, minmax(74px, .7fr)) minmax(86px, .8fr) minmax(80px, .8fr) minmax(120px, 1fr);
+        gap: 0 20px;
+        border-radius: 4px;
+        background: #1b1d17d9;
+        box-shadow: 0 0 0 1px #0d0e0a;
+        overflow: hidden;
+    }
+
+    .tr {
+        grid-column: 1/-1;
+        display: grid;
+        grid-template-columns: subgrid;
+        align-items: center;
+        min-height: 46px;
+        padding: 0 12px 0 0;
+        border-bottom: 1px solid #0d0e0a;
+        text-align: start;
+
+        > * {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .points,
+        .rank {
+            text-align: end;
+        }
+
+        .points {
+            color: var(--sand);
+        }
+
+        .seen {
+            color: var(--dim);
+        }
+    }
+
+    button.tr:hover {
+        background: #2a2d24;
+    }
+
+    .tr.th {
+        background: #2c2f27;
+        color: var(--dim);
+        font-size: 16px;
+
+        button {
+            min-height: 44px;
+        }
+
+        [aria-pressed="true"] {
+            color: var(--light);
+            font-weight: 700;
+        }
+    }
+
+    .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 8px;
+        border-radius: 50%;
+        background: #5d6053;
+    }
+
+    .rank-line {
+        gap: 12px;
+        width: 100%;
+        min-height: 54px;
+        padding: 6px 12px;
+        text-align: start;
+
+        .q {
+            position: static;
+            height: 28px;
+            min-width: 32px;
+            border-radius: 3px;
+        }
+
+        small {
+            white-space: normal;
+        }
+    }
+
+    .alliance .stack > .go {
+        justify-self: start;
+        margin-top: 6px;
+    }
+}
+
+@media (min-width: 1200px) and (min-height: 620px) {
+    /* A report has more figures than other dossiers */
+    #sc-sheet:has(.recon-report, .battle-report, .letter-report) {
+        width: 520px;
+    }
+
+    #sc-app:has(#sc-sheet:not([hidden])) .desk > .lines {
+        margin-right: 414px;
+    }
+
+    #sc-app:has(#sc-sheet:not([hidden]) :is(.recon-report, .battle-report, .letter-report)) .desk > .lines {
+        margin-right: 532px;
+    }
+
+    #sc-app:has(#sc-sheet:not([hidden]) :is(.recon-report, .battle-report, .letter-report)) #sc-ops {
+        margin-right: 536px;
+    }
+}
+
+/* Less room for the columns of members when there is a dossier or a tablet */
+@media (max-width: 1000px) {
+    .sc {
+        .desk {
+            grid-template-columns: 210px minmax(0, 1fr);
+        }
+
+        .chat {
+            grid-template-columns: 270px minmax(0, 1fr);
+        }
+
+        .members {
+            grid-template-columns: 34px minmax(120px, 2fr) minmax(90px, 1.3fr) 74px 74px minmax(80px, 1fr);
+        }
+
+        .tr .home,
+        .tr .joined {
+            display: none;
+        }
+
+        .figs {
+            max-width: 52%;
+        }
+
+        .report time {
+            min-width: 0;
+            max-width: 62px;
+        }
+    }
+}
+
 /* Every base in a row, on screens with room for it */
 #sc-bases {
     display: none;
@@ -3051,6 +3915,204 @@ body {
         }
     }
 
+    /* Folders become a row and lists take the whole width */
+    .sc {
+        .desk {
+            grid-template: auto auto minmax(0, 1fr)/minmax(0, 1fr);
+        }
+
+        .side {
+            padding: 8px 10px 2px;
+        }
+
+        .folders {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .folder {
+            flex: none;
+            min-height: 44px;
+            padding: 0 12px 0 3px;
+            gap: 7px;
+            font-size: 17px;
+
+            img {
+                width: 44px;
+                height: 38px;
+            }
+        }
+
+        .side .hint {
+            display: none;
+        }
+
+        .desk > .lines {
+            padding: 4px 10px 100px;
+        }
+
+        .head .plate:last-child span {
+            display: none;
+        }
+
+        .report {
+            position: relative;
+            flex-wrap: wrap;
+            gap: 0 10px;
+            padding: 0 10px 0 0;
+
+            > img {
+                width: 58px;
+            }
+
+            .tx {
+                padding: 6px 0 4px;
+            }
+
+            .tx > b {
+                font-size: 18px;
+            }
+
+            time {
+                align-self: flex-start;
+                padding-top: 7px;
+                max-width: none;
+            }
+        }
+
+        .report .figs {
+            order: 3;
+            flex: 1 0 100%;
+            max-width: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 3px 12px;
+            padding: 5px 0 6px 10px;
+            border-top: 1px solid #0d0e0a;
+        }
+
+        .bar p:empty {
+            display: none;
+        }
+
+        /* One thing at a time: the conversations or one of them */
+        .chat {
+            grid-template: auto minmax(0, 1fr)/minmax(0, 1fr);
+        }
+
+        .chat.open {
+            grid-template: minmax(0, 1fr)/minmax(0, 1fr);
+        }
+
+        .chat.open > :is(.bar, .side),
+        .talk.none {
+            display: none;
+        }
+
+        .talk {
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .with .back {
+            display: grid;
+        }
+
+        .msg {
+            max-width: 88%;
+        }
+
+        .person .g {
+            padding-right: 2px;
+        }
+
+        .hero > .crest {
+            width: 54px;
+            height: 54px;
+            font-size: 19px;
+        }
+
+        .hero .crest + div {
+            flex: 1 1 200px;
+        }
+
+        .hero .tools {
+            flex: 1 0 100%;
+        }
+
+        .hero .tools,
+        .alliance .pages {
+            margin-inline: -16px;
+            padding-inline: 16px;
+        }
+
+        .alliance .pages {
+            margin-block: 12px 10px;
+        }
+
+        .members .nr {
+            width: auto;
+        }
+
+        .members {
+            grid-template-columns: 26px minmax(0, 1fr) auto auto;
+            gap: 0 9px;
+        }
+
+        .tr {
+            grid-template-rows: auto auto;
+            min-height: 56px;
+            padding: 5px 10px 5px 0;
+            align-content: center;
+
+            .nr {
+                grid-row: 1/3;
+            }
+
+            .name {
+                grid-area: 1/2/2/3;
+            }
+
+            .title {
+                grid-area: 2/2/3/3;
+                color: var(--dim);
+                font-size: 15px;
+            }
+
+            .points {
+                grid-area: 1/3/2/5;
+                font-size: 18px;
+            }
+
+            .rank {
+                display: none;
+            }
+
+            .seen {
+                grid-area: 2/3/3/5;
+                font-size: 15px;
+                text-align: end;
+            }
+        }
+
+        .tr.th {
+            display: flex;
+            min-height: 44px;
+            gap: 18px;
+            padding: 0 12px;
+
+            .nr {
+                display: none;
+            }
+
+            > * {
+                font-size: 16px;
+            }
+        }
+    }
 }
 
 @media (max-width: 380px) {
@@ -3325,6 +4387,79 @@ body {
 
     #sc-toast {
         bottom: 70px;
+    }
+
+    .sc {
+        .desk {
+            grid-template-columns: 178px minmax(0, 1fr);
+        }
+
+        .chat {
+            grid-template-columns: 220px minmax(0, 1fr);
+        }
+
+        .folder {
+            min-height: 44px;
+            font-size: 16px;
+
+            img {
+                width: 44px;
+                height: 38px;
+            }
+        }
+
+        .chat > .bar {
+            display: none;
+        }
+
+        .chat {
+            grid-template-rows: minmax(0, 1fr);
+        }
+
+        .talk {
+            margin: 6px calc(8px + var(--sr)) 6px 4px;
+        }
+
+        .with {
+            min-height: 46px;
+        }
+
+        .compose {
+            padding: 6px;
+        }
+
+        .desk > .lines,
+        .side {
+            padding-bottom: 70px;
+        }
+    }
+
+    /* The orders of a report in two rows, so that there is room left to read it */
+    #sc-sheet:has(.three) {
+        width: 440px;
+    }
+
+    .sc {
+        .sign:has(.three) {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .sign .three,
+        .sign:has(.three) .two {
+            display: contents;
+        }
+
+        .sign:has(.three) > .go,
+        .three > :nth-child(2),
+        .sign .two > :only-child {
+            grid-column: span 2;
+        }
+
+        .sign:has(.three) :is(.go, .plate) {
+            min-height: 40px;
+            padding: 0;
+            font-size: 16px;
+        }
     }
 }
 

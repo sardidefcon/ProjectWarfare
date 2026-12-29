@@ -53,7 +53,7 @@ class ExpeditionGainDarkMatter extends ExpeditionGameMessage
 
         // Append the Dark Matter amount to the body if the param is set.
         if (!empty($params['dark_matter_amount'])) {
-            $translatedBody .= '<br /><br />' . __('t_messages.expedition_dark_matter_captured', ['dark_matter_amount' => $params['dark_matter_amount']]);
+            $translatedBody .= "\n\n" . __('t_messages.expedition_dark_matter_captured', ['dark_matter_amount' => $params['dark_matter_amount']]);
         }
 
         return $translatedBody;

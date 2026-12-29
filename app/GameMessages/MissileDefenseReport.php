@@ -28,67 +28,23 @@ class MissileDefenseReport extends GameMessage
     }
 
     /**
-     * Override getBody to provide custom formatted message with defense list
+     * @inheritdoc
      */
     public function getBody(): string
     {
         $params = $this->message->params ?? [];
+        $attacker = $params['attacker_name'] ?? 'Unknown';
+        $incoming = (int)($params['missiles_incoming'] ?? 0);
+        $intercepted = (int)($params['missiles_intercepted'] ?? 0);
+        $base = $this->base((int)($params['planet_id'] ?? 0), $params['planet_name'] ?? 'Unknown', $params['planet_coords'] ?? '');
 
-        $attackerName = $params['attacker_name'] ?? 'Unknown';
-        $planetId = $params['planet_id'] ?? 0;
-        $planetName = $params['planet_name'] ?? 'Unknown';
-        $planetCoords = $params['planet_coords'] ?? '';
-        $missilesIncoming = $params['missiles_incoming'] ?? 0;
-        $missilesIntercepted = $params['missiles_intercepted'] ?? 0;
-        $missilesHit = $params['missiles_hit'] ?? 0;
-
-        // Handle both old (array) and new (JSON string) format
-        $defensesDataRaw = $params['defenses_data'] ?? '[]';
-        if (is_array($defensesDataRaw)) {
-            // Old format - already an array
-            $defensesData = $defensesDataRaw;
-        } else {
-            // New format - JSON string
-            $defensesData = json_decode($defensesDataRaw, true) ?? [];
-        }
-
-        // Build message body
-        $body = 'Your base ';
-
-        // Planet link
-        if ($planetId > 0) {
-            $body .= '[planet]' . $planetId . '[/planet]';
-        } else {
-            $body .= $planetName . ' [coordinates]' . $planetCoords . '[/coordinates]';
-        }
-
-        $body .= ' has been attacked by ballistic missiles from <b>' . $attackerName . '</b>!';
-        $body .= '<br><br>';
-
-        // Missile statistics
-        $body .= '<b>Incoming Missiles:</b> ' . $missilesIncoming . '<br>';
-        if ($missilesIntercepted > 0) {
-            $body .= '<b>Missiles Intercepted:</b> ' . $missilesIntercepted . '<br>';
-        }
-        $body .= '<br>';
-
-        // Add defense list with bold header
-        $body .= '<b>Defenses Hit</b><br>';
-
-        if (!empty($defensesData)) {
-            foreach ($defensesData as $defenseInfo) {
-                $name = $defenseInfo['name'];
-                $after = $defenseInfo['after'];
-                $destroyed = $defenseInfo['destroyed'];
-
-                // Format: Defense Name [spaces] Remaining(-Destroyed)
-                $body .= '<span style="display:inline-block;min-width:200px;">' . $name . '</span>';
-                $body .= $after . '(-' . $destroyed . ')<br>';
-            }
-        } else {
-            $body .= 'None<br>';
-        }
-
-        return $this->replacePlaceholders($body);
+        return implode("\n", [
+            "Your base {$base} has been attacked by ballistic missiles from {$attacker}!",
+            '',
+            "Incoming missiles: {$incoming}",
+            ...($intercepted > 0 ? ["Missiles intercepted: {$intercepted}"] : []),
+            '',
+            ...$this->defensesHit(),
+        ]);
     }
 }

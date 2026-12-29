@@ -12,6 +12,7 @@ use OGame\Services\PlayerService;
  *
  * @method \Illuminate\Testing\TestResponse get(string $uri, array $headers = [])
  * @method array<string, mixed> interfaceState(\Illuminate\Testing\TestResponse $response)
+ * @method void assertStringContainsString(string $needle, string $haystack, string $message = '')
  * @method void assertEquals(mixed $expected, mixed $actual, string $message = '')
  */
 trait AssertsMessages
@@ -22,7 +23,7 @@ trait AssertsMessages
      */
     protected function playerSetAllMessagesRead(): void
     {
-        $response = $this->get('/ajax/messages?tab=universe');
+        $response = $this->get('/ajax/interface?page=reports&folder=bases');
         $response->assertStatus(200);
     }
 
@@ -37,11 +38,22 @@ trait AssertsMessages
         $response = $this->get('/overview');
         $response->assertStatus(200);
 
-        $response = $this->get('/ajax/messages?tab=' . $tab . '&subtab=' . $subtab);
+        // The interface groups the messages in folders of its own.
+        $folder = match ($subtab !== '' ? $subtab : $tab) {
+            'espionage' => 'recon',
+            'combat_reports' => 'combat',
+            'expeditions' => 'expeditions',
+            'transport' => 'transport',
+            'other' => 'fleets',
+            'universe', 'economy' => 'bases',
+            default => 'letters',
+        };
+        $response = $this->get('/ajax/interface?page=reports&folder=' . $folder);
         $response->assertStatus(200);
 
+        $reports = json_encode($response->json('reports.list'), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         foreach ($mustContain as $needle) {
-            $response->assertSee($needle, false);
+            $this->assertStringContainsString($needle, $reports);
         }
     }
 

@@ -3,6 +3,7 @@
 namespace OGame\Services;
 
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
 use InvalidArgumentException;
 use OGame\Factories\GameMessageFactory;
 use OGame\GameMessages\Abstracts\GameMessage;
@@ -23,35 +24,24 @@ use RuntimeException;
 class MessageService
 {
     /**
-     * Define tab and subtab structure.
-     *
-     * @var array<string, array<string>> $tabs
+     * Folders of the reports screen, and the kinds of messages that each one holds.
      */
-    private array $tabs = [
-        'fleets' => [
-            'espionage',
-            'combat_reports',
-            'expeditions',
-            'transport',
-            'other',
-        ],
-        'communication' => [
-            'messages',
-            'information',
-        ],
-        'economy' => [
-            'economy',
-        ],
-        'universe' => [
-            'universe',
-        ],
-        'system' => [
-            'system',
-        ],
-        'favorites' => [
-            'favorites',
-        ],
+    public const array FOLDERS = [
+        'recon' => ['espionage'],
+        'combat' => ['combat_reports'],
+        'expeditions' => ['expeditions'],
+        'transport' => ['transport'],
+        'fleets' => ['other'],
+        'letters' => ['messages', 'information', 'membership', 'management'],
+        'bases' => ['economy', 'universe'],
     ];
+
+    private const int PER_PAGE = 25;
+
+    /**
+     * @var array<string, array<int, string>>|null Keys of the messages in each folder
+     */
+    private static array|null $keys = null;
 
     /**
      * MessageService constructor.
@@ -176,72 +166,6 @@ class MessageService
     }
 
     /**
-     * Load messages for a specific tab/subtab with pagination.
-     *
-     * @param string $tab
-     * @param string $subtab
-     * @param int $page
-     * @return array{messages: GameMessage[], pagination: array{currentPage: int, totalPages: int, totalCount: int, perPage: int}}
-     */
-    public function getMessagesForTab(string $tab, string $subtab, int $page = 1): array
-    {
-        // If subtab is empty, we use the first subtab of the tab.
-        if (empty($subtab)) {
-            $subtab = $this->tabs[$tab][0];
-        }
-
-        // Get all messages of user where type is in the tab and subtab array. Order by created_at desc.
-        $messageKeys = GameMessageFactory::GetGameMessageKeysByTab($tab, $subtab);
-
-        // Use Laravel's paginate() method for automatic pagination handling
-        $paginator = Message::where('user_id', $this->player->getId())
-            ->whereIn('key', $messageKeys)
-            ->orderBy('created_at', 'desc')
-            ->paginate(10, ['*'], 'page', $page);
-
-        // Convert messages to GameMessage objects.
-        $gameMessages = [];
-        foreach ($paginator->items() as $message) {
-            $gameMessages[] = GameMessageFactory::createGameMessage($message);
-        }
-
-        // When the messages are loaded, mark them as viewed.
-        foreach ($paginator->items() as $message) {
-            $message->viewed = 1;
-            $message->save();
-        }
-
-        return [
-            'messages' => $gameMessages,
-            'pagination' => [
-                'currentPage' => $paginator->currentPage(),
-                'totalPages' => $paginator->lastPage(),
-                'totalCount' => $paginator->total(),
-                'perPage' => $paginator->perPage(),
-            ],
-        ];
-    }
-
-    /**
-     * Get an individual message for the current player to be shown in a full screen overlay view.
-     *
-     * @param int $messageId
-     * @return GameMessage
-     */
-    public function getFullMessage(int $messageId): GameMessage
-    {
-        $message = Message::where('id', $messageId)
-            ->where('user_id', $this->player->getId())
-            ->first();
-
-        if ($message === null) {
-            throw new RuntimeException('Message not found.');
-        }
-
-        return GameMessageFactory::createGameMessage($message);
-    }
-
-    /**
      * Get total unread message count for current player.
      *
      * @return int
@@ -254,45 +178,46 @@ class MessageService
     }
 
     /**
-     * Get total unread message count for a specific tab.
+     * How many messages of each folder have not been seen yet.
      *
-     * @param string $tab
-     * @return int
+     * @return array<string, int>
      */
-    public function getUnreadMessagesCountForTab(string $tab): int
+    public function getUnreadByFolder(): array
     {
-        // Get all keys for the tab.
-        $messageKeys = GameMessageFactory::GetGameMessageKeysByTab($tab);
-
-        return Message::where('user_id', $this->player->getId())
-            ->whereIn('key', $messageKeys)
+        $unread = Message::where('user_id', $this->player->getId())
             ->where('viewed', 0)
-            ->count();
+            ->selectRaw('`key`, COUNT(*) as amount')
+            ->groupBy('key')
+            ->pluck('amount', 'key');
+
+        return array_map(fn (array $keys): int => (int)$unread->only($keys)->sum(), $this->keysByFolder());
     }
 
     /**
-     * Get total unread message count for a specific tab/subtab.
+     * Messages of a folder, the newest first. Those on the page count as seen from now on, but
+     * the result still tells which ones were new.
      *
-     * @param string $tab
-     * @param string $subtab
-     * @return int
+     * @return LengthAwarePaginator<int, GameMessage>
      */
-    public function getUnreadMessagesCountForSubTab(string $tab, string $subtab): int
+    public function openFolder(string $folder, int $page = 1): LengthAwarePaginator
     {
-        // Get all keys for the subtab.
-        $messageKeys = GameMessageFactory::GetGameMessageKeysByTab($tab, $subtab);
+        $messages = Message::where('user_id', $this->player->getId())
+            ->whereIn('key', $this->keysByFolder()[$folder])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(self::PER_PAGE, page: $page);
 
-        return Message::where('user_id', $this->player->getId())
-            ->whereIn('key', $messageKeys)
+        $opened = $messages->through(fn (Message $message): GameMessage => GameMessageFactory::createGameMessage($message));
+
+        Message::whereKey(array_map(fn (GameMessage $message): int => $message->getId(), $opened->items()))
             ->where('viewed', 0)
-            ->count();
+            ->update(['viewed' => 1]);
+
+        return $opened;
     }
 
     /**
      * Deletes a message for the current player.
-     *
-     * @param int $messageId
-     * @return void
      */
     public function deleteMessage(int $messageId): void
     {
@@ -302,73 +227,26 @@ class MessageService
     }
 
     /**
-     * Get an individual message with pagination context for navigation in full screen overlay.
-     *
-     * @param int $messageId
-     * @param string|null $tab
-     * @param string|null $subtab
-     * @return array{message: GameMessage, pagination: array{currentIndex: int, totalCount: int, firstId: int|null, prevId: int|null, nextId: int|null, lastId: int|null, tab: string, subtab: string}}
+     * Deletes the messages of a folder that the current player has already seen.
      */
-    public function getMessagePaginationContext(int $messageId, string|null $tab = null, string|null $subtab = null): array
+    public function emptyFolder(string $folder): void
     {
-        // Get the current message first
-        $currentMessage = Message::where('id', $messageId)
-            ->where('user_id', $this->player->getId())
-            ->first();
+        Message::where('user_id', $this->player->getId())
+            ->whereIn('key', $this->keysByFolder()[$folder])
+            ->where('viewed', 1)
+            ->delete();
+    }
 
-        if ($currentMessage === null) {
-            throw new RuntimeException('Message not found.');
+    /**
+     * @return array<string, array<int, string>>
+     */
+    private function keysByFolder(): array
+    {
+        if (self::$keys === null) {
+            $subtabs = array_map(fn (GameMessage $message): string => $message->getSubtab(), GameMessageFactory::getAllGameMessages());
+            self::$keys = array_map(fn (array $kinds): array => array_keys(array_intersect($subtabs, $kinds)), self::FOLDERS);
         }
 
-        // If tab/subtab not provided, determine from the message key
-        $gameMessage = GameMessageFactory::createGameMessage($currentMessage);
-        if ($tab === null) {
-            $tab = $gameMessage->getTab();
-        }
-        if ($subtab === null) {
-            $subtab = $gameMessage->getSubtab();
-        }
-
-        // Get all message IDs for this subtab, ordered by created_at DESC then id DESC (newest first, consistent ordering)
-        $messageKeys = GameMessageFactory::GetGameMessageKeysByTab($tab, $subtab);
-        $allMessageIds = Message::where('user_id', $this->player->getId())
-            ->whereIn('key', $messageKeys)
-            ->orderBy('created_at', 'desc')
-            ->pluck('id')
-            ->toArray();
-
-        $totalCount = count($allMessageIds);
-        $currentIndexRaw = array_search($messageId, $allMessageIds, true);
-
-        // If message not found in the list (shouldn't happen), default to first position
-        if ($currentIndexRaw === false) {
-            $currentIndexRaw = 0;
-        }
-
-        $currentIndex = (int) $currentIndexRaw;
-
-        // Calculate navigation IDs (1-based index for display)
-        $firstId = $totalCount > 0 ? $allMessageIds[0] : null;
-        $lastId = $totalCount > 0 ? $allMessageIds[$totalCount - 1] : null;
-        $prevId = $currentIndex > 0 ? $allMessageIds[$currentIndex - 1] : null;
-        $nextId = ($currentIndex < ($totalCount - 1)) ? $allMessageIds[$currentIndex + 1] : null;
-
-        // Mark the current message as viewed
-        $currentMessage->viewed = 1;
-        $currentMessage->save();
-
-        return [
-            'message' => $gameMessage,
-            'pagination' => [
-                'currentIndex' => $currentIndex + 1, // 1-based for display
-                'totalCount' => $totalCount,
-                'firstId' => $firstId,
-                'prevId' => $prevId,
-                'nextId' => $nextId,
-                'lastId' => $lastId,
-                'tab' => $tab,
-                'subtab' => $subtab,
-            ],
-        ];
+        return self::$keys;
     }
 }

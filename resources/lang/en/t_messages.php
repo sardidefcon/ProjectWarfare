@@ -345,24 +345,24 @@ Materials: :metal Components: :crystal Fuel: :deuterium',
     // Buddy Request Received
     'buddy_request_received' => [
         'from' => 'Buddies',
-        'subject' => 'Buddy request',
-        'body' => 'You have received a new buddy request from :sender_name.<span style="display:none;">:buddy_request_id</span>',
+        'subject' => 'Comrade request',
+        'body' => 'You have received a request from :sender_name to be comrades.',
     ],
 
     // ------------------------
     // Buddy Request Accepted
     'buddy_request_accepted' => [
         'from' => 'Buddies',
-        'subject' => 'Buddy request accepted',
-        'body' => 'Player :accepter_name added you to his buddy list.',
+        'subject' => 'Comrade request accepted',
+        'body' => 'Player :accepter_name is your comrade now.',
     ],
 
     // ------------------------
     // Buddy Removed
     'buddy_removed' => [
         'from' => 'Buddies',
-        'subject' => 'You were deleted from a buddy list',
-        'body' => 'Player :remover_name removed you from their buddy list.',
+        'subject' => 'A comrade left you',
+        'body' => 'Player :remover_name is no longer your comrade.',
     ],
 
     // ------------------------

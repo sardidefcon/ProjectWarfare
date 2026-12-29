@@ -926,6 +926,7 @@ return [
         'msg_disbanded'                 => 'Alliance disbanded',
         'msg_broadcast_sent'            => 'Broadcast message sent successfully',
         'msg_rank_created'              => 'Rank created successfully',
+        'msg_rank_deleted'              => 'Rank deleted',
         'msg_apply_success'             => 'Application submitted successfully',
         'msg_apply_error'               => 'Failed to submit application',
         'msg_leave_error'               => 'Failed to leave alliance',

@@ -261,7 +261,7 @@ Chance de contre-espionnage : :chance%',
     'buddy_request_received' => [
         'from' => 'Amis',
         'subject' => 'Demande d\'ami',
-        'body' => 'Vous avez reçu une nouvelle demande de contact de :sender_name.<span style="display⟦1⟧;">:buddy_request_id</span>',
+        'body' => 'Vous avez reçu une nouvelle demande de contact de :sender_name.',
     ],
     'buddy_request_accepted' => [
         'from' => 'Amis',

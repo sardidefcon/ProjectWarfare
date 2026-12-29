@@ -181,26 +181,6 @@
                     var miniFleetLink = "{{ route('fleet.dispatch.sendminifleet') }}";
                     var ogameUrl = "{{ str_replace('/', '\/', URL::to('/')) }}";
                     var startpageUrl = "{{ str_replace('/', '\/', URL::to('/')) }}";
-                    // Laravel Reverb / Echo configuration for real-time chat
-                    var reverbAppKey = "{{ env('REVERB_APP_KEY', '') }}";
-                    var reverbHost = "{{ env('REVERB_HOST', 'localhost') }}";
-                    var reverbPort = "{{ env('REVERB_PORT', '8080') }}";
-                    var reverbScheme = "{{ env('REVERB_SCHEME', 'http') }}";
-                    var chatUrl = "{{ route('chat.send') }}";
-                    var chatHistoryUrl = "{{ route('chat.history') }}";
-                    var chatUrlLoadMoreMessages = "{{ route('chat.more') }}";
-                    var chatLoca = {!! json_encode([
-                        'TEXT_EMPTY'               => __('t_ingame.layout.chat_text_empty'),
-                        'TEXT_TOO_LONG'            => __('t_ingame.layout.chat_text_too_long'),
-                        'SAME_USER'                => __('t_ingame.layout.chat_same_user'),
-                        'IGNORED_USER'             => __('t_ingame.layout.chat_ignored_user'),
-                        'NO_DATABASE_CONNECTION'   => __('t_ingame.layout.js_internal_error'),
-                        'INVALID_PARAMETERS'       => __('t_ingame.layout.js_internal_error'),
-                        'SEND_FAILED'              => __('t_ingame.layout.js_internal_error'),
-                        'LOCA_ALL_ERROR_NOTACTIVATED' => __('t_ingame.layout.chat_not_activated'),
-                        'X_NEW_CHATS'              => __('t_ingame.layout.chat_new_chats'),
-                        'MORE_USERS'               => __('t_ingame.layout.chat_more_users'),
-                    ]) !!};
                     var eventboxLoca = {!! json_encode([
                         'mission'      => __('t_ingame.layout.eventbox_mission'),
                         'missions'     => __('t_ingame.layout.eventbox_missions'),
@@ -480,26 +460,11 @@
                         initBuffBar();
                         tabletInitOverviewAdvice();
 
-                        ogame.chat.showPlayerList('#chatBarPlayerList .cb_playerlist_box');
-                        ogame.chat.showPlayerList('#sideBar');
-                        var initChatAsyncInterval = window.setInterval(initChatAsync, 100);
-
-                        function initChatAsync() {
-                            if (ogame.chat.isLoadingPlayerList === false && ogame.chat.playerList !== null) {
-                                clearInterval(initChatAsyncInterval);
-                                ogame.chat.initChatBar(playerId);
-                                ogame.chat.initChat(playerId, isMobile, {{ auth()->user()->alliance_id ?? 'null' }});
-                                ogame.chat.updateCustomScrollbar($('.scrollContainer'));
-                            }
-                        }
-
                         $.ajaxSetup({
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             }
                         });
-
-                        // Chat speech bubble icon now links to /chat page directly.
                     });</script>
 
                 @yield('content')
@@ -510,12 +475,6 @@
 @endsection
 
 @section('scripts')
-    {{-- Contacts bar, only used by the scripts of the chat. --}}
-    <div id="chatBar" hidden>
-        <ul class="chat_bar_list">
-            <li id="chatBarPlayerList" class="chat_bar_pl_list_item"><div class="cb_playerlist_box"></div></li>
-        </ul>
-    </div>
     <script type="text/javascript">
         @if (\Session::has('success'))
         $(document).ready(function () {
@@ -577,9 +536,7 @@
             <div class="foot"></div>
         </div>
     </div>
-    <script type="text/javascript">var visibleChats = {"players": [], "associations": []};
-        var bigChatLink = "{{ route('overview.index') }}";
-        var locaKeys = {!! json_encode([
+    <script type="text/javascript">var locaKeys = {!! json_encode([
             'bold'               => __('t_ingame.messages.bbcode_bold'),
             'italic'             => __('t_ingame.messages.bbcode_italic'),
             'underline'          => __('t_ingame.messages.bbcode_underline'),

@@ -92,7 +92,7 @@
         </td>
         <td class="descFleet">
             @if ($member_fleet->user_id !== null && $member_fleet->user_id !== auth()->id())
-                <a href="javascript:void(0)" class="sendMail js_openChat tooltip" data-playerid="{{ $member_fleet->user_id }}" title="{{ $member_fleet->player_name }}"><span class="icon icon_chat"></span></a>
+                <a href="{{ route('chat.index', ['playerId' => $member_fleet->user_id]) }}" class="sendMail tooltip" title="{{ $member_fleet->player_name }}"><span class="icon icon_chat"></span></a>
             @endif
             {{ __('t_ingame.fleet.own_fleet') }}
         </td>
@@ -206,7 +206,7 @@
         </td>
         <td class="sendMail">
             @if ($member_fleet->destination_player_id)
-                <a href="javascript:void(0)" class="sendMail js_openChat tooltip" data-playerid="{{ $member_fleet->destination_player_id }}" title="{{ $member_fleet->destination_player_name }}"><span class="icon icon_chat"></span></a>
+                <a href="{{ route('chat.index', ['playerId' => $member_fleet->destination_player_id]) }}" class="sendMail tooltip" title="{{ $member_fleet->destination_player_name }}"><span class="icon icon_chat"></span></a>
             @endif
         </td>
     </tr>

@@ -18,7 +18,7 @@
     "isEntry": true
   },
   "resources/css/stratcom.css": {
-    "file": "assets/stratcom-DGgEoWSq.css",
+    "file": "assets/stratcom-B86ITA7v.css",
     "name": "stratcom",
     "names": [
       "stratcom.css"
@@ -27,13 +27,13 @@
     "isEntry": true
   },
   "resources/js/stratcom/main.js": {
-    "file": "assets/main-DyIQGeMt.js",
+    "file": "assets/main-xpMCnvK0.js",
     "name": "main",
     "src": "resources/js/stratcom/main.js",
     "isEntry": true
   },
   "resources/js/ingame.js": {
-    "file": "assets/ingame-e858c4bc.js",
+    "file": "assets/ingame-fb0d4106.js",
     "src": "resources/js/ingame.js",
     "isEntry": true
   }

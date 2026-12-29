@@ -25,7 +25,6 @@ class MessagesTest extends MoonTestCase
     {
         $this->assertMessageReceivedAndContains('universe', '', [
             'Welcome to ' . config('app.name') . '!',
-            'msg_new',
             'Greetings Commander ' . $this->currentUsername . '!',
         ]);
     }
@@ -124,11 +123,8 @@ class MessagesTest extends MoonTestCase
         $this->assertStringContainsString($this->moonService->getPlanetName(), $body, 'Moon name not found in message body');
         $this->assertStringContainsString($this->moonService->getPlanetCoordinates()->asString(), $body, 'Moon coordinates not found in message body');
 
-        // Assert that the planet has the correct planet icon (now an img element with planet image)
-        $this->assertStringContainsString('img/planets/medium/', $body, 'Planet icon not found in message body');
-
-        // Assert that the moon has the correct moon icon
-        $this->assertStringContainsString('planetIcon moon', $body, 'Moon icon not found in message body');
+        // Assert that the message is plain text, which the interface can show safely
+        $this->assertStringNotContainsString('<', $body, 'Markup found in message body');
 
         // Assert that the original placeholder tags are not present in the final message
         $this->assertStringNotContainsString('[planet]', $body, 'Planet tag still present in message body');
@@ -172,9 +168,6 @@ class MessagesTest extends MoonTestCase
         // Assert that the coordinates are present in the message
         $this->assertStringContainsString($this->planetService->getPlanetCoordinates()->asString(), $body, 'Coordinates not found in message body');
 
-        // Assert that the debris field has the correct debris field icon
-        $this->assertStringContainsString('planetIcon tf', $body, 'Debris field icon not found in message body');
-
         // Assert that the debris field resources are present
         $this->assertStringContainsString('5,000 Materials', $body, 'Materials amount not found in message body');
         $this->assertStringContainsString('4,000 Components', $body, 'Components amount not found in message body');
@@ -201,17 +194,15 @@ class MessagesTest extends MoonTestCase
         $messageModel = $messageService->sendEspionageReportMessageToPlayer($player, $espionageReportId);
         $espionageMessage = GameMessageFactory::createGameMessage($messageModel);
 
-        // Try to open the espionage report message via full screen AJAX request.
-        $response = $this->get('/ajax/messages/' . $espionageMessage->getId());
+        $report = $this->openReport('recon', $espionageMessage->getId());
 
-        // Check that the response is successful and it contains the espionage report message.
-        $response->assertStatus(200);
-        $response->assertSee('Reconnaissance report');
-        $response->assertSee('Chance of counter-espionage');
-        $response->assertSee('1,000'); // 1000 metal
-        $response->assertSee('500'); // 500 crystal
-        $response->assertSee('wreckage'); // debris field
-        $response->assertSee('5,000'); // debris field 5,000 metal
+        $this->assertStringContainsString('Reconnaissance report', $report['subject']);
+        $this->assertSame('recon', $report['details']['kind']);
+        $this->assertSame([1000, 500, 100], $report['details']['stock']);
+        $this->assertSame([5000, 2000, 0], $report['details']['debris']);
+        $this->assertSame(['light_fighter', 'heavy_fighter', 'cruiser'], array_column($report['details']['ships'], 'object'));
+        $this->assertSame([10, 10, 10], array_column($report['details']['research'], 'amount'));
+        $this->assertSame(0, $report['details']['counterChance']);
     }
 
     /**
@@ -230,14 +221,17 @@ class MessagesTest extends MoonTestCase
         $messageModel = $messageService->sendBattleReportMessageToPlayer($player, $battleReportId);
         $battleReport = GameMessageFactory::createGameMessage($messageModel);
 
-        // Try to open the espionage report message via full screen AJAX request.
-        $response = $this->get('/ajax/messages/' . $battleReport->getId());
+        $report = $this->openReport('combat', $battleReport->getId());
 
-        // Check that the response is successful and it contains the espionage report message.
-        $response->assertStatus(200);
-        $response->assertSee('Combat Report');
-
-        // TODO: add more assertions here to check the content of the battle report.
+        // Nobody defended the base.
+        $this->assertSame('battle', $report['details']['kind']);
+        $this->assertSame('attacker', $report['details']['viewer']);
+        $this->assertSame('attacker', $report['details']['winner']);
+        $this->assertSame($this->currentUsername, $report['details']['attacker']['name']);
+        $this->assertSame([1000, 500, 100], $report['details']['loot']);
+        $this->assertSame([1000, 500, 0], $report['details']['debris']);
+        $this->assertSame(20000, $report['details']['attacker']['losses']);
+        $this->assertGreaterThan(0, $report['details']['salvageShips']);
     }
 
     /**
@@ -446,7 +440,83 @@ class MessagesTest extends MoonTestCase
         $message->save();
 
         // Assert the message shows "Unknown" for both players
-        $response = $this->get('/ajax/messages/' . $message->id);
-        $response->assertSee('Unknown');
+        $details = $this->openReport('combat', $message->id)['details'];
+        $this->assertSame('Unknown', $details['attacker']['name']);
+        $this->assertSame('Unknown', $details['defender']['name']);
+    }
+
+    /**
+     * Opening a folder counts as reading its messages, and only those.
+     */
+    public function testOpeningAFolderMarksItsMessagesAsRead(): void
+    {
+        $first = $this->interfaceState($this->get('/messages?folder=combat'));
+        $this->assertSame(1, $first['reports']['unread']['bases']);
+        $this->assertSame(1, $first['counts']['messages']);
+
+        // Without a folder, the first one with something new opens.
+        $second = $this->interfaceState($this->get('/messages'));
+        $this->assertSame('bases', $second['reports']['folder']);
+        $this->assertTrue($second['reports']['list'][0]['new']);
+        $this->assertSame(0, $second['counts']['messages']);
+
+        $this->assertFalse($this->get('/ajax/interface?page=reports&folder=bases')->json('reports.list.0.new'));
+    }
+
+    /**
+     * Every kind of message has a folder where the player can find it.
+     */
+    public function testEveryMessageHasAFolder(): void
+    {
+        $subtabs = array_merge(...array_values(MessageService::FOLDERS));
+        foreach (GameMessageFactory::getAllGameMessages() as $gameMessage) {
+            $this->assertContains($gameMessage->getSubtab() ?: $gameMessage->getTab(), $subtabs, $gameMessage->getKey() . ' is in no folder');
+        }
+    }
+
+    /**
+     * Messages can be deleted one by one or by folder, but never those of others.
+     */
+    public function testDeleteMessages(): void
+    {
+        $messageService = resolve(MessageService::class);
+        $player = $this->planetService->getPlayer();
+        if ($player === null) {
+            $this->fail('Player not found.');
+        }
+        $one = $messageService->sendBattleReportMessageToPlayer($player, $this->createBattleReport());
+        $other = $messageService->sendBattleReportMessageToPlayer($player, $this->createBattleReport());
+        $foreign = $one->replicate();
+        $foreign->user_id = $this->createForeignPlanet()->getPlayer()?->getId() ?? 0;
+        $foreign->save();
+
+        $this->post('/messages/delete', ['message' => $one->id])->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('messages', ['id' => $one->id]);
+
+        $this->post('/messages/delete', ['message' => $foreign->id]);
+        $this->assertDatabaseHas('messages', ['id' => $foreign->id]);
+
+        // What the player has not seen yet stays.
+        $this->post('/messages/delete', ['folder' => 'combat']);
+        $this->assertDatabaseHas('messages', ['id' => $other->id]);
+
+        $this->get('/messages?folder=combat');
+        $this->post('/messages/delete', ['folder' => 'combat'])->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('messages', ['id' => $other->id]);
+        $this->assertDatabaseHas('messages', ['id' => $foreign->id]);
+    }
+
+    /**
+     * @return array<string, mixed> The report as the interface receives it
+     */
+    private function openReport(string $folder, int $messageId): array
+    {
+        $response = $this->get('/ajax/interface?page=reports&folder=' . $folder);
+        $response->assertStatus(200);
+
+        $reports = array_column($response->json('reports.list'), null, 'id');
+        $this->assertArrayHasKey($messageId, $reports);
+
+        return $reports[$messageId];
     }
 }

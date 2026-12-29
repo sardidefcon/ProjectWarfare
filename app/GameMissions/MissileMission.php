@@ -413,7 +413,7 @@ class MissileMission extends GameMission
         // Get coordinates as strings
         $targetCoords = $defenderPlanet->getPlanetCoordinates()->asString();
         $targetType = $defenderPlanet->isMoon() ? 'moon' : 'planet';
-        $attackerName = $attackerPlayer->getUsername();
+        $attackerName = $attackerPlayer->getUsername(false);
 
         // Add note about parent planet ABMs if applicable
         $abmNote = '';

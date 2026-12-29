@@ -13,7 +13,7 @@ On the left you can see the menu which allows you to supervise and govern your n
 
 You’ve already seen the Overview. Resources and Facilities allow you to construct buildings to help you expand your nation. Start by building a Solar Park to supply your production buildings with Electricity.
 
-Then expand your Foundry and Electronics Plant to produce vital resources. Otherwise, simply take a look around for yourself. You’ll soon feel well at home, I’m sure.
+Then expand your Mine and Electronics Plant to produce vital resources. Otherwise, simply take a look around for yourself. You’ll soon feel well at home, I’m sure.
 
 You can find more help, tips and tactics here:
 

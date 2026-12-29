@@ -62,7 +62,7 @@ class ClimateServiceTest extends UnitTestCase
     public function testProductionByClimate(): void
     {
         $expected = [
-            // Continent => [fuel, components, solar park, floating solar array, electricity use of a foundry]
+            // Continent => [fuel, components, solar park, floating solar array, electricity use of a mine]
             1 => [343, 519, 518, 31, -260],
             2 => [445, 415, 648, 38, -260],
             4 => [343, 674, 311, 18, -286],

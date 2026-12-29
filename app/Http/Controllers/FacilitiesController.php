@@ -38,12 +38,10 @@ class FacilitiesController extends AbstractBuildingsController
         $this->planet = $player->planets->current();
 
         // Prepare custom properties.
-        // Header filename objects are the building IDs that make up the header filename
-        // to be used in the background image of the page header.
-        // IMPORTANT: Must be in OGame's build order (dependency chain), NOT numerical order.
-        // 14->21->31->34->15->33 matches the actual image filenames from OGame.
+        // Planets show the scene of their climate, moons an image whose filename
+        // is made up of the IDs of their buildings.
+        $this->scene_page = 'facilities';
         if ($this->planet->isPlanet()) {
-            $this->header_filename_objects = [14, 21, 31, 34, 15, 33];
             $this->objects = [
                 ['robot_factory', 'shipyard', 'research_lab', 'alliance_depot', 'missile_silo', 'nano_factory', 'terraformer', 'space_dock'],
             ];

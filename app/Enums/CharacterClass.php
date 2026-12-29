@@ -115,7 +115,7 @@ enum CharacterClass: int
     public function getShipDescription(): string
     {
         return match($this) {
-            self::COLLECTOR => 'The Engineering Vehicle is a heavy tracked vehicle that increases the production of Foundries, Electronics Plants and Refineries. It is more agile than it looks but it is not particularly robust. Each Engineering Vehicle increases Materials production by 0.02%, Components production by 0.02% and Fuel production by 0.02%. As an Industrialist, production also increases. The maximum total bonus depends on the overall level of your production buildings.',
+            self::COLLECTOR => 'The Engineering Vehicle is a heavy tracked vehicle that increases the production of Mines, Electronics Plants and Refineries. It is more agile than it looks but it is not particularly robust. Each Engineering Vehicle increases Materials production by 0.02%, Components production by 0.02% and Fuel production by 0.02%. As an Industrialist, production also increases. The maximum total bonus depends on the overall level of your production buildings.',
             self::GENERAL => 'There is hardly anything more destructive than a Command Cruiser. These warships combine firepower, thick armor, speed and capacity with the unique ability to recover a portion of the wreckage directly after a battle. However, this ability does not apply to combat against pirates or rogue fleets.',
             self::DISCOVERER => 'Survey Ships are fast and spacious, and were built for expeditions into uncharted waters. They can discover and recover wreckage during expeditions. Additionally, they can find items on expeditions. Total yield also increases.',
         };

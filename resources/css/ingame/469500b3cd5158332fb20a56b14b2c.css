@@ -14899,6 +14899,21 @@ table.fleetinfo td.value { padding-left:5px; text-align:right;}
     margin: 0 auto 8px;
 }
 
+/* Artwork of the base on the Resources and Facilities pages: layers stacked over a background. */
+.baseScene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.baseScene img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
 #facilities header::after {
     position: absolute;
     left: -8px;

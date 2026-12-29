@@ -9,6 +9,7 @@ use OGame\GameObjects\Models\Enums\GameObjectType;
 use OGame\Http\Controllers\OGameController;
 use OGame\Http\Controllers\ShipyardController;
 use OGame\Http\Traits\ObjectAjaxTrait;
+use OGame\Services\BaseSceneService;
 use OGame\Services\BuildingQueueService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
@@ -34,11 +35,18 @@ abstract class AbstractBuildingsController extends OGameController
     protected array $objects = [];
 
     /**
-     * Header filename objects.
+     * Header filename objects (moons only).
      *
      * @var array<int>
      */
     protected array $header_filename_objects = [];
+
+    /**
+     * Page of the base scene shown in the header (planets only).
+     *
+     * @var key-of<BaseSceneService::LAYERS>
+     */
+    protected string $scene_page = 'resources';
 
     /**
      * AbstractBuildingsController constructor.
@@ -61,7 +69,6 @@ abstract class AbstractBuildingsController extends OGameController
         $this->planet = $player->planets->current();
 
         $count = 0;
-        $header_filename_parts = [];
 
         // Parse build queue for this planet
         $build_full_queue = $this->queue->retrieveQueue($this->planet);
@@ -151,32 +158,20 @@ abstract class AbstractBuildingsController extends OGameController
             }
         }
 
-        // If building level is 1 or higher, add to header filename parts to
-        // render the header of this planet.
-        foreach ($this->header_filename_objects as $building_id) {
-            // Get object
-            $object = ObjectService::getObjectById($building_id);
-            $current_level = $this->planet->getObjectLevel($object->machine_name);
-
-            if ($current_level >= 1) {
-                $header_filename_parts[$building_id] = $building_id;
-            }
-        }
-
-        // Parse header filename for this planet
-        // IMPORTANT: Do NOT sort - the order from header_filename_objects is critical!
-        // OGame uses build order (dependency chain), not numerical order.
-        // ksort() would break the filename matching.
-
+        // Planets show the scene of their climate with the buildings constructed so far.
+        // Moons use a single image, named after the buildings in header_filename_objects.
         $header_filename = '';
+        $scene_images = [];
         if ($this->planet->isPlanet()) {
-            $header_filename = $this->planet->getPlanetBiomeType();
+            $scene_images = resolve(BaseSceneService::class)->images($this->planet, $this->scene_page);
         } elseif ($this->planet->isMoon()) {
             $header_filename = 'moon_' . $this->planet->getPlanetImageType();
-        }
-
-        foreach ($header_filename_parts as $building_id) {
-            $header_filename .= '_' . $building_id;
+            foreach ($this->header_filename_objects as $building_id) {
+                $object = ObjectService::getObjectById($building_id);
+                if ($this->planet->getObjectLevel($object->machine_name) >= 1) {
+                    $header_filename .= '_' . $building_id;
+                }
+            }
         }
 
         // Max amount of buildings that can be in the queue in a given time.
@@ -206,6 +201,7 @@ abstract class AbstractBuildingsController extends OGameController
             'planet_name' => $this->planet->getPlanetName(),
             'planet' => $this->planet,
             'header_filename' => $header_filename,
+            'scene_images' => $scene_images,
             'buildings' => $buildings,
             'build_active' => $build_active,
             'build_queue' => $build_queue,

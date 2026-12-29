@@ -8,6 +8,7 @@ use OGame\Factories\PlanetServiceFactory;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
 use OGame\Models\Message;
+use OGame\Models\Planet;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\PlanetMove;
 use OGame\Models\Resources;
@@ -334,6 +335,26 @@ class PlanetMoveTest extends IsolatedAccountTestCase
         $this->assertEquals('2:50:8', $this->planetService->getPlanetCoordinates()->asString());
         $this->assertEquals(165, $this->planetService->getPlanetFieldMax());
         $this->assertGreaterThanOrEqual(30, $this->planetService->getPlanetTempMin());
+    }
+
+    /**
+     * A base keeps its artwork when it moves within its climate and gets another one when the climate changes.
+     */
+    public function testRelocationOnlyChangesSceneWithClimate(): void
+    {
+        config(['climate.scenes' => ['temperate' => 7, 'arid' => 1, 'arctic' => 1]]);
+        Planet::whereKey($this->planetService->getPlanetId())->update(['scene' => 7]);
+        $this->planetService->reloadPlanet();
+
+        $this->scheduleAndProcessMove($this->getNearbyEmptyCoordinate());
+        $this->planetService->reloadPlanet();
+        $this->assertEquals(7, $this->planetService->getScene());
+
+        $this->travel(2)->days();
+        $this->scheduleAndProcessMove(new Coordinate(2, 50, 8));
+        $this->planetService->reloadPlanet();
+        $this->assertEquals('2:50:8', $this->planetService->getPlanetCoordinates()->asString());
+        $this->assertEquals(1, $this->planetService->getScene());
     }
 
     /**

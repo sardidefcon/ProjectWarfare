@@ -6,15 +6,15 @@ return [
     // -------------------------------------------------------------------------
 
     'metal_mine' => [
-        'title'            => 'Foundry',
-        'description'      => 'Foundries produce Materials, the basic resource behind every building, ship and defense.',
-        'description_long' => 'Foundries turn ore and scrap into steel, concrete and structural parts. Materials are the most widely used resource, so a steady output matters from the first day of a new base. Every upgrade adds furnaces and raises production, but also increases the Electricity needed to run at full capacity. Because Materials are plentiful, they have the lowest trading value of all resources.',
+        'title'            => 'Mine',
+        'description'      => 'Mines produce Materials, the basic resource behind every building, ship and defense.',
+        'description_long' => 'Mines dig up the ore, coal and stone that become steel, concrete and structural parts. Materials are the most widely used resource, so a steady output matters from the first day of a new base. Every upgrade widens the pit and raises production, but also increases the Electricity needed to run at full capacity. Because Materials are plentiful, they have the lowest trading value of all resources.',
     ],
 
     'crystal_mine' => [
         'title'            => 'Electronics Plant',
         'description'      => 'Electronics Plants produce Components, used for circuits, guidance systems and special alloys.',
-        'description_long' => 'The Electronics Plant manufactures circuits, sensors and high-grade alloys. Almost every ship and building needs Components, and research depends on them. Production requires considerably more Electricity than a Foundry, which makes Components more valuable than Materials. Every upgrade adds production lines and raises output.',
+        'description_long' => 'The Electronics Plant manufactures circuits, sensors and high-grade alloys. Almost every ship and building needs Components, and research depends on them. Production requires considerably more Electricity than a Mine, which makes Components more valuable than Materials. Every upgrade adds production lines and raises output.',
     ],
 
     'deuterium_synthesizer' => [
@@ -26,7 +26,7 @@ return [
     'solar_plant' => [
         'title'            => 'Solar Park',
         'description'      => 'Solar Parks supply Electricity. All production buildings need Electricity to operate.',
-        'description_long' => 'Rows of photovoltaic panels feed the power grid of the base. A Solar Park uses no Fuel and is the main source of Electricity for a young base. Every upgrade adds more panels and increases the supply available to Foundries, Electronics Plants and Refineries.',
+        'description_long' => 'Rows of photovoltaic panels feed the power grid of the base. A Solar Park uses no Fuel and is the main source of Electricity for a young base. Every upgrade adds more panels and increases the supply available to Mines, Electronics Plants and Refineries.',
     ],
 
     'fusion_plant' => [
@@ -43,9 +43,9 @@ The Electricity production of the Thermal Power Plant is calculated as follows:
     'metal_store' => [
         'title'            => 'Materials Depot',
         'description'      => 'Provides storage for surplus Materials.',
-        'description_long' => 'Surplus Materials are kept in this large open depot. Every upgrade increases the amount that can be stored. When the depot is full, the Foundry stops producing.
+        'description_long' => 'Surplus Materials are kept in this large open depot. Every upgrade increases the amount that can be stored. When the depot is full, the Mine stops producing.
 
-The Materials Depot protects a certain percentage of the daily production of the Foundry (max. 10 percent).',
+The Materials Depot protects a certain percentage of the daily production of the Mine (max. 10 percent).',
     ],
 
     'crystal_store' => [
@@ -307,7 +307,7 @@ They are cheap and can solve many supply problems. But beware: Floating Solar Ar
     'crawler' => [
         'title'            => 'Engineering Vehicle',
         'description'      => 'Engineering Vehicles increase the production of Materials, Components and Fuel at their base by 0.02% each. As an Industrialist, production also increases. The maximum total bonus depends on the overall level of your production buildings.',
-        'description_long' => 'The Engineering Vehicle is a heavy tracked vehicle that supports Foundries, Electronics Plants and Refineries. It is not particularly robust and never leaves its base. Each Engineering Vehicle increases the production of Materials, Components and Fuel by 0.02%. As an Industrialist, production also increases. The maximum total bonus depends on the overall level of your production buildings.',
+        'description_long' => 'The Engineering Vehicle is a heavy tracked vehicle that supports Mines, Electronics Plants and Refineries. It is not particularly robust and never leaves its base. Each Engineering Vehicle increases the production of Materials, Components and Fuel by 0.02%. As an Industrialist, production also increases. The maximum total bonus depends on the overall level of your production buildings.',
     ],
 
     'pathfinder' => [

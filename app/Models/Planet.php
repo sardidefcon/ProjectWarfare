@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property int $system
  * @property int $planet
  * @property int $planet_type
+ * @property int $scene
  * @property int $destroyed
  * @property int $diameter
  * @property int $field_current

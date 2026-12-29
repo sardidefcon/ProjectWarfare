@@ -69,4 +69,22 @@ return [
 
     'building_plots' => [140, 190],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Scenes
+    |--------------------------------------------------------------------------
+    |
+    | Number of artwork variants per climate. To add one, save its images in
+    | public/img/bases/<climate>/<number>/ with the same file names as scene 1
+    | (1308x600 WebP, layers with transparency) and raise the number here. New
+    | bases get a random scene and keep it, so existing bases never change.
+    |
+    */
+
+    'scenes' => [
+        'temperate' => 1,
+        'arid' => 1,
+        'arctic' => 1,
+    ],
+
 ];

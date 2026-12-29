@@ -11,7 +11,8 @@
     <div id="suppliescomponent" class="maincontent">
         <div id="supplies">
             <header data-anchor="technologyDetails" data-technologydetails-size="large"
-                    style="background-image:url({{ asset('img/headers/resources/' . $header_filename) }}.jpg);">
+                    @if ($planet->isMoon()) style="background-image:url('{{ asset('img/headers/resources/' . $header_filename . '.jpg') }}');" @endif>
+                @includeWhen($planet->isPlanet(), 'ingame.shared.buildings.base-scene')
                 <h2>{{ __('t_ingame.resources_page.page_title') }} - {{ $planet_name }}</h2>
                 <div id="slot01" class="slot">
                     <a href="{{ route('resources.settings') }}">

@@ -164,7 +164,7 @@ class PlanetMoveTest extends IsolatedAccountTestCase
         ]);
 
         $response->assertStatus(200);
-        $response->assertJson(['error' => 'Insufficient Dark Matter. You need 240,000 DM.']);
+        $response->assertJson(['error' => 'Insufficient Influence. You need 240,000 Influence.']);
     }
 
     /**
@@ -247,7 +247,7 @@ class PlanetMoveTest extends IsolatedAccountTestCase
         ]);
 
         $response2->assertStatus(200);
-        $response2->assertJson(['error' => 'A planet relocation is already in progress.']);
+        $response2->assertJson(['error' => 'A base relocation is already in progress.']);
     }
 
     /**

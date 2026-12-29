@@ -32,7 +32,7 @@ class FleetDispatchRecycleTest extends FleetDispatchTestCase
     /**
      * @var string The mission name for the test, displayed in UI.
      */
-    protected string $missionName = 'Harvest';
+    protected string $missionName = 'Salvage';
 
     /**
      * Prepare the planet for the test, so it has the required buildings and research.
@@ -81,11 +81,11 @@ class FleetDispatchRecycleTest extends FleetDispatchTestCase
         // Assert that message has been sent to player and contains the correct information.
         $this->assertMessageReceivedAndContains('fleets', 'other', [
             'have a total storage capacity of 20,000',
-            'are floating in space',
-            'You have harvested',
-            '5,000 Metal',
-            '4,000 Crystal',
-            '3,000 Deuterium'
+            'are drifting in the water',
+            'You have salvaged',
+            '5,000 Materials',
+            '4,000 Components',
+            '3,000 Fuel'
         ]);
     }
 
@@ -94,7 +94,7 @@ class FleetDispatchRecycleTest extends FleetDispatchTestCase
         // Assert that message has been sent to player and contains the correct information.
         $this->assertMessageReceivedAndContains('fleets', 'other', [
             'Your fleet is returning from',
-            'Metal:',
+            'Materials:',
             $this->planetService->getPlanetName(),
         ]);
     }

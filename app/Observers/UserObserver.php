@@ -37,7 +37,7 @@ class UserObserver
                 $user,
                 $initialAmount,
                 DarkMatterTransactionType::INITIAL_BONUS->value,
-                'Initial Dark Matter bonus on registration'
+                'Initial Influence bonus on registration'
             );
         }
     }

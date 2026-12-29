@@ -621,7 +621,7 @@ class ExpeditionMission extends GameMission
             $user,
             $darkMatterAmount,
             DarkMatterTransactionType::EXPEDITION->value,
-            'Dark Matter found during expedition'
+            'Influence found during expedition'
         );
 
         $message_variation_id = ExpeditionGainDarkMatter::getRandomMessageVariationIdForVariant($variant);

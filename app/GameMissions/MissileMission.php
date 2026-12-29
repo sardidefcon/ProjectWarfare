@@ -38,7 +38,7 @@ use RuntimeException;
  */
 class MissileMission extends GameMission
 {
-    protected static string $name = 'Missile Attack';
+    protected static string $name = 'Missile Strike';
     protected static int $typeId = 10;
     protected static bool $hasReturnMission = false;
     protected static FleetMissionStatus $friendlyStatus = FleetMissionStatus::Hostile;

@@ -38,7 +38,7 @@
                     </a>
                 </li>
                 <li id="subtabs-nfCommunication11" class="list_item ui-tabs-tab ui-corner-top ui-state-default ui-tab"
-                    data-subtabname="Shared Espionage Reports" data-tabid="11" role="tab" tabindex="-1"
+                    data-subtabname="Shared Reconnaissance Reports" data-tabid="11" role="tab" tabindex="-1"
                     aria-controls="ui-id-38" aria-labelledby="ui-id-37" aria-selected="false" aria-expanded="false">
                     <a href="#" class="txt_link ui-tabs-anchor"
                        role="presentation" tabindex="-1" id="ui-id-37">
@@ -246,137 +246,137 @@
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-4 "><a href=""
                                                                                                                  title="">Bronze
-                                                                        Crystal Booster</a></li>
+                                                                        Components Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-5 "><a href=""
                                                                                                                  title="">Bronze
-                                                                        Deuterium Booster</a></li>
+                                                                        Fuel Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-6 "><a href=""
                                                                                                                  title="">Bronze
-                                                                        Metal Booster</a></li>
+                                                                        Materials Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-7 "><a href=""
-                                                                                                                 title="">Discoverer</a>
+                                                                                                                 title="">Navigator</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-8 "><a href=""
-                                                                                                                 title="">Collector</a>
+                                                                                                                 title="">Industrialist</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-9 "><a href=""
-                                                                                                                 title="">General</a>
+                                                                                                                 title="">Admiral</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-10 "><a
-                                                                            href="" title="">Bronze Crystal Booster</a>
+                                                                            href="" title="">Bronze Components Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-11 "><a
-                                                                            href="" title="">Bronze Crystal Booster</a>
+                                                                            href="" title="">Bronze Components Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-12 "><a
-                                                                            href="" title="">Bronze Crystal Booster</a>
+                                                                            href="" title="">Bronze Components Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-13 "><a
-                                                                            href="" title="">Silver Crystal Booster</a>
+                                                                            href="" title="">Silver Components Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-14 "><a
-                                                                            href="" title="">Silver Crystal Booster</a>
+                                                                            href="" title="">Silver Components Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-15 "><a
-                                                                            href="" title="">Silver Crystal Booster</a>
+                                                                            href="" title="">Silver Components Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-16 "><a
-                                                                            href="" title="">Gold Crystal Booster</a>
+                                                                            href="" title="">Gold Components Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-17 "><a
-                                                                            href="" title="">Gold Crystal Booster</a>
+                                                                            href="" title="">Gold Components Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-18 "><a
-                                                                            href="" title="">Gold Crystal Booster</a>
+                                                                            href="" title="">Gold Components Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-19 "><a
-                                                                            href="" title="">Platinum Crystal
+                                                                            href="" title="">Platinum Components
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-20 "><a
-                                                                            href="" title="">Platinum Crystal
+                                                                            href="" title="">Platinum Components
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-21 "><a
-                                                                            href="" title="">Platinum Crystal
+                                                                            href="" title="">Platinum Components
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-22 "><a
-                                                                            href="" title="">DETROID Bronze</a></li>
+                                                                            href="" title="">Extra Shift Bronze</a></li>
                                                                 <li class="markItUpButton markItUpButton5-23 "><a
-                                                                            href="" title="">DETROID Gold</a></li>
+                                                                            href="" title="">Extra Shift Gold</a></li>
                                                                 <li class="markItUpButton markItUpButton5-24 "><a
-                                                                            href="" title="">DETROID Platinum</a></li>
+                                                                            href="" title="">Extra Shift Platinum</a></li>
                                                                 <li class="markItUpButton markItUpButton5-25 "><a
-                                                                            href="" title="">DETROID Silver</a></li>
+                                                                            href="" title="">Extra Shift Silver</a></li>
                                                                 <li class="markItUpButton markItUpButton5-26 "><a
-                                                                            href="" title="">Bronze Deuterium
+                                                                            href="" title="">Bronze Fuel
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-27 "><a
-                                                                            href="" title="">Bronze Deuterium
+                                                                            href="" title="">Bronze Fuel
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-28 "><a
-                                                                            href="" title="">Bronze Deuterium
+                                                                            href="" title="">Bronze Fuel
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-29 "><a
-                                                                            href="" title="">Silver Deuterium
+                                                                            href="" title="">Silver Fuel
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-30 "><a
-                                                                            href="" title="">Silver Deuterium
+                                                                            href="" title="">Silver Fuel
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-31 "><a
-                                                                            href="" title="">Silver Deuterium
+                                                                            href="" title="">Silver Fuel
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-32 "><a
-                                                                            href="" title="">Gold Deuterium Booster</a>
+                                                                            href="" title="">Gold Fuel Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-33 "><a
-                                                                            href="" title="">Gold Deuterium Booster</a>
+                                                                            href="" title="">Gold Fuel Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-34 "><a
-                                                                            href="" title="">Gold Deuterium Booster</a>
+                                                                            href="" title="">Gold Fuel Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-35 "><a
-                                                                            href="" title="">Platinum Deuterium
+                                                                            href="" title="">Platinum Fuel
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-36 "><a
-                                                                            href="" title="">Platinum Deuterium
+                                                                            href="" title="">Platinum Fuel
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-37 "><a
-                                                                            href="" title="">Platinum Deuterium
+                                                                            href="" title="">Platinum Fuel
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-38 "><a
-                                                                            href="" title="">Energy Booster Bronze</a>
+                                                                            href="" title="">Electricity Booster Bronze</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-39 "><a
-                                                                            href="" title="">Energy Booster Bronze</a>
+                                                                            href="" title="">Electricity Booster Bronze</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-40 "><a
-                                                                            href="" title="">Energy Booster Bronze</a>
+                                                                            href="" title="">Electricity Booster Bronze</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-41 "><a
-                                                                            href="" title="">Energy Booster Silver</a>
+                                                                            href="" title="">Electricity Booster Silver</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-42 "><a
-                                                                            href="" title="">Energy Booster Silver</a>
+                                                                            href="" title="">Electricity Booster Silver</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-43 "><a
-                                                                            href="" title="">Energy Booster Silver</a>
+                                                                            href="" title="">Electricity Booster Silver</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-44 "><a
-                                                                            href="" title="">Energy Booster Gold</a>
+                                                                            href="" title="">Electricity Booster Gold</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-45 "><a
-                                                                            href="" title="">Energy Booster Gold</a>
+                                                                            href="" title="">Electricity Booster Gold</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-46 "><a
-                                                                            href="" title="">Energy Booster Gold</a>
+                                                                            href="" title="">Electricity Booster Gold</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-47 "><a
-                                                                            href="" title="">Energy Booster Platinum</a>
+                                                                            href="" title="">Electricity Booster Platinum</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-48 "><a
-                                                                            href="" title="">Energy Booster Platinum</a>
+                                                                            href="" title="">Electricity Booster Platinum</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-49 "><a
-                                                                            href="" title="">Energy Booster Platinum</a>
+                                                                            href="" title="">Electricity Booster Platinum</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-50 "><a
                                                                             href="" title="">Bronze Expedition Slots</a>
@@ -424,119 +424,119 @@
                                                                 <li class="markItUpButton markItUpButton5-67 "><a
                                                                             href="" title="">Gold Fleet Slots</a></li>
                                                                 <li class="markItUpButton markItUpButton5-68 "><a
-                                                                            href="" title="">KRAKEN Bronze</a></li>
+                                                                            href="" title="">Construction Crew Bronze</a></li>
                                                                 <li class="markItUpButton markItUpButton5-69 "><a
-                                                                            href="" title="">KRAKEN Gold</a></li>
+                                                                            href="" title="">Construction Crew Gold</a></li>
                                                                 <li class="markItUpButton markItUpButton5-70 "><a
-                                                                            href="" title="">KRAKEN Platinum
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Construction Crew Platinum
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-71 "><a
-                                                                            href="" title="">KRAKEN Bronze
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Construction Crew Bronze
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-72 "><a
-                                                                            href="" title="">KRAKEN Gold (Lifeforms)</a>
+                                                                            href="" title="">Construction Crew Gold</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-73 "><a
-                                                                            href="" title="">KRAKEN Silver
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Construction Crew Silver
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-74 "><a
-                                                                            href="" title="">KRAKEN Platinum</a></li>
+                                                                            href="" title="">Construction Crew Platinum</a></li>
                                                                 <li class="markItUpButton markItUpButton5-75 "><a
-                                                                            href="" title="">KRAKEN Silver</a></li>
+                                                                            href="" title="">Construction Crew Silver</a></li>
                                                                 <li class="markItUpButton markItUpButton5-76 "><a
-                                                                            href="" title="">Bronze Metal Booster</a>
+                                                                            href="" title="">Bronze Materials Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-77 "><a
-                                                                            href="" title="">Bronze Metal Booster</a>
+                                                                            href="" title="">Bronze Materials Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-78 "><a
-                                                                            href="" title="">Bronze Metal Booster</a>
+                                                                            href="" title="">Bronze Materials Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-79 "><a
-                                                                            href="" title="">Silver Metal Booster</a>
+                                                                            href="" title="">Silver Materials Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-80 "><a
-                                                                            href="" title="">Silver Metal Booster</a>
+                                                                            href="" title="">Silver Materials Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-81 "><a
-                                                                            href="" title="">Silver Metal Booster</a>
+                                                                            href="" title="">Silver Materials Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-82 "><a
-                                                                            href="" title="">Gold Metal Booster</a></li>
+                                                                            href="" title="">Gold Materials Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-83 "><a
-                                                                            href="" title="">Gold Metal Booster</a></li>
+                                                                            href="" title="">Gold Materials Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-84 "><a
-                                                                            href="" title="">Gold Metal Booster</a></li>
+                                                                            href="" title="">Gold Materials Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-85 "><a
-                                                                            href="" title="">Platinum Metal Booster</a>
+                                                                            href="" title="">Platinum Materials Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-86 "><a
-                                                                            href="" title="">Platinum Metal Booster</a>
+                                                                            href="" title="">Platinum Materials Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-87 "><a
-                                                                            href="" title="">Platinum Metal Booster</a>
+                                                                            href="" title="">Platinum Materials Booster</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-88 "><a
-                                                                            href="" title="">Bronze Moon Fields</a></li>
+                                                                            href="" title="">Bronze Outpost Plots</a></li>
                                                                 <li class="markItUpButton markItUpButton5-89 "><a
-                                                                            href="" title="">Gold Moon Fields</a></li>
+                                                                            href="" title="">Gold Outpost Plots</a></li>
                                                                 <li class="markItUpButton markItUpButton5-90 "><a
-                                                                            href="" title="">Platinum Moon Fields</a>
+                                                                            href="" title="">Platinum Outpost Plots</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-91 "><a
-                                                                            href="" title="">Silver Moon Fields</a></li>
+                                                                            href="" title="">Silver Outpost Plots</a></li>
                                                                 <li class="markItUpButton markItUpButton5-92 "><a
-                                                                            href="" title="">Bronze M.O.O.N.S.</a></li>
+                                                                            href="" title="">Bronze Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-93 "><a
-                                                                            href="" title="">Bronze M.O.O.N.S.</a></li>
+                                                                            href="" title="">Bronze Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-94 "><a
-                                                                            href="" title="">Gold M.O.O.N.S.</a></li>
+                                                                            href="" title="">Gold Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-95 "><a
-                                                                            href="" title="">Gold M.O.O.N.S.</a></li>
+                                                                            href="" title="">Gold Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-96 "><a
-                                                                            href="" title="">Silver M.O.O.N.S.</a></li>
+                                                                            href="" title="">Silver Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-97 "><a
-                                                                            href="" title="">Silver M.O.O.N.S.</a></li>
+                                                                            href="" title="">Silver Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-98 "><a
-                                                                            href="" title="">NEWTRON Bronze</a></li>
+                                                                            href="" title="">Research Grant Bronze</a></li>
                                                                 <li class="markItUpButton markItUpButton5-99 "><a
-                                                                            href="" title="">NEWTRON Gold</a></li>
+                                                                            href="" title="">Research Grant Gold</a></li>
                                                                 <li class="markItUpButton markItUpButton5-100 "><a
-                                                                            href="" title="">NEWTRON Bronze
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Research Grant Bronze
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-101 "><a
-                                                                            href="" title="">NEWTRON Gold
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Research Grant Gold
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-102 "><a
-                                                                            href="" title="">NEWTRON Platinum
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Research Grant Platinum
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-103 "><a
-                                                                            href="" title="">NEWTRON Silver
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Research Grant Silver
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-104 "><a
-                                                                            href="" title="">NEWTRON Platinum</a></li>
+                                                                            href="" title="">Research Grant Platinum</a></li>
                                                                 <li class="markItUpButton markItUpButton5-105 "><a
-                                                                            href="" title="">NEWTRON Silver</a></li>
+                                                                            href="" title="">Research Grant Silver</a></li>
                                                                 <li class="markItUpButton markItUpButton5-106 "><a
-                                                                            href="" title="">Bronze Planet Fields</a>
+                                                                            href="" title="">Bronze Building Plots</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-107 "><a
-                                                                            href="" title="">Gold Planet Fields</a></li>
+                                                                            href="" title="">Gold Building Plots</a></li>
                                                                 <li class="markItUpButton markItUpButton5-108 "><a
-                                                                            href="" title="">Platinum Planet Fields</a>
+                                                                            href="" title="">Platinum Building Plots</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-109 "><a
-                                                                            href="" title="">Silver Planet Fields</a>
+                                                                            href="" title="">Silver Building Plots</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-110 "><a
                                                                             href="" title="">Complete Resource
                                                                         Package</a></li>
                                                                 <li class="markItUpButton markItUpButton5-111 "><a
-                                                                            href="" title="">Crystal Package</a></li>
+                                                                            href="" title="">Components Package</a></li>
                                                                 <li class="markItUpButton markItUpButton5-112 "><a
-                                                                            href="" title="">Deuterium Package</a></li>
+                                                                            href="" title="">Fuel Package</a></li>
                                                                 <li class="markItUpButton markItUpButton5-113 "><a
-                                                                            href="" title="">Metal Package</a></li>
+                                                                            href="" title="">Materials Package</a></li>
                                                             </ul>
                                                             <span class="dropdown_arr"></span></li>
                                                         <li class="markItUpButton markItUpButton6 player"><a href=""
@@ -605,7 +605,7 @@
                             <div class="msg_status"></div>
                             <div class="msg_head">
                                 <span class="msg_title blue_txt">Broadcast by <span
-                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Homeworld</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_?page=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
+                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Main Base</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_?page=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
                                             class="tooltipHTML tooltipCustom player advice">President Hati2</span></span>
                                 <span class="fright">
                             <a href="javascript: void(0);" class="fright">
@@ -617,7 +617,7 @@
                                 <br>
                                 <span class="msg_sender_label">From:</span>
                                 <span class="msg_sender"><span
-                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Homeworld</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_page=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
+                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Main Base</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_page=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
                                             class="tooltipHTML tooltipCustom player advice">President Hati2</span></span>
                             </div>
                             <span class="msg_content">
@@ -640,7 +640,7 @@
                             <div class="msg_status"></div>
                             <div class="msg_head">
                                 <span class="msg_title blue_txt">Broadcast by <span
-                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Homeworld</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_game/index.php?page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
+                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Main Base</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_game/index.php?page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
                                             class="tooltipHTML tooltipCustom player advice">President Hati2</span></span>
                                 <span class="fright">
                             <a href="javascript: void(0);" class="fright">
@@ -652,7 +652,7 @@
                                 <br>
                                 <span class="msg_sender_label">From:</span>
                                 <span class="msg_sender"><span
-                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Homeworld</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_index.php?page=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_?page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
+                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Main Base</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_index.php?page=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_?page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
                                             class="tooltipHTML tooltipCustom player advice">President Hati2</span></span>
                             </div>
                             <span class="msg_content">
@@ -675,7 +675,7 @@
                             <div class="msg_status"></div>
                             <div class="msg_head">
                                 <span class="msg_title blue_txt">Broadcast by <span
-                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Homeworld</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_game/index.php?page=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
+                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Main Base</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_game/index.php?page=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
                                             class="tooltipHTML tooltipCustom player advice">President Hati2</span></span>
                                 <span class="fright">
                             <a href="javascript: void(0);" class="fright">
@@ -687,7 +687,7 @@
                                 <br>
                                 <span class="msg_sender_label">From:</span>
                                 <span class="msg_sender"><span
-                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Homeworld</th><td><a target=&quot;_parent&quot; href=&quot;#TODOpage=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
+                                            title="Player: President Hati2|<table class=&quot;playerTooltip&quot;><tr><th>Main Base</th><td><a target=&quot;_parent&quot; href=&quot;#TODOpage=ingame&amp;component=galaxy&amp;galaxy=7&amp;system=158&quot;>[7:158:10]</a></td></tr><tr><th>Highscore ranking</th><td><a target=&quot;_parent&quot; href=&quot;#TODO_page=highscore&amp;searchRelId=113970&amp;category=1&quot;>1147</a></td></tr></table>"
                                             class="tooltipHTML tooltipCustom player advice">President Hati2</span></span>
                             </div>
                             <span class="msg_content">

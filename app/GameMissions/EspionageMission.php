@@ -29,7 +29,7 @@ use Throwable;
 
 class EspionageMission extends GameMission
 {
-    protected static string $name = 'Espionage';
+    protected static string $name = 'Reconnaissance';
     protected static int $typeId = 6;
     protected static bool $hasReturnMission = true;
     protected static bool $blockedByServerAttackBlock = true;

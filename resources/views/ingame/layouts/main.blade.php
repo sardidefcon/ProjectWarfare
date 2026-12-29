@@ -3,47 +3,32 @@
         <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
-    <!--
-     ===========================================
-       ____   _____                     __   __
-      / __ \ / ____|                    \ \ / /
-     | |  | | |  __  __ _ _ __ ___   ___ \ V /
-     | |  | | | |_ |/ _` | '_ ` _ \ / _ \ > <
-     | |__| | |__| | (_| | | | | | |  __// . \
-      \____/ \_____|\__,_|_| |_| |_|\___/_/ \_\
-     ===========================================
-
-     Powered by OGameX - Explore the universe! Conquer your enemies!
-     GitHub: https://github.com/lanedirt/OGameX
-     Version: {{ \OGame\Facades\GitInfoUtil::getAppVersionBranchCommit() }}
-
-    This application is released under the MIT License. For more details, visit the GitHub repository.
-    -->
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="apple-touch-icon" href="/img/icons/20da7e6c416e6cd5f8544a73f588e5.png"/>
+    <link rel="icon" href="/favicon.ico"/>
+    <link rel="apple-touch-icon" href="/img/brand/app-icon.png"/>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta http-equiv="Language" content="en"/>
-    <meta name="ogame-session" content="3c442273a6de4c8f79549e78f4c3ca50e7ea7580"/>
-    <meta name="ogame-version" content="{{ \OGame\Facades\GitInfoUtil::getAppVersion() }}"/>
-    <meta name="ogame-timestamp" content="1513426692"/>
-    <meta name="ogame-universe" content="s1"/>
-    <meta name="ogame-universe-name" content="Home"/>
-    <meta name="ogame-universe-speed" content="{{ $settings->economySpeed() }}"/>
-    <meta name="ogame-universe-speed-fleet" content="{{ $settings->fleetSpeed() }}"/>
-    <meta name="ogame-language" content="en"/>
-    <meta name="ogame-donut-galaxy" content="1"/>
-    <meta name="ogame-donut-system" content="1"/>
-    <meta name="ogame-player-id" content="{{ $currentPlayer->getId() }}"/>
-    <meta name="ogame-player-name" content="{{ $currentPlayer->getUsername(false) }}"/>
-    <meta name="ogame-alliance-id" content=""/>
-    <meta name="ogame-alliance-name" content=""/>
-    <meta name="ogame-alliance-tag" content=""/>
+    <meta name="game-session" content="3c442273a6de4c8f79549e78f4c3ca50e7ea7580"/>
+    <meta name="game-version" content="{{ \OGame\Facades\GitInfoUtil::getAppVersion() }}"/>
+    <meta name="game-timestamp" content="1513426692"/>
+    <meta name="game-universe" content="s1"/>
+    <meta name="game-universe-name" content="Home"/>
+    <meta name="game-universe-speed" content="{{ $settings->economySpeed() }}"/>
+    <meta name="game-universe-speed-fleet" content="{{ $settings->fleetSpeed() }}"/>
+    <meta name="game-language" content="en"/>
+    <meta name="game-donut-galaxy" content="1"/>
+    <meta name="game-donut-system" content="1"/>
+    <meta name="game-player-id" content="{{ $currentPlayer->getId() }}"/>
+    <meta name="game-player-name" content="{{ $currentPlayer->getUsername(false) }}"/>
+    <meta name="game-alliance-id" content=""/>
+    <meta name="game-alliance-name" content=""/>
+    <meta name="game-alliance-tag" content=""/>
     <!-- TODO: update with current planet details -->
-    <meta name="ogame-planet-id" content="{{ $currentPlanet->getPlanetId() }}"/>
-    <meta name="ogame-planet-name" content="{{ $currentPlanet->getPlanetName() }}"/>
-    <meta name="ogame-planet-coordinates" content="{{ $currentPlanet->getPlanetCoordinates()->asString() }}"/>
-    <meta name="ogame-planet-type" content="planet"/>
+    <meta name="game-planet-id" content="{{ $currentPlanet->getPlanetId() }}"/>
+    <meta name="game-planet-name" content="{{ $currentPlanet->getPlanetName() }}"/>
+    <meta name="game-planet-coordinates" content="{{ $currentPlanet->getPlanetCoordinates()->asString() }}"/>
+    <meta name="game-planet-type" content="planet"/>
 
     <title>{{ config('app.name', 'Laravel') }}</title>
 
@@ -111,8 +96,8 @@
     <!-- Removed all custom close button CSS to restore normal jQuery UI behavior -->
 </head>
 <body id="{{ !empty($body_id) ? $body_id : 'ingamepage' }}" class="ogame lang-en default no-touch">
-<div id="initial_welcome_dialog" title="Welcome to OGame!" style="display: none;">
-    To help your game start get moving quickly, we've assigned you the name Commodore Nebula. You can change this at any
+<div id="initial_welcome_dialog" title="Welcome to {{ config('app.name') }}!" style="display: none;">
+    To help your game start get moving quickly, we've assigned you the name {{ $currentPlayer->getUsername(false) }}. You can change this at any
     time by clicking on the username.<br/>
     Fleet Command has left you information on your first steps in your inbox, to help you be well-equipped for your
     start.<br/>
@@ -131,9 +116,6 @@
                 <ul>
                     <li id="playerName">
                         {{ __('t_ingame.layout.player') }}:
-                        <selected-language-icon
-                                style="background-image: url('/img/flags/a176fcd6f3e3de2bed6a73a8b1d5e7.png');"></selected-language-icon>
-
                         <span class="textBeefy">
                                 <a href="{{ route('changenick.overlay') }}"
                                    class="overlay textBeefy"
@@ -187,6 +169,10 @@
                 </ul>
             </div>
         </div>
+        <a id="brandLink" href="{{ route('overview.index') }}">
+            <img src="/img/brand/emblem.png" alt="">
+            <span>{{ config('app.name') }}</span>
+        </a>
         <div id="resourcesbarcomponent" class="">
             <div id="resources">
 
@@ -1059,21 +1045,21 @@
                             <div class="repairableShips">
                                 ${wreckFieldData.is_repairing ?
                                     // During repairs: show minimal content
-                                    `<span>There is no wreckage at this position.</span>` :
+                                    `<span>There is no damaged fleet at this position.</span>` :
                                     // Before repairs: show full description
                                     `<div>
-                                        <div class="descriptionText">Electronic charges flicker through defective drive units, atmosphere escapes from the wrecks of destroyed ships and is released into space. Huge gaping holes can be seen in the burned out hulls and empty escape capsules whirl around the room. So many ships have fallen victim to the great battle!
+                                        <div class="descriptionText">Smoke rises from shattered decks, and oil spreads between the wrecks of the ships that were hit. Huge holes gape in the burned-out hulls, and empty life rafts drift on the waves. So many ships have fallen victim to the great battle!
 
-However, the Space Dock's engineers think that some of the remains can be salvaged, before the wreckage enters the atmosphere and ultimately burns up. The repair crews are ready.</div>
+However, the Dry Dock's engineers think that some of the ships can be saved before they finally sink. The repair crews are ready.</div>
                                         <div class="rightArea">
                                             <div class="boxed">
-                                                <p>Wreckage burns up in: </p>
+                                                <p>Damaged fleet sinks in: </p>
                                                 <p id="burnUpCountDownForRepairOverlay" data-duration="${timeRemaining}">${timeDisplay}</p>
                                             </div>
                                             <br>
                                             ${!wreckFieldData.is_repairing && !wreckFieldData.is_completed && wreckFieldData.can_repair ?
                                             `<div class="btn btn_dark fright burnUpButton">
-                                                <input type="button" class="overmark burnUpButton" value="Leave to burn up" data-loca_box_text="Leave to burn up" data-loca_decision_text="The wreckage will descend into the planet's atmosphere and burn up. Once struck, a repair will no longer be possible. Are you sure you want to burn up the wreckage?" data-loca_yes="yes" data-loca_no="No" onclick="goToSpaceDockAndBurnUp();">
+                                                <input type="button" class="overmark burnUpButton" value="Scuttle" data-loca_box_text="Scuttle" data-loca_decision_text="The damaged fleet will be scuttled and sink. Once this has started, a repair will no longer be possible. Are you sure you want to scuttle the damaged fleet?" data-loca_yes="yes" data-loca_no="No" onclick="goToSpaceDockAndBurnUp();">
                                             </div>` : ''
                             }
                                         </div>
@@ -1160,7 +1146,7 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                             resizable: false,
                             draggable: true,
                             width: 656,
-                            title: 'Space Dock',
+                            title: 'Dry Dock',
                             dialogClass: 'repairlayer',
                             closeOnEscape: true,
                             close: function() {
@@ -1241,8 +1227,8 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                 function goToSpaceDockAndBurnUp() {
                     // Show confirmation dialog first
                     errorBoxDecision(
-                        "Leave to burn up",
-                        "The wreckage will descend into the planet's atmosphere and burn up. Once struck, a repair will no longer be possible. Are you sure you want to burn up the wreckage?",
+                        "Scuttle",
+                        "The damaged fleet will be scuttled and sink. Once this has started, a repair will no longer be possible. Are you sure you want to scuttle the damaged fleet?",
                         "yes",
                         "No",
                         function() {
@@ -1259,11 +1245,11 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                                         // Close the dialog
                                         $('.ui-dialog:has(.repairlayer)').find('.ui-dialog-titlebar-close').click();
                                     } else {
-                                        fadeBox(response.message || 'Error burning up wreck field', true);
+                                        fadeBox(response.message || 'Error scuttling damaged fleet', true);
                                     }
                                 },
                                 error: function() {
-                                    fadeBox('Error burning up wreck field', true);
+                                    fadeBox('Error scuttling damaged fleet', true);
                                 }
                             });
                         },
@@ -1647,36 +1633,36 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                     'colorPicker'        => ['ok' => __('t_ingame.messages.bbcode_ok'), 'cancel' => __('t_ingame.messages.bbcode_cancel'), 'rgbR' => 'R', 'rgbG' => 'G', 'rgbB' => 'B'],
                     'backgroundImagePicker' => ['ok' => __('t_ingame.messages.bbcode_ok'), 'repeatX' => __('t_ingame.messages.bbcode_repeat_x'), 'repeatY' => __('t_ingame.messages.bbcode_repeat_y')],
                 ]) !!}, itemNames = {
-                    "090a969b05d1b5dc458a6b1080da7ba08b84ec7f": "Bronze Crystal Booster",
-                    "e254352ac599de4dd1f20f0719df0a070c623ca8": "Bronze Deuterium Booster",
-                    "b956c46faa8e4e5d8775701c69dbfbf53309b279": "Bronze Metal Booster",
-                    "3c9f85221807b8d593fa5276cdf7af9913c4a35d": "Bronze Crystal Booster",
-                    "422db99aac4ec594d483d8ef7faadc5d40d6f7d3": "Silver Crystal Booster",
-                    "118d34e685b5d1472267696d1010a393a59aed03": "Gold Crystal Booster",
-                    "d3d541ecc23e4daa0c698e44c32f04afd2037d84": "DETROID Bronze",
-                    "0968999df2fe956aa4a07aea74921f860af7d97f": "DETROID Gold",
-                    "27cbcd52f16693023cb966e5026d8a1efbbfc0f9": "DETROID Silver",
-                    "d9fa5f359e80ff4f4c97545d07c66dbadab1d1be": "Bronze Deuterium Booster",
-                    "e4b78acddfa6fd0234bcb814b676271898b0dbb3": "Silver Deuterium Booster",
-                    "5560a1580a0330e8aadf05cb5bfe6bc3200406e2": "Gold Deuterium Booster",
-                    "40f6c78e11be01ad3389b7dccd6ab8efa9347f3c": "KRAKEN Bronze",
-                    "929d5e15709cc51a4500de4499e19763c879f7f7": "KRAKEN Gold",
-                    "4a58d4978bbe24e3efb3b0248e21b3b4b1bfbd8a": "KRAKEN Silver",
-                    "de922af379061263a56d7204d1c395cefcfb7d75": "Bronze Metal Booster",
-                    "ba85cc2b8a5d986bbfba6954e2164ef71af95d4a": "Silver Metal Booster",
-                    "05294270032e5dc968672425ab5611998c409166": "Gold Metal Booster",
-                    "be67e009a5894f19bbf3b0c9d9b072d49040a2cc": "Bronze Moon Fields",
-                    "05ee9654bd11a261f1ff0e5d0e49121b5e7e4401": "Gold Moon Fields",
-                    "c21ff33ba8f0a7eadb6b7d1135763366f0c4b8bf": "Silver Moon Fields",
-                    "485a6d5624d9de836d3eb52b181b13423f795770": "Bronze M.O.O.N.S.",
-                    "45d6660308689c65d97f3c27327b0b31f880ae75": "Gold M.O.O.N.S.",
-                    "fd895a5c9fd978b9c5c7b65158099773ba0eccef": "Silver M.O.O.N.S.",
-                    "da4a2a1bb9afd410be07bc9736d87f1c8059e66d": "NEWTRON Bronze",
-                    "8a4f9e8309e1078f7f5ced47d558d30ae15b4a1b": "NEWTRON Gold",
-                    "d26f4dab76fdc5296e3ebec11a1e1d2558c713ea": "NEWTRON Silver",
-                    "16768164989dffd819a373613b5e1a52e226a5b0": "Bronze Planet Fields",
-                    "04e58444d6d0beb57b3e998edc34c60f8318825a": "Gold Planet Fields",
-                    "0e41524dc46225dca21c9119f2fb735fd7ea5cb3": "Silver Planet Fields"
+                    "090a969b05d1b5dc458a6b1080da7ba08b84ec7f": "Bronze Components Booster",
+                    "e254352ac599de4dd1f20f0719df0a070c623ca8": "Bronze Fuel Booster",
+                    "b956c46faa8e4e5d8775701c69dbfbf53309b279": "Bronze Materials Booster",
+                    "3c9f85221807b8d593fa5276cdf7af9913c4a35d": "Bronze Components Booster",
+                    "422db99aac4ec594d483d8ef7faadc5d40d6f7d3": "Silver Components Booster",
+                    "118d34e685b5d1472267696d1010a393a59aed03": "Gold Components Booster",
+                    "d3d541ecc23e4daa0c698e44c32f04afd2037d84": "Extra Shift Bronze",
+                    "0968999df2fe956aa4a07aea74921f860af7d97f": "Extra Shift Gold",
+                    "27cbcd52f16693023cb966e5026d8a1efbbfc0f9": "Extra Shift Silver",
+                    "d9fa5f359e80ff4f4c97545d07c66dbadab1d1be": "Bronze Fuel Booster",
+                    "e4b78acddfa6fd0234bcb814b676271898b0dbb3": "Silver Fuel Booster",
+                    "5560a1580a0330e8aadf05cb5bfe6bc3200406e2": "Gold Fuel Booster",
+                    "40f6c78e11be01ad3389b7dccd6ab8efa9347f3c": "Construction Crew Bronze",
+                    "929d5e15709cc51a4500de4499e19763c879f7f7": "Construction Crew Gold",
+                    "4a58d4978bbe24e3efb3b0248e21b3b4b1bfbd8a": "Construction Crew Silver",
+                    "de922af379061263a56d7204d1c395cefcfb7d75": "Bronze Materials Booster",
+                    "ba85cc2b8a5d986bbfba6954e2164ef71af95d4a": "Silver Materials Booster",
+                    "05294270032e5dc968672425ab5611998c409166": "Gold Materials Booster",
+                    "be67e009a5894f19bbf3b0c9d9b072d49040a2cc": "Bronze Outpost Plots",
+                    "05ee9654bd11a261f1ff0e5d0e49121b5e7e4401": "Gold Outpost Plots",
+                    "c21ff33ba8f0a7eadb6b7d1135763366f0c4b8bf": "Silver Outpost Plots",
+                    "485a6d5624d9de836d3eb52b181b13423f795770": "Bronze Outpost Grant",
+                    "45d6660308689c65d97f3c27327b0b31f880ae75": "Gold Outpost Grant",
+                    "fd895a5c9fd978b9c5c7b65158099773ba0eccef": "Silver Outpost Grant",
+                    "da4a2a1bb9afd410be07bc9736d87f1c8059e66d": "Research Grant Bronze",
+                    "8a4f9e8309e1078f7f5ced47d558d30ae15b4a1b": "Research Grant Gold",
+                    "d26f4dab76fdc5296e3ebec11a1e1d2558c713ea": "Research Grant Silver",
+                    "16768164989dffd819a373613b5e1a52e226a5b0": "Bronze Building Plots",
+                    "04e58444d6d0beb57b3e998edc34c60f8318825a": "Gold Building Plots",
+                    "0e41524dc46225dca21c9119f2fb735fd7ea5cb3": "Silver Building Plots"
                 };
                 $(document).ready(function () {
                     initIndex();
@@ -1808,13 +1794,13 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                                                     <img id="planetBarSpaceObjectImg_{{ $moon->getPlanetId() }}"
                                                          src="/img/moons/small/{{ $moon->getPlanetImageType() }}.gif"
                                                          width="16" height="16"
-                                                         alt="Moon"
+                                                         alt="Outpost"
                                                          class="icon-moon">
                                                 </div>
                                             @else
                                                 <img src="/img/moons/small/{{ $moon->getPlanetImageType() }}.gif"
                                                      width="16" height="16"
-                                                     alt="Moon"
+                                                     alt="Outpost"
                                                      class="icon-moon">
                                             @endif
                                         </a>
@@ -1891,20 +1877,21 @@ However, the Space Dock's engineers think that some of the remains can be salvag
             <a href="#TODO_changelog&ajax=1" class="tooltip js_hideTipOnMobile overlay" data-class="noXScrollbar"
                data-overlay-iframe="true" data-iframe-width="680" data-overlay-title="{{ __('t_ingame.layout.patch_notes') }}">
                 {{ \OGame\Facades\GitInfoUtil::getAppVersion() }}</a>
-            <a class="homeLink" href="https://github.com/lanedirt/ogamex" target="_blank">©
-                OGameX. {{ __('t_ingame.layout.all_rights_reserved') }}</a>
+            <a class="homeLink" href="/">©
+                {{ config('app.name') }}. {{ __('t_ingame.layout.all_rights_reserved') }}</a>
         </div>
         <div class="fright textRight">
             <a href="{{ route('serversettings.overlay') }}" class="overlay"
                data-overlay-title="{{ __('t_ingame.layout.server_settings') }}" data-overlay-class="serversettingsoverlay"
                data-overlay-popup-width="400" data-overlay-popup-height="510">{{ __('t_ingame.layout.server_settings') }}</a>|
-            <a href="http://wiki.ogame.org/" target="_blank">{{ __('t_ingame.layout.help') }}</a>|
+            @if (config('app.language_switcher'))
             @php $localeActive = $locale ?? app()->getLocale(); @endphp
             <a href="{{ route('language.switch', ['lang' => 'en']) }}" @if($localeActive === 'en') class="bold" @endif>EN</a>|
             <a href="{{ route('language.switch', ['lang' => 'it']) }}" @if($localeActive === 'it') class="bold" @endif>IT</a>|
             <a href="{{ route('language.switch', ['lang' => 'nl']) }}" @if($localeActive === 'nl') class="bold" @endif>NL</a>|
             <a href="{{ route('language.switch', ['lang' => 'fr']) }}" @if($localeActive === 'fr') class="bold" @endif>FR</a>|
             <a href="{{ route('language.switch', ['lang' => 'zh-TW']) }}" @if($localeActive === 'zh-TW') class="bold" @endif>繁體中文</a>|
+            @endif
             <a href="#">{{ __('t_ingame.layout.board') }}</a>|
             <a class="overlay" href="{{ route('rules.ajax') }}"
                data-overlay-title="{{ __('t_ingame.layout.rules') }}">{{ __('t_ingame.layout.rules') }}</a>|
@@ -1914,10 +1901,8 @@ However, the Space Dock's engineers think that some of the remains can be salvag
     </div><!-- -->
 </div>
 
-<!-- #MMO:NETBAR# -->
 <div id="pagefoldtarget"></div>
 
-<!-- ogame/en ingame 16.12.2017 12:46 -->
 <script type="text/javascript">
     //mmoInitSelect();
     //mmoTicker();    mmoToggleDisplay.init("mmoGamesOverviewPanel");

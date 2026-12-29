@@ -151,7 +151,7 @@ class PlanetMoveService
         }
 
         // Deduct DM.
-        $darkMatterService->debit($user, $cost, DarkMatterTransactionType::PLANET_RELOCATION->value, 'Planet relocation to ' . $targetCoordinate->asString());
+        $darkMatterService->debit($user, $cost, DarkMatterTransactionType::PLANET_RELOCATION->value, 'Base relocation to ' . $targetCoordinate->asString());
 
         // Save old coordinates before updating.
         $planetModel = Planet::find($move->planet_id);

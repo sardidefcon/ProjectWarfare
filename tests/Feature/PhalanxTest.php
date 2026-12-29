@@ -93,7 +93,7 @@ class PhalanxTest extends FleetDispatchTestCase
             'success' => true,
             'is_error' => true,
         ]);
-        $this->assertStringContainsString('can only be used from a moon', $response->json('error_message'));
+        $this->assertStringContainsString('can only be used from an outpost', $response->json('error_message'));
     }
 
     /**
@@ -119,7 +119,7 @@ class PhalanxTest extends FleetDispatchTestCase
             'success' => true,
             'is_error' => true,
         ]);
-        $this->assertStringContainsString('No Sensor Phalanx built', $response->json('error_message'));
+        $this->assertStringContainsString('No Long-Range Radar built', $response->json('error_message'));
     }
 
     /**
@@ -147,7 +147,7 @@ class PhalanxTest extends FleetDispatchTestCase
             'success' => true,
             'is_error' => true,
         ]);
-        $this->assertStringContainsString('Not enough Deuterium', $response->json('error_message'));
+        $this->assertStringContainsString('Not enough Fuel', $response->json('error_message'));
     }
 
     /**
@@ -171,7 +171,7 @@ class PhalanxTest extends FleetDispatchTestCase
             'success' => true,
             'is_error' => true,
         ]);
-        $this->assertStringContainsString('cannot scan your own planets', $response->json('error_message'));
+        $this->assertStringContainsString('cannot scan your own bases', $response->json('error_message'));
     }
 
     /**

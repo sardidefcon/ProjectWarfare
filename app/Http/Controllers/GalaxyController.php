@@ -232,15 +232,15 @@ class GalaxyController extends OGameController
             'planetType' => 2,
             'resources' => [
                 'metal' => [
-                    'name' => 'Metal',
+                    'name' => 'Materials',
                     'amount' => $debrisResources->metal->get(),
                 ],
                 'crystal' => [
-                    'name' => 'Crystal',
+                    'name' => 'Components',
                     'amount' => $debrisResources->crystal->get(),
                 ],
                 'deuterium' => [
-                    'name' => 'Deuterium',
+                    'name' => 'Fuel',
                     'amount' => $debrisResources->deuterium->get(),
                 ],
             ],
@@ -311,7 +311,7 @@ class GalaxyController extends OGameController
 
         if ($targetPlayer->getId() !== $this->playerService->getId()) {
             // Skip aggressive missions (Espionage, Attack) against Legor
-            $isLegor = $targetPlayer->getUsername(false) === 'Legor';
+            $isLegor = $targetPlayer->getUsername(false) === 'High Command';
 
             if (!$isLegor) {
                 // Espionage (only if foreign planet and not Legor).

@@ -177,7 +177,7 @@
                                 setTimeout(checkAndLoadWreckField, 1000);
                             }
                         } else {
-                            console.error('Space dock element not found');
+                            console.error('Dry dock element not found');
                         }
                     }, 1000);
                 }
@@ -222,7 +222,7 @@
                         return $this.find('.repairDock, .space_dock').length > 0 ||
                                $this.hasClass('repairDock') ||
                                $this.hasClass('space_dock') ||
-                               $this.text().toLowerCase().indexOf('space dock') !== -1 ||
+                               $this.text().toLowerCase().indexOf('dry dock') !== -1 ||
                                $this.attr('data-technology-id') === '36';
                     }).closest('#technologydetails');
                 }
@@ -364,7 +364,7 @@
                         if (response.success) {
                             // Show success fadeBox
                             if (window.fadeBox) {
-                                fadeBox('Wreck field burned successfully!');
+                                fadeBox('Damaged fleet scuttled successfully!');
                             }
                             // Reload wreck field data - should hide section since wreck field is gone
                             $('.technology.space_dock .description, .technology[data-technology="36"] .description').each(function() {
@@ -372,17 +372,17 @@
                             });
                         } else {
                             if (window.errorBox) {
-                                errorBoxDecision('Error', response.message || 'Error burning wreck field', 'OK', null, null);
+                                errorBoxDecision('Error', response.message || 'Error scuttling damaged fleet', 'OK', null, null);
                             } else {
-                                alert(response.message || 'Error burning wreck field');
+                                alert(response.message || 'Error scuttling damaged fleet');
                             }
                         }
                     })
                     .fail(function() {
                         if (window.errorBox) {
-                            errorBoxDecision('Error', 'Network error burning wreck field', 'OK', null, null);
+                            errorBoxDecision('Error', 'Network error scuttling damaged fleet', 'OK', null, null);
                         } else {
-                            alert('Network error burning wreck field');
+                            alert('Network error scuttling damaged fleet');
                         }
                     });
                 }
@@ -396,7 +396,7 @@
                     <div class="overlayDiv repairlayer" style="width: 656px; background: url('{{ asset('img/facilities/e9f54b10dc4e1140ce090106d2f528.jpg') }}') 100% 0% rgb(0, 0, 0);">
                           <div id="repairlayer" style="">
                             <div class="repairableShips">
-                                <span>${wreckFieldData.is_repairing ? 'There is no wreckage at this position.' : 'Wreckages can be repaired in the Space Dock.'}</span>
+                                <span>${wreckFieldData.is_repairing ? 'There is no damaged fleet at this position.' : 'Damaged fleets can be repaired in the Dry Dock.'}</span>
                                 <div class="clearfix"></div>
                                 <br>
                                 <hr>
@@ -548,7 +548,7 @@
                 if (false) {
                     // Use jQuery UI dialog if available
                     $('<div>' + overlayHtml + '</div>').dialog({
-                        title: 'Space Dock',
+                        title: 'Dry Dock',
                         width: 656,
                         modal: true,
                         resizable: false,
@@ -598,7 +598,7 @@
                     var overlay = $('<div id="wreckFieldDetailsOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; display: flex; align-items: center; justify-content: center;">' +
                         '<div style="width: 656px; background: #000; border: 1px solid #333; padding: 20px;">' +
                         '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">' +
-                        '<h2 style="color: #fff; margin: 0;">Space Dock</h2>' +
+                        '<h2 style="color: #fff; margin: 0;">Dry Dock</h2>' +
                         '<button onclick="closeOverlay()" style="background: #333; color: #fff; border: 1px solid #555; padding: 5px 10px; cursor: pointer;">✕</button>' +
                         '</div>' +
                         overlayHtml +
@@ -665,7 +665,7 @@
 
                 if (!isActiveWreckField) {
                     // When repairing: create the exact OGame structure
-                    var $wreckFieldSpan = $('<span class="wreck_field" style="font-size: 7px !important;">There is no wreckage at this position.</span>');
+                    var $wreckFieldSpan = $('<span class="wreck_field" style="font-size: 7px !important;">There is no damaged fleet at this position.</span>');
                     var $separator = $('<hr>');
                     var $repairOrder = $('<span class="repair_order"></span>');
 
@@ -846,7 +846,7 @@
 
                     // Create the wreck field span with proper structure
                     var $wreckFieldSpan = $('<span class="wreck_field" style="font-size: 7px !important;"></span>');
-                    $wreckFieldSpan.text('Wreckage burns up in: ');
+                    $wreckFieldSpan.text('Damaged fleet sinks in: ');
                     var $timeElement = $('<time id="burnUpCountDownForStationScreen" class="value countdown" datetime="P' + timeDisplay.replace(/\s/g, '') + '" style="font-size: 11px !important; font-weight: bold;">' + timeDisplay + '</time>');
                     $wreckFieldSpan.append($timeElement);
 
@@ -873,7 +873,7 @@
                     $repairOrder.find('i').append($shipLink);
 
                     var $wreckfieldBtns = $('<div id="wreckfield-btns"></div>');
-                    var $burnUpBtn = $('<a href="javascript:void(0);" class="btn btn_dark overmark burn_up" onclick="confirmBurnUpWreckField();">Leave to burn up</a>');
+                    var $burnUpBtn = $('<a href="javascript:void(0);" class="btn btn_dark overmark burn_up" onclick="confirmBurnUpWreckField();">Scuttle</a>');
                     var $repairBtn = $('<a href="javascript:void(0);" class="btn btn_dark undermark repair" onclick="startWreckFieldRepairs();">Start repairs</a>');
 
                     $wreckfieldBtns.append($burnUpBtn);
@@ -959,8 +959,8 @@
             // Function to confirm burn up
             function confirmBurnUpWreckField() {
                 errorBoxDecision(
-                    "Leave to burn up",
-                    "The wreckage will descend into the planet's atmosphere and burn up. Once struck, a repair will no longer be possible. Are you sure you want to burn up the wreckage?",
+                    "Scuttle",
+                    "The damaged fleet will be scuttled and sink. Once this has started, a repair will no longer be possible. Are you sure you want to scuttle the damaged fleet?",
                     "yes",
                     "No",
                     function() {
@@ -1000,7 +1000,7 @@
                         }
                     },
                     error: function(xhr, status, error) {
-                        fadeBox('Error burning up wreck field', true);
+                        fadeBox('Error scuttling damaged fleet', true);
                     }
                 });
             }

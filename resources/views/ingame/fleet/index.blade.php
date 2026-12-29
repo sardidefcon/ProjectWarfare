@@ -32,7 +32,7 @@
             var shipsData = {
                 "204": {
                     "id": 204,
-                    "name": "Light Fighter",
+                    "name": "Patrol Boat",
                     "baseFuelCapacity": 50,
                     "baseCargoCapacity": 50,
                     "fuelConsumption": 7,
@@ -40,7 +40,7 @@
                 },
                 "205": {
                     "id": 205,
-                    "name": "Heavy Fighter",
+                    "name": "Corvette",
                     "baseFuelCapacity": 100,
                     "baseCargoCapacity": 100,
                     "fuelConsumption": 27,
@@ -48,7 +48,7 @@
                 },
                 "206": {
                     "id": 206,
-                    "name": "Cruiser",
+                    "name": "Frigate",
                     "baseFuelCapacity": 800,
                     "baseCargoCapacity": 800,
                     "fuelConsumption": 112,
@@ -56,7 +56,7 @@
                 },
                 "207": {
                     "id": 207,
-                    "name": "Battleship",
+                    "name": "Destroyer",
                     "baseFuelCapacity": 1500,
                     "baseCargoCapacity": 1500,
                     "fuelConsumption": 187,
@@ -64,7 +64,7 @@
                 },
                 "215": {
                     "id": 215,
-                    "name": "Battlecruiser",
+                    "name": "Attack Submarine",
                     "baseFuelCapacity": 750,
                     "baseCargoCapacity": 750,
                     "fuelConsumption": 93,
@@ -72,7 +72,7 @@
                 },
                 "211": {
                     "id": 211,
-                    "name": "Bomber",
+                    "name": "Missile Cruiser",
                     "baseFuelCapacity": 500,
                     "baseCargoCapacity": 500,
                     "fuelConsumption": 262,
@@ -80,7 +80,7 @@
                 },
                 "213": {
                     "id": 213,
-                    "name": "Destroyer",
+                    "name": "Helicopter Carrier",
                     "baseFuelCapacity": 2000,
                     "baseCargoCapacity": 2000,
                     "fuelConsumption": 375,
@@ -88,7 +88,7 @@
                 },
                 "214": {
                     "id": 214,
-                    "name": "Deathstar",
+                    "name": "Supercarrier",
                     "baseFuelCapacity": 1000000,
                     "baseCargoCapacity": 1000000,
                     "fuelConsumption": 1,
@@ -96,7 +96,7 @@
                 },
                 "218": {
                     "id": 218,
-                    "name": "Reaper",
+                    "name": "Command Cruiser",
                     "baseFuelCapacity": 10000,
                     "baseCargoCapacity": 10000,
                     "fuelConsumption": 412,
@@ -104,7 +104,7 @@
                 },
                 "219": {
                     "id": 219,
-                    "name": "Pathfinder",
+                    "name": "Survey Ship",
                     "baseFuelCapacity": 12000,
                     "baseCargoCapacity": 12000,
                     "fuelConsumption": 112,
@@ -112,7 +112,7 @@
                 },
                 "202": {
                     "id": 202,
-                    "name": "Small Cargo",
+                    "name": "Supply Ship",
                     "baseFuelCapacity": 5000,
                     "baseCargoCapacity": 5000,
                     "fuelConsumption": 3,
@@ -120,7 +120,7 @@
                 },
                 "203": {
                     "id": 203,
-                    "name": "Large Cargo",
+                    "name": "Container Ship",
                     "baseFuelCapacity": 25000,
                     "baseCargoCapacity": 25000,
                     "fuelConsumption": 18,
@@ -128,7 +128,7 @@
                 },
                 "208": {
                     "id": 208,
-                    "name": "Colony Ship",
+                    "name": "Amphibious Assault Ship",
                     "baseFuelCapacity": 7500,
                     "baseCargoCapacity": 7500,
                     "fuelConsumption": 375,
@@ -136,7 +136,7 @@
                 },
                 "209": {
                     "id": 209,
-                    "name": "Recycler",
+                    "name": "Salvage Ship",
                     "baseFuelCapacity": 24000,
                     "baseCargoCapacity": 24000,
                     "fuelConsumption": 112,
@@ -144,7 +144,7 @@
                 },
                 "210": {
                     "id": 210,
-                    "name": "Espionage Probe",
+                    "name": "Recon Drone",
                     "baseFuelCapacity": 5,
                     "baseCargoCapacity": 0,
                     "fuelConsumption": 1,
@@ -152,7 +152,7 @@
                 },
                 "217": {
                     "id": 217,
-                    "name": "Crawler",
+                    "name": "Engineering Vehicle",
                     "baseFuelCapacity": 0,
                     "baseCargoCapacity": 0,
                     "fuelConsumption": 1,
@@ -523,11 +523,11 @@
                                     <tr class="alt">
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech204" width="28" height="28" alt="Light Fighter" title="Light Fighter"
+                                                <img class="tech204" width="28" height="28" alt="Patrol Boat" title="Patrol Boat"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Light Fighter
+                                                Patrol Boat
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -538,11 +538,11 @@
                                         </td>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech205" width="28" height="28" alt="Heavy Fighter" title="Heavy Fighter"
+                                                <img class="tech205" width="28" height="28" alt="Corvette" title="Corvette"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Heavy Fighter
+                                                Corvette
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -555,11 +555,11 @@
                                     <tr>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech206" width="28" height="28" alt="Cruiser" title="Cruiser"
+                                                <img class="tech206" width="28" height="28" alt="Frigate" title="Frigate"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Cruiser
+                                                Frigate
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -570,11 +570,11 @@
                                         </td>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech207" width="28" height="28" alt="Battleship" title="Battleship"
+                                                <img class="tech207" width="28" height="28" alt="Destroyer" title="Destroyer"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Battleship
+                                                Destroyer
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -587,11 +587,11 @@
                                     <tr class="alt">
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech215" width="28" height="28" alt="Battlecruiser" title="Battlecruiser"
+                                                <img class="tech215" width="28" height="28" alt="Attack Submarine" title="Attack Submarine"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Battlecruiser
+                                                Attack Submarine
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -602,11 +602,11 @@
                                         </td>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech211" width="28" height="28" alt="Bomber" title="Bomber"
+                                                <img class="tech211" width="28" height="28" alt="Missile Cruiser" title="Missile Cruiser"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Bomber
+                                                Missile Cruiser
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -619,11 +619,11 @@
                                     <tr>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech213" width="28" height="28" alt="Destroyer" title="Destroyer"
+                                                <img class="tech213" width="28" height="28" alt="Helicopter Carrier" title="Helicopter Carrier"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Destroyer
+                                                Helicopter Carrier
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -634,11 +634,11 @@
                                         </td>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech214" width="28" height="28" alt="Deathstar" title="Deathstar"
+                                                <img class="tech214" width="28" height="28" alt="Supercarrier" title="Supercarrier"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Deathstar
+                                                Supercarrier
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -651,11 +651,11 @@
                                     <tr class="alt">
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech218" width="28" height="28" alt="Reaper" title="Reaper"
+                                                <img class="tech218" width="28" height="28" alt="Command Cruiser" title="Command Cruiser"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Reaper
+                                                Command Cruiser
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -666,11 +666,11 @@
                                         </td>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech219" width="28" height="28" alt="Pathfinder" title="Pathfinder"
+                                                <img class="tech219" width="28" height="28" alt="Survey Ship" title="Survey Ship"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Pathfinder
+                                                Survey Ship
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -683,11 +683,11 @@
                                     <tr>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech202" width="28" height="28" alt="Small Cargo" title="Small Cargo"
+                                                <img class="tech202" width="28" height="28" alt="Supply Ship" title="Supply Ship"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Small Cargo
+                                                Supply Ship
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -698,11 +698,11 @@
                                         </td>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech203" width="28" height="28" alt="Large Cargo" title="Large Cargo"
+                                                <img class="tech203" width="28" height="28" alt="Container Ship" title="Container Ship"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Large Cargo
+                                                Container Ship
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -715,11 +715,11 @@
                                     <tr class="alt">
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech208" width="28" height="28" alt="Colony Ship" title="Colony Ship"
+                                                <img class="tech208" width="28" height="28" alt="Amphibious Assault Ship" title="Amphibious Assault Ship"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Colony Ship
+                                                Amphibious Assault Ship
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -730,11 +730,11 @@
                                         </td>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech209" width="28" height="28" alt="Recycler" title="Recycler"
+                                                <img class="tech209" width="28" height="28" alt="Salvage Ship" title="Salvage Ship"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Recycler
+                                                Salvage Ship
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -747,11 +747,11 @@
                                     <tr>
                                         <td class="ship_txt_row textLeft images">
                                             <div class="shipImage float_left">
-                                                <img class="tech210" width="28" height="28" alt="Espionage Probe" title="Espionage Probe"
+                                                <img class="tech210" width="28" height="28" alt="Recon Drone" title="Recon Drone"
                                                      src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif">
                                             </div>
                                             <p>
-                                                Espionage Probe
+                                                Recon Drone
                                             </p>
                                         </td>
                                         <td class="ship_input_row shipValue">
@@ -1325,7 +1325,7 @@
                                     <div class="border5px">
                                         <div id="resources" class="border5px lifeforms-enabled">
                                             <div class="res_wrap border3px">
-                                                <div class="resourceIcon metal tooltip" title="Metal"></div>
+                                                <div class="resourceIcon metal tooltip" title="Materials"></div>
                                                 <div class="res">
                                                     <input type="text" pattern="[0-9,.]*"
                                                            class="checkThousandSeparator hideNumberSpin" name="metal"
@@ -1341,7 +1341,7 @@
                                                 </div>
                                             </div>
                                             <div class="res_wrap border3px">
-                                                <div class="resourceIcon crystal tooltip" title="Crystal"></div>
+                                                <div class="resourceIcon crystal tooltip" title="Components"></div>
                                                 <div class="res">
                                                     <input type="text" pattern="[0-9,.]*"
                                                            class="checkThousandSeparator hideNumberSpin" name="crystal"
@@ -1356,7 +1356,7 @@
                                                 </div>
                                             </div>
                                             <div class="res_wrap border3px">
-                                                <div class="resourceIcon deuterium tooltip" title="Deuterium"></div>
+                                                <div class="resourceIcon deuterium tooltip" title="Fuel"></div>
                                                 <div class="res">
                                                     <input type="text" pattern="[0-9,.]*"
                                                            class="checkThousandSeparator hideNumberSpin"

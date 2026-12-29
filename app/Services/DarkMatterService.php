@@ -91,7 +91,7 @@ class DarkMatterService
 
             // Check balance
             if ($user->dark_matter < $amount) {
-                throw new Exception("Insufficient Dark Matter. Required: {$amount}, Available: {$user->dark_matter}");
+                throw new Exception("Insufficient Influence. Required: {$amount}, Available: {$user->dark_matter}");
             }
 
             // Update balance
@@ -168,7 +168,7 @@ class DarkMatterService
                     $user,
                     $regenAmount,
                     DarkMatterTransactionType::REGENERATION->value,
-                    'Periodic Dark Matter regeneration',
+                    'Periodic Influence regeneration',
                     $user->dark_matter
                 );
                 return;
@@ -186,7 +186,7 @@ class DarkMatterService
                     $user,
                     $regenAmount,
                     DarkMatterTransactionType::REGENERATION->value,
-                    'Periodic Dark Matter regeneration',
+                    'Periodic Influence regeneration',
                     $user->dark_matter
                 );
             }

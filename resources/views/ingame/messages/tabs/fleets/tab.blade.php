@@ -5,7 +5,7 @@
                 role="tablist">
                 <li id="subtabs-nfFleet20"
                     class="list_item first ui-tabs-tab ui-corner-top ui-state-default ui-tab ui-tabs-active ui-state-active"
-                    data-subtabname="Espionage" data-tabid="20" role="tab" tabindex="0"
+                    data-subtabname="Reconnaissance" data-tabid="20" role="tab" tabindex="0"
                     aria-controls="ui-id-14" aria-labelledby="ui-id-13" aria-selected="true"
                     aria-expanded="true">
                     <a href="{{ route('messages.ajax.gettabcontents', ['tab' => 'fleets', 'subtab' => 'espionage']) }}"

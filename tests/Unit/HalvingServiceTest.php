@@ -303,7 +303,7 @@ class HalvingServiceTest extends IsolatedAccountTestCase
 
         // Attempt halving - should fail
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Insufficient Dark Matter');
+        $this->expectExceptionMessage('Insufficient Influence');
 
         try {
             $this->halvingService->halveBuilding(
@@ -897,7 +897,7 @@ class HalvingServiceTest extends IsolatedAccountTestCase
         $fightersBefore = $this->planetService->getObjectAmount('light_fighter');
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Insufficient Dark Matter');
+        $this->expectExceptionMessage('Insufficient Influence');
 
         try {
             $this->halvingService->halveUnit($user, $queueItem->id, $this->planetService);

@@ -1,6 +1,6 @@
 
 #highscoreContent {
-    color: #848484;
+    color: #b7b7a7;
     width: 670px
 }
 
@@ -53,7 +53,7 @@
 
 #highscoreContent div.content table {
     border-collapse: collapse;
-    color: #848484;
+    color: #b7b7a7;
     font-size: 11px;
     width: 610px;
     table-layout: fixed
@@ -71,24 +71,24 @@
 }
 
 #highscoreContent a:link,#highscoreContent a:visited {
-    color: #848484;
+    color: #b7b7a7;
     text-decoration: none
 }
 
 .no-touch #highscoreContent a:hover {
-    color: #9b9b9b;
+    color: #ccccc1;
     text-decoration: underline
 }
 
 #highscoreContent a:active {
-    color: #848484;
+    color: #b7b7a7;
     text-decoration: none
 }
 
 #highscoreContent div.content table#ranks th {
     padding: 3px;
     border-bottom: 1px solid #848484;
-    background-color: #23313c;
+    background-color: #4b513c;
     text-align: center;
     text-transform: uppercase
 }
@@ -98,7 +98,7 @@
 }
 
 #highscoreContent div.content table#ranks tr.alt td {
-    background-color: #13181d
+    background-color: #2f3228
 }
 
 #highscoreContent table.top10 {
@@ -107,7 +107,7 @@
 
 #highscoreContent #ranks td,#highscoreContent table.top10 td {
     padding: 4px;
-    border: 1px solid #000;
+    border: 1px solid #131410;
     line-height: 15px;
     overflow: hidden
 }
@@ -163,7 +163,7 @@
 }
 
 #highscoreContent table.top10 td.alt {
-    background-color: #13181d
+    background-color: #2f3228
 }
 
 #highscoreContent div.content table#ranks tr {
@@ -171,7 +171,7 @@
 }
 
 #highscoreContent div.content table#ranks tr.hover td {
-    background-color: #212a33
+    background-color: #444839
 }
 
 #highscoreContent table.top10 td.namecol {
@@ -184,13 +184,13 @@
 }
 
 #highscoreContent table.top10 td span.allytag {
-    color: #5e699e
+    color: #d0bb80
 }
 
 #highscoreContent div.content table#ranks td.col1 {
     width: 50px;
     text-align: center;
-    color: #fff
+    color: #f9f9f5
 }
 
 #highscoreContent .top10 td.rankcol {
@@ -200,10 +200,10 @@
 }
 
 #highscoreContent div.claimsmall {
-    background: #23313c;
+    background: #4b513c;
     border-bottom: 2px solid #848484;
     height: 44px;
-    color: #848484;
+    color: #b7b7a7;
     font-size: 10px;
     text-transform: uppercase;
     font-weight: 700
@@ -216,9 +216,9 @@ div.claimsmall p {
 }
 
 #highscoreContent div.content select {
-    background-color: #10181f;
+    background-color: #303425;
     border: 1px solid #848484;
-    color: #6f9fc8;
+    color: #d0bb80;
     cursor: pointer;
     font-size: 12px;
     line-height: 14px;
@@ -228,16 +228,16 @@ div.claimsmall p {
 }
 
 .showOldDropdowns #highscoreContent div.content select {
-    background-color: #fff;
-    color: #000
+    background-color: #ffffff;
+    color: #000000
 }
 
 .no-touch #highscoreContent div.content select:hover {
-    background-color: #000
+    background-color: #131410
 }
 
 .showOldDropdowns.no-touch #highscoreContent div.content select:hover {
-    background-color: #fff
+    background-color: #ffffff
 }
 
 #highscoreContent #row a.send {
@@ -248,7 +248,7 @@ div.claimsmall p {
     padding: 0;
     text-decoration: none;
     font-size: 11px;
-    color: #fff;
+    color: #f9f9f5;
     font-weight: 700;
     text-transform: uppercase;
     cursor: pointer
@@ -262,7 +262,7 @@ div.claimsmall p {
 #highscoreContent a.send span {
     display: block;
     height: 34px;
-    color: #fff;
+    color: #f9f9f5;
     text-align: center;
     padding: 20px 0 0
 }
@@ -421,9 +421,9 @@ div.claimsmall p {
 }
 
 #highscoreContent #claim {
-    background: #23313c;
+    background: #4b513c;
     border-bottom: 1px solid #848484;
-    color: #fff;
+    color: #f9f9f5;
     font-size: 10px;
     font-weight: bold;
     height: 19px;
@@ -432,11 +432,11 @@ div.claimsmall p {
 }
 
 #highscoreContent #subnav {
-    background: #23313c
+    background: #4b513c
 }
 
 #highscoreContent #paging a {
-    color: #fff;
+    color: #f9f9f5;
     text-decoration: none
 }
 
@@ -474,7 +474,7 @@ div.claimsmall p {
 }
 
 #highscoreContent .active .textlabel {
-    color: #fff
+    color: #f9f9f5
 }
 
 #highscoreContent .leftbuttons {
@@ -496,11 +496,11 @@ div.claimsmall p {
 }
 
 #highscoreContent .ally-tag a:link,#highscoreContent .ally-tag a:visited,.no-touch #highscoreContent .ally-tag a:hover,#highscoreContent .ally-tag a:active {
-    color: #6f9fc8
+    color: #d0bb80
 }
 
 #highscoreContent tr.myrank td {
-    background-color: #1031a0
+    background-color: #56622f
 }
 
 #highscoreContent tr.allyrank td {
@@ -512,7 +512,7 @@ div.claimsmall p {
 }
 
 #highscoreContent tr.buddyrank td {
-    background-color: #032e5b
+    background-color: #4e5735
 }
 
 #highscoreContent {
@@ -544,7 +544,7 @@ div.claimsmall p {
 #highscoreContent #stat_list_content {
     width: 610px;
     min-height: 300px;
-    border: 10px solid #22313b
+    border: 10px solid #4a503b
 }
 
 #highscoreHeadline {

@@ -21,14 +21,14 @@
             @switch ($fleet_event_row->destination_planet_type)
                 @case (OGame\Models\Enums\PlanetType::Planet)
                     <figure class="planetIcon planet js_hideTipOnMobile"
-                            title="Planet"></figure>{{ $fleet_event_row->destination_planet_name }}
+                            title="Base"></figure>{{ $fleet_event_row->destination_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::Moon)
                     <figure class="planetIcon moon js_hideTipOnMobile"
-                            title="Moon"></figure>{{ $fleet_event_row->destination_planet_name }}
+                            title="Outpost"></figure>{{ $fleet_event_row->destination_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::DebrisField)
-                    <figure class="planetIcon tf js_hideTipOnMobile" title="Debris Field"></figure>debris field
+                    <figure class="planetIcon tf js_hideTipOnMobile" title="Wreckage"></figure>wreckage
                     @break
                 @case (OGame\Models\Enums\PlanetType::DeepSpace)
                     <span class="deep-space-text">{{ __('Deep space') }}</span>
@@ -94,14 +94,14 @@
             @switch ($fleet_event_row->origin_planet_type)
                 @case (OGame\Models\Enums\PlanetType::Planet)
                     <figure class="planetIcon planet js_hideTipOnMobile"
-                            title="Planet"></figure>{{ $fleet_event_row->origin_planet_name }}
+                            title="Base"></figure>{{ $fleet_event_row->origin_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::Moon)
                     <figure class="planetIcon moon js_hideTipOnMobile"
-                            title="Moon"></figure>{{ $fleet_event_row->origin_planet_name }}
+                            title="Outpost"></figure>{{ $fleet_event_row->origin_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::DebrisField)
-                    <figure class="planetIcon tf js_hideTipOnMobile" title="Debris Field"></figure>debris field
+                    <figure class="planetIcon tf js_hideTipOnMobile" title="Wreckage"></figure>wreckage
                     @break
                 @case (OGame\Models\Enums\PlanetType::DeepSpace)
                     <span class="deep-space-text">{{ __('Deep space') }}</span>
@@ -146,14 +146,14 @@
             @switch ($fleet_event_row->origin_planet_type)
                 @case (OGame\Models\Enums\PlanetType::Planet)
                     <figure class="planetIcon planet js_hideTipOnMobile"
-                            title="Planet"></figure>{{ $fleet_event_row->origin_planet_name }}
+                            title="Base"></figure>{{ $fleet_event_row->origin_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::Moon)
                     <figure class="planetIcon moon js_hideTipOnMobile"
-                            title="Moon"></figure>{{ $fleet_event_row->origin_planet_name }}
+                            title="Outpost"></figure>{{ $fleet_event_row->origin_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::DebrisField)
-                    <figure class="planetIcon tf js_hideTipOnMobile" title="Debris Field"></figure>debris field
+                    <figure class="planetIcon tf js_hideTipOnMobile" title="Wreckage"></figure>wreckage
                     @break
                 @case (OGame\Models\Enums\PlanetType::DeepSpace)
                     <span class="deep-space-text">{{ __('Deep space') }}</span>
@@ -219,14 +219,14 @@
             @switch ($fleet_event_row->destination_planet_type)
                 @case (OGame\Models\Enums\PlanetType::Planet)
                     <figure class="planetIcon planet js_hideTipOnMobile"
-                            title="Planet"></figure>{{ $fleet_event_row->destination_planet_name }}
+                            title="Base"></figure>{{ $fleet_event_row->destination_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::Moon)
                     <figure class="planetIcon moon js_hideTipOnMobile"
-                            title="Moon"></figure>{{ $fleet_event_row->destination_planet_name }}
+                            title="Outpost"></figure>{{ $fleet_event_row->destination_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::DebrisField)
-                    <figure class="planetIcon tf js_hideTipOnMobile" title="Debris Field"></figure>debris field
+                    <figure class="planetIcon tf js_hideTipOnMobile" title="Wreckage"></figure>wreckage
                     @break
                 @case (OGame\Models\Enums\PlanetType::DeepSpace)
                     <span class="deep-space-text">{{ __('Deep space') }}</span>

@@ -114,12 +114,12 @@ class User extends Authenticatable
         // Automatically assign admin role to the first non-Legor user
         static::created(function (User $user) {
             // Skip Legor
-            if ($user->username === 'Legor') {
+            if ($user->username === 'High Command') {
                 return;
             }
 
             // Check if this is the first non-Legor user
-            $nonLegorUserCount = User::where('username', '!=', 'Legor')->where('id', '!=', $user->id)->count();
+            $nonLegorUserCount = User::where('username', '!=', 'High Command')->where('id', '!=', $user->id)->count();
 
             if ($nonLegorUserCount === 0) {
                 // This is the first real user - assign admin role and rename to Admin

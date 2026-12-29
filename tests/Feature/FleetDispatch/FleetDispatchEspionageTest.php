@@ -28,7 +28,7 @@ class FleetDispatchEspionageTest extends FleetDispatchTestCase
     /**
      * @var string The mission name for the test, displayed in UI.
      */
-    protected string $missionName = 'Espionage';
+    protected string $missionName = 'Reconnaissance';
 
     /**
      * Prepare the planet for the test, so it has the required buildings and research.
@@ -52,7 +52,7 @@ class FleetDispatchEspionageTest extends FleetDispatchTestCase
     {
         // Assert that message has been sent to player and contains the correct information.
         $this->assertMessageReceivedAndContains('fleets', 'espionage', [
-            'Espionage report from',
+            'Reconnaissance report from',
         ]);
     }
 
@@ -116,7 +116,7 @@ class FleetDispatchEspionageTest extends FleetDispatchTestCase
 
         // Assert that espionage report has been sent to player and contains the correct information.
         $this->assertMessageReceivedAndContains('fleets', 'espionage', [
-            'Espionage report from',
+            'Reconnaissance report from',
             $foreignPlanet->getPlanetName()
         ]);
     }
@@ -147,7 +147,7 @@ class FleetDispatchEspionageTest extends FleetDispatchTestCase
 
         // Assert that espionage report has been sent to player and contains the correct information.
         $this->assertMessageReceivedAndContains('fleets', 'espionage', [
-            'Espionage report from',
+            'Reconnaissance report from',
             $foreignMoon->getPlanetName()
         ]);
     }

@@ -59,11 +59,11 @@
         @switch ($fleet_event_row->destination_planet_type)
             @case (OGame\Models\Enums\PlanetType::Planet)
                 <figure class="planetIcon planet tooltip js_hideTipOnMobile"
-                        data-tooltip-title="Planet"></figure>{{ $fleet_event_row->destination_planet_name }}
+                        data-tooltip-title="Base"></figure>{{ $fleet_event_row->destination_planet_name }}
                 @break
             @case (OGame\Models\Enums\PlanetType::Moon)
                 <figure class="planetIcon moon tooltip js_hideTipOnMobile"
-                        data-tooltip-title="Moon"></figure>{{ $fleet_event_row->destination_planet_name }}
+                        data-tooltip-title="Outpost"></figure>{{ $fleet_event_row->destination_planet_name }}
                 @break
             @default
                 {{ $fleet_event_row->destination_planet_name }}
@@ -105,11 +105,11 @@
             @switch ($member_fleet->origin_planet_type)
                 @case (OGame\Models\Enums\PlanetType::Planet)
                     <figure class="planetIcon planet js_hideTipOnMobile"
-                            title="Planet"></figure>{{ $member_fleet->origin_planet_name }}
+                            title="Base"></figure>{{ $member_fleet->origin_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::Moon)
                     <figure class="planetIcon moon js_hideTipOnMobile"
-                            title="Moon"></figure>{{ $member_fleet->origin_planet_name }}
+                            title="Outpost"></figure>{{ $member_fleet->origin_planet_name }}
                     @break
                 @default
                     {{ $member_fleet->origin_planet_name }}
@@ -173,11 +173,11 @@
             @switch ($member_fleet->destination_planet_type)
                 @case (OGame\Models\Enums\PlanetType::Planet)
                     <figure class="planetIcon planet tooltip js_hideTipOnMobile"
-                            data-tooltip-title="Planet"></figure>{{ $member_fleet->destination_planet_name }}
+                            data-tooltip-title="Base"></figure>{{ $member_fleet->destination_planet_name }}
                     @break
                 @case (OGame\Models\Enums\PlanetType::Moon)
                     <figure class="planetIcon moon tooltip js_hideTipOnMobile"
-                            data-tooltip-title="Moon"></figure>{{ $member_fleet->destination_planet_name }}
+                            data-tooltip-title="Outpost"></figure>{{ $member_fleet->destination_planet_name }}
                     @break
                 @default
                     {{ $member_fleet->destination_planet_name }}

@@ -81,7 +81,7 @@
                         </style>
                         <div class="group bborder" style="display: block;">
                             <div class="fieldwrapper">
-                                <label class="styled textBeefy" for="attack_block_until_date" title="Hostile fleet missions are espionage, attack, ACS attack, and moon destruction.">Block hostile fleets until:</label>
+                                <label class="styled textBeefy" for="attack_block_until_date" title="Hostile fleet missions are reconnaissance, attack, joint attack, and outpost strike.">Block hostile fleets until:</label>
                                 <div class="thefield">
                                     <input type="date"
                                            id="attack_block_until_date"
@@ -264,7 +264,7 @@
                                                                 $missionLabel = match($mission->mission_type) {
                                                                     1 => ['label' => 'Attack',    'color' => '#e74c3c'],
                                                                     3 => ['label' => 'Transport', 'color' => '#3498db'],
-                                                                    6 => ['label' => 'Espionage', 'color' => '#f39c12'],
+                                                                    6 => ['label' => 'Reconnaissance', 'color' => '#f39c12'],
                                                                     default => ['label' => 'Unknown', 'color' => '#aaa'],
                                                                 };
                                                                 $resources = array_filter([
@@ -480,7 +480,7 @@
                                                             <form action="{{ route('admin.server-administration.stuck-missions.recover-homeworld') }}" method="post" style="display: inline-block; margin: 0;">
                                                                 {{ csrf_field() }}
                                                                 <input type="hidden" name="mission_id" value="{{ $mission['id'] }}">
-                                                                <input type="submit" class="btn_blue" value="Recover to Homeworld" style="font-size: 10px; padding: 2px 6px;">
+                                                                <input type="submit" class="btn_blue" value="Recover to Main Base" style="font-size: 10px; padding: 2px 6px;">
                                                             </form>
                                                         @endif
                                                     </div>
@@ -527,7 +527,7 @@
 
                             <p class="box_highlight textCenter no_buddies">@lang('Signal 2 — Instant expedition re-dispatch')</p>
                             <div class="fieldwrapper">
-                                <label class="styled textBeefy" for="bd_exp_gap" title="Maximum seconds between an expedition returning and the next one departing from the same planet to count as an instant re-dispatch">Max. re-dispatch gap (seconds):</label>
+                                <label class="styled textBeefy" for="bd_exp_gap" title="Maximum seconds between an expedition returning and the next one departing from the same base to count as an instant re-dispatch">Max. re-dispatch gap (seconds):</label>
                                 <div class="thefield">
                                     <input type="text" id="bd_exp_gap" name="bot_detection_expedition_gap_seconds" class="textInput w80 textCenter textBeefy" pattern="^[0-9]+$" value="{{ $detectionSettings['expedition_gap_seconds'] }}">
                                 </div>

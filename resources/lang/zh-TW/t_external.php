@@ -9,7 +9,7 @@ return [
     ],
 
     'login' => [
-        'page_title'        => 'OGame - 征服宇宙',
+        'page_title'        => config('app.name').' - 征服宇宙',
         'btn'               => '登入',
         'email_label'       => '電子郵件信箱：',
         'password_label'    => '密碼：',
@@ -33,14 +33,14 @@ return [
 
     'nav' => [
         'home'  => '首頁',
-        'about' => '關於 OGame',
+        'about' => '關於 '.config('app.name'),
         'media' => '媒體',
         'wiki'  => 'Wiki',
     ],
 
     'home' => [
-        'title'            => 'OGame - 征服宇宙',
-        'description_html' => '<em>OGame</em> 是一款太空策略遊戲，來自世界各地的數千名玩家同時競爭。您只需要一個普通的網頁瀏覽器即可遊玩。',
+        'title'            => config('app.name').' - 征服宇宙',
+        'description_html' => '<em>'.config('app.name').'</em> 是一款太空策略遊戲，來自世界各地的數千名玩家同時競爭。您只需要一個普通的網頁瀏覽器即可遊玩。',
         'board_btn'        => '討論區',
         'trailer_title'    => '預告片',
     ],
@@ -51,7 +51,7 @@ return [
         'terms'          => '服務條款',
         'contact'        => '聯絡我們',
         'rules'          => '規則',
-        'copyright'      => '© OGameX. 版權所有。',
+        'copyright'      => '© '.config('app.name').'. 版權所有。',
     ],
 
     'js' => [

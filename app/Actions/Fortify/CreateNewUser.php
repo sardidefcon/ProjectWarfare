@@ -27,22 +27,15 @@ class CreateNewUser implements CreatesNewUsers
      */
     private array $firstNames = [
         "President", "Constable", "Commander", "Engineer", "Commodore",
-        "Captain", "Czar", "Gamma", "Jarhead", "Technocrat",
-        "Viceregent", "Admiral", "Emperor", "Tempus", "Geologist",
-        "Chief", "Navigator", "Mariner", "Astro", "Pioneer",
-        "Sentinel", "Vanguard", "Starlord", "Quasar", "Zenith",
-        "Eclipse", "Nova", "Comet", "Pulsar", "Meteor",
-        "Titan", "Orion", "Celestial", "Lunar", "Solar",
-        "Photon", "Cosmic", "Nebula", "Stellar", "Voidwalker",
-        "Galaxy", "Astrophysicist", "Quantum", "Sovereign", "Majesty",
-        "Sentry", "Guardian", "Vortex", "Spectre", "Legend",
-        "Chrono", "Mystic", "Paladin", "Arcane", "Sage",
-        "Virtuoso", "Maverick", "Prophet", "Strategist", "Tactician",
-        "Expeditionary", "Pioneer", "Visionary", "Vanguard", "Crusader",
-        "Centurion", "Cosmonaut", "Astronaut", "Navigator", "Pathfinder",
-        "Voyager", "Explorer", "Adventurer", "Ranger", "Wanderer",
-        "Nomad", "Pilgrim", "Seeker", "Discoverer", "Scout",
-        "Frontiersman", "Trailblazer", "Pioneer", "Innovator", "Inventor"
+        "Captain", "Technocrat", "Admiral", "Chief", "Navigator",
+        "Mariner", "Pioneer", "Sentinel", "Vanguard", "Sovereign",
+        "Sentry", "Guardian", "Maverick", "Strategist", "Tactician",
+        "Centurion", "Pathfinder", "Voyager", "Explorer", "Ranger",
+        "Nomad", "Scout", "Trailblazer", "Inventor", "Major",
+        "Colonel", "Brigadier", "Lieutenant", "Sergeant", "Corporal",
+        "Bosun", "Helmsman", "Gunner", "Marshal", "Warden",
+        "Corsair", "Privateer", "Sapper", "Signaller", "Quartermaster",
+        "Harpooner", "Ironclad", "Skipper", "Coxswain", "Envoy"
     ];
 
     /**
@@ -51,29 +44,19 @@ class CreateNewUser implements CreatesNewUsers
      * @var array|string[]
      */
     private array $lastNames = [
-        "Orbit", "Nova", "Quark", "Vega", "Rigel",
-        "Io", "Europ", "Titan", "Ganym", "Calyp",
-        "Atlas", "Deimos", "Phobos", "Janus", "Ariel",
-        "Oberon", "Mir", "Leda", "Helio", "Sol",
-        "Luna", "Mars", "Venus", "Earth", "Mer",
-        "Jup", "Sat", "Uran", "Nept", "Pluto",
-        "Eris", "Makem", "Haume", "Sedna", "Varun",
-        "Quaoar", "Ixion", "Orcus", "Triton", "Nix",
-        "Hydra", "Charon", "Styx", "Kerber", "Logos",
-        "Comet", "Dactyl", "Ida", "Gaspra", "Mathi",
-        "Bennu", "Borrel", "Ymir", "Paalia", "Namaka",
-        "Haiku", "Fornj", "Surtur", "Thrymr", "Skathi",
-        "Tayget", "Elara", "Janus", "Mimas", "Encel",
-        "Thalas", "Arche", "Iapet", "Dione", "Rhea",
-        "Kiviuq", "Ijira", "Tarqeq",
-        "Varda", "Quirin", "Sila", "Numis", "Orcus",
-        "Rhode", "Helik", "Kalyp", "Kore",
-        "Phorc", "Deuc", "Neso", "Bergel", "Sirona",
-        "Galax", "Cosmo", "Astro", "Stela", "Nebul",
-        "Siriu", "Vega", "Altai", "Denib", "Fomal",
-        "Orion", "Lyra", "Cygns", "Aquil", "Draco",
-        "Solis", "Lunae", "Terra", "Aeria", "Caeli",
-        "Zephy", "Borel", "Eurus", "Notus", "Austro"
+        "Anchor", "Harbour", "Beacon", "Bastion", "Breaker",
+        "Bulwark", "Cannon", "Capstan", "Cutlass", "Falcon",
+        "Fathom", "Flint", "Forge", "Gale", "Granite",
+        "Gunmetal", "Halyard", "Hammer", "Harpoon", "Hawk",
+        "Helm", "Iron", "Keel", "Kestrel", "Lancer",
+        "Lighthouse", "Longbow", "Mainsail", "Marlin", "Mistral",
+        "Monsoon", "Narwhal", "North", "Osprey", "Outpost",
+        "Petrel", "Pike", "Quarterdeck", "Rampart", "Reef",
+        "Ridge", "Rudder", "Saber", "Salvo", "Sextant",
+        "Shoal", "Sierra", "Sirocco", "Spear", "Squall",
+        "Steel", "Stone", "Storm", "Strait", "Tempest",
+        "Tide", "Torrent", "Trident", "Tundra", "Typhoon",
+        "Valiant", "Viper", "Watch", "Wolf", "Zephyr"
     ];
 
     /**

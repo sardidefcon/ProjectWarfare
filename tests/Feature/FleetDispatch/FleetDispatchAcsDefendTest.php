@@ -34,7 +34,7 @@ class FleetDispatchAcsDefendTest extends FleetDispatchTestCase
     /**
      * @var string The mission name for the test, displayed in UI.
      */
-    protected string $missionName = 'ACS Defend';
+    protected string $missionName = 'Joint Defense';
 
     /**
      * Prepare the planet for the test so it has the required buildings and research.
@@ -432,7 +432,7 @@ class FleetDispatchAcsDefendTest extends FleetDispatchTestCase
         // Check that mission is shown in fleet movement page.
         $response = $this->get('/fleet/movement');
         $response->assertStatus(200);
-        $response->assertSee('ACS Defend');
+        $response->assertSee('Joint Defense');
     }
 
     /**

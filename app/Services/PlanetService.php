@@ -234,7 +234,7 @@ class PlanetService
     {
         // Sanity check: disallow abandoning the last remaining planet of user.
         if ($this->isPlanet() && $this->player->planets->planetCount() < 2) {
-            throw new RuntimeException('Cannot abandon only remaining planet.');
+            throw new RuntimeException('Cannot abandon only remaining base.');
         }
 
         // Sanity check: only block when this player has outbound missions from the planet
@@ -255,7 +255,7 @@ class PlanetService
             });
 
             if ($hasOutbound) {
-                throw new RuntimeException('Cannot abandon planet with active fleet missions.');
+                throw new RuntimeException('Cannot abandon base with active fleet missions.');
             }
         }
 

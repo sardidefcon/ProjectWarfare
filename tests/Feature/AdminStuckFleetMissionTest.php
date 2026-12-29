@@ -71,7 +71,7 @@ class AdminStuckFleetMissionTest extends IsolatedAccountTestCase
         $response->assertSee('Stuck Fleet Missions');
         $response->assertSee((string) $returnMission->id);
         $response->assertSee('Broken return target');
-        $response->assertSee('Recover to Homeworld');
+        $response->assertSee('Recover to Main Base');
     }
 
     public function testAdminCanRecoverBrokenReturnMissionToVictimHomeworld(): void

@@ -62,7 +62,7 @@ class MissileAttackReport extends GameMessage
 
         // Build message body with hyperlinks matching original OGame format
         // Format: "X missile(s) from your planet [Name] [Coords] smashed into the planet [Name] [Coords]!"
-        $body = $missilesSent . ' ' . $missileText . ' from your planet ';
+        $body = $missilesSent . ' ' . $missileText . ' from your base ';
 
         // Planet link format: [planet]ID[/planet] automatically shows planet name and coordinates
         if ($originPlanetId > 0) {
@@ -71,7 +71,7 @@ class MissileAttackReport extends GameMessage
             $body .= $originPlanetName . ' [coordinates]' . $originPlanetCoords . '[/coordinates]';
         }
 
-        $body .= ' smashed into the planet ';
+        $body .= ' hit the base ';
 
         // Target planet link
         if ($targetPlanetId > 0) {

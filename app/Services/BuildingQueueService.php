@@ -88,7 +88,7 @@ class BuildingQueueService
         // Check if building can be built on this planet type (planet or moon).
         $correct_planet_type = ObjectService::objectValidPlanetType($building->machine_name, $planet);
         if (!$correct_planet_type) {
-            throw new Exception('This building can not be built on this planet type (planet or moon specific).');
+            throw new Exception('This building can not be built on this type of location (base or outpost specific).');
         }
 
         // @TODO: add checks that current logged in user is owner of planet
@@ -126,9 +126,9 @@ class BuildingQueueService
             // The new building would add 1 to the building count
             if ($currentBuildingCount >= $maxFields) {
                 if ($planet->isMoon()) {
-                    throw new Exception('Not enough fields on this moon. Upgrade your Moon Base or use a moon field item to get more fields.');
+                    throw new Exception('Not enough building plots on this outpost. Upgrade your Aerospace Center or use an Outpost Plot item to get more building plots.');
                 } else {
-                    throw new Exception('Not enough fields on this planet. Upgrade your Terraformer or use a planet field item to get more fields.');
+                    throw new Exception('Not enough building plots on this base. Upgrade your Land Reclamation or use a Building Plot item to get more building plots.');
                 }
             }
         }
@@ -206,7 +206,7 @@ class BuildingQueueService
 
         // Check if Research Lab is being downgraded while research is in progress
         if ($building->machine_name === 'research_lab' && $player->isResearching()) {
-            throw new Exception('Cannot downgrade Research Lab while research is in progress.');
+            throw new Exception('Cannot downgrade Laboratory while research is in progress.');
         }
 
         // Check if Missile Silo is being downgraded while it contains missiles
@@ -221,7 +221,7 @@ class BuildingQueueService
 
         // Check if Shipyard is being downgraded while ships/defense are being built
         if ($building->machine_name === 'shipyard' && $player->isBuildingShipsOrDefense()) {
-            throw new Exception('Cannot downgrade Shipyard while ships or defense are being built.');
+            throw new Exception('Cannot downgrade Naval Arsenal while ships or defense are being built.');
         }
 
         // Cannot downgrade if level_after_queue is already 0

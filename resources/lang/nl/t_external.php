@@ -17,7 +17,7 @@ return [
 
     // Inlogformulier (header)
     'login' => [
-        'page_title'        => 'OGame - Verover het universum',
+        'page_title'        => config('app.name').' - Verover het universum',
         'btn'               => 'Inloggen',
         'email_label'       => 'E-mailadres:',
         'password_label'    => 'Wachtwoord:',
@@ -43,15 +43,15 @@ return [
     // Navigatietabbladen bovenaan
     'nav' => [
         'home'  => 'Home',
-        'about' => 'Over OGame',
+        'about' => 'Over '.config('app.name'),
         'media' => 'Media',
         'wiki'  => 'Wiki',
     ],
 
     // Inhoud tabblad Home
     'home' => [
-        'title'            => 'OGame - Verover het universum',
-        'description_html' => '<em>OGame</em> is een strategiespel in de ruimte, waarbij duizenden spelers van over de hele wereld tegelijkertijd strijden. U heeft alleen een gewone webbrowser nodig om te spelen.',
+        'title'            => config('app.name').' - Verover het universum',
+        'description_html' => '<em>'.config('app.name').'</em> is een strategiespel in de ruimte, waarbij duizenden spelers van over de hele wereld tegelijkertijd strijden. U heeft alleen een gewone webbrowser nodig om te spelen.',
         'board_btn'        => 'Forum',
         'trailer_title'    => 'Trailer',
     ],
@@ -63,7 +63,7 @@ return [
         'terms'          => 'Gebruiksvoorwaarden',
         'contact'        => 'Contact',
         'rules'          => 'Regels',
-        'copyright'      => '© OGameX. Alle rechten voorbehouden.',
+        'copyright'      => '© '.config('app.name').'. Alle rechten voorbehouden.',
     ],
 
     // Inline JS-strings

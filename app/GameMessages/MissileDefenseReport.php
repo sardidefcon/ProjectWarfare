@@ -53,7 +53,7 @@ class MissileDefenseReport extends GameMessage
         }
 
         // Build message body
-        $body = 'Your planet ';
+        $body = 'Your base ';
 
         // Planet link
         if ($planetId > 0) {
@@ -62,7 +62,7 @@ class MissileDefenseReport extends GameMessage
             $body .= $planetName . ' [coordinates]' . $planetCoords . '[/coordinates]';
         }
 
-        $body .= ' has been attacked by interplanetary missiles from <b>' . $attackerName . '</b>!';
+        $body .= ' has been attacked by ballistic missiles from <b>' . $attackerName . '</b>!';
         $body .= '<br><br>';
 
         // Missile statistics

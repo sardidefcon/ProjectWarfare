@@ -506,7 +506,7 @@ return [
         'tab_communication' => 'Comunicazione',
         'tab_economy'       => 'Economia',
         'tab_universe'      => 'Universo',
-        'tab_system'        => 'OGame',
+        'tab_system'        => config('app.name'),
         'tab_favourites'    => 'Preferiti',
 
         // Subtab flotte
@@ -794,7 +794,7 @@ return [
         // Popup info
         'info_title'                    => 'Informazioni Alleanza',
         'apply_confirm'                 => 'Vuoi candidarti a questa alleanza?',
-        'redirect_confirm'              => 'Seguendo questo link, lascerai OGame. Desideri continuare?',
+        'redirect_confirm'              => 'Seguendo questo link, lascerai '.config('app.name').'. Desideri continuare?',
 
         // Tab classi
         'class_selection_header'        => 'Selezione Classe',

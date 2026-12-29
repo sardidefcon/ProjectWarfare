@@ -26,7 +26,7 @@ class FleetDispatchColoniseTest extends FleetDispatchTestCase
     /**
      * @var string The mission name for the test, displayed in UI.
      */
-    protected string $missionName = 'Colonisation';
+    protected string $missionName = 'Establish Base';
 
     protected bool $hasReturnMission = false;
 
@@ -135,7 +135,7 @@ class FleetDispatchColoniseTest extends FleetDispatchTestCase
         // Assert that last message sent to current player contains the new planet colonize confirm message.
         $this->assertMessageReceivedAndContainsDatabase($this->currentPlayer(), [
             'The fleet has arrived',
-            'found a new planet there and are beginning to develop upon it immediately.',
+            'established a new base there and is beginning to develop it immediately.',
         ]);
     }
 
@@ -183,7 +183,7 @@ class FleetDispatchColoniseTest extends FleetDispatchTestCase
         // Check that 3 messages have been sent to the player about failed colonization attempts.
         $this->assertMessageReceivedAndContainsDatabase($this->currentPlayer(), [
             'The fleet has arrived',
-            'knowledge of astrophysics is not sufficient',
+            'knowledge of Expeditionary Operations is not sufficient',
         ], 3);
     }
 
@@ -520,7 +520,7 @@ class FleetDispatchColoniseTest extends FleetDispatchTestCase
         $this->assertMessageReceivedAndContainsDatabase($this->currentPlayer(), [
             'Your fleet is returning from',
             '[' . $emptyPositionCoordinate->asString() . ']',
-            'Metal: 5,000',
+            'Materials: 5,000',
         ]);
     }
 }

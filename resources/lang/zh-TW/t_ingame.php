@@ -432,7 +432,7 @@ return [
         'tab_communication' => '通訊',
         'tab_economy'       => '經濟',
         'tab_universe'      => '宇宙',
-        'tab_system'        => 'OGame',
+        'tab_system'        => config('app.name'),
         'tab_favourites'    => '我的最愛',
 
         'subtab_espionage'   => '間諜',
@@ -694,7 +694,7 @@ return [
 
         'info_title'                    => '聯盟資訊',
         'apply_confirm'                 => '您要申請加入此聯盟嗎？',
-        'redirect_confirm'              => '點擊此連結將離開 OGame。您要繼續嗎？',
+        'redirect_confirm'              => '點擊此連結將離開 '.config('app.name').'。您要繼續嗎？',
 
         'class_selection_header'        => '職業選擇',
         'select_class_title'            => '選擇聯盟職業',

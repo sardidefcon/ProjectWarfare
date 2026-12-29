@@ -214,7 +214,7 @@ abstract class GameMission
     public function startMissionSanityChecks(PlanetService $planet, Coordinate $targetCoordinate, PlanetType $targetType, UnitCollection $units, Resources $resources): void
     {
         if (!$planet->hasResources($resources)) {
-            throw new Exception('Not enough resources on the planet to send the fleet.');
+            throw new Exception('Not enough resources on the base to send the fleet.');
         }
 
         if (!$planet->hasUnits($units)) {
@@ -224,7 +224,7 @@ abstract class GameMission
             }
 
             $unitNames = implode(', ', $unitNames);
-            throw new Exception('Not enough units on the planet to send the fleet. Units required: ' . $unitNames);
+            throw new Exception('Not enough units on the base to send the fleet. Units required: ' . $unitNames);
         }
 
         $player = $planet->getPlayer();
@@ -452,7 +452,7 @@ abstract class GameMission
      */
     protected function checkAdminProtection(PlanetService|null $targetPlanet, string $errorMessage): MissionPossibleStatus|null
     {
-        if ($targetPlanet !== null && $targetPlanet->getPlayer()?->getUsername(false) === 'Legor') {
+        if ($targetPlanet !== null && $targetPlanet->getPlayer()?->getUsername(false) === 'High Command') {
             return new MissionPossibleStatus(false, $errorMessage);
         }
         return null;

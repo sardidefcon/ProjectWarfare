@@ -17,7 +17,7 @@ return [
 
     // Form di accesso (intestazione)
     'login' => [
-        'page_title'        => 'OGame - Conquista l\'universo',
+        'page_title'        => config('app.name').' - Conquista l\'universo',
         'btn'               => 'Accedi',
         'email_label'       => 'Indirizzo e-mail:',
         'password_label'    => 'Password:',
@@ -43,15 +43,15 @@ return [
     // Schede di navigazione superiori
     'nav' => [
         'home'  => 'Home',
-        'about' => 'Su OGame',
+        'about' => 'Su '.config('app.name'),
         'media' => 'Media',
         'wiki'  => 'Wiki',
     ],
 
     // Contenuto scheda Home
     'home' => [
-        'title'            => 'OGame - Conquista l\'universo',
-        'description_html' => '<em>OGame</em> è un gioco di strategia ambientato nello spazio, con migliaia di giocatori da tutto il mondo che si sfidano contemporaneamente. Ti basta un normale browser web per giocare.',
+        'title'            => config('app.name').' - Conquista l\'universo',
+        'description_html' => '<em>'.config('app.name').'</em> è un gioco di strategia ambientato nello spazio, con migliaia di giocatori da tutto il mondo che si sfidano contemporaneamente. Ti basta un normale browser web per giocare.',
         'board_btn'        => 'Forum',
         'trailer_title'    => 'Trailer',
     ],
@@ -63,7 +63,7 @@ return [
         'terms'          => 'T&C',
         'contact'        => 'Contatti',
         'rules'          => 'Regole',
-        'copyright'      => '© OGameX. Tutti i diritti riservati.',
+        'copyright'      => '© '.config('app.name').'. Tutti i diritti riservati.',
     ],
 
     // Stringhe JS inline

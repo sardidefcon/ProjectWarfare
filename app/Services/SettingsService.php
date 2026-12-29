@@ -375,7 +375,7 @@ class SettingsService
      */
     public function universeName(): string
     {
-        return $this->get('universe_name', "Universe");
+        return $this->get('universe_name', "World");
     }
 
     /**

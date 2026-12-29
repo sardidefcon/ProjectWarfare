@@ -51,7 +51,7 @@ class AllianceDepotTest extends IsolatedAccountTestCase
         $response->assertStatus(200);
 
         // Assert that the dialog contains error message
-        $response->assertSee('No Alliance Depot built on this planet');
+        $response->assertSee('No Allied Supply Depot built on this base');
     }
 
     /**
@@ -98,6 +98,6 @@ class AllianceDepotTest extends IsolatedAccountTestCase
         $response->assertStatus(200);
 
         // Assert that the dialog contains error message
-        $response->assertSee('Alliance Depot can only be used on planets');
+        $response->assertSee('Allied Supply Depot can only be used on bases');
     }
 }

@@ -331,15 +331,15 @@ abstract class GameMessage
                 $planetIconHtml = '';
                 switch ($planetService->getPlanetType()) {
                     case PlanetType::Planet:
-                        $planetIconHtml = '<img src="' . asset('img/planets/medium/' . $planetService->getPlanetBiomeType() . '_' . $planetService->getPlanetImageType() . '.png') . '" width="16" height="16" class="tooltip js_hideTipOnMobile" title="Planet">';
+                        $planetIconHtml = '<img src="' . asset('img/planets/medium/' . $planetService->getPlanetBiomeType() . '_' . $planetService->getPlanetImageType() . '.png') . '" width="16" height="16" class="tooltip js_hideTipOnMobile" title="Base">';
                         break;
                     case PlanetType::Moon:
                         $planetIcon = 'moon';
-                        $planetIconTitle = 'Moon';
+                        $planetIconTitle = 'Outpost';
                         break;
                     case PlanetType::DebrisField:
                         $planetIcon = 'tf';
-                        $planetIcon = 'Debris Field';
+                        $planetIcon = 'Wreckage';
                         break;
                 }
                 if (empty($planetIconHtml)) {
@@ -349,7 +349,7 @@ abstract class GameMessage
                                 . $planetIconHtml . ' '
                                 . $planetService->getPlanetName() . ' [' . $planetService->getPlanetCoordinates()->asString() . ']</a>';
             } else {
-                $planetName = 'Unknown Planet';
+                $planetName = 'Unknown Base';
             }
 
             return $planetName;
@@ -358,14 +358,14 @@ abstract class GameMessage
         $body = preg_replace_callback('/\[coordinates\](\d+):(\d+):(\d+)\[\/coordinates\]/', function ($matches) {
             $coordinates = new Coordinate((int)$matches[1], (int)$matches[2], (int)$matches[3]);
             return '<a href="' . route('galaxy.index', ['galaxy' => $coordinates->galaxy, 'system' => $coordinates->system, 'position' => $coordinates->position]) . '" class="txt_link">
-                                <figure class="planetIcon planet tooltip js_hideTipOnMobile" title="Planet"></figure>
+                                <figure class="planetIcon planet tooltip js_hideTipOnMobile" title="Base"></figure>
                             [' . $coordinates->asString() . ']</a>';
         }, $body) ?? '';
 
         $body = preg_replace_callback('/\[debrisfield\](\d+):(\d+):(\d+)\[\/debrisfield\]/', function ($matches) {
             $coordinates = new Coordinate((int)$matches[1], (int)$matches[2], (int)$matches[3]);
             return '<a href="' . route('galaxy.index', ['galaxy' => $coordinates->galaxy, 'system' => $coordinates->system, 'position' => $coordinates->position]) . '" class="txt_link">
-                                <figure class="planetIcon tf tooltip js_hideTipOnMobile" title="Planet"></figure>
+                                <figure class="planetIcon tf tooltip js_hideTipOnMobile" title="Base"></figure>
                             debris field [' . $coordinates->asString() . ']</a>';
         }, $body) ?? '';
 

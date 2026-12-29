@@ -17,7 +17,7 @@ use RuntimeException;
 
 class AcsDefendMission extends GameMission
 {
-    protected static string $name = 'ACS Defend';
+    protected static string $name = 'Joint Defense';
     protected static int $typeId = 5;
     protected static bool $hasReturnMission = true;
     protected static FleetSpeedType $fleetSpeedType = FleetSpeedType::holding;

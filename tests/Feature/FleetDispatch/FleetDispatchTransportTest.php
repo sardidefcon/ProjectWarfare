@@ -59,8 +59,8 @@ class FleetDispatchTransportTest extends FleetDispatchTestCase
         // Assert that message has been sent to player and contains the correct information.
         $this->assertMessageReceivedAndContains('fleets', 'transport', [
             'reaches',
-            'Metal: 100',
-            'Crystal: 100',
+            'Materials: 100',
+            'Components: 100',
             $this->planetService->getPlanetName(),
             $destinationPlanet->getPlanetName()
         ]);

@@ -9,7 +9,7 @@
             <div class="allianceclass box" data-alliance-class-id="1" data-alliance-class-name="{{ __('t_ingame.alliance.class_warriors') }}" data-alliance-class-price="400000">
                 <div class="buttons">
                     <a class="build-it_disabled tooltip js_hideTipOnMobile nodarkmatter" rel="{{ route('premium.index') }}" data-tooltip-title="{{ __('t_ingame.alliance.no_dark_matter') }}">
-                        <span>{{ __('t_ingame.alliance.buy_for') }}<br>400,000 DM</span>
+                        <span>{{ __('t_ingame.alliance.buy_for') }}<br>400,000 Influence</span>
                     </a>
                 </div>
                 <div class="sprite allianceclass large warrior"></div>
@@ -28,7 +28,7 @@
             <div class="allianceclass box" data-alliance-class-id="2" data-alliance-class-name="{{ __('t_ingame.alliance.class_traders') }}" data-alliance-class-price="400000">
                 <div class="buttons">
                     <a class="build-it_disabled tooltip js_hideTipOnMobile nodarkmatter" rel="{{ route('premium.index') }}" data-tooltip-title="{{ __('t_ingame.alliance.no_dark_matter') }}">
-                        <span>{{ __('t_ingame.alliance.buy_for') }}<br>400,000 DM</span>
+                        <span>{{ __('t_ingame.alliance.buy_for') }}<br>400,000 Influence</span>
                     </a>
                 </div>
                 <div class="sprite allianceclass large trader"></div>
@@ -48,7 +48,7 @@
             <div class="allianceclass box" data-alliance-class-id="3" data-alliance-class-name="{{ __('t_ingame.alliance.class_researchers') }}" data-alliance-class-price="400000">
                 <div class="buttons">
                     <a class="build-it_disabled tooltip js_hideTipOnMobile nodarkmatter" rel="{{ route('premium.index') }}" data-tooltip-title="{{ __('t_ingame.alliance.no_dark_matter') }}">
-                        <span>{{ __('t_ingame.alliance.buy_for') }}<br>400,000 DM</span>
+                        <span>{{ __('t_ingame.alliance.buy_for') }}<br>400,000 Influence</span>
                     </a>
                 </div>
                 <div class="sprite allianceclass large explorer"></div>

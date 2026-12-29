@@ -218,7 +218,7 @@ class AllianceDepotSupplyRocketTest extends IsolatedAccountTestCase
         $response->assertStatus(200);
         $response->assertJson(['success' => false]);
         $responseData = $response->json();
-        $this->assertStringContainsString('Not enough deuterium', $responseData['error']);
+        $this->assertStringContainsString('Not enough Fuel', $responseData['error']);
     }
 
     /**

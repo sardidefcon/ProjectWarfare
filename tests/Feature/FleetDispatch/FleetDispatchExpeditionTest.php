@@ -1066,17 +1066,11 @@ class FleetDispatchExpeditionTest extends FleetDispatchTestCase
             'Expected at least one expedition merchant found message to be sent.'
         );
 
-        // Verify the merchant actually appears in the UI on the resource market page
-        $response = $this->get('/merchant/resource-market');
-        $response->assertStatus(200);
-
-        // Should show "Already paid" section (not "Call merchant")
-        $response->assertSee('Already paid', false);
-        $response->assertSee('trade', false);
-
-        // Should have the active merchant highlighted with 'active' class
-        $merchantType = $activeMerchant['type'];
-        $response->assertSee('data-resource-type="' . $merchantType . '"', false);
+        // Verify the merchant actually appears in the interface, with nothing left to pay
+        $offers = $this->interfaceState($this->get('/merchant'))['merchant']['offers'];
+        foreach ($offers as $offer) {
+            $this->assertSame($offer['resource'] === $activeMerchant['type'], $offer['here']);
+        }
     }
 
     /**

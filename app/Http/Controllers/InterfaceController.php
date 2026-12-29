@@ -9,6 +9,8 @@ use OGame\Services\AllianceStateService;
 use OGame\Services\ContactStateService;
 use OGame\Services\FleetStateService;
 use OGame\Services\InterfaceStateService;
+use OGame\Services\MerchantStateService;
+use OGame\Services\RankingStateService;
 use OGame\Services\ReportStateService;
 
 /**
@@ -28,6 +30,8 @@ class InterfaceController extends OGameController
         ReportStateService $reports,
         ContactStateService $contacts,
         AllianceStateService $alliances,
+        MerchantStateService $merchant,
+        RankingStateService $ranking,
     ): JsonResponse {
         return response()->json(match ($request->input('page')) {
             'base' => $interface->base(),
@@ -36,6 +40,8 @@ class InterfaceController extends OGameController
             'chat' => $contacts->conversations($request->integer('playerId'), $request->integer('allianceId')),
             'comrades' => $contacts->comradesPage(),
             'alliance' => $alliances->page($request->integer('alliance_id')),
+            'merchant' => $merchant->page(),
+            'ranking' => $ranking->page($request->integer('category') === 2, $request->integer('type'), $request->integer('p'), $request->integer('searchRelId')),
             default => $interface->frame(),
         });
     }

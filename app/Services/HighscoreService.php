@@ -28,7 +28,7 @@ class HighscoreService
      * Highscore type to calculate.
      * @var HighscoreTypeEnum
      */
-    private HighscoreTypeEnum $highscoreType;
+    private HighscoreTypeEnum $highscoreType = HighscoreTypeEnum::general;
 
     /**
      * Highscore constructor.
@@ -390,8 +390,15 @@ class HighscoreService
      */
     public function getHighscorePlayerRank(PlayerService $player): int
     {
-        // Find the player in the highscore list to determine its rank.
-        return Highscore::where('player_id', $player->getId())->first()->general_rank ?? 0;
+        return $this->getRankOfPlayer($player->getId());
+    }
+
+    /**
+     * Rank of a player in the current type of highscore, or 0 without one.
+     */
+    public function getRankOfPlayer(int $playerId): int
+    {
+        return (int)Highscore::where('player_id', $playerId)->value($this->highscoreType->name . '_rank');
     }
 
     /**

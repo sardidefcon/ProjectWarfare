@@ -33,21 +33,32 @@ class MerchantTest extends IsolatedAccountTestCase
      */
     public function testMerchantIndexPageLoads(): void
     {
-        $response = $this->get('/merchant');
-        $response->assertStatus(200);
-        $response->assertSee('Resource Market');
-        $response->assertSee('Scrap Merchant');
+        $merchant = $this->interfaceState($this->get('/merchant'))['merchant'];
+
+        $this->assertSame(MerchantService::DARK_MATTER_COST, $merchant['cost']);
+        $this->assertSame(['metal', 'crystal', 'deuterium'], array_column($merchant['offers'], 'resource'));
+        $this->assertSame([false, false, false], array_column($merchant['offers'], 'here'));
+
+        // Until a merchant comes, only the worst and the best prices are known.
+        $this->assertNull($merchant['offers'][0]['rates'][0]);
+        $this->assertEqualsWithDelta([1.4 / 3, 2 / 3], $merchant['offers'][0]['rates'][1], 0.0001);
     }
 
     /**
      * Test that resource market page loads successfully.
      */
-    public function testResourceMarketPageLoads(): void
+    public function testMerchantInPortShowsItsPrices(): void
     {
-        $response = $this->get('/merchant/resource-market');
-        $response->assertStatus(200);
-        $response->assertSee('Exchange your resources');
-        $response->assertSee('Call merchant');
+        $this->player()->getUser()->dark_matter = 10000;
+        $this->player()->save();
+        $rates = $this->post('/merchant/call', ['type' => 'crystal'])->json('tradeRates.receive');
+
+        $offers = $this->get('/ajax/interface?page=merchant')->assertStatus(200)->json('merchant.offers');
+
+        $this->assertSame([false, true, false], array_column($offers, 'here'));
+        $this->assertNull($offers[1]['rates'][1]);
+        $this->assertEqualsWithDelta($rates['metal']['rate'] / 2, $offers[1]['rates'][0][0], 0.0001);
+        $this->assertEqualsWithDelta($rates['deuterium']['rate'] / 2, $offers[1]['rates'][2][0], 0.0001);
     }
 
     /**
@@ -55,11 +66,32 @@ class MerchantTest extends IsolatedAccountTestCase
      */
     public function testScrapMerchantPageLoads(): void
     {
-        $response = $this->get('/merchant/scrap');
-        $response->assertStatus(200);
-        $response->assertSee('Scrap Merchant');
-        $response->assertSee('Ships');
-        $response->assertSee('Defensive structures');
+        $this->planetAddUnit('small_cargo', 4);
+
+        $scrap = $this->interfaceState($this->get('/merchant/scrap'))['merchant']['scrap'];
+
+        $this->assertSame(35, $scrap['percentage']);
+        $this->assertSame(2000, $scrap['bargainCost']);
+        $units = array_column($scrap['units'], null, 'object');
+        $this->assertSame(4, $units['small_cargo']['amount']);
+        $this->assertSame('support', $units['small_cargo']['group']);
+        $this->assertSame('defenses', $units['rocket_launcher']['group']);
+        $this->assertCount(count(ObjectService::getShipObjects()) + count(ObjectService::getDefenseObjects()), $units);
+    }
+
+    /**
+     * Test that buildings cannot be sold to the scrap merchant.
+     */
+    public function testOnlyUnitsCanBeScrapped(): void
+    {
+        $this->planetSetObjectLevel('metal_mine', 3);
+        $mine = ObjectService::getObjectByMachineName('metal_mine');
+
+        $this->post('/merchant/scrap/execute', ['items' => [$mine->id => 1], 'confirmed' => 1])
+            ->assertStatus(400)
+            ->assertJson(['success' => false]);
+        $this->planetService->reloadPlanet();
+        $this->assertSame(3, $this->planetService->getObjectLevel('metal_mine'));
     }
 
     // ==============================================

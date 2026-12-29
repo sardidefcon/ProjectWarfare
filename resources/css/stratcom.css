@@ -835,7 +835,7 @@ body {
         cursor: default;
     }
 
-    .go.red {
+    .go.red:not(:disabled) {
         background: linear-gradient(#d4523f, #a92f20);
         color: #fff;
         box-shadow: 0 0 0 1px #5d150c, inset 0 1px 0 #ff9d8b, 0 2px 4px #0007;
@@ -3183,6 +3183,227 @@ body {
     }
 }
 
+/* Merchants: what can be sold on the left, the deal on paper */
+.sc {
+    .sellers {
+        display: grid;
+        gap: 8px;
+    }
+
+    .seller {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        min-height: 92px;
+        padding: 8px 14px 8px 10px;
+        border-radius: 4px;
+        background: #1b1d17;
+        box-shadow: 0 0 0 1px #0d0e0a, 0 2px 6px #0006;
+        text-align: start;
+
+        > img {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+        }
+
+        .tx {
+            flex: 1 1 150px;
+        }
+
+        .tx b {
+            display: block;
+            font-size: 22px;
+            line-height: 1.1;
+        }
+
+        small {
+            font-size: 15px;
+            color: var(--dim);
+        }
+
+        .deal small {
+            display: block;
+        }
+
+        .rs {
+            display: flex;
+            gap: 14px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .rs img {
+            display: inline;
+            width: 26px;
+            height: 26px;
+            margin-right: 5px;
+            object-fit: contain;
+            vertical-align: -7px;
+        }
+
+        > em {
+            padding: 3px 9px;
+            border-radius: 3px;
+            background: #4f8f3a;
+            color: #fff;
+            font-style: normal;
+            font-weight: 700;
+            font-size: 15px;
+        }
+    }
+
+    .seller:hover {
+        background: #2a2d24;
+    }
+
+    .seller[aria-pressed="true"] {
+        background: #45463a;
+        box-shadow: 0 0 0 2px var(--sand);
+    }
+
+    .trade :is(.go, .plate) img {
+        display: inline;
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        vertical-align: -6px;
+    }
+
+    .want {
+        border-bottom: 1px solid #23271d33;
+
+        .ln {
+            border: 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+        }
+    }
+
+    .stacked {
+        display: grid;
+        gap: 6px;
+        margin: 12px 0 6px;
+    }
+
+    .doc p.warn {
+        color: #8a2a18;
+        font-weight: 600;
+    }
+
+    .offer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 6px;
+
+        b {
+            font: 400 44px/1 "Saira Stencil One", Impact, sans-serif;
+        }
+    }
+
+    .ln.tall small {
+        display: block;
+        line-height: 1.1;
+    }
+
+    .nothing.small {
+        padding: 0;
+        text-align: start;
+    }
+
+    .grid.empty {
+        display: none;
+    }
+}
+
+/* Ranking: the table of members with fewer columns */
+.sc {
+    .desk.ranks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ranks > .lines {
+        width: 100%;
+        max-width: 1240px;
+        margin-inline: auto;
+        padding-left: calc(12px + var(--sl));
+    }
+
+    .ranks .head p {
+        flex: 1;
+        color: var(--dim);
+    }
+
+    .ranked {
+        grid-template-columns: 58px minmax(150px, 2.2fr) minmax(100px, 1.2fr) minmax(80px, .8fr) minmax(84px, .8fr);
+
+        .name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .name > span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .face {
+            width: 34px;
+            height: 34px;
+            font-size: 18px;
+        }
+
+        .nr {
+            justify-self: end;
+            width: auto;
+        }
+
+        .medal {
+            display: grid;
+            place-items: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 4px;
+            border-radius: 50%;
+            color: #211703;
+            font-weight: 700;
+            box-shadow: inset 0 0 0 2px #0003, 0 1px 3px #000a;
+        }
+
+        .m1 {
+            background: #e0b04a;
+        }
+
+        .m2 {
+            background: #c3c6c4;
+        }
+
+        .m3 {
+            background: #bb8154;
+        }
+
+        .title,
+        .home {
+            color: var(--dim);
+        }
+
+        .own {
+            background: #45463a;
+            box-shadow: inset 3px 0 0 var(--sand);
+        }
+
+        .sought {
+            box-shadow: inset 0 0 0 2px var(--sand);
+        }
+    }
+}
+
 @media (min-width: 1200px) and (min-height: 620px) {
     /* A report has more figures than other dossiers */
     #sc-sheet:has(.recon-report, .battle-report, .letter-report) {
@@ -3220,6 +3441,14 @@ body {
         .tr .home,
         .tr .joined {
             display: none;
+        }
+
+        .ranked {
+            grid-template-columns: 58px minmax(120px, 2fr) minmax(90px, 1.2fr) 84px 84px;
+        }
+
+        .ranked .tr .home {
+            display: block;
         }
 
         .figs {
@@ -4060,6 +4289,55 @@ body {
         .members {
             grid-template-columns: 26px minmax(0, 1fr) auto auto;
             gap: 0 9px;
+        }
+
+        .ranked {
+            grid-template-columns: 44px minmax(0, 1fr) auto auto;
+
+            .tr .name {
+                display: block;
+                grid-area: 1/2/2/3;
+            }
+
+            .face {
+                display: none;
+            }
+
+            .tr .home {
+                grid-area: 2/3/3/5;
+                font-size: 15px;
+                text-align: end;
+            }
+
+            .tr.th .home,
+            .tr .average {
+                display: none;
+            }
+        }
+
+        .seller {
+            min-height: 76px;
+            padding: 6px 10px 6px 8px;
+
+            > img {
+                width: 52px;
+                height: 52px;
+            }
+
+            > em {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+            }
+
+            .deal {
+                flex: 1 0 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-top: 5px;
+                border-top: 1px solid #ffffff1a;
+            }
         }
 
         .tr {

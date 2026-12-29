@@ -25,6 +25,42 @@ class MerchantService
     public const DARK_MATTER_COST = 3500;
 
     /**
+     * Range in which the value of each resource moves, and in which steps.
+     */
+    public const array RATES = [
+        'metal' => ['min' => 2.10, 'max' => 3.00, 'increment' => 0.03],
+        'crystal' => ['min' => 1.40, 'max' => 2.00, 'increment' => 0.02],
+        'deuterium' => ['min' => 0.70, 'max' => 1.00, 'increment' => 0.01],
+    ];
+
+    /**
+     * Share of the construction costs that the scrap merchant pays at first, and the most that can be bargained.
+     */
+    public const int SCRAP_START_PERCENTAGE = 35;
+    public const int SCRAP_MAX_PERCENTAGE = 75;
+
+    /**
+     * What the scrap merchant offers at a planet. It lasts until something is scrapped there.
+     *
+     * @return array{offer_percentage: int, bargain_count: int}
+     */
+    public static function getScrapOffer(int $planetId): array
+    {
+        return cache()->get('scrap_merchant_' . $planetId, [
+            'offer_percentage' => self::SCRAP_START_PERCENTAGE,
+            'bargain_count' => 0,
+        ]);
+    }
+
+    /**
+     * Dark matter cost of the next round of bargaining, which rises with every round.
+     */
+    public static function getBargainCost(int $bargainCount): int
+    {
+        return 2000 + $bargainCount * 2000;
+    }
+
+    /**
      * Call a merchant.
      *
      * @param PlayerService $player
@@ -120,14 +156,7 @@ class MerchantService
      */
     private static function generateWeightedRate(string $resourceType): float
     {
-        // Define rate ranges and increments based on resource type
-        $ranges = [
-            'metal' => ['min' => 2.10, 'max' => 3.00, 'increment' => 0.03],
-            'crystal' => ['min' => 1.40, 'max' => 2.00, 'increment' => 0.02],
-            'deuterium' => ['min' => 0.70, 'max' => 1.00, 'increment' => 0.01],
-        ];
-
-        $range = $ranges[$resourceType];
+        $range = self::RATES[$resourceType];
         $min = $range['min'];
         $max = $range['max'];
         $increment = $range['increment'];

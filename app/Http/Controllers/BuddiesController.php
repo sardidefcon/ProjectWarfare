@@ -39,17 +39,6 @@ class BuddiesController extends OGameController
     }
 
     /**
-     * Shows the buddy request dialog of the pages with the old design.
-     */
-    public function showRequestDialog(Request $request): View
-    {
-        return view('ingame.buddies.dialog')->with([
-            'playerId' => $request->input('id'),
-            'playerName' => $request->input('name', 'player'),
-        ]);
-    }
-
-    /**
      * Asks another player to be comrades.
      */
     public function sendRequest(Request $request): JsonResponse

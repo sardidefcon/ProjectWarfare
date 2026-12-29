@@ -41,7 +41,7 @@ class InterfaceMenuService
                 $this->item('ranking', route('highscore.index'), 'overview-normal'),
                 $this->item('officers', route('premium.index'), 'officers'),
                 $this->item('class', route('characterclass.index'), 'commander'),
-                $this->item('market', route('merchant.resource-market'), 'market'),
+                $this->item('scrap', route('merchant.scrap'), 'market'),
             ]),
             $this->section('contacts', [
                 $this->item('movement', route('fleet.movement')),

@@ -170,8 +170,6 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     // Misc
     Route::get('/merchant', [MerchantController::class, 'index'])->name('merchant.index');
-    Route::get('/merchant/resource-market', [MerchantController::class, 'resourceMarket'])->name('merchant.resource-market');
-    Route::get('/merchant/market/{type}', [MerchantController::class, 'showMarket'])->name('merchant.market');
     Route::post('/merchant/call', [MerchantController::class, 'callMerchant'])->name('merchant.call');
     Route::post('/merchant/trade', [MerchantController::class, 'executeTrade'])->name('merchant.trade');
     Route::post('/merchant/dismiss', [MerchantController::class, 'dismissMerchant'])->name('merchant.dismiss');
@@ -209,7 +207,6 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/options', [OptionsController::class, 'save'])->name('options.save');
 
     Route::get('/highscore', [HighscoreController::class, 'index'])->name('highscore.index');
-    Route::post('/ajax/highscore', [HighscoreController::class, 'ajax'])->name('highscore.ajax');
 
     Route::impersonate();
 
@@ -221,7 +218,6 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     // Comrades
     Route::get('/buddies', [BuddiesController::class, 'index'])->name('buddies.index');
     Route::get('/buddies/search', [BuddiesController::class, 'search'])->name('buddies.search');
-    Route::get('/buddies/request-dialog', [BuddiesController::class, 'showRequestDialog'])->name('buddies.requestdialog');
     Route::post('/buddies/send-request', [BuddiesController::class, 'sendRequest'])->name('buddies.sendrequest');
     Route::post('/buddies/requests/{requestId}/cancel', [BuddiesController::class, 'cancelRequest'])->name('buddies.requests.cancel');
     Route::post('/buddies/requests/{requestId}/accept', [BuddiesController::class, 'acceptRequest'])->name('buddies.requests.accept');

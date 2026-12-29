@@ -6,96 +6,44 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use OGame\GameObjects\Models\UnitObject;
 use OGame\Models\Resources;
 use OGame\Services\DarkMatterService;
 use OGame\Services\MerchantService;
+use OGame\Services\MerchantStateService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlayerService;
 
 class MerchantController extends OGameController
 {
     /**
-     * Shows the merchant index page
+     * Shows the merchants that exchange resources, which the interface draws from the state.
      *
-     * @param PlayerService $player
-     * @return View
+     * @throws Exception
      */
-    public function index(PlayerService $player): View
+    public function index(MerchantStateService $state): View
     {
-        $this->setBodyId('traderOverview');
-
-        $darkMatter = $player->getUser()->dark_matter;
-        $merchantCost = MerchantService::DARK_MATTER_COST;
-
-        return view('ingame.merchant.index', [
-            'darkMatter' => $darkMatter,
-            'merchantCost' => $merchantCost,
-        ]);
+        return $this->show($state, 'exchange');
     }
 
     /**
-     * Show the resource market selection page
+     * Shows the merchant that buys ships and defenses.
      *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return View
+     * @throws Exception
      */
-    public function resourceMarket(Request $request, PlayerService $player): View
+    public function scrap(MerchantStateService $state): View
     {
-        $this->setBodyId('traderOverview');
-
-        $darkMatter = $player->getUser()->dark_matter;
-        $merchantCost = MerchantService::DARK_MATTER_COST;
-
-        // Check if a merchant is already active for this user (check cache for persistence)
-        $activeMerchant = cache()->get('active_merchant_' . $player->getId());
-
-        return view('ingame.merchant.resource-market', [
-            'darkMatter' => $darkMatter,
-            'merchantCost' => $merchantCost,
-            'activeMerchant' => $activeMerchant,
-        ]);
+        return $this->show($state, 'scrap');
     }
 
     /**
-     * Show the resource market page for a specific merchant type
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @param string $type
-     * @return View
+     * @throws Exception
      */
-    public function showMarket(Request $request, PlayerService $player, string $type): View
+    private function show(MerchantStateService $state, string $screen): View
     {
-        // Validate merchant type
-        if (!in_array($type, ['metal', 'crystal', 'deuterium'])) {
-            abort(404);
-        }
-
-        $planet = $player->planets->current();
-
-        // Check if a merchant is already active for this user (planet-agnostic, check cache for persistence)
-        $activeMerchant = cache()->get('active_merchant_' . $player->getId());
-
-        // Check if this is an overlay request
-        $isOverlay = $request->has('overlay') || $request->ajax();
-
-        if ($isOverlay) {
-            // Return the overlay view with no layout
-            return view('ingame.merchant.overlay', [
-                'merchantType' => $type,
-                'planet' => $planet,
-                'activeMerchant' => $activeMerchant,
-            ]);
-        }
-
-        // Regular page view
         $this->setBodyId('traderOverview');
-        return view('ingame.merchant.market', [
-            'merchantType' => $type,
-            'planet' => $planet,
-            'activeMerchant' => $activeMerchant,
-        ]);
+
+        return view('ingame.base')->with(['page' => 'merchant', 'screen' => $screen, 'state' => $state->page()]);
     }
 
     /**
@@ -220,121 +168,6 @@ class MerchantController extends OGameController
     }
 
     /**
-     * Show the scrap merchant page
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return View
-     */
-    public function scrap(Request $request, PlayerService $player): View
-    {
-        $this->setBodyId('traderOverview');
-
-        $planet = $player->planets->current();
-        $user = $player->getUser();
-
-        // Get scrap merchant cache data (planet-specific, persists until trade is executed)
-        $scrapSession = cache()->get('scrap_merchant_' . $planet->getPlanetId(), [
-            'offer_percentage' => 35, // Base 35%
-            'bargain_count' => 0,
-        ]);
-
-        // Calculate bargain cost (increases by 2000 each time: 4000, 6000, 8000, etc.)
-        $bargainCost = 2000 + ($scrapSession['bargain_count'] * 2000);
-
-        // Get all ships and defense from planet with their costs
-        $objectService = resolve(ObjectService::class);
-
-        // Build ships array
-        $ships = [];
-        $shipObjects = $objectService::getShipObjects();
-        foreach ($shipObjects as $shipObject) {
-            $amount = $planet->getObjectAmount($shipObject->machine_name);
-            $ships[$shipObject->id] = [
-                'name' => $shipObject->title,
-                'amount' => $amount,
-                'cost' => [
-                    'metal' => $shipObject->price->resources->metal->get(),
-                    'crystal' => $shipObject->price->resources->crystal->get(),
-                    'deuterium' => $shipObject->price->resources->deuterium->get(),
-                ],
-            ];
-        }
-
-        // Sort ships to match the scrapyard display order (military first, then civil, with Reaper after Solar Satellite)
-        $scrapShipOrder = [204, 205, 206, 207, 215, 211, 213, 214, 202, 203, 208, 209, 210, 212, 218, 217, 219];
-        uksort($ships, function ($a, $b) use ($scrapShipOrder) {
-            $posA = array_search($a, $scrapShipOrder);
-            $posB = array_search($b, $scrapShipOrder);
-            $posA = $posA !== false ? $posA : 999;
-            $posB = $posB !== false ? $posB : 999;
-            return $posA - $posB;
-        });
-
-        // Build defense array
-        $defense = [];
-        $defenseObjects = $objectService::getDefenseObjects();
-        foreach ($defenseObjects as $defenseObject) {
-            $amount = $planet->getObjectAmount($defenseObject->machine_name);
-            $defense[$defenseObject->id] = [
-                'name' => $defenseObject->title,
-                'amount' => $amount,
-                'cost' => [
-                    'metal' => $defenseObject->price->resources->metal->get(),
-                    'crystal' => $defenseObject->price->resources->crystal->get(),
-                    'deuterium' => $defenseObject->price->resources->deuterium->get(),
-                ],
-            ];
-        }
-
-        // TODO: Future-proofing for premium ships (Reaper: 218, Pathfinder: 219)
-        // These might require special handling or restrictions in the scrap merchant
-        // Uncomment and implement when premium ship scrap rules are defined:
-        /*
-        // Remove or mark Reaper and Pathfinder if they shouldn't be scrappable
-        if (isset($ships[218])) {
-            // Option 1: Remove from scrap list entirely
-            // unset($ships[218]);
-
-            // Option 2: Mark as non-scrappable but show them
-            // $ships[218]['scrappable'] = false;
-        }
-
-        if (isset($ships[219])) {
-            // Option 1: Remove from scrap list entirely
-            // unset($ships[219]);
-
-            // Option 2: Mark as non-scrappable but show them
-            // $ships[219]['scrappable'] = false;
-        }
-        */
-
-        // Get storage capacity
-        $storageCapacity = [
-            'metal' => (int)floor($planet->metalStorage()->get()),
-            'crystal' => (int)floor($planet->crystalStorage()->get()),
-            'deuterium' => (int)floor($planet->deuteriumStorage()->get()),
-        ];
-
-        $currentResources = [
-            'metal' => (int)floor($planet->metal()->get()),
-            'crystal' => (int)floor($planet->crystal()->get()),
-            'deuterium' => (int)floor($planet->deuterium()->get()),
-        ];
-
-        return view('ingame.merchant.scrap', [
-            'offerPercentage' => $scrapSession['offer_percentage'],
-            'bargainCount' => $scrapSession['bargain_count'],
-            'bargainCost' => $bargainCost,
-            'darkMatter' => $user->dark_matter,
-            'ships' => $ships,
-            'defense' => $defense,
-            'storageCapacity' => $storageCapacity,
-            'currentResources' => $currentResources,
-        ]);
-    }
-
-    /**
      * Bargain with scrap merchant to increase offer percentage
      *
      * @param Request $request
@@ -346,14 +179,10 @@ class MerchantController extends OGameController
         $planet = $player->planets->current();
         $user = $player->getUser();
 
-        // Get current scrap merchant from cache (persists until trade is executed)
-        $scrapSession = cache()->get('scrap_merchant_' . $planet->getPlanetId(), [
-            'offer_percentage' => 35,
-            'bargain_count' => 0,
-        ]);
+        $scrapSession = MerchantService::getScrapOffer($planet->getPlanetId());
 
         // Check if already at max
-        if ($scrapSession['offer_percentage'] >= 75) {
+        if ($scrapSession['offer_percentage'] >= MerchantService::SCRAP_MAX_PERCENTAGE) {
             return response()->json([
                 'success' => false,
                 'message' => __('t_merchant.error.scrap.offer_at_maximum'),
@@ -361,7 +190,7 @@ class MerchantController extends OGameController
         }
 
         // Calculate cost
-        $bargainCost = 2000 + ($scrapSession['bargain_count'] * 2000);
+        $bargainCost = MerchantService::getBargainCost($scrapSession['bargain_count']);
 
         // Check dark matter
         if ($user->dark_matter < $bargainCost) {
@@ -384,7 +213,7 @@ class MerchantController extends OGameController
 
         // Increase offer by 5-14% (appears to be 9% increments based on wiki)
         $increase = rand(5, 14);
-        $newPercentage = min(75, $scrapSession['offer_percentage'] + $increase);
+        $newPercentage = min(MerchantService::SCRAP_MAX_PERCENTAGE, $scrapSession['offer_percentage'] + $increase);
 
         // Update cache (persists until trade is executed)
         $scrapSession['offer_percentage'] = $newPercentage;
@@ -392,7 +221,7 @@ class MerchantController extends OGameController
         cache()->forever('scrap_merchant_' . $planet->getPlanetId(), $scrapSession);
 
         // Calculate new cost for next bargain
-        $newCost = 2000 + ($scrapSession['bargain_count'] * 2000);
+        $newCost = MerchantService::getBargainCost($scrapSession['bargain_count']);
 
         // Refresh user to get updated dark matter balance after deduction
         $user->refresh();
@@ -428,11 +257,7 @@ class MerchantController extends OGameController
         $planet = $player->planets->current();
         $objectService = resolve(ObjectService::class);
 
-        // Get scrap merchant from cache (persists until trade is executed)
-        $scrapSession = cache()->get('scrap_merchant_' . $planet->getPlanetId(), [
-            'offer_percentage' => 35,
-            'bargain_count' => 0,
-        ]);
+        $scrapSession = MerchantService::getScrapOffer($planet->getPlanetId());
 
         $offerPercentage = $scrapSession['offer_percentage'];
 
@@ -460,9 +285,13 @@ class MerchantController extends OGameController
                 continue;
             }
 
+            // Only ships and defenses can be scrapped
             $object = $objectService->getObjectById((int)$itemId);
-            if (!$object) {
-                continue;
+            if (!$object instanceof UnitObject) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __('t_merchant.error.scrap.no_items_selected'),
+                ], 400);
             }
 
             // Check if player has enough
@@ -517,6 +346,7 @@ class MerchantController extends OGameController
             return response()->json([
                 'success' => false,
                 'needsConfirmation' => true,
+                'message' => $warnings[0]['message'],
                 'warnings' => $warnings,
                 'adjustedItems' => $adjustedItems,
             ], 400);

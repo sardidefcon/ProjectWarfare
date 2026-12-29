@@ -432,7 +432,7 @@ class FleetDispatchAcsDefendTest extends FleetDispatchTestCase
         // Check that mission is shown in fleet movement page.
         $response = $this->get('/fleet/movement');
         $response->assertStatus(200);
-        $response->assertSee('Joint Defense');
+        $this->assertSame('Joint Defense', $this->interfaceState($response)['fleets'][0]['mission']);
     }
 
     /**

@@ -1,11 +1,11 @@
 /** The screens of a base: its three painted zones, the Naval Arsenal and the research. */
 
 import { duration, escape, number, short } from './format.js';
+import { BASE_SCENE, drawScreen } from './scene.js';
 import { affordable, RESOURCES, shortage, stock, store, t, urls } from './store.js';
 import { $, $$, button, icon, link, objectImage, picture, timeLeft } from './ui.js';
 
 export const ZONES = ['industry', 'harbor', 'defenses'];
-const SCENE = { width: 2000, height: 857 };
 
 /** Part of the scene that is in the middle at first, from 0 (left) to 1 (right). */
 const FOCUS = { industry: 0.58, harbor: 0.6, defenses: 0.6 };
@@ -16,7 +16,6 @@ export const WIDE = window.matchMedia('(min-width: 1200px) and (min-height: 620p
 export const view = { screen: 'industry', list: false, panel: true };
 
 const element = () => $('#sc-base');
-let drawn = '';
 
 export const objectsIn = (group) => Object.entries(store.state.objects).filter(([, object]) => object.group === group);
 
@@ -31,7 +30,7 @@ export const orderFor = (machineName) => {
 export const canOrder = (object) => object.ready && !object.blocked && !shortage(object.price, object);
 
 const box = ([x, y, width, height]) =>
-    `left:${(x / SCENE.width) * 100}%;top:${(y / SCENE.height) * 100}%;width:${(width / SCENE.width) * 100}%;height:${(height / SCENE.height) * 100}%`;
+    `left:${(x / BASE_SCENE.width) * 100}%;top:${(y / BASE_SCENE.height) * 100}%;width:${(width / BASE_SCENE.width) * 100}%;height:${(height / BASE_SCENE.height) * 100}%`;
 
 function marker(machineName, position) {
     const object = store.state.objects[machineName];
@@ -177,37 +176,12 @@ const rooms = {
     },
 };
 
-/** Draws the current screen. The place the player scrolled to survives updates of the same screen. */
+/** Draws the current screen. */
 export function drawBase() {
     const { screen, list, panel } = view;
     const key = [screen, list, panel, WIDE.matches, store.state.base.id].join();
-    const scrollers = () => $$('.pan, .room, .lines', element());
-    const positions = key === drawn ? scrollers().map((old) => [old.scrollLeft, old.scrollTop]) : [];
 
-    element().innerHTML = rooms[screen] ? rooms[screen]() : zone(screen);
-    fitScene();
-
-    scrollers().forEach((current, index) => {
-        if (positions[index]) {
-            [current.scrollLeft, current.scrollTop] = positions[index];
-        } else if (current.dataset.focus) {
-            const scene = current.firstElementChild;
-            current.scrollLeft = scene.offsetWidth * current.dataset.focus - current.clientWidth / 2;
-            current.scrollTop = (scene.offsetHeight - current.clientHeight) * 0.75;
-        }
-    });
-    drawn = key;
-}
-
-/** A scene always covers its window: it fills the larger side and is dragged along the other. */
-export function fitScene() {
-    $$('.scene', element()).forEach((scene) => {
-        const { clientWidth, clientHeight } = scene.parentElement;
-        const ratio = SCENE.width / SCENE.height;
-        const height = Math.max(clientHeight, clientWidth / ratio);
-        scene.style.height = `${height}px`;
-        scene.style.width = `${height * ratio}px`;
-    });
+    drawScreen(element(), key, rooms[screen] ? rooms[screen]() : zone(screen));
 }
 
 /** Lights up the building under the mouse. */

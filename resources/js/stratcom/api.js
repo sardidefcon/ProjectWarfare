@@ -1,6 +1,6 @@
 /** Orders for the server and fresh state from it. */
 
-import { isBasePage, store, t, urls } from './store.js';
+import { page, store, t, urls } from './store.js';
 
 const listeners = [];
 
@@ -10,7 +10,7 @@ export const onChange = (callback) => listeners.push(callback);
 /** Asks for the current state. With a base id, the player moves to that base first. */
 export async function refresh(baseId = null) {
     const url = new URL(urls.state, location.href);
-    if (isBasePage()) url.searchParams.set('base', '1');
+    if (page) url.searchParams.set('page', page);
     if (baseId) url.searchParams.set('cp', baseId);
 
     const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
@@ -29,8 +29,12 @@ export async function refresh(baseId = null) {
 
 /** The endpoints report problems in different ways. */
 function problemIn(answer) {
+    if (answer.response?.success === false) return answer.response.message;
+    if (answer.is_error) return answer.error_message;
+    if (Array.isArray(answer.errorbox)) return answer.errorbox[0];
     if (answer.errors?.[0]?.message) return answer.errors[0].message;
     if (answer.errorbox?.failed) return answer.errorbox.text;
+    if (typeof answer.error === 'string' && answer.error) return answer.error;
     if (answer.success === false || answer.status === 'error' || answer.status === 'failure') {
         return [answer.message, answer.error].find((message) => typeof message === 'string') ?? t('failed');
     }
@@ -38,15 +42,15 @@ function problemIn(answer) {
     return null;
 }
 
-/** Sends an order and updates the interface. Fails with a message for the player. */
-export async function order(url, data = {}) {
+/** Asks the server something that changes nothing here. Fails with a message for the player. */
+export async function ask(url, data = {}, { method = 'POST' } = {}) {
     let answer;
     try {
         const response = await fetch(url, {
-            method: 'POST',
+            method,
             headers: { Accept: 'application/json', 'X-CSRF-TOKEN': store.state.token },
             credentials: 'same-origin',
-            body: new URLSearchParams({ _token: store.state.token, ...data }),
+            body: method === 'GET' ? undefined : new URLSearchParams({ _token: store.state.token, ...data }),
         });
         answer = await response.json();
         if (!response.ok) answer.success = false;
@@ -57,5 +61,13 @@ export async function order(url, data = {}) {
     const problem = problemIn(answer);
     if (problem) throw new Error(problem);
 
+    return answer;
+}
+
+/** Sends an order and updates the interface. Fails with a message for the player. */
+export async function order(url, data, options) {
+    const answer = await ask(url, data, options);
     await refresh();
+
+    return answer;
 }

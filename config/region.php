@@ -18,6 +18,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | World
+    |--------------------------------------------------------------------------
+    |
+    | Painting of the world (16:9) and the center of each continent on it, in
+    | percent from the left and top. Worlds with more continents than places
+    | show them as a list, without the painting.
+    |
+    */
+
+    'world' => [
+        'painting' => '/img/interface/world.webp',
+        'continents' => [[34, 24], [61, 22], [79, 35], [80, 65], [66, 79], [38, 81], [21, 68], [21, 37]],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Scene of each climate
     |--------------------------------------------------------------------------
     |

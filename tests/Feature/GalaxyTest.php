@@ -174,6 +174,6 @@ class GalaxyTest extends IsolatedAccountTestCase
 
         $this->assertNotNull($coloniseMission, 'Expected a colonisation mission on the empty slot.');
         $this->assertSame('#', $coloniseMission['link']);
-        $this->assertStringContainsString(__('t_ingame.galaxy.astro_required'), $coloniseMission['description']);
+        $this->assertContains(__('t_ingame.galaxy.astro_required'), $coloniseMission['obstacles']);
     }
 }

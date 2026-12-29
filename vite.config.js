@@ -18,7 +18,6 @@ const ingameScripts = [
     'resources/js/ingame/trader.js',
     'resources/js/ingame/timerhandler.js',
     'resources/js/ingame/e7c74974620fa35b197315ebdbb8c2.js',
-    'resources/js/ingame/region-map.js',
     'resources/js/ingame/messages-pagination.js',
     'node_modules/pusher-js/dist/web/pusher.min.js',
     'node_modules/laravel-echo/dist/echo.iife.js',

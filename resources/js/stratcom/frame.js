@@ -17,10 +17,13 @@ const TABS = [
 ];
 
 /** Picture of a fleet, by the type of its mission. */
-const MISSION_IMAGES = {
+export const MISSION_IMAGES = {
     1: 'cruiser', 2: 'cruiser', 3: 'large_cargo', 4: 'small_cargo', 5: 'battle_ship', 6: 'espionage_probe',
     7: 'colony_ship', 8: 'recycler', 9: 'deathstar', 10: 'interplanetary_missile', 15: 'pathfinder',
 };
+
+/** How the owner of a place is marked, by relation to the player. */
+export const RELATION_ICONS = { own: 'flag', ally: 'shield', neutral: 'user', free: 'plus', climate: 'map-pin' };
 
 export const placeName = ({ name, coordinates }) => (name ? escape(name) : t('location', { coordinates }));
 
@@ -128,19 +131,31 @@ export function drawDock(screen) {
         </div>`;
 }
 
+/** What a fleet is doing. */
+export function fleetName({ status, mission, returning, holding }) {
+    const name = status === 'hostile' ? t('hostile_fleet') : mission;
+
+    return returning ? t('returning', { mission: name }) : holding ? t('holding', { mission: name }) : name;
+}
+
+/** Where to take the ships and resources of a base out of reach of a hostile fleet. */
+export function evacuationUrl({ to }) {
+    const base = store.state.bases.find(({ coordinates, outpost }) => coordinates === to.coordinates && outpost === (to.type === 3));
+
+    return `${urls.fleet}?evacuate=1${base ? `&cp=${base.id}` : ''}`;
+}
+
 /** Title, subtitle, picture and times of an operation. */
 export function describe(operation) {
     if (operation.kind === 'fleet') {
-        const { status, mission, returning, holding, from, to, type } = operation;
-        const hostile = status === 'hostile';
-        const name = hostile ? t('hostile_fleet') : mission;
+        const { status, from, to, type } = operation;
 
         return {
-            title: returning ? t('returning', { mission: name }) : holding ? t('holding', { mission: name }) : name,
+            title: fleetName(operation),
             subtitle: `${placeName(from)} → ${placeName(to)}`,
             image: objectImage(MISSION_IMAGES[type] ?? 'cruiser'),
             start: operation.start,
-            hostile,
+            hostile: status === 'hostile',
         };
     }
 

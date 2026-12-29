@@ -54,12 +54,12 @@ class Http200Test extends IsolatedAccountTestCase
     }
 
     /**
-     * Verify that fleet movement page redirects to fleet index when no active fleets.
+     * Verify that the fleet movement page opens without active fleets.
      */
-    public function testFleetMovementRedirectsWhenNoFleets(): void
+    public function testFleetMovementWithoutFleets(): void
     {
         $response = $this->get('/fleet/movement');
-        $response->assertRedirect('/fleet');
+        $response->assertStatus(200);
     }
 
     /**

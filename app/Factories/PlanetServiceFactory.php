@@ -290,21 +290,6 @@ class PlanetServiceFactory
     }
 
     /**
-     * Description of planet not already colonized
-     *
-     * @param Coordinate $coordinates
-     *
-     * @return string
-     */
-    public function getPlanetDescription(Coordinate $coordinates): string
-    {
-        $climateService = resolve(ClimateService::class);
-        $climate = $climateService->forContinent($coordinates->galaxy);
-
-        return $climate->getDescription() . '<br>' . $climateService->summary($climate);
-    }
-
-    /**
      * Creates a new random initial planet for a player and then return the planetService instance for it.
      *
      * @param PlayerService $player

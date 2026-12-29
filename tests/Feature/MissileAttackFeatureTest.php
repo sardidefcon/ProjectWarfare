@@ -19,12 +19,6 @@ class MissileAttackFeatureTest extends IsolatedAccountTestCase
         $this->assertTrue(Route::has('galaxy.missile-attack'));
     }
 
-    public function testMissileAttackOverlayRouteExists(): void
-    {
-        // Verify the overlay route is registered
-        $this->assertTrue(Route::has('galaxy.missile-attack.overlay'));
-    }
-
     public function testDestroyRocketsRouteExists(): void
     {
         // Verify the destroy rockets route is registered

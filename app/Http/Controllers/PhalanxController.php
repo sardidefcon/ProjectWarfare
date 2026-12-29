@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
+use OGame\Services\ObjectService;
 use OGame\Services\PhalanxService;
 use OGame\Services\PlayerService;
 use OGame\Services\SettingsService;
@@ -165,7 +166,39 @@ class PhalanxController extends OGameController
             ],
             'scan_cost' => $phalanxService->getScanCost(),
             'fleet_count' => count($fleet_movements),
+            'fleets' => array_map(fn (array $fleet): array => [
+                'mission' => $fleet['mission_type_name'],
+                'type' => $fleet['mission_type'],
+                'returning' => $fleet['is_return_trip'],
+                'from' => $this->place($fleet['origin']),
+                'to' => $this->place($fleet['destination']),
+                'end' => $fleet['time_arrival'],
+                'shipCount' => $fleet['ship_count'],
+                'ships' => $this->ships($fleet['ships']),
+            ], $fleet_movements),
             'content_html' => $content_html,
         ]);
+    }
+
+    /**
+     * @param array{galaxy: int, system: int, position: int, planet_name: string} $place
+     * @return array{name: string, coordinates: string}
+     */
+    private function place(array $place): array
+    {
+        return ['name' => $place['planet_name'], 'coordinates' => "{$place['galaxy']}:{$place['system']}:{$place['position']}"];
+    }
+
+    /**
+     * @param array<string, int> $ships
+     * @return array<int, array{object: string, name: string, amount: int}>
+     */
+    private function ships(array $ships): array
+    {
+        return array_map(
+            fn (string $machineName, int $amount): array => ['object' => $machineName, 'name' => ObjectService::getUnitObjectByMachineName($machineName)->title, 'amount' => $amount],
+            array_keys($ships),
+            $ships
+        );
     }
 }

@@ -3,6 +3,7 @@
 namespace OGame\Services;
 
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use OGame\Models\FleetMission;
 use OGame\Models\FleetUnion;
 
@@ -208,6 +209,41 @@ class FleetUnionService
             $union->user_id = $newInitiator->user_id;
             $union->save();
         }
+    }
+
+    /**
+     * Joint attacks that a player started or was invited to and that still can be joined.
+     *
+     * @return array<int, array{id: int, name: string, target: array{0: int, 1: int, 2: int}, type: int, creator: string, arrival: int}>
+     */
+    public function openTo(int $playerId): array
+    {
+        $unions = FleetUnion::with('creator')
+            ->where('time_arrival', '>', now()->timestamp)
+            ->whereHas('activeFleetMissions', function (Builder $query): void {
+                $query->where('processed', 0)->where('canceled', 0);
+            })
+            ->where(function (Builder $query) use ($playerId): void {
+                $query->where('user_id', $playerId)
+                    ->orWhereHas('invites', function (Builder $query) use ($playerId): void {
+                        $query->where('user_id', $playerId);
+                    });
+            })
+            ->get();
+
+        $open = [];
+        foreach ($unions as $union) {
+            $open[] = [
+                'id' => $union->id,
+                'name' => $union->name ?? "KV{$union->id}",
+                'target' => [$union->galaxy_to, $union->system_to, $union->position_to],
+                'type' => $union->planet_type_to,
+                'creator' => $union->creator->username,
+                'arrival' => $union->time_arrival,
+            ];
+        }
+
+        return $open;
     }
 
     /**

@@ -4,16 +4,24 @@ body, html {
 }
 
 body {
-    background:#000 url("/img/bg/background-large.jpg") no-repeat 50% 0;
+    background:
+        linear-gradient(to right, rgba(9, 16, 24, 0) calc(50% - 600px), rgba(9, 16, 24, .66) calc(50% - 500px), rgba(9, 16, 24, .66) calc(50% + 500px), rgba(9, 16, 24, 0) calc(50% + 600px)) fixed,
+        #5f7f92 url("/img/bg/background-large.jpg") no-repeat 50% 50% / cover fixed;
     color:#f1f1f1;
     font-family: Verdana, Arial, SunSans-Regular, Sans-Serif;
     font-size: 12px ;
 }
-body.no-commander {
-    background-position: 50% 35px;
-}
 body.bbcodepreview {
     background: transparent;
+}
+/* Keep loose text readable on top of the light background */
+.resource_tile .resource .value > span,
+#planetList .smallplanet {
+    background-color: rgba(9, 16, 24, .72);
+    border-radius: 3px;
+}
+.resource_tile .resource .value > span {
+    padding: 1px 0;
 }
 
 /* *****************************************************************************

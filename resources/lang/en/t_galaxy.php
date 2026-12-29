@@ -26,6 +26,23 @@ return [
         ],
         'summary' => ':name climate, :min to :max°C · :effects',
     ],
+    'map' => [
+        'title' => 'Region map',
+        'west' => 'Show the western half',
+        'east' => 'Show the eastern half',
+        'close' => 'Close',
+        'stage' => [
+            'free' => 'Free',
+            'camp' => 'Newly established',
+            'developing' => 'Under development',
+            'complete' => 'Fully developed',
+        ],
+        'relation' => [
+            'own' => 'Your base',
+            'ally' => 'Ally',
+            'neutral' => 'Neutral',
+        ],
+    ],
     'mission' => [
         'colonize' => [
             'name' => 'Establish Base',

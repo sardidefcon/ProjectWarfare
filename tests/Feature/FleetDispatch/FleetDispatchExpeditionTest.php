@@ -1068,7 +1068,9 @@ class FleetDispatchExpeditionTest extends FleetDispatchTestCase
 
         // Verify the merchant actually appears in the interface, with nothing left to pay
         $offers = $this->interfaceState($this->get('/merchant'))['merchant']['offers'];
-        $this->assertSame([$activeMerchant['type']], array_column(array_filter($offers, fn (array $offer): bool => $offer['here']), 'resource'));
+        foreach ($offers as $offer) {
+            $this->assertSame($offer['resource'] === $activeMerchant['type'], $offer['here']);
+        }
     }
 
     /**

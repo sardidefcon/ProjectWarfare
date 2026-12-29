@@ -34803,8 +34803,6 @@ function renderContentGalaxy(json) {
   updateOverlayToken('phalanxDialog', json.token);
   toGalaxyLink = json.system.toGalaxyLink;
   $('#amountColonized').html(json.system.slotsColonized);
-  $('#regionClimate').text(json.system.climate);
-  regionMap.render(json.system);
   $('#probeValue').html(json.system.availableProbes);
   $('#recyclerValue').html(json.system.availableRecyclers);
   $('#missileValue').html(json.system.availableMissiles);

@@ -32,7 +32,7 @@ class InterfaceComposer
         $view->with([
             'state' => $view->getData()['state'] ?? $this->interface->frame(),
             'interface' => [
-                'text' => __('t_interface.ui'),
+                'text' => [...__('t_interface.ui'), 'missions' => $this->missions()],
                 'menu' => $this->menu->sections($this->player),
                 'urls' => $this->urls(),
                 'flash' => $this->request->session()->get('success') ?? $this->request->session()->get('error'),
@@ -59,6 +59,19 @@ class InterfaceComposer
             $this->request->routeIs('merchant.*') => 'merchant',
             default => null,
         };
+    }
+
+    /**
+     * Names of the missions, by type.
+     *
+     * @return array<int, string>
+     */
+    private function missions(): array
+    {
+        return array_map(fn (string $name): string => __("t_ingame.fleet.mission_{$name}"), [
+            1 => 'attack', 2 => 'acs_attack', 3 => 'transport', 4 => 'deploy', 5 => 'acs_defend', 6 => 'espionage',
+            7 => 'colonise', 8 => 'recycle', 9 => 'destroy_moon', 15 => 'expedition',
+        ]);
     }
 
     /**
@@ -98,7 +111,22 @@ class InterfaceComposer
             'buildDefenses' => 'defense.addbuildrequest',
             'halveUnit' => 'shipyard.halveunit',
             'completeUnit' => 'shipyard.completeunit',
+            'movement' => 'fleet.movement',
+            'chat' => 'chat.index',
+            'buddies' => 'buddies.index',
+            'checkTarget' => 'fleet.dispatch.checktarget',
+            'sendFleet' => 'fleet.dispatch.sendfleet',
+            'sendQuickFleet' => 'fleet.dispatch.sendminifleet',
             'recall' => 'fleet.dispatch.recallfleet',
+            'retreat' => 'fleet.tacticalretreat',
+            'jointAttack' => 'fleet.union.create',
+            'formations' => 'fleet.templates.store',
+            'region' => 'galaxy.ajax',
+            'fireMissiles' => 'galaxy.missile-attack',
+            'radar' => 'phalanx.scan',
+            'relocate' => 'planetMove.move',
+            'cancelMove' => 'planetMove.cancel',
+            'inviteComrade' => 'buddies.sendrequest',
             'rename' => 'planetabandon.rename',
             'startRepairs' => 'facilities.startrepairs',
             'completeRepairs' => 'facilities.completerepairs',

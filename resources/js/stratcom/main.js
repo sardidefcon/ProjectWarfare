@@ -1,12 +1,19 @@
 /** Entry point of the interface: draws it, reacts to the player and keeps it up to date. */
 
-import { onChange, order, refresh } from './api.js';
-import { drawBase, fitScene, highlight, view, WIDE, ZONES } from './base.js';
+import { onChange, refresh } from './api.js';
+import { drawBase, highlight, view, WIDE, ZONES } from './base.js';
 import { closeDossier, dossier, drawDossier, openDossier, stamp } from './dossiers.js';
 import { countdown, number } from './format.js';
 import { drawBases, drawDock, drawOperations, drawStock, drawTop } from './frame.js';
-import { flash, isBasePage, now, operations, store, t, urls } from './store.js';
+import * as fleet from './fleet.js';
+import * as map from './map.js';
+import { isSending, send } from './orders.js';
+import { fitScenes } from './scene.js';
+import { flash, isBasePage, now, operations, page, store, t, urls } from './store.js';
 import { $, $$, button, icon, progress, toast } from './ui.js';
+
+/** The module of the screen, if it is not the base. */
+const screens = { fleet, map }[page] ?? null;
 
 const LIST_KEY = 'stratcom.list';
 const PANEL_KEY = 'stratcom.panel-hidden';
@@ -17,6 +24,7 @@ function draw() {
     drawDock(view.screen);
     drawOperations();
     if (isBasePage()) drawBase();
+    else screens?.draw();
     if (dossier.name) drawDossier();
 }
 
@@ -38,26 +46,6 @@ function goToScreen(screen) {
 
 /* ---------- orders ---------- */
 
-let sending = false;
-
-/** Sends an order once, even if the player taps twice. */
-async function send(url, data, done) {
-    if (sending) return;
-
-    sending = true;
-    $('#sc-app').classList.add('sending');
-    try {
-        await order(url, data);
-        done?.();
-    } catch (error) {
-        toast(error.message);
-        await refresh().catch(() => {});
-    } finally {
-        sending = false;
-        $('#sc-app').classList.remove('sending');
-    }
-}
-
 const approve = (name) => () => (dossier.name ? stamp(t('approved')) : toast(`${name}: ${t('approved')}`));
 
 const objectId = (machineName) => store.state.objects[machineName].id;
@@ -72,7 +60,7 @@ const QUEUES = {
 const findOperation = (key) => operations().find((operation) => operation.key === key);
 
 async function switchBase(id) {
-    if (!isBasePage()) {
+    if (!page) {
         // Other screens belong to a base as well, so they have to load again.
         const url = new URL(location.href);
         url.searchParams.set('cp', id);
@@ -184,6 +172,10 @@ const actions = {
         });
     },
 
+    'cancel-move'() {
+        send(urls.cancelMove, {}, () => toast(t('move_cancelled')), { method: 'GET' });
+    },
+
     'destroy-missiles'() {
         const { interplanetary_missile: attack = 0, anti_ballistic_missile: defense = 0 } = dossier.input;
         send(urls.destroyMissiles, { ipm_amount: attack, abm_amount: defense }, () => {
@@ -200,7 +192,10 @@ const forms = {
             toast(t('renamed'));
         });
     },
+    ...screens?.forms,
 };
+
+Object.assign(actions, screens?.actions);
 
 function changeInput(name, step) {
     const input = $(`#sc-sheet input[data-input="${name}"]`);
@@ -250,6 +245,11 @@ document.addEventListener('submit', (event) => {
 });
 
 document.addEventListener('input', (event) => {
+    if (event.target.dataset.plan) {
+        screens.onInput(event.target);
+        return;
+    }
+
     const { input: name } = event.target.dataset;
     if (!name) return;
 
@@ -268,6 +268,7 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', (event) => {
+    if (event.target.dataset.plan) screens.onInput(event.target, true);
     if (event.target.matches('#sc-sheet input[type=number], #sc-sheet input[type=range]')) drawDossier();
 });
 
@@ -353,7 +354,7 @@ let lastRefresh = now();
 /** Fetches the state unless the player is typing or an order is on its way. */
 function update() {
     lastRefresh = now();
-    if (!sending) refresh().catch(() => {});
+    if (!isSending()) refresh().catch(() => {});
 }
 
 setInterval(() => {
@@ -405,6 +406,7 @@ function fitOldPage() {
 /* ---------- start ---------- */
 
 onChange(() => {
+    screens?.update();
     // A redraw would interrupt what the player is typing.
     if (document.activeElement?.matches('#sc-sheet input[type=text]')) {
         drawTop();
@@ -422,9 +424,10 @@ if (isBasePage()) {
     WIDE.addEventListener('change', drawBase);
 }
 draw();
+screens?.start();
 
 new ResizeObserver(() => {
-    if (isBasePage()) fitScene();
+    fitScenes($('#sc-view'));
     fitOldPage();
 }).observe($('#sc-view'));
 

@@ -4,9 +4,10 @@
  * Each function returns the body of a dossier and its foot, where the orders are.
  */
 
-import { menuSections, describe, operationList, placeName } from './frame.js';
+import { menuSections, describe, evacuationUrl, operationList, placeName } from './frame.js';
 import { canOrder, objectsIn, orderFor } from './base.js';
 import { clock, duration, escape, number, short } from './format.js';
+import { patch } from './scene.js';
 import { affordable, isBasePage, now, operations, RESOURCES, shortage, stock, store, t, urls } from './store.js';
 import { $, amounts, button, heading, icon, line, link, objectImage, photo, picture, stepper, timeLeft } from './ui.js';
 
@@ -284,7 +285,7 @@ const dossiers = {
                 ${base.climateEffects ? `<h2>${t('climate')}</h2><p class="t">${base.climateEffects}</p>` : ''}
                 <h2>${t('rename')}</h2>
                 <form class="pick" data-form="rename"><input type="text" name="name" maxlength="20" value="${escape(dossier.input.name ?? base.name)}" data-input="name" aria-label="${t('new_name')}"><button class="plate">${t('rename')}</button></form>`,
-            foot: buttonPair([
+            foot: (base.move ? button('cancel-move', t('cancel_move'), { style: 'plate' }) : '') + buttonPair([
                 link(urls.production, t('open_production'), { style: 'plate' }),
                 link(urls.abandon, t('abandon'), { style: 'plate' }),
             ]),
@@ -329,6 +330,9 @@ const dossiers = {
     },
 };
 
+/** Screens add the dossiers that only they have. */
+export const register = (more) => Object.assign(dossiers, more);
+
 const influence = () => ({
     body: `${photo(picture('headers/officers'), t('influence'))}
         ${heading(t('influence'), t('influence_owned', { amount: number(store.state.player.influence) }))}
@@ -355,7 +359,7 @@ function electricity(energy, objects) {
 
 function fleet(operation) {
     const { title, image, hostile } = describe(operation);
-    const { from, to, end, units, unitCount, cargo, holding, recallable, id } = operation;
+    const { from, to, end, home, units, unitCount, cargo, holding, recallable, id } = operation;
     const ships = units
         ? units.map(({ object, name, amount }) => line(name, number(amount), { image: objectImage(object) })).join('')
         : line(t('ship_count'), number(unitCount));
@@ -363,13 +367,13 @@ function fleet(operation) {
 
     return {
         body: `${photo(image, operation.mission)}${heading(title, t('from_to', { from: placeName(from), to: placeName(to) }))}
-            ${line(t(holding ? 'leaves_in' : 'arrives_in'), timeLeft(end), { image: picture('time') })}${line(t('at'), clock(end))}
+            ${line(t(holding ? 'leaves_in' : 'arrives_in'), timeLeft(end), { image: picture('time') })}${line(t('at'), clock(end))}${home ? line(t('back_home'), clock(home)) : ''}
             ${line(`${from.coordinates} → ${to.coordinates}`, '')}
             <h2>${t('ships')}</h2>${ships}${load ? `<h2>${t('cargo')}</h2>${load}` : ''}
             ${hostile ? `<p class="t">${t('risk')}</p>` : ''}`,
         foot: hostile
-            ? `${link(urls.fleet, `${icon('anchor')}${t('move_fleet')}`, { style: 'go' })}${link(urls.defenses, `${icon('shield')}${t('show_defenses')}`, { style: 'plate', 'data-screen': 'defenses' })}`
-            : `${recallable ? button('recall', `${icon('arrow-back-up')}${t('recall')}`, { value: id, style: 'go' }) : ''}${link(urls.fleet, t('all_fleets'), { style: 'plate' })}`,
+            ? `${link(evacuationUrl(operation), `${icon('anchor')}${t('move_fleet')}`, { style: 'go' })}${link(urls.defenses, `${icon('shield')}${t('show_defenses')}`, { style: 'plate', 'data-screen': 'defenses' })}`
+            : `${recallable ? button('recall', `${icon('arrow-back-up')}${t('recall')}`, { value: id, style: 'go' }) : ''}${link(urls.movement, t('all_fleets'), { style: 'plate' })}`,
     };
 }
 
@@ -401,11 +405,11 @@ export function drawDossier() {
         return;
     }
 
-    const scrolled = sheet.hidden ? 0 : $('.doc', sheet)?.scrollTop ?? 0;
-    sheet.innerHTML = `<div class="grab"></div>${button('close', icon('x'), { style: 'shut', 'aria-label': t('close') })}
-        <div class="doc">${content.body}</div>${content.foot?.trim() ? `<div class="sign">${content.foot}</div>` : ''}`;
+    // An open dossier only changes where it has to, so that taps and typing are not lost.
+    if (sheet.hidden) sheet.innerHTML = '';
+    patch(sheet, `<div class="grab"></div>${button('close', icon('x'), { style: 'shut', 'aria-label': t('close') })}
+        <div class="doc">${content.body}</div>${content.foot?.trim() ? `<div class="sign">${content.foot}</div>` : ''}`);
     sheet.hidden = false;
-    $('.doc', sheet).scrollTop = scrolled;
 }
 
 export function openDossier(name, value = null) {

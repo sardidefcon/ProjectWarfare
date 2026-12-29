@@ -4,14 +4,12 @@ namespace OGame\Http\Controllers;
 
 use Exception;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use OGame\Factories\GameMissionFactory;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\GameConstants\UniverseConstants;
 use OGame\GameMessages\FleetUnionInvite as FleetUnionInviteMessage;
-use OGame\GameMissions\BattleEngine\Services\TacticalRetreatService;
 use OGame\GameObjects\Models\Units\UnitCollection;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
@@ -24,266 +22,35 @@ use OGame\Models\User;
 use OGame\Services\CharacterClassService;
 use OGame\Services\CoordinateDistanceCalculator;
 use OGame\Services\FleetMissionService;
+use OGame\Services\FleetStateService;
 use OGame\Services\FleetUnionService;
 use OGame\Services\MessageService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
+use OGame\Services\RegionMapService;
 use OGame\Services\SettingsService;
-use OGame\ViewModels\FleetEventRowViewModel;
-use OGame\ViewModels\UnitViewModel;
 
 class FleetController extends OGameController
 {
     /**
-     * Shows the fleet index page
+     * Shows the screen to send a fleet.
      *
-     * @param Request $request
-     * @param PlayerService $player
-     * @param SettingsService $settings
-     * @return View
      * @throws Exception
      */
-    public function index(Request $request, PlayerService $player, SettingsService $settings, FleetUnionService $fleetUnionService): View
+    public function index(FleetStateService $fleets): View
     {
-        // Define ship ids to include in the fleet screen.
-        // 0 = military ships
-        // 1 = civil ships
-        $screen_objects = [
-            ['light_fighter', 'heavy_fighter', 'cruiser', 'battle_ship', 'battlecruiser', 'bomber', 'destroyer', 'deathstar', 'reaper', 'pathfinder'],
-            ['small_cargo', 'large_cargo', 'colony_ship', 'recycler', 'espionage_probe'],
-        ];
-
-        $planet = $player->planets->current();
-
-        $units = [];
-        $count = 0;
-
-        foreach ($screen_objects as $key_row => $objects_row) {
-            foreach ($objects_row as $object_machine_name) {
-                $count++;
-
-                $object = ObjectService::getUnitObjectByMachineName($object_machine_name);
-
-                // Get current level of building
-                $amount = $planet->getObjectAmount($object_machine_name);
-
-                $view_model = new UnitViewModel();
-                $view_model->object = $object;
-                $view_model->count = $count;
-                $view_model->amount = $amount;
-
-                $units[$key_row][$object->id] = $view_model;
-            }
-        }
-
-        // Determine fleet speed increment based on character class
-        // General class has detailed fleet speed settings (5% increments)
-        // All other classes have 10% increments
-        $characterClassService = app(CharacterClassService::class);
-        $hasDetailedFleetSpeed = $characterClassService->hasDetailedFleetSpeedSettings($player->getUser());
-        $fleetSpeedIncrement = $hasDetailedFleetSpeed ? 5 : 10;
-
-        // Get active fleet unions this player can join (buddy/ally of creator, not full, not expired)
-        $availableUnions = $this->getAvailableUnionsForPlayer($player, $fleetUnionService);
-
-        $tacticalRetreatService = new TacticalRetreatService();
-        $fleeableUnits = $tacticalRetreatService->extractFleeingUnits($planet->getShipUnits());
-        $tacticalRetreatDeuteriumCost = $tacticalRetreatService->calculateFleeDeuteriumCost($planet, $fleeableUnits);
-        $tacticalRetreatRatio = (int)($player->getUser()->tactical_retreat_ratio ?? 5);
-        if ($tacticalRetreatRatio === 3 && !$player->hasAdmiral()) {
-            $tacticalRetreatRatio = 5;
-        }
-
-        return view('ingame.fleet.index')->with([
-            'player' => $player,
-            'planet' => $planet,
-            'units' => $units,
-            'objects' => ObjectService::getShipObjects(),
-            'shipAmount' => $planet->getFlightShipAmount(),
-            'galaxy' => $request->input('galaxy'),
-            'system' => $request->input('system'),
-            'position' => $request->input('position'),
-            'type' => $request->input('type'),
-            'mission' => $request->input('mission'),
-            'settings' => $settings,
-            'fleetSlotsInUse' => $player->getFleetSlotsInUse(),
-            'fleetSlotsMax' => $player->getFleetSlotsMax(),
-            'expeditionSlotsInUse' => $player->getExpeditionSlotsInUse(),
-            'expeditionSlotsMax' => $player->getExpeditionSlotsMax(),
-            'fleetSpeedIncrement' => $fleetSpeedIncrement,
-            'availableUnions' => $availableUnions,
-            'tacticalRetreatRatio' => $tacticalRetreatRatio,
-            'tacticalRetreatDeuteriumCost' => $tacticalRetreatDeuteriumCost,
-            'hasAdmiral' => $player->hasAdmiral(),
-        ]);
+        return view('ingame.base')->with(['page' => 'fleet', 'screen' => 'port', 'state' => $fleets->page()]);
     }
 
     /**
-     * Shows the fleet movement page
+     * Shows the fleets at sea.
      *
-     * @param PlayerService $player
-     * @param FleetMissionService $fleetMissionService
-     * @param PlanetServiceFactory $planetServiceFactory
-     * @return View|RedirectResponse
+     * @throws Exception
      */
-    public function movement(PlayerService $player, FleetMissionService $fleetMissionService, PlanetServiceFactory $planetServiceFactory): View|RedirectResponse
+    public function movement(FleetStateService $fleets): View
     {
-        // Get all the fleet movements for the current user.
-        $friendlyMissionRows = $fleetMissionService->getActiveFleetMissionsForCurrentPlayer();
-
-        // If no fleet movements, redirect to fleet dispatch page.
-        if ($friendlyMissionRows->isEmpty()) {
-            return redirect()->route('fleet.index');
-        }
-
-        $fleet_events = [];
-        foreach ($friendlyMissionRows as $row) {
-            $eventRowViewModel = new FleetEventRowViewModel();
-            $eventRowViewModel->id = $row->id;
-            $eventRowViewModel->mission_type = $row->mission_type;
-            $eventRowViewModel->mission_label = $fleetMissionService->missionTypeToLabel($row->mission_type);
-            $eventRowViewModel->mission_time_arrival = $row->time_arrival;
-            $eventRowViewModel->time_departure = $row->time_departure;
-            $eventRowViewModel->is_return_trip = !empty($row->parent_id);
-
-            // For return trips, swap origin and destination for display purposes
-            // (fleet is returning from destination back to origin)
-            if ($eventRowViewModel->is_return_trip) {
-                // Origin becomes destination (where fleet is coming from)
-                $eventRowViewModel->origin_planet_name = '';
-                $eventRowViewModel->origin_planet_coords = new Coordinate((int) $row->galaxy_to, (int) $row->system_to, (int) $row->position_to);
-                $eventRowViewModel->origin_planet_type = PlanetType::from($row->type_to);
-                if ($row->planet_id_to !== null) {
-                    $planetToService = $planetServiceFactory->make($row->planet_id_to);
-                    if ($planetToService !== null) {
-                        $eventRowViewModel->origin_planet_name = $planetToService->getPlanetName();
-                        $eventRowViewModel->origin_planet_coords = $planetToService->getPlanetCoordinates();
-                        $eventRowViewModel->origin_planet_image_type = $planetToService->getPlanetImageType();
-                        $eventRowViewModel->origin_planet_biome_type = $planetToService->getPlanetBiomeType();
-                    }
-                }
-
-                // Destination becomes origin (where fleet is going back to)
-                $eventRowViewModel->destination_planet_name = '';
-                $eventRowViewModel->destination_planet_coords = new Coordinate((int) $row->galaxy_from, (int) $row->system_from, (int) $row->position_from);
-                $eventRowViewModel->destination_planet_type = PlanetType::from($row->type_from);
-                if ($row->planet_id_from !== null) {
-                    $planetFromService = $planetServiceFactory->make($row->planet_id_from);
-                    if ($planetFromService !== null) {
-                        $eventRowViewModel->destination_planet_name = $planetFromService->getPlanetName();
-                        $eventRowViewModel->destination_planet_coords = $planetFromService->getPlanetCoordinates();
-                        $eventRowViewModel->destination_planet_image_type = $planetFromService->getPlanetImageType();
-                        $eventRowViewModel->destination_planet_biome_type = $planetFromService->getPlanetBiomeType();
-                    }
-                }
-            } else {
-                // Normal trip - origin is where fleet started, destination is where it's going
-                $eventRowViewModel->origin_planet_name = '';
-                $eventRowViewModel->origin_planet_coords = new Coordinate((int) $row->galaxy_from, (int) $row->system_from, (int) $row->position_from);
-                $eventRowViewModel->origin_planet_type = PlanetType::from($row->type_from);
-                if ($row->planet_id_from !== null) {
-                    $planetFromService = $planetServiceFactory->make($row->planet_id_from);
-                    if ($planetFromService !== null) {
-                        $eventRowViewModel->origin_planet_name = $planetFromService->getPlanetName();
-                        $eventRowViewModel->origin_planet_coords = $planetFromService->getPlanetCoordinates();
-                        $eventRowViewModel->origin_planet_image_type = $planetFromService->getPlanetImageType();
-                        $eventRowViewModel->origin_planet_biome_type = $planetFromService->getPlanetBiomeType();
-                    }
-                }
-
-                $eventRowViewModel->destination_planet_name = '';
-                $eventRowViewModel->destination_planet_coords = new Coordinate((int) $row->galaxy_to, (int) $row->system_to, (int) $row->position_to);
-                $eventRowViewModel->destination_planet_type = PlanetType::from($row->type_to);
-
-                if ($row->planet_id_to !== null) {
-                    $planetToService = $planetServiceFactory->make($row->planet_id_to);
-                    if ($planetToService !== null) {
-                        $eventRowViewModel->destination_planet_name = $planetToService->getPlanetName();
-                        $eventRowViewModel->destination_planet_coords = $planetToService->getPlanetCoordinates();
-                        $eventRowViewModel->destination_planet_image_type = $planetToService->getPlanetImageType();
-                        $eventRowViewModel->destination_planet_biome_type = $planetToService->getPlanetBiomeType();
-                    }
-                }
-            }
-
-            $eventRowViewModel->fleet_unit_count = $fleetMissionService->getFleetUnitCount($row);
-            $eventRowViewModel->fleet_units = $fleetMissionService->getFleetUnits($row);
-            $eventRowViewModel->resources = $fleetMissionService->getResources($row);
-
-            $eventRowViewModel->active_recall_time = time() + (time() - $row->time_departure);
-
-            // Determine friendly status based on mission type for styling
-            $mission = GameMissionFactory::getMissionById($row->mission_type, []);
-            $eventRowViewModel->friendly_status = $mission::getFriendlyStatus()->value;
-            // Missile attacks (mission type 10) cannot be recalled.
-            // Planet relocation ship transfers (deployment to self) cannot be recalled.
-            $isRelocationTransfer = ($row->mission_type === 4 && $row->planet_id_from === $row->planet_id_to);
-            $eventRowViewModel->is_recallable = ($row->mission_type !== 10 && !$isRelocationTransfer);
-
-            // Track union membership for ACS Attack grouping
-            $eventRowViewModel->union_id = $row->union_id;
-
-            // ACS Attack (type 2) outbound trips display as regular Attack in the movement page
-            // with the allianceName tag showing the union identifier.
-            // Return trips keep the "ACS Attack" label.
-            if ($row->mission_type === 2 && $row->union_id !== null && !$eventRowViewModel->is_return_trip) {
-                $eventRowViewModel->mission_type = 1;
-                $eventRowViewModel->mission_label = $fleetMissionService->missionTypeToLabel(1);
-                $eventRowViewModel->alliance_name = 'KV' . $row->id;
-            }
-
-            // Set whether this fleet can open the federation (union) overlay.
-            // Type 1 (no union): create a new union. Type 2 (has union): edit the existing union.
-            $eventRowViewModel->can_create_federation = (
-                in_array($row->mission_type, [1, 2]) &&
-                !$eventRowViewModel->is_return_trip
-            );
-
-            // Add return trip info to the same row (not as separate row) if the mission has a return mission
-            if ($fleetMissionService->missionHasReturnMission($eventRowViewModel->mission_type) && !$eventRowViewModel->is_return_trip) {
-                $eventRowViewModel->has_return_trip = true;
-                $eventRowViewModel->return_time_arrival = $row->time_arrival + ($row->time_arrival - $row->time_departure) + ($row->time_holding ?? 0);
-            }
-
-            // Calculate timer values
-            $currentTime = time();
-            $eventRowViewModel->is_at_destination = $eventRowViewModel->has_return_trip && $eventRowViewModel->mission_time_arrival <= $currentTime;
-
-            // For expeditions at destination, use expedition end time for the main timer
-            if ($eventRowViewModel->is_at_destination && $eventRowViewModel->return_time_arrival) {
-                $travelTime = $eventRowViewModel->mission_time_arrival - $eventRowViewModel->time_departure;
-                $expeditionEndTime = $eventRowViewModel->return_time_arrival - $travelTime;
-                $eventRowViewModel->timer_time = $expeditionEndTime;
-            } else {
-                $eventRowViewModel->timer_time = $eventRowViewModel->mission_time_arrival;
-            }
-
-            $eventRowViewModel->remaining_time = max(0, $eventRowViewModel->timer_time - $currentTime);
-            $eventRowViewModel->duration = max(1, $eventRowViewModel->mission_time_arrival - $eventRowViewModel->time_departure);
-
-            // Calculate return trip remaining time
-            if ($eventRowViewModel->has_return_trip && $eventRowViewModel->return_time_arrival) {
-                $eventRowViewModel->return_remaining_time = max(0, $eventRowViewModel->return_time_arrival - $currentTime);
-            }
-
-            $fleet_events[] = $eventRowViewModel;
-        }
-
-        // Order the fleet events by mission time arrival.
-        usort($fleet_events, function ($a, $b) {
-            return $a->mission_time_arrival - $b->mission_time_arrival;
-        });
-
-        return view('ingame.fleet.movement')->with([
-            'player' => $player,
-            'planet' => $player->planets->current(),
-            'fleet_events' => $fleet_events,
-            'fleetSlotsInUse' => $player->getFleetSlotsInUse(),
-            'fleetSlotsMax' => $player->getFleetSlotsMax(),
-            'expeditionSlotsInUse' => $player->getExpeditionSlotsInUse(),
-            'expeditionSlotsMax' => $player->getExpeditionSlotsMax(),
-        ]);
+        return view('ingame.base')->with(['page' => 'fleet', 'screen' => 'sea', 'state' => $fleets->page()]);
     }
 
     /**
@@ -296,7 +63,7 @@ class FleetController extends OGameController
      * @return JsonResponse
      * @throws Exception
      */
-    public function dispatchCheckTarget(PlayerService $currentPlayer, PlanetServiceFactory $planetServiceFactory, CoordinateDistanceCalculator $coordinateDistanceCalculator, SettingsService $settingsService, FleetMissionService $fleetMissionService, FleetUnionService $fleetUnionService, CharacterClassService $characterClassService): JsonResponse
+    public function dispatchCheckTarget(PlayerService $currentPlayer, PlanetServiceFactory $planetServiceFactory, CoordinateDistanceCalculator $coordinateDistanceCalculator, SettingsService $settingsService, FleetMissionService $fleetMissionService, FleetUnionService $fleetUnionService, CharacterClassService $characterClassService, FleetStateService $fleetState, RegionMapService $regionMap): JsonResponse
     {
         $currentPlanet = $currentPlayer->planets->current();
 
@@ -456,6 +223,9 @@ class FleetController extends OGameController
             'components' => [],
             'newAjaxToken' => '91cf2833548771ba423894d1f3dddb3c',
             'orders' => $orders,
+            'missions' => $fleetState->missions($currentPlanet, $targetCoordinates, $planetType, $units, $enabledMissions),
+            'relation' => $targetPlanet !== null && !$targetPlanet->isDestroyed() ? $regionMap->relation($targetPlanet, $currentPlayer)->value : null,
+            'trip' => $fleetState->trip($currentPlanet, $targetCoordinates, $units, (int)request()->input('mission') ?: 3, max(0, (int)request()->input('holdingtime'))),
         ]);
     }
 
@@ -998,51 +768,6 @@ class FleetController extends OGameController
     }
 
     /**
-     * Get all active fleet unions the player can join.
-     *
-     * Returns unions where the player has been explicitly invited or is the creator,
-     * the union hasn't expired, and has active fleet missions.
-     *
-     * @param PlayerService $player
-     * @param FleetUnionService $fleetUnionService
-     * @return array<array{id: int, name: string, galaxy: int, system: int, position: int, planet_type: int, creator: string}>
-     */
-    private function getAvailableUnionsForPlayer(PlayerService $player, FleetUnionService $fleetUnionService): array
-    {
-        $playerId = $player->getId();
-
-        // Get unions where the player was invited or is the creator
-        $unions = FleetUnion::with(['creator'])
-            ->where('time_arrival', '>', now()->timestamp)
-            ->whereHas('activeFleetMissions', function ($query) {
-                $query->where('processed', 0)->where('canceled', 0);
-            })
-            ->where(function ($query) use ($playerId) {
-                $query->where('user_id', $playerId)
-                    ->orWhereHas('invites', function ($query) use ($playerId) {
-                        $query->where('user_id', $playerId);
-                    });
-            })
-            ->get();
-
-        $availableUnions = [];
-        foreach ($unions as $union) {
-            $availableUnions[] = [
-                'id' => $union->id,
-                'name' => $union->name ?? ('KV' . $union->id),
-                'galaxy' => $union->galaxy_to,
-                'system' => $union->system_to,
-                'position' => $union->position_to,
-                'planet_type' => $union->planet_type_to,
-                'creator' => $union->creator->username,
-                'time' => $union->time_arrival,
-            ];
-        }
-
-        return $availableUnions;
-    }
-
-    /**
      * Join an existing fleet union with a fleet mission.
      *
      * @param PlayerService $player
@@ -1146,68 +871,6 @@ class FleetController extends OGameController
         return response()->json([
             'unions' => $availableUnions,
             'newAjaxToken' => csrf_token(),
-        ]);
-    }
-
-    /**
-     * Show the fleet union (federation) overlay for creating a new union.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return View
-     */
-    public function federationOverlay(Request $request, PlayerService $player): View
-    {
-        $fleetMissionId = $request->input('fleet', 0);
-
-        // Validate that the fleet belongs to the current player
-        // Allow type 1 (create new union) or type 2 (edit existing union)
-        $mission = FleetMission::where('id', $fleetMissionId)
-            ->where('user_id', $player->getId())
-            ->whereIn('mission_type', [1, 2])
-            ->where('processed', 0)
-            ->where('canceled', 0)
-            ->first();
-
-        if (!$mission) {
-            abort(404, 'Fleet mission not found or cannot be converted to a union.');
-        }
-
-        // Load existing union members (players who already have fleets in the union)
-        $unionMembers = [];
-        $unionId = $request->input('union');
-        if ($unionId) {
-            /** @var FleetUnion|null $union */
-            $union = FleetUnion::find($unionId);
-            if ($union !== null) {
-                $memberUserIds = $union->activeFleetMissions()
-                    ->distinct('user_id')
-                    ->pluck('user_id')
-                    ->toArray();
-                foreach ($memberUserIds as $userId) {
-                    if ($userId === $player->getId()) {
-                        continue; // Current player is already shown separately
-                    }
-                    /** @var User|null $user */
-                    $user = User::find($userId);
-                    if ($user !== null) {
-                        $unionMembers[] = $user->username;
-                    }
-                }
-            }
-        }
-
-        // Determine the union name to pre-fill in the overlay
-        $unionName = 'KV' . $fleetMissionId;
-        if (isset($union) && $union instanceof FleetUnion) {
-            $unionName = $union->name ?? ('KV' . $union->id);
-        }
-
-        return view('ingame.fleet.federation-overlay')->with([
-            'fleetMissionId' => $fleetMissionId,
-            'playerName' => $player->getUsername(false),
-            'unionMembers' => $unionMembers,
-            'unionName' => $unionName,
         ]);
     }
 

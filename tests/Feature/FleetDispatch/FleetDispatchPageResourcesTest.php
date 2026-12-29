@@ -23,11 +23,11 @@ class FleetDispatchPageResourcesTest extends FleetDispatchTestCase
     }
 
     /**
-     * Fractional planet resources must be floored into fleet JS, not rounded up.
+     * Fractional planet resources reach the interface as they are, so that it never offers more than exists.
      *
-     * getRounded() would turn 4999.58 / 4999.59 / 9990.7 into 5000 / 5000 / 9991.
+     * Rounding would turn 4999.58 / 4999.59 / 9990.7 into 5000 / 5000 / 9991.
      */
-    public function testFleetPageEmbedsFlooredPlanetResources(): void
+    public function testFleetPageHandsOverExactPlanetResources(): void
     {
         DB::table('planets')->where('id', $this->planetService->getPlanetId())->update([
             'metal' => 4999.58,
@@ -39,12 +39,6 @@ class FleetDispatchPageResourcesTest extends FleetDispatchTestCase
         $response = $this->get('/fleet');
         $response->assertStatus(200);
 
-        $response->assertSee('var metalOnPlanet = 4999;', false);
-        $response->assertSee('var crystalOnPlanet = 4999;', false);
-        $response->assertSee('var deuteriumOnPlanet = 9990;', false);
-
-        $response->assertDontSee('var metalOnPlanet = 5000;', false);
-        $response->assertDontSee('var crystalOnPlanet = 5000;', false);
-        $response->assertDontSee('var deuteriumOnPlanet = 9991;', false);
+        $this->assertEqualsWithDelta([4999.58, 4999.59, 9990.7], $this->interfaceState($response)['resources']['stock'], 0.001);
     }
 }

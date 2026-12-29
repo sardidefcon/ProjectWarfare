@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use OGame\Models\Resources;
+use OGame\Models\User;
 use OGame\Services\InterfaceMenuService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
@@ -49,7 +50,7 @@ class InterfaceTest extends IsolatedAccountTestCase
 
         $this->addResourceBuildRequest('metal_mine');
 
-        $this->getJson('/ajax/interface?base=1')->assertOk()
+        $this->getJson('/ajax/interface?page=base')->assertOk()
             ->assertJsonPath('queues.build.0.object', 'metal_mine')
             ->assertJsonPath('queues.build.0.active', true)
             ->assertJsonPath('objects.metal_mine.level', 0)
@@ -158,5 +159,61 @@ class InterfaceTest extends IsolatedAccountTestCase
         $this->planetService->reloadPlanet();
 
         return $this->planetService;
+    }
+
+    /**
+     * The fleet screen knows every ship that can leave the port, and no others.
+     */
+    public function testFleetScreen(): void
+    {
+        $this->planetAddUnit('small_cargo', 7);
+
+        $port = $this->interfaceState($this->get('/fleet')->assertOk()->assertSee('data-page="fleet"', false))['port'];
+        $ships = array_column($port['ships'], null, 'object');
+        $this->assertSame(7, $ships['small_cargo']['amount']);
+        $this->assertArrayNotHasKey('solar_satellite', $ships);
+
+        // The same after an order, without loading the page again.
+        $this->getJson('/ajax/interface?page=fleet')->assertOk()->assertJsonPath('port.ships', $port['ships']);
+    }
+
+    /**
+     * The map opens at the region of the base, or at the one in the address.
+     */
+    public function testMapScreen(): void
+    {
+        $here = $this->currentPlanet()->getPlanetCoordinates();
+        $state = $this->interfaceState($this->get('/galaxy')->assertOk()->assertSee('data-page="map"', false));
+        $this->assertSame([$here->galaxy, $here->system], [$state['region']['galaxy'], $state['region']['system']]);
+
+        $own = array_column($state['world']['continents'], 'bases', 'number')[$here->galaxy];
+        $this->assertContains(['name' => $this->currentPlanet()->getPlanetName(), 'region' => $here->system, 'location' => $here->position], $own);
+
+        $region = $this->interfaceState($this->get('/galaxy?galaxy=2&system=3'))['region'];
+        $this->assertSame([2, 3], [$region['galaxy'], $region['system']]);
+    }
+
+    /**
+     * Players on vacation see the world, but not its regions.
+     */
+    public function testMapDuringVacation(): void
+    {
+        User::whereKey($this->currentUserId)->update(['vacation_mode' => true]);
+
+        $state = $this->interfaceState($this->get('/galaxy')->assertOk());
+        $this->assertNull($state['region']);
+        $this->assertNotEmpty($state['world']['continents']);
+    }
+
+    /**
+     * Every mission has a name in the interface.
+     */
+    public function testMissionNames(): void
+    {
+        $missions = $this->interfaceSetup($this->get('/fleet'))['text']['missions'];
+        $this->assertSame([1, 2, 3, 4, 5, 6, 7, 8, 9, 15], array_keys($missions));
+        foreach ($missions as $name) {
+            $this->assertStringNotContainsString('t_ingame', $name);
+        }
     }
 }

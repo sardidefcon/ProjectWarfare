@@ -1,0 +1,520 @@
+/** The map: the world with its continents, and each region as a landscape with its bases. */
+
+import { ask } from './api.js';
+import { WIDE } from './base.js';
+import { closeDossier, dossier, drawDossier, openDossier, register } from './dossiers.js';
+import { duration, escape, number, short } from './format.js';
+import { placeName, RELATION_ICONS } from './frame.js';
+import { send } from './orders.js';
+import { drawScreen } from './scene.js';
+import { now, RESOURCES, store, t, urls } from './store.js';
+import { $, button, heading, icon, line, link, photo, picture, stepper, timeLeft, toast } from './ui.js';
+
+const BASE = 1;
+const DEBRIS = 2;
+const OUTPOST = 3;
+
+const TRANSPORT = 3;
+const ATTACK = 1;
+const DEPLOYMENT = 4;
+const JOINT_DEFENSE = 5;
+const RECON = 6;
+const SETTLE = 7;
+const SALVAGE = 8;
+const OUTPOST_STRIKE = 9;
+const EXPEDITION = 15;
+
+/** Seconds until the region is asked for again. */
+const REGION_LASTS = 60;
+
+const LIST_KEY = 'stratcom.map-list';
+
+const { world } = store.state;
+let { region } = store.state;
+let regionReceived = now();
+let baseId = store.state.base.id;
+
+const view = { screen: region ? 'region' : 'world', list: Boolean(localStorage.getItem(LIST_KEY)) };
+
+/* ---------- region ---------- */
+
+const continentOf = (galaxy) => world.continents[galaxy - 1];
+const coordinates = (position) => `${region.galaxy}:${region.system}:${position}`;
+
+/**
+ * What there is at a location. The server describes it in the terms of the old map: a row with
+ * a base, its debris field and its outpost, all of them called planets.
+ */
+function locationAt(position) {
+    const row = region.galaxyContent.find((item) => item.position === position);
+    const drawing = region.map.locations.find((item) => item.position === position);
+    const bodies = [row?.planets ?? []].flat();
+    const body = (type) => bodies.find(({ planetType }) => planetType === type) ?? null;
+    const base = body(BASE);
+
+    return {
+        position,
+        row,
+        base: base && !base.isDestroyed ? base : null,
+        destroyed: Boolean(base?.isDestroyed),
+        debris: body(DEBRIS),
+        outpost: body(OUTPOST)?.isDestroyed ? null : body(OUTPOST),
+        player: row?.player ?? {},
+        actions: row?.actions ?? {},
+        relation: drawing?.relation ?? (base && !base.isDestroyed ? 'neutral' : 'free'),
+        isCurrent: Boolean(base) && base.planetId === region.currentPlanetId,
+        reserved: Boolean(region.reservedPositions[position]),
+    };
+}
+
+const locations = () => Array.from({ length: world.locations }, (_, index) => locationAt(index + 1));
+
+/** Name of a location, for its flag and its dossier. */
+const nameOf = ({ base, destroyed, reserved }) => (base ? escape(base.planetName) : destroyed ? t('ruins') : reserved ? t('reserved') : t('free_location'));
+
+const missionUrl = (position, type, mission) => {
+    const query = new URLSearchParams({ galaxy: region.galaxy, system: region.system, position, type, mission });
+
+    return `${urls.fleet}?${query}`;
+};
+
+const target = (position, type = BASE) => ({ galaxy: region.galaxy, system: region.system, position, type });
+
+/** Whether the player has any reason not to expect a defense, or cannot be attacked at all. */
+function statusOf({ isOnVacation, isLongInactive, isInactive, isNewbie, isStrong, isBanned, isAdmin }) {
+    const found = Object.entries({ isAdmin, isBanned, isOnVacation, isLongInactive, isInactive, isNewbie, isStrong }).filter(([, value]) => value);
+
+    // A player who has been away for long is away as well.
+    return found.filter(([name]) => name !== 'isInactive' || !isLongInactive).map(([name]) => t(`status.${name}`));
+}
+
+async function loadRegion(galaxy, system) {
+    const continent = ((galaxy - 1 + world.continents.length) % world.continents.length) + 1;
+    const regionNumber = ((system - 1 + world.regions) % world.regions) + 1;
+
+    try {
+        const { system: answer } = await ask(urls.region, { galaxy: continent, system: regionNumber });
+        const moved = answer.galaxy !== region?.galaxy || answer.system !== region?.system;
+        region = answer;
+        regionReceived = now();
+        if (moved && dossier.name) closeDossier();
+        history.replaceState(null, '', `${urls.map}?galaxy=${continent}&system=${regionNumber}`);
+        draw();
+        if (dossier.name) drawDossier();
+    } catch (error) {
+        toast(error.message);
+    }
+}
+
+const reload = () => region && loadRegion(region.galaxy, region.system);
+
+/* ---------- screens ---------- */
+
+const tabs = () => `<div class="seg">${['world', 'region'].map((name) => button('screen', t(name), {
+    value: name, style: 'plate', 'aria-pressed': view.screen === name ? 'true' : 'false',
+})).join('')}</div>`;
+
+const compass = () => `<div class="seg compass">${button('step-region', icon('chevron-left'), { value: -1, style: 'plate', 'aria-label': t('previous_region') })}
+    ${button('dossier', `<b>${region.galaxy}:${region.system}</b><small>${continentOf(region.galaxy).climateName}</small>`, { value: 'goto', style: 'plate where-to', 'aria-label': t('go_to_region') })}
+    ${button('step-region', icon('chevron-right'), { value: 1, style: 'plate', 'aria-label': t('next_region') })}</div>`;
+
+const flag = (relation, text) => `<span class="flag"><i>${icon(RELATION_ICONS[relation])}</i>${text}</span>`;
+
+function landscape() {
+    const { landscape: halves, locations: drawings } = region.map;
+    const art = drawings.flatMap(({ area, pieces }) => pieces.map(({ src, left, top, width }) =>
+        `<img src="${src}" alt="" style="left:${left}%;top:${top}%;width:${width}%;z-index:${Math.round(area.top)}">`)).join('');
+
+    const plots = drawings.map(({ position, area, label }) => {
+        const place = locationAt(position);
+        const extras = `${place.debris ? icon('package') : ''}${place.outpost ? icon('anchor') : ''}`;
+
+        return `<button type="button" class="plot" tabindex="-1" aria-hidden="true" data-action="plot" data-value="${position}" style="left:${area.left}%;top:${area.top}%;width:${area.width}%;height:${area.height}%"></button>
+            ${button('plot', flag(place.relation, `${nameOf(place)}${extras}`), {
+        value: position,
+        style: `mark r-${place.relation} ${place.isCurrent ? 'current' : ''}`,
+        css: `left:${label.left}%;top:${label.top}%`,
+        'aria-label': `${t('location', { coordinates: coordinates(position) })}, ${nameOf(place)}`,
+    })}`;
+    }).join('');
+
+    const own = drawings.find(({ relation }) => relation === 'own');
+    const focus = own ? (own.area.left + own.area.width / 2) / 100 : 0.25;
+
+    return `<div class="pan" data-focus="${focus}"><div class="scene land" data-ratio="4">
+        <img src="${halves[0]}" alt="" style="left:0;top:0;width:50.02%;height:100%"><img src="${halves[1]}" alt="" style="left:50%;top:0;width:50%;height:100%">${art}${plots}</div></div>`;
+}
+
+function row(place) {
+    const { position, player, relation, debris, outpost, actions: can, row: { player: { actions: links } } } = place;
+    const isForeign = place.base && relation !== 'own';
+    const owner = isForeign ? `${escape(player.playerName)}${player.allianceTag ? ` [${escape(player.allianceTag)}]` : ''}` : place.base ? t('yours') : '';
+    const rank = isForeign && links?.highscore?.available ? t('rank', { rank: number(links.highscore.rank) }) : '';
+    const details = [owner, rank, ...(place.base ? statusOf(player) : [])].filter(Boolean).join(' · ');
+    const extras = `${debris ? `<span class="wreck">${icon('package')}${short(salvageOf(debris))}</span>` : ''}${outpost ? `<span>${icon('anchor')}${t('outpost')}</span>` : ''}`;
+    const quick = isForeign && can.canEspionage
+        ? button('spy', icon('eye'), { value: `${position}:${BASE}`, style: 'plate sq', 'aria-label': `${t('missions.6')}: ${nameOf(place)}`, title: t('missions.6') }) : '';
+
+    return `<div class="line spot-line r-${relation} ${place.isCurrent ? 'busy' : ''} ${place.base ? '' : 'none'}">
+        ${button('plot', `<b class="nr">${position}</b><i>${icon(RELATION_ICONS[relation])}</i><span class="tx"><b>${nameOf(place)}</b>${details ? `<small>${details}</small>` : ''}<span class="rs">${extras}</span></span>`, { value: position, style: 'g' })}
+        <div class="end">${quick}</div></div>`;
+}
+
+const salvageOf = ({ resources }) => Object.values(resources).reduce((sum, { amount }) => sum + amount, 0);
+
+function openSea() {
+    const debris = locationAt(world.expedition).debris;
+
+    return `<div class="line spot-line r-free">
+        ${button('plot', `<b class="nr">${world.expedition}</b><i>${icon('ship')}</i><span class="tx"><b>${t('open_sea')}</b><small>${t('expeditions')}</small>${debris ? `<span class="rs"><span class="wreck">${icon('package')}${short(salvageOf(debris))}</span></span>` : ''}</span>`, { value: world.expedition, style: 'g' })}
+        <div class="end">${link(missionUrl(world.expedition, BASE, EXPEDITION), icon('send'), { style: 'plate sq', 'aria-label': t('missions.15'), title: t('missions.15') })}</div></div>`;
+}
+
+const regionList = () => `${locations().map(row).join('')}${openSea()}`;
+
+function continentRow({ number: count, climateName, image, bases, temperature }) {
+    return `<div class="line ${bases.length ? 'busy' : ''}">${button('dossier', `<img src="${image}" alt=""><b class="q">${count}</b>
+        <span class="tx"><b>${t('continent', { number: count })}</b><small>${climateName}, ${temperature[0]} – ${temperature[1]} °C</small>
+        <span class="rs">${bases.map(({ name }) => `<span>${icon('flag')}${escape(name)}</span>`).join('')}</span></span>`, { value: `continent:${count}`, style: 'g' })}</div>`;
+}
+
+const worldList = () => world.continents.map(continentRow).join('');
+
+function globe() {
+    const marks = world.continents.map(({ number: count, climateName, place: [left, top], bases }) => button('dossier', flag(bases.length ? 'own' : 'climate',
+        `<span>${t('continent', { number: count })}<small>${bases.length ? t(bases.length > 1 ? 'bases_here' : 'base_here', { count: bases.length }) : climateName}</small></span>`), {
+        value: `continent:${count}`, style: `mark tall ${bases.length ? 'r-own' : 'r-climate'}`, css: `left:${left}%;top:${top}%`,
+    })).join('');
+
+    return `<div class="pan" data-focus="${continentOf(region?.galaxy ?? 1).place[0] / 100}"><div class="scene" data-ratio="1.7778">
+        <img src="${world.painting}" alt="" style="inset:0;width:100%;height:100%">${marks}</div></div>`;
+}
+
+function markup() {
+    const isWorld = view.screen === 'world' || !region;
+    const list = isWorld ? worldList : regionList;
+    const painting = isWorld ? (world.painting ? globe : null) : landscape;
+    const nav = isWorld ? '' : compass();
+    const notice = region ? '' : `<p class="nothing">${t('map_vacation')}</p>`;
+
+    if (WIDE.matches && painting) {
+        return `<section class="panel" aria-label="${t('list')}"><div class="cap">${tabs()}</div><div class="cap">${nav}${notice}</div><div class="lines">${list()}</div></section>${painting()}`;
+    }
+
+    const asList = view.list || !painting;
+    const toggle = painting ? button('toggle-list', `${icon(view.list ? 'photo' : 'list')}<span>${t(view.list ? 'scene' : 'list')}</span>`, {
+        style: 'plate sq', 'aria-label': t(view.list ? 'show_scene' : 'show_list'),
+    }) : '';
+
+    return `${asList ? `<div class="room zone map"><div class="stack">${notice}${list()}</div></div>` : painting()}
+        <div class="over map-over">${tabs()}${nav}${toggle}</div>`;
+}
+
+export function draw() {
+    const key = [view.screen, view.list, WIDE.matches, view.screen === 'region' && region ? `${region.galaxy}:${region.system}` : ''].join();
+
+    drawScreen($('#sc-base'), key, markup());
+}
+
+/* ---------- what the player does ---------- */
+
+const positionOf = (value) => value.split(':').map(Number);
+
+export const actions = {
+    screen(name) {
+        if (name === 'region' && !region) {
+            toast(t('map_vacation'));
+            return;
+        }
+        view.screen = name;
+        closeDossier();
+        draw();
+    },
+
+    'toggle-list'() {
+        view.list = !view.list;
+        localStorage.setItem(LIST_KEY, view.list ? '1' : '');
+        draw();
+    },
+
+    /** After the last region of a continent comes the first one of the next. */
+    'step-region'(step) {
+        const system = region.system + Number(step);
+        const jump = system < 1 ? -1 : system > world.regions ? 1 : 0;
+        loadRegion(region.galaxy + jump, system);
+    },
+
+    plot: (position) => openDossier('plot', Number(position)),
+
+    async region(value) {
+        const [galaxy, system, position] = positionOf(value);
+        if (!region) {
+            toast(t('map_vacation'));
+            return;
+        }
+        view.screen = 'region';
+        closeDossier();
+        await loadRegion(galaxy, system);
+        draw();
+        if (position) openDossier('plot', position);
+    },
+
+    continent(count) {
+        dossier.input.continent = Number(count);
+        drawDossier();
+    },
+
+    'chosen-region'(galaxy) {
+        const input = $('#sc-sheet input[data-input=region]');
+        actions.region(`${dossier.input.continent ?? galaxy}:${Math.min(world.regions, Math.max(1, Number(input.value) || 1))}`);
+    },
+
+    spy(value) {
+        const [position, type] = positionOf(value);
+        send(urls.sendQuickFleet, { ...target(position, type), mission: RECON, shipCount: 1 }, () => toast(t('drones_sent')));
+    },
+
+    salvage(position) {
+        const { debris } = locationAt(Number(position));
+        send(urls.sendQuickFleet, { ...target(Number(position), DEBRIS), mission: SALVAGE, shipCount: debris.requiredShips }, () => {
+            closeDossier();
+            toast(t('fleet_sent'));
+        });
+    },
+
+    fire(position) {
+        const { count = 1, priority = 0 } = dossier.input;
+        send(urls.fireMissiles, { ...target(Number(position)), missile_count: count, target_priority: priority }, () => {
+            closeDossier();
+            toast(t('missiles_fired'));
+            reload();
+        });
+    },
+
+    aim(priority) {
+        dossier.input.priority = Number(priority);
+        drawDossier();
+    },
+
+    radar: (position) => send(urls.radar, target(Number(position)), ({ fleets }) => {
+        openDossier('radar', { position: Number(position), fleets });
+    }),
+
+    relocate: (position) => send(urls.relocate, target(Number(position)), () => {
+        openDossier('details');
+        toast(t('relocation_started'));
+        reload();
+    }),
+
+    comrade: (id) => send(urls.inviteComrade, { receiver_id: id }, () => toast(t('request_sent'))),
+};
+
+/* ---------- dossiers ---------- */
+
+/** Rows of a dossier that lead to an order: a page to prepare it, or an action right away. */
+const choice = (url, name, content) => link(url, `${icon(name)}<span><b>${content}</b></span>`, { style: 'order' });
+const order = (action, value, name, content, note, disabled = false) => button(action, `${icon(name)}<span><b>${content}</b>${note ? `<small>${note}</small>` : ''}</span>`, { value, style: 'order', disabled });
+
+/** Missions the server allows at a body of a location, as links to the fleet screen. */
+function missionLinks(position, body, types) {
+    const icons = { [TRANSPORT]: 'package', [DEPLOYMENT]: 'anchor', [JOINT_DEFENSE]: 'shield', [ATTACK]: 'swords', [OUTPOST_STRIKE]: 'alert-triangle' };
+    const allowed = body.availableMissions.map(({ missionType }) => (missionType === 10 ? OUTPOST_STRIKE : missionType));
+
+    return types.filter((type) => allowed.includes(type))
+        .map((type) => choice(missionUrl(position, body.planetType, type), icons[type], t(`missions.${type}`))).join('');
+}
+
+function activityOf({ activity }) {
+    if (!activity) return '';
+    if (activity.idleTime) return t('active_ago', { minutes: activity.idleTime });
+
+    return activity.showActivity ? t('active_now') : '';
+}
+
+function debrisOf(place) {
+    const { debris, position } = place;
+    if (!debris) return '';
+
+    const available = position === world.expedition ? region.availablePathfinders : region.availableRecyclers;
+    const amounts = Object.values(debris.resources).map(({ amount }, index) => (amount ? line(t(RESOURCES[index]), number(amount), { image: picture(RESOURCES[index]) }) : '')).join('');
+
+    return `<h2>${t('debris')}</h2>${amounts}<div class="orders">
+        ${order('salvage', position, 'package', t('missions.8'), t('ships_needed', { count: number(debris.requiredShips), available: number(available) }), !available || !region.canFly)}</div>`;
+}
+
+const stageOf = (position) => region.map.locations.find((item) => item.position === position)?.stageName ?? '';
+
+function foreign(place) {
+    const { position, base, outpost, player, actions: can, relation } = place;
+    const { actions: links } = player;
+    const missiles = region.availableMissiles;
+    const status = statusOf(player);
+    const activity = activityOf(base);
+    const spying = (type) => order('spy', `${position}:${type}`, 'eye', t('missions.6'), t('drones_here', { count: number(region.availableProbes) }), !can.canEspionage || !region.canFly);
+
+    const body = `${heading(escape(base.planetName), t('location', { coordinates: coordinates(position) }))}
+        ${line(t('commander'), escape(player.playerName))}
+        ${player.allianceTag ? line(t('alliance'), `[${escape(player.allianceTag)}] ${escape(player.allianceName)}`) : ''}
+        ${links.highscore.available ? line(t('ranking'), link(links.highscore.link, `#${number(links.highscore.rank)}`, { style: 'txt' })) : ''}
+        ${line(t('relation'), t(`relations.${relation}`))}${line(t('stage'), stageOf(position))}
+        ${status.length ? line(t('state'), status.join(', ')) : ''}${activity ? line(t('activity'), activity) : ''}
+        <h2>${t('orders')}</h2><div class="orders">
+            ${can.canMissileAttack ? order('dossier', `fire:${position}`, 'send', t('fire_missiles'), t('missiles_here', { count: number(missiles) }), !missiles) : ''}
+            ${can.canPhalanx ? order('radar', position, 'world', t('radar'), can.phalanxInactiveReason, !can.phalanxActive) : ''}
+            ${missionLinks(position, base, [JOINT_DEFENSE, TRANSPORT])}</div>
+        ${debrisOf(place)}
+        ${outpost ? `<h2>${t('outpost')}: ${escape(outpost.planetName)}</h2><div class="orders">${spying(OUTPOST)}${missionLinks(position, outpost, [ATTACK, OUTPOST_STRIKE, JOINT_DEFENSE, TRANSPORT])}</div>` : ''}
+        ${links.message.available ? `<h2>${t('contact')}</h2><div class="orders">
+            ${choice(`${urls.chat}?playerId=${player.playerId}`, 'message', t('write'))}
+            ${relation === 'ally' ? '' : order('comrade', player.playerId, 'users', t('ask_comrade'), '')}</div>` : ''}`;
+
+    const canAttack = base.availableMissions.some(({ missionType }) => missionType === ATTACK);
+    const spy = button('spy', `${icon('eye')}${t('missions.6')}`, { value: `${position}:${BASE}`, style: 'plate', disabled: !can.canEspionage || !region.canFly });
+    const attack = link(missionUrl(position, BASE, ATTACK), `${icon('swords')}${t('missions.1')}`, { style: 'go red' });
+
+    return { body, foot: canAttack && !player.isOnVacation ? `<div class="two">${spy}${attack}</div>` : '' };
+}
+
+function own(place) {
+    const { position, base, outpost } = place;
+    const current = store.state.bases.find(({ id }) => id === base.planetId);
+    const enter = (body, label, style) => (body.planetId === region.currentPlanetId
+        ? link(urls.industry, label, { style }) : link(`${urls.industry}?cp=${body.planetId}`, label, { style }));
+    const trips = (body) => (body.planetId === region.currentPlanetId ? `<p class="t">${t('you_are_here')}</p>` : `<div class="orders">${missionLinks(position, body, [TRANSPORT, DEPLOYMENT])}</div>`);
+
+    return {
+        body: `${current ? photo(current.image, stageOf(position)) : ''}${heading(escape(base.planetName), t('location', { coordinates: coordinates(position) }))}
+            ${trips(base)}${debrisOf(place)}
+            ${outpost ? `<h2>${t('outpost')}: ${escape(outpost.planetName)}</h2>${trips(outpost)}${enter(outpost, t('enter_outpost'), 'plate')}` : ''}`,
+        foot: enter(base, t('enter_base'), 'go'),
+    };
+}
+
+function free(place) {
+    const { position, row: { availableMissions }, reserved, destroyed } = place;
+    const settle = availableMissions.find(({ missionType }) => missionType === SETTLE);
+    const move = availableMissions.find(({ missionType }) => missionType === 0);
+    const { climateName, effects } = continentOf(region.galaxy);
+    const open = !reserved && !destroyed && settle;
+
+    return {
+        body: `${heading(nameOf(place), t('location', { coordinates: coordinates(position) }))}
+            ${line(t('climate'), climateName)}${effects ? `<p class="t">${effects}</p>` : ''}
+            <p class="t">${t(reserved ? 'reserved_use' : destroyed ? 'ruins_use' : 'free_use')}</p>${debrisOf(place)}
+            ${open && move?.planetMovePossible && !store.state.base.outpost ? `<h2>${t('or_move')}</h2><div class="orders">${order('dossier', `relocate:${position}`, 'anchor', t('move_base', { name: escape(store.state.base.name) }), t('influence_price', { amount: number(world.relocationCost) }))}</div>` : ''}`,
+        foot: open ? `${settle.obstacles.length ? `<p>${settle.obstacles.join('<br>')}</p>` : ''}
+            ${settle.obstacles.length ? button('plot', t('missions.7'), { value: position, style: 'go', disabled: true }) : link(missionUrl(position, BASE, SETTLE), `${icon('flag')}${t('missions.7')}`, { style: 'go' })}` : '',
+    };
+}
+
+/** Region picker: the number of the region and the way there. */
+const picker = (continent) => ({
+    body: `<h2>${t('region')}</h2>${stepper('region', dossier.input.region ?? region?.system ?? 1, world.regions)}`,
+    foot: button('chosen-region', `${icon('map-pin')}${t('show_region')}`, { value: continent, style: 'go' }),
+});
+
+const ownBases = (continent) => continentOf(continent).bases.map(({ name, region: system, location }) =>
+    order('region', `${continent}:${system}:${location}`, 'flag', escape(name), `${continent}:${system}:${location}`)).join('');
+
+register({
+    plot(position) {
+        if (!region) return null;
+
+        const place = locationAt(position);
+        if (position === world.expedition) {
+            return {
+                body: `${photo(picture('headers/fleet1'), t('open_sea'))}${heading(t('open_sea'), t('location', { coordinates: coordinates(position) }))}
+                    <p class="t">${t('open_sea_use')}</p>${debrisOf(place)}`,
+                foot: link(missionUrl(position, BASE, EXPEDITION), `${icon('send')}${t('missions.15')}`, { style: 'go' }),
+            };
+        }
+        if (!place.base) return free(place);
+
+        return place.relation === 'own' ? own(place) : foreign(place);
+    },
+
+    continent(value) {
+        const count = Number(value);
+        const { climateName, effects, temperature, image, bases } = continentOf(count);
+        const { body, foot } = picker(count);
+
+        return {
+            body: `${photo(image, climateName)}${heading(t('continent', { number: count }), climateName)}
+                ${line(t('temperature'), `${temperature[0]} °C – ${temperature[1]} °C`)}${effects ? `<p class="t">${effects}</p>` : ''}
+                ${bases.length ? `<h2>${t('your_bases')}</h2><div class="orders">${ownBases(count)}</div>` : ''}${body}`,
+            foot,
+        };
+    },
+
+    goto() {
+        const chosen = dossier.input.continent ?? region.galaxy;
+        const { body, foot } = picker(chosen);
+        const continents = world.continents.map(({ number: count, climateName }) => button('continent', `<b>${count}</b><small>${climateName}</small>`, {
+            value: count, style: 'option', 'aria-pressed': count === chosen ? 'true' : 'false',
+        })).join('');
+        const bases = world.continents.map(({ number: count }) => ownBases(count)).join('');
+
+        return { body: `${heading(t('go_to_region'))}<h2>${t('continents')}</h2><div class="options four">${continents}</div>${body}<h2>${t('your_bases')}</h2><div class="orders">${bases}</div>`, foot };
+    },
+
+    fire(value) {
+        const place = locationAt(Number(value));
+        if (!place.base) return null;
+
+        const { priority = 0 } = dossier.input;
+        const max = region.availableMissiles;
+        const count = Math.min(dossier.input.count ?? 1, max);
+        const options = world.missileTargets.map((name, key) => button('aim', name, {
+            value: key, style: 'option', 'aria-pressed': key === priority ? 'true' : 'false',
+        })).join('');
+
+        return {
+            body: `${heading(t('fire_missiles'), t('at_base', { base: nameOf(place) }))}
+                ${line(t('flight_time'), duration(place.actions.missileFlightTime), { image: picture('time') })}
+                ${line(t('in_silo'), number(max))}
+                <h2>${t('how_many_missiles')}</h2>${stepper('count', count, max)}
+                <h2>${t('aim_first')}</h2><div class="options">${options}</div>`,
+            foot: `${button('fire', t('fire_count', { count: number(count) }), { value: place.position, style: 'go red', disabled: !count })}
+                ${button('plot', t('back'), { value: place.position, style: 'plate' })}`,
+        };
+    },
+
+    radar({ position, fleets }) {
+        const list = fleets.map(({ mission, returning, from, to, end, ships, shipCount }) => `<h2>${returning ? t('returning', { mission }) : mission}</h2>
+            ${line(`${placeName(from)} → ${placeName(to)}`, timeLeft(end))}
+            ${ships.length ? ships.map(({ name, amount }) => line(name, number(amount))).join('') : line(t('ship_count'), number(shipCount))}`).join('');
+
+        return {
+            body: `${heading(t('radar'), t('at_base', { base: nameOf(locationAt(position)) }))}${list || `<p class="t">${t('radar_nothing')}</p>`}`,
+            foot: button('plot', t('back'), { value: position, style: 'plate' }),
+        };
+    },
+
+    relocate(value) {
+        const { base, player } = store.state;
+        const missing = player.influence < world.relocationCost;
+
+        return {
+            body: `${heading(t('move_base', { name: escape(base.name) }), t('from_to', { from: base.coordinates, to: coordinates(value) }))}
+                <p class="t">${t('move_use')}</p>${line(t('influence'), number(world.relocationCost), { image: picture('influence'), style: missing ? 'no' : '' })}`,
+            foot: `${missing ? `<p>${t('not_enough_influence')}</p>` : ''}${button('relocate', t('move_confirm'), { value, style: 'go', disabled: missing })}
+                ${button('plot', t('back'), { value, style: 'plate' })}`,
+        };
+    },
+});
+
+/* ---------- start ---------- */
+
+/** New state arrived from the server. The region belongs to the base that looks at it. */
+export function update() {
+    if (store.state.base.id !== baseId || now() - regionReceived > REGION_LASTS) {
+        baseId = store.state.base.id;
+        reload();
+    }
+}
+
+export function start() {
+    WIDE.addEventListener('change', draw);
+    const position = Number(new URLSearchParams(location.search).get('position'));
+    if (region && position >= 1 && position <= world.expedition) openDossier('plot', position);
+}

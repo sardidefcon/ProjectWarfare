@@ -389,6 +389,6 @@ class FleetTemplatesTest extends IsolatedAccountTestCase
         $response = $this->get('/fleet');
 
         $response->assertStatus(200);
-        $response->assertSee('Standard fleets');
+        $this->assertSame([], $this->interfaceState($response)['port']['formations']);
     }
 }

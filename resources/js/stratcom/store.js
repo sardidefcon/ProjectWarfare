@@ -7,8 +7,10 @@ export { menu, urls, flash };
 
 export const store = { state: read('sc-state'), receivedAt: Date.now() / 1000 };
 
-/** Whether this page shows the base itself, not only the frame around another screen. */
-export const isBasePage = () => 'objects' in store.state;
+/** Which screens this page draws: 'base', 'fleet', 'map', or none if it still has its old design. */
+export const page = document.getElementById('sc-base')?.dataset.page ?? null;
+
+export const isBasePage = () => page === 'base';
 
 /** Server time, so that a wrong clock on the device does not matter. */
 export const now = () => store.state.now + Date.now() / 1000 - store.receivedAt;

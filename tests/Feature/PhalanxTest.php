@@ -283,6 +283,10 @@ class PhalanxTest extends FleetDispatchTestCase
         $response->assertJson(['success' => true]);
         $this->assertEquals(1, $response->json('fleet_count'));
 
+        $fleet = $response->json('fleets.0');
+        $this->assertSame([1, 5, false], [$fleet['type'], $fleet['shipCount'], $fleet['returning']]);
+        $this->assertSame($coords->asString(), $fleet['to']['coordinates']);
+
         $contentHtml = $response->json('content_html');
         $this->assertStringContainsString('Own fleet', $contentHtml);
         $this->assertStringContainsString('Attack', $contentHtml);

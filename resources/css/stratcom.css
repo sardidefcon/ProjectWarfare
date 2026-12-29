@@ -597,6 +597,7 @@ body {
 
     .scene {
         position: relative;
+        isolation: isolate;
         user-select: none;
     }
 
@@ -1538,7 +1539,7 @@ body {
         flex: 1;
         overflow: auto;
         display: grid;
-        align-content: start;
+        grid-auto-rows: max-content;
         gap: 4px;
         padding: 0 10px 12px 12px;
         scrollbar-width: thin;
@@ -1611,6 +1612,760 @@ body {
             gap: 3px;
             font-size: 17px;
         }
+    }
+}
+
+/* Choices that stay pressed, on steel and on paper */
+.sc {
+    .plate[aria-pressed="true"] {
+        background: var(--sand);
+        color: var(--ink);
+        font-weight: 700;
+    }
+
+    :is(.doc, .paper) input:is([type="number"], [type="text"]) {
+        height: 44px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 4px;
+        background: #f7f5ec;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1px #23271d4d;
+        font-size: 18px;
+    }
+
+    .doc .step input {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        cursor: pointer;
+    }
+
+    .check input {
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        flex: none;
+        accent-color: var(--go2);
+    }
+
+    .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 10px;
+    }
+
+    .options.four {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .option {
+        min-height: 48px;
+        padding: 6px 10px;
+        border-radius: 4px;
+        background: #f3f1e8;
+        box-shadow: 0 1px 4px #0005;
+        line-height: 1.15;
+    }
+
+    .option :is(b, small) {
+        display: block;
+    }
+
+    .option small {
+        color: var(--ink2);
+        font-size: 15px;
+    }
+
+    .option:disabled {
+        opacity: .55;
+        cursor: default;
+    }
+
+    :is(.option, .place, .missions button)[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--light);
+    }
+
+    :is(.option, .place)[aria-pressed="true"] small {
+        color: var(--sand);
+    }
+
+    .orders {
+        display: grid;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .order {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 46px;
+        padding: 4px 12px;
+        border-radius: 4px;
+        background: #f3f1e8;
+        box-shadow: 0 1px 4px #0005;
+        line-height: 1.15;
+    }
+
+    .order:hover {
+        background: #fff;
+    }
+
+    .order small {
+        display: block;
+        font-size: 15px;
+        color: var(--ink2);
+    }
+
+    .order:disabled {
+        opacity: .55;
+        cursor: default;
+    }
+
+    .nothing {
+        padding: 18px 4px;
+        color: var(--dim);
+    }
+}
+
+/* Fleet: ships on the left, the order on paper on the right. Phones scroll through both. */
+.sc {
+    .fleet {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template: auto minmax(0, 1fr)/minmax(0, 1fr) 418px;
+        background: #24261f url(/img/interface/steel.jpg) 0 0/512px;
+    }
+
+    .fleet.sea {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bar {
+        grid-column: 1/-1;
+        display: flex;
+        align-items: center;
+        gap: 10px 14px;
+        padding: 12px calc(14px + var(--sr)) 12px calc(14px + var(--sl));
+        background: linear-gradient(90deg, #24261fe6, #24261f40), var(--im) center 45%/cover;
+        border-bottom: 1px solid #0d0e0a;
+    }
+
+    .bar p {
+        flex: 1;
+        text-shadow: 0 1px 3px #000;
+    }
+
+    .plate.alarm {
+        background: var(--bad);
+        color: #fff;
+    }
+
+    .yard {
+        overflow: auto;
+        padding: 12px 14px 24px calc(14px + var(--sl));
+        scrollbar-width: thin;
+        scrollbar-color: #666 transparent;
+    }
+
+    .yard h2 {
+        margin: 14px 0 7px;
+        font-size: 19px;
+        line-height: 1.1;
+        color: var(--sand);
+    }
+
+    .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .tools .plate {
+        padding: 0 12px;
+    }
+
+    .chip {
+        color: var(--sand);
+    }
+
+    .chip[aria-pressed="true"] {
+        color: var(--ink);
+    }
+
+    .ship > button:disabled {
+        cursor: default;
+    }
+
+    .ship.on {
+        box-shadow: 0 0 0 2px var(--go);
+    }
+
+    .ship .nx {
+        padding: 5px;
+    }
+
+    .ship input {
+        width: 100%;
+        height: 40px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 3px;
+        background: #33362d;
+        color: var(--light);
+        font-weight: 700;
+        font-size: 18px;
+        text-align: center;
+        appearance: textfield;
+    }
+
+    .ship input::placeholder,
+    .load input::placeholder {
+        color: inherit;
+        opacity: .5;
+    }
+
+    .ship.on input {
+        background: #f0ecdd;
+        color: var(--ink);
+    }
+
+    .ship input:disabled {
+        opacity: .3;
+    }
+
+    .paper {
+        display: flex;
+        flex-direction: column;
+        margin: 10px calc(12px + var(--sr)) 14px 0;
+        color: var(--ink);
+        background: #d3d3c7 url(/img/interface/paper.jpg) 0 0/760px;
+        border-radius: 3px;
+        box-shadow: 0 6px 20px #0009, 4px 4px 0 -1px #a9a99b;
+    }
+
+    .paper .doc > :first-child > h2:first-child {
+        margin-top: 0;
+    }
+
+    .sign .pick {
+        margin-top: 0;
+    }
+
+    .sign .pick .go {
+        width: auto;
+    }
+
+    .places {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin: 8px 0;
+    }
+
+    .place {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 3px 6px 3px 3px;
+        border-radius: 4px;
+        background: #f3f1e8;
+        box-shadow: 0 1px 4px #0005;
+        line-height: 1.1;
+    }
+
+    .place img {
+        width: 50px;
+        height: 40px;
+        object-fit: cover;
+        border-radius: 2px;
+        flex: none;
+    }
+
+    .place :is(b, small) {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .place b {
+        font-size: 16px;
+    }
+
+    .place small {
+        font-size: 14px;
+        color: var(--ink2);
+    }
+
+    .coords {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 8px;
+    }
+
+    .coords input {
+        flex: 1;
+        width: 0;
+        text-align: center;
+        font-weight: 700;
+        appearance: textfield;
+    }
+
+    .coords i {
+        font-style: normal;
+        font-weight: 700;
+    }
+
+    .paper .seg .plate {
+        flex: 1;
+        padding: 0;
+        font-size: 17px;
+    }
+
+    .who {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        margin-top: 8px;
+    }
+
+    .who i {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 3px;
+        background: var(--c);
+        color: #fff;
+    }
+
+    .missions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+        margin-top: 8px;
+    }
+
+    .missions button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 2px 8px 2px 2px;
+        border-radius: 4px;
+        background: #f3f1e8;
+        box-shadow: 0 1px 3px #0005;
+        line-height: 1.05;
+    }
+
+    .missions img {
+        width: 50px;
+        height: 40px;
+        object-fit: cover;
+        border-radius: 3px;
+        flex: none;
+    }
+
+    .missions .off {
+        background: none;
+        box-shadow: inset 0 0 0 1px #23271d40;
+        color: #23271d99;
+    }
+
+    .missions .off img {
+        filter: grayscale(1);
+        opacity: .45;
+    }
+
+    .hours {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 8px;
+    }
+
+    .hours .plate {
+        flex: 1 0 44px;
+        padding: 0;
+    }
+
+    .load .ln {
+        min-height: 50px;
+    }
+
+    .load small {
+        display: block;
+        line-height: 1;
+    }
+
+    .load input {
+        width: 116px;
+        text-align: end;
+        font-weight: 700;
+        appearance: textfield;
+    }
+
+    .load .plate {
+        padding: 0 11px;
+    }
+
+    .paper .meter {
+        margin: 8px 0;
+    }
+
+    .room-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .room-left span {
+        flex: 1;
+    }
+
+    .speed {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+    }
+
+    .speed b {
+        min-width: 46px;
+        text-align: end;
+    }
+
+    .legs {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+        gap: 10px;
+    }
+
+    .leg {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        padding: 9px;
+        border-radius: 4px;
+        background: #d3d3c7 url(/img/interface/paper.jpg) 0 0/520px;
+        color: var(--ink);
+        box-shadow: 0 3px 9px #000a;
+    }
+
+    .leg header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .leg header img {
+        width: 62px;
+        height: 46px;
+        object-fit: cover;
+        border-radius: 2px;
+    }
+
+    .leg header div {
+        flex: 1;
+    }
+
+    .leg :is(header, .way) :is(b, small) {
+        display: block;
+        line-height: 1.15;
+    }
+
+    .leg header b {
+        font-size: 19px;
+    }
+
+    .leg small {
+        font-size: 15px;
+        color: var(--ink2);
+    }
+
+    .leg time {
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .leg.hostile {
+        box-shadow: 0 0 0 3px var(--bad), 0 3px 9px #000a;
+    }
+
+    .leg.hostile :is(header b, time) {
+        color: #a5291b;
+    }
+
+    .way {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .way span {
+        flex: 0 1 30%;
+    }
+
+    .way span:last-child {
+        text-align: end;
+    }
+
+    .way i {
+        flex: 1;
+        position: relative;
+        height: 26px;
+        border-bottom: 3px dotted #23271d66;
+    }
+
+    .way i:before {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -3px;
+        width: var(--p);
+        height: 3px;
+        background: var(--go2);
+    }
+
+    .way .ic {
+        position: absolute;
+        bottom: 2px;
+        left: clamp(0px, calc(var(--p) - 12px), calc(100% - 24px));
+        width: 24px;
+        height: 24px;
+        color: var(--ink);
+    }
+
+    .crew {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 12px;
+        font-weight: 700;
+    }
+
+    .crew span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .crew img {
+        width: 38px;
+        height: 28px;
+        object-fit: cover;
+        border-radius: 2px;
+    }
+
+    .crew em {
+        display: flex;
+        gap: 10px;
+    }
+
+    .crew em img {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+    }
+
+    .leg footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: auto;
+    }
+
+    .leg footer > * {
+        flex: 1;
+    }
+}
+
+/* The fleet screen needs the room. It shows by itself what is at sea and any attack. */
+#sc-app:has(.fleet) #sc-ops {
+    display: none;
+}
+
+/* Map: whose place it is, by color and by symbol */
+.sc {
+    .r-own {
+        --c: #4f8f3a;
+    }
+
+    .r-ally {
+        --c: #2f6fb5;
+    }
+
+    .r-neutral {
+        --c: #77786c;
+    }
+
+    .r-free,
+    .r-climate {
+        --c: #3b3d34;
+    }
+
+    .plot {
+        position: absolute;
+        border-radius: 40%;
+        cursor: inherit;
+    }
+
+    .land > img:nth-child(-n + 2) {
+        z-index: 0;
+    }
+
+    .plot,
+    .mark {
+        z-index: 100;
+    }
+
+    .mark {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        transform: translate(-50%, -50%);
+        cursor: pointer;
+    }
+
+    .flag {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 32px;
+        padding-right: 9px;
+        border-radius: 3px;
+        overflow: hidden;
+        background: #1d1f19e6;
+        box-shadow: 0 2px 6px #000a, inset 0 0 0 1px #ffffff1c;
+        font-size: 16px;
+        line-height: 1.05;
+        white-space: nowrap;
+    }
+
+    .flag i {
+        align-self: stretch;
+        width: 30px;
+        display: grid;
+        place-items: center;
+        background: var(--c);
+        color: #fff;
+    }
+
+    .flag > .ic {
+        color: var(--sand);
+        margin-left: -2px;
+    }
+
+    .flag small {
+        display: block;
+        font-size: 14px;
+        color: var(--sand);
+    }
+
+    .tall .flag {
+        height: 44px;
+    }
+
+    .mark:hover .flag {
+        background: #3a3d33;
+    }
+
+    .mark.current .flag {
+        box-shadow: 0 0 0 2px var(--go), 0 2px 6px #000a;
+    }
+
+    .land .r-free .flag {
+        background: #1d1f1999;
+        color: #dcd8c6;
+    }
+
+    .compass .plate {
+        padding: 0 10px;
+    }
+
+    .compass .where-to {
+        flex-direction: column;
+        gap: 0;
+        flex: 1;
+        min-width: 104px;
+        line-height: 1.05;
+        font-size: 18px;
+    }
+
+    .where-to small {
+        font-size: 14px;
+        color: var(--sand);
+    }
+
+    .panel .cap + .cap {
+        padding-top: 0;
+    }
+
+    .spot-line .g {
+        min-height: 54px;
+        padding: 3px 4px 3px 0;
+    }
+
+    .spot-line .g > i {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 3px;
+        background: var(--c);
+        color: #fff;
+        flex: none;
+    }
+
+    .nr {
+        width: 34px;
+        text-align: end;
+        font-size: 19px;
+        color: var(--sand);
+    }
+
+    .spot-line small {
+        display: block;
+        line-height: 1.15;
+    }
+
+    .spot-line.none .tx > b {
+        color: var(--dim);
+        font-weight: 500;
+    }
+
+    .spot-line .rs:empty {
+        display: none;
+    }
+
+    .spot-line .wreck {
+        color: #f3b55c;
+    }
+
+    .line .end .sq {
+        width: 44px;
+        padding: 0;
+    }
+
+    .stack {
+        display: grid;
+        gap: 5px;
+        max-width: 760px;
+        margin: 0 auto;
     }
 }
 
@@ -1694,6 +2449,44 @@ body {
             text-overflow: ellipsis;
         }
 
+        .fleet:not(.sea) {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+        }
+
+        .fleet .grid {
+            grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        }
+
+        .paper .doc {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 24px;
+            align-content: start;
+        }
+
+        .paper .sign {
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .paper .missions button {
+            min-height: 38px;
+        }
+
+        .paper .missions img {
+            height: 34px;
+        }
+
+        .paper h2:first-child {
+            margin-top: 0;
+        }
+
+        .panel .spot-line .g {
+            min-height: 44px;
+            padding-block: 1px;
+        }
+
         &#sc-bases .busy,
         &#sc-bases .ic {
             color: #f3b55c;
@@ -1734,6 +2527,7 @@ body {
     #sc-app:has(#sc-sheet:not([hidden])) .room {
         right: 418px;
     }
+
 }
 
 /* Pages that still have their old design */
@@ -1840,6 +2634,12 @@ body {
 
     #sc-sheet {
         width: 372px;
+    }
+
+    .sc {
+        .fleet {
+            grid-template-columns: minmax(0, 1fr) 372px;
+        }
     }
 }
 
@@ -2155,7 +2955,102 @@ body {
         .room {
             padding-bottom: 110px;
         }
+
+        /* Ships, order and signature follow each other. The signature stays in sight. */
+        .fleet {
+            display: block;
+            overflow: auto;
+        }
+
+        .bar {
+            flex-wrap: wrap;
+            padding: 8px 10px;
+        }
+
+        .bar .seg {
+            flex: 1 0 100%;
+        }
+
+        .bar .seg .plate {
+            flex: 1;
+        }
+
+        .bar .alarm {
+            order: -1;
+            flex: 1 0 100%;
+        }
+
+        .yard {
+            overflow: visible;
+            padding: 10px 10px 16px;
+        }
+
+        .sea .yard {
+            padding-bottom: 20px;
+        }
+
+        .tools {
+            flex-wrap: nowrap;
+            margin: 0 -10px;
+            padding: 1px 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tools .plate {
+            flex: none;
+        }
+
+        .ship.none {
+            display: none;
+        }
+
+        .ship input {
+            height: 44px;
+        }
+
+        .paper {
+            display: contents;
+        }
+
+        .paper .doc {
+            overflow: visible;
+            padding: 16px 12px;
+            color: var(--ink);
+            background: #d3d3c7 url(/img/interface/paper.jpg) 0 0/760px;
+        }
+
+        .paper .sign {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            gap: 5px;
+            padding: 7px 12px 9px;
+            color: var(--ink);
+            background: #d3d3c7 url(/img/interface/paper.jpg) 0 0/760px;
+            box-shadow: 0 -4px 14px #0009;
+        }
+
+        .map-over {
+            flex-wrap: wrap;
+        }
+
+        .map-over .compass {
+            order: 3;
+            flex: 1 0 100%;
+        }
+
+        .map-over .where-to {
+            flex-direction: row;
+            gap: 8px;
+        }
+
+        .room.map {
+            padding-top: 116px;
+            padding-inline: 10px;
+        }
     }
+
 }
 
 @media (max-width: 380px) {
@@ -2385,6 +3280,47 @@ body {
             min-height: 110px;
         }
 
+        .fleet {
+            grid-template-columns: minmax(0, 1fr) 340px;
+        }
+
+        .bar {
+            padding-block: 4px;
+        }
+
+        .paper {
+            margin: 6px calc(8px + var(--sr)) 8px 0;
+        }
+
+        .paper .doc {
+            padding: 8px 12px;
+        }
+
+        .paper .sign {
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            padding: 6px 12px 8px;
+        }
+
+        .paper .sign p {
+            font-size: 15px;
+            line-height: 1.1;
+        }
+
+        .tools {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tools .plate {
+            flex: none;
+        }
+
+        .compass .where-to {
+            flex-direction: row;
+            gap: 8px;
+        }
     }
 
     #sc-toast {

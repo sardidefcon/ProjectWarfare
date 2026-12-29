@@ -7,7 +7,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Log;
-use OGame\Facades\AppUtil;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\Models\Alliance;
 use OGame\Models\Enums\PlanetType;
@@ -20,12 +19,14 @@ use OGame\Services\CharacterClassService;
 use OGame\Services\ClimateService;
 use OGame\Services\CoordinateDistanceCalculator;
 use OGame\Services\DebrisFieldService;
+use OGame\Services\InterfaceStateService;
 use OGame\Services\PhalanxService;
 use OGame\Services\PlanetMoveService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
 use OGame\Services\RegionMapService;
 use OGame\Services\SettingsService;
+use OGame\Services\WorldStateService;
 
 class GalaxyController extends OGameController
 {
@@ -50,49 +51,27 @@ class GalaxyController extends OGameController
     private array $planetsInView = [];
 
     /**
-     * Shows the galaxy index page.
+     * Shows the map of the region of the current base, or of the one in the address.
      *
-     * @param Request $request
-     * @param PlayerService $player
-     * @param SettingsService $settingsService
-     * @param PlanetServiceFactory $planetServiceFactory
-     * @return View
+     * @throws Exception
      */
-    public function index(Request $request, PlayerService $player, SettingsService $settingsService, PlanetServiceFactory $planetServiceFactory): View
+    public function index(Request $request, PlayerService $player, PlanetServiceFactory $planetServiceFactory, PhalanxService $phalanxService, InterfaceStateService $interface, WorldStateService $world): View
     {
-        $this->playerService = $player;
-        $this->planetServiceFactory = $planetServiceFactory;
+        $coordinates = $player->planets->current()->getPlanetCoordinates();
+        $isElsewhere = $request->integer('galaxy') > 0 && $request->integer('system') > 0;
 
-        // Get current galaxy and system from current planet.
-        $planet = $player->planets->current();
-        $coordinates = $planet->getPlanetCoordinates();
-        $galaxy = $coordinates->galaxy;
-        $system = $coordinates->system;
-
-        // Get galaxy and system querystring params if set instead.
-        $galaxy_qs = $request->input('galaxy', '0');
-        $system_qs = $request->input('system', '0');
-        if (!empty($galaxy_qs) && !empty($system_qs)) {
-            // Links from before a change in world size can point outside the map.
-            $galaxy = min(max((int)$galaxy_qs, 1), $settingsService->numberOfGalaxies());
-            $system = min(max((int)$system_qs, 1), $settingsService->systemsPerGalaxy());
-        }
-
-        return view('ingame.galaxy.index')->with([
-            'current_galaxy' => $galaxy,
-            'current_system' => $system,
-            'espionage_probe_count' => $planet->getObjectAmount('espionage_probe'),
-            'recycler_count' => $planet->getObjectAmount('recycler'),
-            'interplanetary_missiles_count' => $planet->getObjectAmount('interplanetary_missile'),
-            'used_slots' => $player->getFleetSlotsInUse(),
-            'max_slots' => $player->getFleetSlotsMax(),
-            'max_galaxies' => $settingsService->numberOfGalaxies(),
-            'max_systems' => $settingsService->systemsPerGalaxy(),
-            'max_positions' => $settingsService->positionsPerSystem(),
-            'expedition_position' => $settingsService->expeditionPosition(),
-            'is_in_vacation_mode' => $player->isInVacationMode(),
-            'planet_relocation_cost' => (int)$settingsService->get('planet_relocation_cost', 240000),
-        ]);
+        return view('ingame.base')->with(['page' => 'map', 'screen' => 'region', 'state' => [
+            ...$interface->frame(),
+            'world' => $world->world(),
+            // Players in vacation mode cannot look at the map.
+            'region' => $player->isInVacationMode() ? null : $this->regionState(
+                $isElsewhere ? $request->integer('galaxy') : $coordinates->galaxy,
+                $isElsewhere ? $request->integer('system') : $coordinates->system,
+                $player,
+                $planetServiceFactory,
+                $phalanxService
+            ),
+        ]]);
     }
 
     /**
@@ -399,7 +378,7 @@ class GalaxyController extends OGameController
      * @param int $system
      * @param int $position
      * @param PhalanxService $phalanxService
-     * @return array<string, bool|string>
+     * @return array<string, bool|int|string>
      */
     private function getPlanetActions(PlanetService $planet, int $galaxy, int $system, int $position, PhalanxService $phalanxService): array
     {
@@ -452,9 +431,9 @@ class GalaxyController extends OGameController
 
         // Check if missile attack is possible:
         // - Must be foreign planet (not own)
-        // - Target must be within range (missiles = 0 is allowed: overlay shows disabled button)
+        // - Target must be within range (missiles = 0 is allowed: the interface shows what is missing)
         $canMissileAttack = false;
-        $missileAttackLink = route('galaxy.index');
+        $missileFlightTime = 0;
 
         if ($planet->getPlayer()?->getId() !== $this->playerService->getId()) {
             $currentPlanet = $this->playerService->planets->current();
@@ -464,12 +443,7 @@ class GalaxyController extends OGameController
 
             if ($distance <= $missileRange) {
                 $canMissileAttack = true;
-                $missileAttackLink = route('galaxy.missile-attack.overlay', [
-                    'galaxy' => $galaxy,
-                    'system' => $system,
-                    'position' => $position,
-                    'type' => $planet->getPlanetType()->value,
-                ]);
+                $missileFlightTime = $this->missileFlightTime($distance);
             }
         }
 
@@ -485,7 +459,7 @@ class GalaxyController extends OGameController
             'canSendProbes' => $canEspionage,
             'canWrite' => false,
             'discoveryUnlocked' => __('t_galaxy.discovery.locked'),
-            'missileAttackLink' => $missileAttackLink,
+            'missileFlightTime' => $missileFlightTime,
         ];
     }
 
@@ -629,29 +603,15 @@ class GalaxyController extends OGameController
      */
     private function createEmptySpaceRow(int $galaxy, int $system, int $position): array
     {
-        $planet_description = $this->planetServiceFactory->getPlanetDescription(new Coordinate($galaxy, $system, $position));
         $has_colonize_ship = $this->playerService->planets->current()->getObjectAmount('colony_ship') > 0;
-        $colonize_ship_message = "<br><div><img src='/img/galaxy/activity.gif' />" . __('t_galaxy.mission.colonize.no_ship') . "</div>";
-
         $astrophysicsLevel = $this->playerService->getResearchLevel('astrophysics');
-        $usedFleetSlots = $this->playerService->getFleetSlotsInUse();
-        $maximumFleetSlots = $this->playerService->getFleetSlotsMax();
-        $canFly = $usedFleetSlots < $maximumFleetSlots;
-        $hasAdmiral = $this->playerService->hasAdmiral();
+        $canFly = $this->playerService->getFleetSlotsInUse() < $this->playerService->getFleetSlotsMax();
 
-        $description = __('t_galaxy.mission.colonize.name') . "<br>{$planet_description}";
-        if (!$has_colonize_ship) {
-            $description .= $colonize_ship_message;
-        }
-        if ($astrophysicsLevel === 0) {
-            $description .= '<br>' . __('t_ingame.galaxy.astro_required');
-        }
-        if (!$canFly) {
-            $description .= '<br>' . __('t_ingame.fleet.no_free_slots');
-            if (!$hasAdmiral) {
-                $description .= '<br>' . __('t_ingame.galaxy.hire_admiral');
-            }
-        }
+        $obstacles = array_keys(array_filter([
+            __('t_galaxy.mission.colonize.no_ship') => !$has_colonize_ship,
+            __('t_ingame.galaxy.astro_required') => $astrophysicsLevel === 0,
+            __('t_ingame.fleet.no_free_slots') => !$canFly,
+        ]));
 
         $canColonize = $has_colonize_ship
             && $astrophysicsLevel > 0
@@ -674,7 +634,7 @@ class GalaxyController extends OGameController
             [
                 'missionType' => 7,
                 'link' => $canColonize ? "/fleet?galaxy={$galaxy}&system={$system}&position={$position}&type=1&mission=7" : '#',
-                'description' => $description,
+                'obstacles' => $obstacles,
             ]
         ];
 
@@ -755,10 +715,28 @@ class GalaxyController extends OGameController
             ], 403);
         }
 
+        return response()->json([
+            'components' => [],
+            'filterSettings' => [],
+            'lifeformEnabled' => false,
+            'newAjaxToken' => csrf_token(),
+            'success' => true,
+            'system' => $this->regionState((int)$request->input('galaxy'), (int)$request->input('system'), $player, $planetServiceFactory, $phalanxService),
+        ]);
+    }
+
+    /**
+     * Everything on the map of a region. Coordinates outside the world are brought back to its edge.
+     *
+     * @return array<string, mixed>
+     * @throws Exception
+     */
+    private function regionState(int $galaxy, int $system, PlayerService $player, PlanetServiceFactory $planetServiceFactory, PhalanxService $phalanxService): array
+    {
         $planet = $player->planets->current();
         $settingsService = resolve(SettingsService::class);
-        $galaxy = min(max((int)$request->input('galaxy'), 1), $settingsService->numberOfGalaxies());
-        $system = min(max((int)$request->input('system'), 1), $settingsService->systemsPerGalaxy());
+        $galaxy = min(max($galaxy, 1), $settingsService->numberOfGalaxies());
+        $system = min(max($system, 1), $settingsService->systemsPerGalaxy());
         $climateService = resolve(ClimateService::class);
         $climate = $climateService->forContinent($galaxy);
         $temperatures = $climateService->temperatures(new Coordinate($galaxy, $system, 1));
@@ -775,55 +753,48 @@ class GalaxyController extends OGameController
         $usedFleetSlots = $player->getFleetSlotsInUse();
         $maximumFleetSlots = $player->getFleetSlotsMax();
 
-        return response()->json([
-            'components' => [],
-            'filterSettings' => [],
-            'lifeformEnabled' => false,
-            'newAjaxToken' => csrf_token(),
+        return [
             'reservedPositions' => $this->getReservedPositions($galaxy, $system),
-            'success' => true,
-            'system' => [
-                'availableMissiles' => $planet->getObjectAmount('interplanetary_missile'),
-                'availablePathfinders' => $planet->getObjectAmount('pathfinder'),
-                'availableProbes' => $planet->getObjectAmount('espionage_probe'),
-                'availableRecyclers' => $planet->getObjectAmount('recycler'),
-                'canColonize' => $player->getResearchLevel('astrophysics') > 0,
-                'canExpedition' => true,
-                'canFly' => $usedFleetSlots < $maximumFleetSlots,
-                'canSendSystemDiscovery' => true,
-                'canSwitchGalaxy' => true,
-                'canSystemEspionage' => false,
-                'canSystemPhalanx' => $can_system_phalanx,
-                'currentPlanetId' => $planet->getPlanetId(),
-                'deuteriumInDebris' => true,
-                'climate' => __('t_galaxy.climate.summary', [
-                    'name' => $climate->getName(),
-                    'min' => $temperatures['min'],
-                    'max' => $temperatures['max'],
-                    'effects' => $climateService->summary($climate),
-                ]),
-                'galaxy' => $galaxy,
-                'system' => $system,
-                'galaxyContent' => $galaxyContent,
-                'map' => resolve(RegionMapService::class)->build(
-                    $climate,
-                    $this->planetsInView,
-                    $player,
-                    $settingsService->positionsPerSystem()
-                ),
-                'hasAdmiral' => $player->hasAdmiral(),
-                'hasBirthdayPlanet' => false,
-                'isOutlaw' => false,
-                'maximumFleetSlots' => $maximumFleetSlots,
-                'playerId' => $player->getId(),
-                'settingsProbeCount' => 3,
-                'showOutlawWarning' => true,
-                'slotsColonized' => $slotsColonized,
-                'switchGalaxyDeuteriumCosts' => 10,
-                'toGalaxyLink' => route('galaxy.index', ['galaxy' => $galaxy, 'system' => $system]),
-                'usedFleetSlots' => $usedFleetSlots,
-            ],
-        ]);
+            'availableMissiles' => $planet->getObjectAmount('interplanetary_missile'),
+            'availablePathfinders' => $planet->getObjectAmount('pathfinder'),
+            'availableProbes' => $planet->getObjectAmount('espionage_probe'),
+            'availableRecyclers' => $planet->getObjectAmount('recycler'),
+            'canColonize' => $player->getResearchLevel('astrophysics') > 0,
+            'canExpedition' => true,
+            'canFly' => $usedFleetSlots < $maximumFleetSlots,
+            'canSendSystemDiscovery' => true,
+            'canSwitchGalaxy' => true,
+            'canSystemEspionage' => false,
+            'canSystemPhalanx' => $can_system_phalanx,
+            'currentPlanetId' => $planet->getPlanetId(),
+            'deuteriumInDebris' => true,
+            'climate' => __('t_galaxy.climate.summary', [
+                'name' => $climate->getName(),
+                'min' => $temperatures['min'],
+                'max' => $temperatures['max'],
+                'effects' => $climateService->summary($climate),
+            ]),
+            'galaxy' => $galaxy,
+            'system' => $system,
+            'galaxyContent' => $galaxyContent,
+            'map' => resolve(RegionMapService::class)->build(
+                $climate,
+                $this->planetsInView,
+                $player,
+                $settingsService->positionsPerSystem()
+            ),
+            'hasAdmiral' => $player->hasAdmiral(),
+            'hasBirthdayPlanet' => false,
+            'isOutlaw' => false,
+            'maximumFleetSlots' => $maximumFleetSlots,
+            'playerId' => $player->getId(),
+            'settingsProbeCount' => 3,
+            'showOutlawWarning' => true,
+            'slotsColonized' => $slotsColonized,
+            'switchGalaxyDeuteriumCosts' => 10,
+            'toGalaxyLink' => route('galaxy.index', ['galaxy' => $galaxy, 'system' => $system]),
+            'usedFleetSlots' => $usedFleetSlots,
+        ];
     }
 
     /**
@@ -906,96 +877,6 @@ class GalaxyController extends OGameController
     }
 
     /**
-     * Shows the missile attack overlay.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @param PlanetServiceFactory $planetServiceFactory
-     * @return View
-     */
-    public function missileAttackOverlay(Request $request, PlayerService $player, PlanetServiceFactory $planetServiceFactory): View
-    {
-        $this->playerService = $player;
-        $this->planetServiceFactory = $planetServiceFactory;
-
-        // Get target coordinates from request
-        $galaxy = (int)$request->input('galaxy');
-        $system = (int)$request->input('system');
-        $position = (int)$request->input('position');
-        $type = (int)$request->input('type', PlanetType::Planet->value);
-
-        $data = [
-            'galaxy' => $galaxy,
-            'system' => $system,
-            'position' => $position,
-            'type' => $type,
-            'target_coords' => "$galaxy:$system:$position",
-            'target_planet_name' => '',
-            'target_player_name' => '',
-            'available_missiles' => 0,
-            'missile_range' => 0,
-            'target_abm_count' => 0,
-            'error' => null,
-        ];
-
-        // Get current planet and missile info
-        $currentPlanet = $player->planets->current();
-        $data['available_missiles'] = $currentPlanet->getObjectAmount('interplanetary_missile');
-        $data['missile_range'] = $player->getMissileRange();
-
-        // Load target planet
-        $targetCoordinate = new Coordinate($galaxy, $system, $position);
-        $targetPlanetType = PlanetType::from($type);
-        $targetPlanet = $planetServiceFactory->makeForCoordinate($targetCoordinate, true, $targetPlanetType);
-
-        if ($targetPlanet === null) {
-            $data['error'] = __('Target planet does not exist');
-            return view('ingame.galaxy.missileattack', $data);
-        }
-
-        // Check if target is own planet
-        if ($currentPlanet->getPlayer()?->equals($targetPlanet->getPlayer())) {
-            $data['error'] = __('You cannot attack your own planet');
-            return view('ingame.galaxy.missileattack', $data);
-        }
-
-        // Check if target is within range
-        $distance = $this->calculateSystemDistance($currentPlanet->getPlanetCoordinates(), $targetCoordinate);
-        if ($distance > $data['missile_range']) {
-            $data['error'] = __('Target is out of missile range');
-            return view('ingame.galaxy.missileattack', $data);
-        }
-
-        // Get target info
-        $data['target_planet_name'] = $targetPlanet->getPlanetName();
-        $data['target_player_name'] = $targetPlanet->getPlayer()?->getUsername() ?? '';
-
-        // Get ABM count for warning
-        $targetAbmCount = $targetPlanet->getObjectAmount('anti_ballistic_missile');
-
-        // If target is a moon, also count parent planet's ABMs
-        if ($targetPlanet->isMoon()) {
-            $parentPlanet = $planetServiceFactory->makeForCoordinate($targetCoordinate, true, PlanetType::Planet);
-            if ($parentPlanet !== null) {
-                $targetAbmCount += $parentPlanet->getObjectAmount('anti_ballistic_missile');
-            }
-        }
-
-        $data['target_abm_count'] = $targetAbmCount;
-
-        // Calculate flight time: (30 + 60 × distance) / universe_speed seconds
-        $universeSpeed = 1; // TODO: Get from settings
-        $flightTime = (int)((30 + 60 * $distance) / $universeSpeed);
-        $arrivalTime = time() + $flightTime;
-
-        $data['flight_duration'] = $flightTime;
-        $data['flight_duration_formatted'] = AppUtil::formatTimeDuration($flightTime);
-        $data['arrival_time'] = date('d.m.y H:i:s', $arrivalTime);
-
-        return view('ingame.galaxy.missileattack', $data);
-    }
-
-    /**
      * Handles missile attack submission.
      *
      * @param Request $request
@@ -1015,7 +896,7 @@ class GalaxyController extends OGameController
             'position' => 'required|integer|min:1|max:' . resolve(SettingsService::class)->positionsPerSystem(),
             'type' => 'required|integer',
             'missile_count' => 'required|integer|min:0',
-            'target_priority' => 'required|integer|min:0|max:7',
+            'target_priority' => 'required|integer|min:0|max:9',
         ]);
 
         $galaxy = $validated['galaxy'];
@@ -1074,9 +955,7 @@ class GalaxyController extends OGameController
             ], 400);
         }
 
-        // Calculate flight time: (30 + 60 × distance) / universe_speed seconds
-        $universeSpeed = 1; // TODO: Get from settings
-        $flightTime = (int)((30 + 60 * $distance) / $universeSpeed);
+        $flightTime = $this->missileFlightTime($distance);
 
         // Create fleet mission
         $mission = new FleetMission();
@@ -1124,6 +1003,14 @@ class GalaxyController extends OGameController
             'mission_id' => $mission->id,
             'arrival_time' => $mission->time_arrival,
         ]);
+    }
+
+    /**
+     * Seconds that missiles need to reach a target, by the number of regions in between.
+     */
+    private function missileFlightTime(int $distance): int
+    {
+        return 30 + 60 * $distance;
     }
 
     /**

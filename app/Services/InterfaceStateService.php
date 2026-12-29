@@ -29,7 +29,7 @@ class InterfaceStateService
     /**
      * Objects per section of the interface, in the order they are shown.
      */
-    private const array GROUPS = [
+    public const array GROUPS = [
         'industry' => ['metal_mine', 'crystal_mine', 'deuterium_synthesizer', 'solar_plant', 'fusion_plant', 'metal_store', 'crystal_store', 'deuterium_store'],
         'harbor' => ['robot_factory', 'shipyard', 'research_lab', 'space_dock', 'missile_silo', 'alliance_depot', 'terraformer', 'nano_factory', 'lunar_base', 'sensor_phalanx', 'jump_gate'],
         'warships' => ['light_fighter', 'heavy_fighter', 'cruiser', 'battle_ship', 'battlecruiser', 'bomber', 'destroyer', 'reaper', 'deathstar'],
@@ -308,6 +308,7 @@ class InterfaceStateService
             $isHolding = $holding > 0 && $arrival <= $now;
 
             $isOwn = $status === FleetMissionStatus::Friendly;
+            $travel = $arrival - $mission->time_departure;
             $isTransfer = $mission->mission_type === 4 && $mission->planet_id_from === $mission->planet_id_to;
 
             $fleets[] = [
@@ -321,10 +322,13 @@ class InterfaceStateService
                 'to' => $this->fleetPlace($mission, 'to'),
                 'start' => $isHolding ? $arrival : $mission->time_departure,
                 'end' => $isHolding ? $arrival + $holding : $arrival,
+                'home' => $isOwn && !$isReturning && $this->fleetMissions->missionHasReturnMission($mission->mission_type) ? $arrival + $holding + $travel : null,
                 'units' => $isOwn ? $this->fleetUnits($mission) : null,
                 'unitCount' => $this->fleetMissions->getFleetUnitCount($mission),
                 'cargo' => $isOwn ? $this->amounts($this->fleetMissions->getResources($mission)) : null,
                 'recallable' => $isOwn && !$isReturning && $mission->mission_type !== 10 && !$isTransfer && (!$isHolding || $mission->mission_type === 5),
+                'joint' => $mission->union_id,
+                'canInvite' => $isOwn && !$isReturning && in_array($mission->mission_type, [1, 2]) && $this->settings->allianceCombatSystemOn(),
             ];
         }
 
@@ -335,7 +339,7 @@ class InterfaceStateService
 
     /**
      * @param 'from'|'to' $side
-     * @return array{name: string|null, coordinates: string}
+     * @return array{name: string|null, coordinates: string, type: int}
      */
     private function fleetPlace(FleetMission $mission, string $side): array
     {
@@ -346,6 +350,7 @@ class InterfaceStateService
             'name' => $planet?->getPlanetName(),
             'coordinates' => $planet?->getPlanetCoordinates()->asString()
                 ?? implode(':', [$mission->{"galaxy_{$side}"}, $mission->{"system_{$side}"}, $mission->{"position_{$side}"}]),
+            'type' => $mission->{"type_{$side}"},
         ];
     }
 

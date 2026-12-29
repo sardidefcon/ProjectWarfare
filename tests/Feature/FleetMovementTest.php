@@ -42,12 +42,32 @@ class FleetMovementTest extends FleetDispatchTestCase
     }
 
     /**
-     * Test that fleet movement page redirects to fleet index when no active fleets.
+     * Fleets that the page hands to the interface.
+     *
+     * @return array<int, array<string, mixed>>
      */
-    public function testFleetMovementRedirectsWhenNoFleets(): void
+    private function fleetsOnPage(): array
     {
-        $response = $this->get('/fleet/movement');
-        $response->assertRedirect('/fleet');
+        return $this->interfaceState($this->get('/fleet/movement')->assertStatus(200))['fleets'];
+    }
+
+    /**
+     * Send supply ships to the second planet.
+     */
+    private function sendSupplyShips(int $amount = 1): void
+    {
+        $units = new UnitCollection();
+        $units->addUnit(ObjectService::getUnitObjectByMachineName('small_cargo'), $amount);
+        $this->sendMissionToSecondPlanet($units, new Resources(100, 100, 0, 0));
+    }
+
+    /**
+     * The page opens without fleets at sea too, and says so.
+     */
+    public function testFleetMovementWithoutFleets(): void
+    {
+        $this->get('/fleet/movement')->assertSee('data-screen="sea"', false);
+        $this->assertSame([], $this->fleetsOnPage());
     }
 
     /**
@@ -56,48 +76,28 @@ class FleetMovementTest extends FleetDispatchTestCase
     public function testFleetMovementShowsActiveFleets(): void
     {
         $this->basicSetup();
+        $this->sendSupplyShips();
 
-        // Send fleet to the second planet
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('small_cargo'), 1);
-        $this->sendMissionToSecondPlanet($unitCollection, new Resources(100, 100, 0, 0));
-
-        // Check fleet movement page
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Should show the fleet details
-        $response->assertSee('Transport');
-        $secondPlanet = $this->secondPlanetService;
-        if ($secondPlanet === null) {
-            $this->fail('Second planet not found.');
-        }
-        $response->assertSee($secondPlanet->getPlanetName());
+        [$fleet] = $this->fleetsOnPage();
+        $this->assertSame('Transport', $fleet['mission']);
+        $this->assertSame($this->secondPlanetService?->getPlanetName(), $fleet['to']['name']);
     }
 
     /**
-     * Test that fleet movement page shows correct friendly status for transport mission.
+     * Test that an own transport is not shown as a threat.
      */
-    public function testFleetMovementTransportShowsNeutralStatus(): void
+    public function testFleetMovementTransportIsFriendly(): void
     {
         $this->basicSetup();
+        $this->sendSupplyShips();
 
-        // Send transport mission
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('small_cargo'), 1);
-        $this->sendMissionToSecondPlanet($unitCollection, new Resources(100, 100, 0, 0));
-
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Transport missions should have neutral status
-        $response->assertSee('neutral', false);
+        $this->assertSame('friendly', $this->fleetsOnPage()[0]['status']);
     }
 
     /**
-     * Test that fleet movement page shows correct friendly status for espionage mission.
+     * Test that own drones are not shown as a threat.
      */
-    public function testFleetMovementEspionageShowsHostileStatus(): void
+    public function testFleetMovementEspionageIsFriendly(): void
     {
         $this->basicSetup();
 
@@ -123,31 +123,21 @@ class FleetMovementTest extends FleetDispatchTestCase
         ]);
         $post->assertStatus(200);
 
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Espionage missions should have hostile status
-        $response->assertSee('hostile', false);
+        [$fleet] = $this->fleetsOnPage();
+        $this->assertSame(6, $fleet['type']);
+        $this->assertSame('friendly', $fleet['status']);
     }
 
     /**
-     * Test that return trip is shown in the same row.
+     * Test that a fleet says when it will be home.
      */
     public function testFleetMovementShowsReturnTripInSameRow(): void
     {
         $this->basicSetup();
+        $this->sendSupplyShips();
 
-        // Send fleet to the second planet
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('small_cargo'), 1);
-        $this->sendMissionToSecondPlanet($unitCollection, new Resources(100, 100, 0, 0));
-
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Should show the return info in the same row (nextTimer element)
-        $response->assertSee('nextTimer', false);
-        $response->assertSee('Return', false);
+        [$fleet] = $this->fleetsOnPage();
+        $this->assertSame($fleet['end'] - $fleet['start'], $fleet['home'] - $fleet['end']);
     }
 
     /**
@@ -156,17 +146,9 @@ class FleetMovementTest extends FleetDispatchTestCase
     public function testFleetMovementShowsRecallButton(): void
     {
         $this->basicSetup();
+        $this->sendSupplyShips();
 
-        // Send fleet to the second planet
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('small_cargo'), 1);
-        $this->sendMissionToSecondPlanet($unitCollection, new Resources(100, 100, 0, 0));
-
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Should show recall button
-        $response->assertSee('recallFleet', false);
+        $this->assertTrue($this->fleetsOnPage()[0]['recallable']);
     }
 
     /**
@@ -204,32 +186,25 @@ class FleetMovementTest extends FleetDispatchTestCase
         $response->assertJson(['success' => true]);
 
         // Fleet movement page should show return mission
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-        $response->assertSee('Transport (R)');
+        [$fleet] = $this->fleetsOnPage();
+        $this->assertTrue($fleet['returning']);
+        $this->assertFalse($fleet['recallable']);
+        $this->assertNull($fleet['home']);
     }
 
     /**
-     * Test that fleet movement page shows correct planet icons.
+     * Test that fleets to a base are marked as such.
      */
     public function testFleetMovementShowsPlanetIcons(): void
     {
         $this->basicSetup();
+        $this->sendSupplyShips();
 
-        // Send fleet to the second planet
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('small_cargo'), 1);
-        $this->sendMissionToSecondPlanet($unitCollection, new Resources(100, 100, 0, 0));
-
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Should show planet icons
-        $response->assertSee('planetIcon planet', false);
+        $this->assertSame(PlanetType::Planet->value, $this->fleetsOnPage()[0]['to']['type']);
     }
 
     /**
-     * Test that fleet movement page shows correct moon icons.
+     * Test that fleets to an outpost are marked as such.
      */
     public function testFleetMovementShowsMoonIcons(): void
     {
@@ -242,11 +217,7 @@ class FleetMovementTest extends FleetDispatchTestCase
         $coordinates = $this->moonService->getPlanetCoordinates();
         $this->dispatchFleet($coordinates, $unitCollection, new Resources(100, 100, 0, 0), PlanetType::Moon);
 
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Should show moon icon
-        $response->assertSee('planetIcon moon', false);
+        $this->assertSame(PlanetType::Moon->value, $this->fleetsOnPage()[0]['to']['type']);
     }
 
     /**
@@ -255,19 +226,11 @@ class FleetMovementTest extends FleetDispatchTestCase
     public function testFleetMovementShowsFleetDetails(): void
     {
         $this->basicSetup();
+        $this->sendSupplyShips(3);
 
-        // Send fleet with multiple unit types
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('small_cargo'), 3);
-        $this->sendMissionToSecondPlanet($unitCollection, new Resources(500, 300, 0, 0));
-
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Should show ship info in tooltip
-        $response->assertSee('Supply Ship');
-        $response->assertSee('Materials');
-        $response->assertSee('Components');
+        [$fleet] = $this->fleetsOnPage();
+        $this->assertSame([['object' => 'small_cargo', 'name' => 'Supply Ship', 'amount' => 3]], $fleet['units']);
+        $this->assertEquals([100, 100], array_slice($fleet['cargo'], 0, 2));
     }
 
     /**
@@ -291,16 +254,10 @@ class FleetMovementTest extends FleetDispatchTestCase
         $coordinates = $this->moonService->getPlanetCoordinates();
         $this->dispatchFleet($coordinates, $unitCollection2, new Resources(0, 100, 0, 0), PlanetType::Moon);
 
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Should show both planets as destinations
-        $secondPlanet = $this->secondPlanetService;
-        if ($secondPlanet === null) {
-            $this->fail('Second planet not found.');
-        }
-        $response->assertSee($secondPlanet->getPlanetName());
-        $response->assertSee($this->moonService->getPlanetName());
+        $this->assertEqualsCanonicalizing(
+            [$this->secondPlanetService?->getPlanetName(), $this->moonService->getPlanetName()],
+            array_column(array_column($this->fleetsOnPage(), 'to'), 'name')
+        );
     }
 
     /**
@@ -309,20 +266,9 @@ class FleetMovementTest extends FleetDispatchTestCase
     public function testFleetMovementReturnTripNotSeparateRow(): void
     {
         $this->basicSetup();
+        $this->sendSupplyShips();
 
-        // Send fleet to the second planet
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('small_cargo'), 1);
-        $this->sendMissionToSecondPlanet($unitCollection, new Resources(100, 100, 0, 0));
-
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Count fleetDetails divs - should only be 1 (not 2 for outbound + return)
-        $content = $response->getContent();
-        $fleetDetailsCount = $content !== false ? substr_count($content, 'class="fleetDetails') : 0;
-
-        $this->assertEquals(1, $fleetDetailsCount, 'Return trip should be shown in the same row, not as a separate row.');
+        $this->assertCount(1, $this->fleetsOnPage());
     }
 
     /**
@@ -331,17 +277,11 @@ class FleetMovementTest extends FleetDispatchTestCase
     public function testFleetMovementShowsFleetSlots(): void
     {
         $this->basicSetup();
+        $this->sendSupplyShips();
 
-        // Send fleet to the second planet
-        $unitCollection = new UnitCollection();
-        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('small_cargo'), 1);
-        $this->sendMissionToSecondPlanet($unitCollection, new Resources(100, 100, 0, 0));
-
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-
-        // Should show fleet slots info
-        $response->assertSee('Fleets');
+        $state = $this->interfaceState($this->get('/fleet/movement'));
+        $this->assertSame(1, $state['fleetSlots']['used']);
+        $this->assertGreaterThanOrEqual(1, $state['fleetSlots']['max']);
     }
 
     /**
@@ -359,9 +299,6 @@ class FleetMovementTest extends FleetDispatchTestCase
         $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('deathstar'), 1);
         $this->sendMissionToOtherPlayerMoon($unitCollection, new Resources(0, 0, 0, 0));
 
-        $response = $this->get('/fleet/movement');
-        $response->assertStatus(200);
-        $response->assertSee('Outpost Strike');
-        $response->assertSee('hostile', false);
+        $this->assertSame('Outpost Strike', $this->fleetsOnPage()[0]['mission']);
     }
 }

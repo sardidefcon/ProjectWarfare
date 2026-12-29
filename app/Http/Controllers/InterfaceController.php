@@ -5,6 +5,7 @@ namespace OGame\Http\Controllers;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OGame\Services\FleetStateService;
 use OGame\Services\InterfaceStateService;
 
 /**
@@ -13,12 +14,16 @@ use OGame\Services\InterfaceStateService;
 class InterfaceController extends OGameController
 {
     /**
-     * Current state of the frame, or of the whole base if the player is looking at it.
+     * Current state of the frame, together with that of the page the player is looking at.
      *
      * @throws Exception
      */
-    public function state(Request $request, InterfaceStateService $interface): JsonResponse
+    public function state(Request $request, InterfaceStateService $interface, FleetStateService $fleets): JsonResponse
     {
-        return response()->json($request->boolean('base') ? $interface->base() : $interface->frame());
+        return response()->json(match ($request->input('page')) {
+            'base' => $interface->base(),
+            'fleet' => $fleets->page(),
+            default => $interface->frame(),
+        });
     }
 }

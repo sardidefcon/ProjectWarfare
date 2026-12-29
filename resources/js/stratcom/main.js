@@ -1,19 +1,23 @@
 /** Entry point of the interface: draws it, reacts to the player and keeps it up to date. */
 
+import * as alliance from './alliance.js';
 import { onChange, refresh } from './api.js';
 import { drawBase, highlight, view, WIDE, ZONES } from './base.js';
+import * as chat from './chat.js';
+import * as comrades from './comrades.js';
 import { closeDossier, dossier, drawDossier, openDossier, stamp } from './dossiers.js';
 import { countdown, number } from './format.js';
 import { drawBases, drawDock, drawOperations, drawStock, drawTop } from './frame.js';
 import * as fleet from './fleet.js';
 import * as map from './map.js';
 import { isSending, send } from './orders.js';
+import * as reports from './reports.js';
 import { fitScenes } from './scene.js';
 import { flash, isBasePage, now, operations, page, store, t, urls } from './store.js';
 import { $, $$, button, icon, progress, toast } from './ui.js';
 
 /** The module of the screen, if it is not the base. */
-const screens = { fleet, map }[page] ?? null;
+const screens = { fleet, map, reports, chat, comrades, alliance }[page] ?? null;
 
 const LIST_KEY = 'stratcom.list';
 const PANEL_KEY = 'stratcom.panel-hidden';
@@ -75,8 +79,14 @@ async function switchBase(id) {
     }
 }
 
+/** Puts the dossier away. A list may have marked what it was about. */
+function putAway() {
+    closeDossier();
+    screens?.draw();
+}
+
 const actions = {
-    close: closeDossier,
+    close: putAway,
     menu: () => openDossier('menu'),
     bases: () => openDossier('bases'),
     resource: (index) => openDossier('resource', index),
@@ -217,7 +227,7 @@ document.addEventListener('click', (event) => {
         return;
     }
     if (event.target.id === 'sc-scrim') {
-        closeDossier();
+        putAway();
         return;
     }
     if (!target || target.id === 'sc-base') return;
@@ -253,8 +263,8 @@ document.addEventListener('input', (event) => {
     const { input: name } = event.target.dataset;
     if (!name) return;
 
-    if (event.target.type === 'text') {
-        dossier.input[name] = event.target.value;
+    if (!['number', 'range'].includes(event.target.type)) {
+        dossier.input[name] = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
         return;
     }
 
@@ -276,7 +286,7 @@ document.addEventListener('keydown', (event) => {
     if (event.target.matches('input, textarea, select') || event.ctrlKey || event.metaKey || event.altKey) return;
 
     if (event.key === 'Escape') {
-        if (dossier.name) closeDossier();
+        if (dossier.name) putAway();
         else if (isBasePage() && !ZONES.includes(view.screen)) goToScreen('industry');
     }
 });
@@ -343,7 +353,7 @@ sheet.addEventListener('pointermove', (event) => {
     const pulled = event.clientY - grabbedAt;
     grabbedAt = null;
     sheet.style.transform = '';
-    if (pulled > 70) closeDossier();
+    if (pulled > 70) putAway();
 }));
 
 /* ---------- time ---------- */
@@ -406,9 +416,9 @@ function fitOldPage() {
 /* ---------- start ---------- */
 
 onChange(() => {
-    screens?.update();
+    screens?.update?.();
     // A redraw would interrupt what the player is typing.
-    if (document.activeElement?.matches('#sc-sheet input[type=text]')) {
+    if (document.activeElement?.matches('#sc-sheet :is(input[type=text], textarea)')) {
         drawTop();
         drawBases();
         drawOperations();
@@ -424,7 +434,7 @@ if (isBasePage()) {
     WIDE.addEventListener('change', drawBase);
 }
 draw();
-screens?.start();
+screens?.start?.();
 
 new ResizeObserver(() => {
     fitScenes($('#sc-view'));

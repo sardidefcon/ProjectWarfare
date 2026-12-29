@@ -61,6 +61,22 @@ class AllianceRank extends Model
     public const PERMISSION_MANAGE_CLASSES = 'manage_classes';
 
     /**
+     * All permissions, in the order in which they are listed.
+     */
+    public const array PERMISSIONS = [
+        self::PERMISSION_SEE_MEMBERS,
+        self::PERMISSION_SEE_MEMBER_ONLINE_STATUS,
+        self::PERMISSION_SEE_APPLICATIONS,
+        self::PERMISSION_EDIT_APPLICATIONS,
+        self::PERMISSION_SEND_CIRCULAR_MSG,
+        self::PERMISSION_KICK_USER,
+        self::PERMISSION_MANAGE_ALLY,
+        self::PERMISSION_MANAGE_CLASSES,
+        self::PERMISSION_RIGHT_HAND,
+        self::PERMISSION_DELETE_ALLY,
+    ];
+
+    /**
      * Get the alliance this rank belongs to.
      */
     public function alliance(): BelongsTo

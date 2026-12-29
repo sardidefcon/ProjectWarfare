@@ -80,6 +80,8 @@ function patchNode(from, to) {
     for (const { name, value } of to.attributes) {
         if (from.getAttribute(name) !== value) from.setAttribute(name, value);
     }
+    // Texts that are being written belong to the player.
+    if (from.matches('textarea')) return;
     if (from.matches('input') && from !== document.activeElement) {
         if (from.value !== to.value) from.value = to.value;
         from.checked = to.checked;

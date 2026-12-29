@@ -290,7 +290,7 @@ Discord 聊天：Discord 伺服器
     'buddy_request_received' => [
         'from' => '好友系統',
         'subject' => '好友請求',
-        'body' => '您收到了一個來自 :sender_name 的新好友請求。<span style="display:none;">:buddy_request_id</span>',
+        'body' => '您收到了一個來自 :sender_name 的新好友請求。',
     ],
 
     'buddy_request_accepted' => [

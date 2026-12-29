@@ -166,12 +166,7 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     // Messages
     Route::get('/messages', [MessagesController::class, 'index'])->name('messages.index');
-    // For handling message delete requests
-    Route::post('/messages', [MessagesController::class, 'post'])->name('messages.post');
-    // For handling tab change AJAX requests
-    Route::get('/ajax/messages', [MessagesController::class, 'ajaxGetTabContents'])->name('messages.ajax.gettabcontents');
-    // For handling individual message AJAX requests by ID
-    Route::get('/ajax/messages/{messageId}', [MessagesController::class, 'ajaxGetMessage'])->name('messages.ajax.getmessage');
+    Route::post('/messages/delete', [MessagesController::class, 'delete'])->name('messages.delete');
 
     // Misc
     Route::get('/merchant', [MerchantController::class, 'index'])->name('merchant.index');
@@ -185,23 +180,22 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/merchant/scrap/execute', [MerchantController::class, 'scrapExecute'])->name('merchant.scrap.execute');
 
     Route::get('/alliance', [AllianceController::class, 'index'])->name('alliance.index');
-    Route::get('/alliance/apply/{alliance_id}', [AllianceController::class, 'showApplicationForm'])->name('alliance.application.form');
-    Route::get('/alliance/info/{alliance_id}', [AllianceController::class, 'info'])->name('alliance.info');
-    Route::get('/ajax/alliance/create', [AllianceController::class, 'ajaxCreate'])->name('alliance.ajax.create');
-    Route::get('/ajax/alliance/overview', [AllianceController::class, 'ajaxOverview'])->name('alliance.ajax.overview');
-    Route::get('/ajax/alliance/management', [AllianceController::class, 'ajaxManagement'])->name('alliance.ajax.management');
-    Route::get('/ajax/alliance/broadcast', [AllianceController::class, 'ajaxBroadcast'])->name('alliance.ajax.broadcast');
-    Route::get('/ajax/alliance/applications', [AllianceController::class, 'ajaxApplications'])->name('alliance.ajax.applications');
-    Route::get('/ajax/alliance/classes', [AllianceController::class, 'ajaxClasses'])->name('alliance.ajax.classes');
-    Route::get('/ajax/alliance/new-application', [AllianceController::class, 'ajaxNewApplication'])->name('alliance.ajax.new-application');
-    Route::get('/ajax/alliance/handle-application/{alliance_id}', [AllianceController::class, 'ajaxHandleApplication'])->name('alliance.ajax.handleapplication');
+    Route::get('/alliance/apply/{alliance_id}', [AllianceController::class, 'show'])->name('alliance.application.form');
+    Route::get('/alliance/info/{alliance_id}', [AllianceController::class, 'show'])->name('alliance.info');
     Route::post('/alliance/store', [AllianceController::class, 'store'])->name('alliance.store');
     Route::post('/alliance/apply', [AllianceController::class, 'apply'])->name('alliance.apply');
-    Route::post('/alliance/action', [AllianceController::class, 'action'])->name('alliance.action');
-    Route::post('/alliance/rank/create', [AllianceController::class, 'createRank'])->name('alliance.rank.create');
-    Route::post('/alliance/members/kick', [AllianceController::class, 'kickMemberAction'])->name('alliance.members.kick');
-    Route::post('/alliance/members/assign-rank', [AllianceController::class, 'assignRankAction'])->name('alliance.members.assign-rank');
-    Route::post('/alliance/text/update', [AllianceController::class, 'updateAllianceText'])->name('alliance.text.update');
+    Route::post('/alliance/leave', [AllianceController::class, 'leave'])->name('alliance.leave');
+    Route::post('/alliance/disband', [AllianceController::class, 'disband'])->name('alliance.disband');
+    Route::post('/alliance/applications/accept', [AllianceController::class, 'acceptApplication'])->name('alliance.applications.accept');
+    Route::post('/alliance/applications/reject', [AllianceController::class, 'rejectApplication'])->name('alliance.applications.reject');
+    Route::post('/alliance/members/kick', [AllianceController::class, 'kickMember'])->name('alliance.members.kick');
+    Route::post('/alliance/members/assign-rank', [AllianceController::class, 'assignRank'])->name('alliance.members.assign-rank');
+    Route::post('/alliance/ranks/create', [AllianceController::class, 'createRank'])->name('alliance.ranks.create');
+    Route::post('/alliance/ranks/update', [AllianceController::class, 'updateRank'])->name('alliance.ranks.update');
+    Route::post('/alliance/ranks/delete', [AllianceController::class, 'deleteRank'])->name('alliance.ranks.delete');
+    Route::post('/alliance/texts', [AllianceController::class, 'updateTexts'])->name('alliance.texts');
+    Route::post('/alliance/settings', [AllianceController::class, 'updateSettings'])->name('alliance.settings');
+    Route::post('/alliance/circular', [AllianceController::class, 'sendCircular'])->name('alliance.circular');
 
     Route::get('/premium', [PremiumController::class, 'index'])->name('premium.index');
     Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
@@ -221,19 +215,20 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     // Chat
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-    Route::post('/chat/send', [ChatController::class, 'sendMessage'])->name('chat.send');
-    Route::post('/chat/history', [ChatController::class, 'getHistory'])->name('chat.history');
-    Route::post('/chat/more', [ChatController::class, 'loadMore'])->name('chat.more');
-    Route::post('/chat/read', [ChatController::class, 'markRead'])->name('chat.read');
-    Route::post('/chat/visibility', [ChatController::class, 'toggleVisibility'])->name('chat.visibility');
+    Route::get('/chat/thread', [ChatController::class, 'thread'])->name('chat.thread');
+    Route::post('/chat/send', [ChatController::class, 'send'])->name('chat.send');
 
+    // Comrades
     Route::get('/buddies', [BuddiesController::class, 'index'])->name('buddies.index');
-    Route::post('/buddies', [BuddiesController::class, 'post'])->name('buddies.post');
+    Route::get('/buddies/search', [BuddiesController::class, 'search'])->name('buddies.search');
     Route::get('/buddies/request-dialog', [BuddiesController::class, 'showRequestDialog'])->name('buddies.requestdialog');
     Route::post('/buddies/send-request', [BuddiesController::class, 'sendRequest'])->name('buddies.sendrequest');
+    Route::post('/buddies/requests/{requestId}/cancel', [BuddiesController::class, 'cancelRequest'])->name('buddies.requests.cancel');
+    Route::post('/buddies/requests/{requestId}/accept', [BuddiesController::class, 'acceptRequest'])->name('buddies.requests.accept');
+    Route::post('/buddies/requests/{requestId}/reject', [BuddiesController::class, 'rejectRequest'])->name('buddies.requests.reject');
+    Route::post('/buddies/{playerId}/remove', [BuddiesController::class, 'remove'])->name('buddies.remove');
     Route::post('/buddies/ignore', [BuddiesController::class, 'ignorePlayer'])->name('buddies.ignore');
     Route::post('/buddies/unignore', [BuddiesController::class, 'unignorePlayer'])->name('buddies.unignore');
-    Route::get('/buddies/online', [BuddiesController::class, 'getOnlineBuddies'])->name('buddies.online');
 
     Route::get('/rewards', [RewardsController::class, 'index'])->name('rewards.index');
     Route::get('/planet-move', [PlanetMoveController::class, 'index'])->name('planetMove.index');

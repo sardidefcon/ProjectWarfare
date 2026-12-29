@@ -31,82 +31,21 @@ class MissileAttackReport extends GameMessage
     }
 
     /**
-     * Override getBody to provide custom formatted message with hyperlinks
+     * @inheritdoc
      */
     public function getBody(): string
     {
         $params = $this->message->params ?? [];
+        $sent = (int)($params['missiles_sent'] ?? 0);
+        $intercepted = (int)($params['missiles_intercepted'] ?? 0);
+        $origin = $this->base((int)($params['origin_planet_id'] ?? 0), $params['origin_planet_name'] ?? 'Unknown', $params['origin_planet_coords'] ?? '');
+        $target = $this->base((int)($params['target_planet_id'] ?? 0), $params['target_planet_name'] ?? 'Unknown', $params['target_coords'] ?? '');
 
-        $originPlanetId = $params['origin_planet_id'] ?? 0;
-        $originPlanetName = $params['origin_planet_name'] ?? 'Unknown';
-        $originPlanetCoords = $params['origin_planet_coords'] ?? '';
-
-        $targetPlanetId = $params['target_planet_id'] ?? 0;
-        $targetPlanetName = $params['target_planet_name'] ?? 'Unknown';
-        $targetCoords = $params['target_coords'] ?? '';
-
-        $missilesSent = $params['missiles_sent'] ?? 0;
-
-        // Handle both old (array) and new (JSON string) format
-        $defensesDataRaw = $params['defenses_data'] ?? '[]';
-        if (is_array($defensesDataRaw)) {
-            // Old format - already an array
-            $defensesData = $defensesDataRaw;
-        } else {
-            // New format - JSON string
-            $defensesData = json_decode($defensesDataRaw, true) ?? [];
-        }
-
-        // Singular/plural handling for missile
-        $missileText = $missilesSent == 1 ? 'missile' : 'missiles';
-
-        // Build message body with hyperlinks matching original OGame format
-        // Format: "X missile(s) from your planet [Name] [Coords] smashed into the planet [Name] [Coords]!"
-        $body = $missilesSent . ' ' . $missileText . ' from your base ';
-
-        // Planet link format: [planet]ID[/planet] automatically shows planet name and coordinates
-        if ($originPlanetId > 0) {
-            $body .= '[planet]' . $originPlanetId . '[/planet]';
-        } else {
-            $body .= $originPlanetName . ' [coordinates]' . $originPlanetCoords . '[/coordinates]';
-        }
-
-        $body .= ' hit the base ';
-
-        // Target planet link
-        if ($targetPlanetId > 0) {
-            $body .= '[planet]' . $targetPlanetId . '[/planet]';
-        } else {
-            $body .= $targetPlanetName . ' [coordinates]' . $targetCoords . '[/coordinates]';
-        }
-
-        $body .= '!';
-        $body .= '<br><br>';
-
-        // Add missile interception info (only if missiles were intercepted)
-        $missilesIntercepted = $params['missiles_intercepted'] ?? 0;
-
-        if ($missilesIntercepted > 0) {
-            $body .= '<b>Missiles Intercepted:</b> ' . $missilesIntercepted . '<br><br>';
-        }
-
-        // Add defense list with bold header
-        $body .= '<b>Defenses Hit</b><br>';
-
-        if (!empty($defensesData)) {
-            foreach ($defensesData as $defenseInfo) {
-                $name = $defenseInfo['name'];
-                $after = $defenseInfo['after'];
-                $destroyed = $defenseInfo['destroyed'];
-
-                // Format: Defense Name [spaces] Remaining(-Destroyed)
-                $body .= '<span style="display:inline-block;min-width:200px;">' . $name . '</span>';
-                $body .= $after . '(-' . $destroyed . ')<br>';
-            }
-        } else {
-            $body .= 'None<br>';
-        }
-
-        return $this->replacePlaceholders($body);
+        return implode("\n", [
+            "{$sent} " . ($sent === 1 ? 'missile' : 'missiles') . " from your base {$origin} hit the base {$target}!",
+            '',
+            ...($intercepted > 0 ? ["Missiles intercepted: {$intercepted}", ''] : []),
+            ...$this->defensesHit(),
+        ]);
     }
 }

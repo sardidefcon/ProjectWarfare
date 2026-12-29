@@ -42,6 +42,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int|null $planet_current
  * @property int|null $alliance_id
  * @property Carbon|null $alliance_left_at
+ * @property-read Alliance|null $alliance
+ * @property-read Highscore|null $highscore
  * @property int $dark_matter
  * @property int $tactical_retreat_ratio
  * @property Carbon|null $dark_matter_last_regen

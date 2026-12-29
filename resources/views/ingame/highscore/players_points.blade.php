@@ -112,7 +112,7 @@
 
                     <td class="sendmsg">
                         <div class="sendmsg_content">
-                            <a href="javascript:void(0)" class="sendMail js_openChat tooltip" data-playerid="{{ $highscorePlayer['id'] }}" title="{{ __('t_ingame.highscore.write_message') }}"><span class="icon icon_chat"></span></a>
+                            <a href="{{ route('chat.index', ['playerId' => $highscorePlayer['id']]) }}" class="sendMail tooltip" title="{{ __('t_ingame.highscore.write_message') }}"><span class="icon icon_chat"></span></a>
                             @if($highscorePlayer['id'] != $player->getId() && !($highscorePlayer['is_admin'] ?? false))
                                 <a class="tooltip js_hideTipOnMobile icon sendBuddyRequest" title="{{ __('t_ingame.highscore.buddy_request') }}" data-playerid="{{ $highscorePlayer['id'] }}" data-playername="{{ $highscorePlayer['name'] }}" href="javascript:void(0);">
                                     <span class="icon icon_user"></span>

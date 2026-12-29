@@ -69,9 +69,8 @@
                     <li class="baseSpeed">{{ $movement['fleet_speed'] }}</li>
                     @if (!empty($movement['fleet_owner_id']))
                         <li class="sendMail">
-                            <a href="javascript:void(0)"
-                               class="sendMail js_openChat tooltip"
-                               data-playerid="{{ $movement['fleet_owner_id'] }}"
+                            <a href="{{ route('chat.index', ['playerId' => $movement['fleet_owner_id']]) }}"
+                               class="sendMail tooltip"
                                title="{{ __('t_ingame.highscore.write_message') }}">
                                 <span class="icon icon_chat"></span>
                             </a>

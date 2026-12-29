@@ -13,7 +13,7 @@ const TABS = [
     { name: 'fleet' },
     { name: 'merchant', wide: true },
     { name: 'reports', wide: true, count: 'messages' },
-    { name: 'alliance', wide: true },
+    { name: 'alliance', wide: true, count: 'applications' },
 ];
 
 /** Picture of a fleet, by the type of its mission. */
@@ -47,7 +47,7 @@ export function drawTop() {
         value: 4, style: 'inf',
     });
 
-    const waiting = counts.chat + counts.buddies;
+    const waiting = counts.chat + counts.buddies + counts.applications;
     const badge = (count) => (count ? `<em>${count}</em>` : '');
 
     // With several bases, wide screens show them all in a row instead of the selector.

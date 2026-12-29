@@ -7,7 +7,7 @@ export { menu, urls, flash };
 
 export const store = { state: read('sc-state'), receivedAt: Date.now() / 1000 };
 
-/** Which screens this page draws: 'base', 'fleet', 'map', or none if it still has its old design. */
+/** Which screens this page draws, such as 'base' or 'fleet', or none if it still has its old design. */
 export const page = document.getElementById('sc-base')?.dataset.page ?? null;
 
 export const isBasePage = () => page === 'base';

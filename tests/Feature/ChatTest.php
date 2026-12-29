@@ -31,11 +31,11 @@ class ChatTest extends IsolatedAccountTestCase
      */
     public function testChatPageLoads(): void
     {
-        $response = $this->get('/chat');
-        $response->assertStatus(200);
-        $response->assertSee('Chat');
-        $response->assertSee('List of your chats');
-        $response->assertSee('Player list');
+        $contacts = $this->interfaceState($this->get('/chat')->assertStatus(200))['contacts'];
+
+        $this->assertNull($contacts['thread']);
+        $this->assertNull($contacts['alliance']);
+        $this->assertSame([], $contacts['people']);
     }
 
     /**
@@ -45,10 +45,12 @@ class ChatTest extends IsolatedAccountTestCase
     {
         $otherUser = User::factory()->create(['username' => 'ChatPartner' . time()]);
 
-        $response = $this->get('/chat?playerId=' . $otherUser->id);
-        $response->assertStatus(200);
-        $response->assertSee($otherUser->username);
-        $response->assertSee('No messages yet');
+        $contacts = $this->interfaceState($this->get('/chat?playerId=' . $otherUser->id)->assertStatus(200))['contacts'];
+
+        $this->assertSame($otherUser->id, $contacts['thread']['player']);
+        $this->assertSame([], $contacts['thread']['messages']);
+        $this->assertSame($otherUser->username, $contacts['people'][0]['name']);
+        $this->assertNull($contacts['people'][0]['online'], 'Only comrades and allies show whether they are online.');
     }
 
     /**
@@ -86,19 +88,9 @@ class ChatTest extends IsolatedAccountTestCase
     {
         $otherUser = User::factory()->create();
 
-        $response = $this->post('/chat/send', [
-            'mode' => 1,
-            'playerId' => $otherUser->id,
-            'text' => 'Hello from controller!',
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJson(['status' => 'OK']);
-
-        $data = $response->json();
-        $this->assertArrayHasKey('id', $data);
-        $this->assertArrayHasKey('date', $data);
-        $this->assertEquals($otherUser->id, $data['targetId']);
+        $this->post('/chat/send', ['playerId' => $otherUser->id, 'text' => 'Hello from controller!'])
+            ->assertStatus(200)
+            ->assertJson(['success' => true]);
 
         $this->assertDatabaseHas('chat_messages', [
             'sender_id' => $this->currentUserId,
@@ -114,14 +106,10 @@ class ChatTest extends IsolatedAccountTestCase
     {
         $otherUser = User::factory()->create();
 
-        $response = $this->post('/chat/send', [
-            'mode' => 1,
-            'playerId' => $otherUser->id,
-            'text' => '   ',
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJson(['status' => 'TEXT_EMPTY']);
+        $this->post('/chat/send', ['playerId' => $otherUser->id, 'text' => '   '])
+            ->assertStatus(422)
+            ->assertJson(['success' => false, 'message' => __('t_interface.chat.empty')]);
+        $this->assertDatabaseMissing('chat_messages', ['sender_id' => $this->currentUserId]);
     }
 
     /**
@@ -131,14 +119,10 @@ class ChatTest extends IsolatedAccountTestCase
     {
         $otherUser = User::factory()->create();
 
-        $response = $this->post('/chat/send', [
-            'mode' => 1,
-            'playerId' => $otherUser->id,
-            'text' => str_repeat('a', 2001),
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJson(['status' => 'TEXT_TOO_LONG']);
+        $this->post('/chat/send', ['playerId' => $otherUser->id, 'text' => str_repeat('a', 2001)])
+            ->assertStatus(422)
+            ->assertJson(['success' => false, 'message' => __('t_interface.chat.too_long')]);
+        $this->assertDatabaseMissing('chat_messages', ['sender_id' => $this->currentUserId]);
     }
 
     /**
@@ -146,14 +130,10 @@ class ChatTest extends IsolatedAccountTestCase
      */
     public function testCannotMessageSelf(): void
     {
-        $response = $this->post('/chat/send', [
-            'mode' => 1,
-            'playerId' => $this->currentUserId,
-            'text' => 'Talking to myself',
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJson(['status' => 'SAME_USER']);
+        $this->post('/chat/send', ['playerId' => $this->currentUserId, 'text' => 'Talking to myself'])
+            ->assertStatus(422)
+            ->assertJson(['success' => false, 'message' => __('t_interface.chat.no_conversation')]);
+        $this->assertDatabaseMissing('chat_messages', ['sender_id' => $this->currentUserId]);
     }
 
     /**
@@ -162,19 +142,14 @@ class ChatTest extends IsolatedAccountTestCase
     public function testIgnoredPlayerCannotMessage(): void
     {
         $otherUser = User::factory()->create();
-        $buddyService = resolve(BuddyService::class);
 
         // Other user ignores current user
-        $buddyService->ignorePlayer($otherUser->id, $this->currentUserId);
+        resolve(BuddyService::class)->ignorePlayer($otherUser->id, $this->currentUserId);
 
-        $response = $this->post('/chat/send', [
-            'mode' => 1,
-            'playerId' => $otherUser->id,
-            'text' => 'You should not see this',
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJson(['status' => 'IGNORED_USER']);
+        $this->post('/chat/send', ['playerId' => $otherUser->id, 'text' => 'You should not see this'])
+            ->assertStatus(422)
+            ->assertJson(['success' => false, 'message' => __('t_interface.chat.ignored')]);
+        $this->assertDatabaseMissing('chat_messages', ['sender_id' => $this->currentUserId]);
     }
 
     /**
@@ -205,26 +180,26 @@ class ChatTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Test getting conversation history via the controller endpoint.
+     * Test that a conversation is read in parts, from the latest messages to the oldest.
      */
-    public function testGetHistoryViaController(): void
+    public function testReadThreadInParts(): void
     {
         $otherUser = User::factory()->create();
         $chatService = resolve(ChatService::class);
+        foreach (range(1, 60) as $number) {
+            $chatService->sendDirectMessage($this->currentUserId, $otherUser->id, "Message {$number}");
+        }
 
-        $chatService->sendDirectMessage($this->currentUserId, $otherUser->id, 'Test message');
+        $latest = $this->getJson('/chat/thread?playerId=' . $otherUser->id)->assertStatus(200);
+        $this->assertCount(50, $latest->json('messages'));
+        $this->assertTrue($latest->json('more'));
+        $this->assertSame('Message 60', $latest->json('messages.49.text'));
+        $this->assertTrue($latest->json('messages.49.mine'));
 
-        $response = $this->post('/chat/history', [
-            'mode' => 2,
-            'playerId' => $otherUser->id,
-        ]);
-
-        $response->assertStatus(200);
-
-        $data = $response->json();
-        $this->assertArrayHasKey('chatItems', $data);
-        $this->assertArrayHasKey('chatItemsByDateAsc', $data);
-        $this->assertCount(1, $data['chatItemsByDateAsc']);
+        $older = $this->getJson('/chat/thread?playerId=' . $otherUser->id . '&before=' . $latest->json('messages.0.id'));
+        $this->assertCount(10, $older->json('messages'));
+        $this->assertFalse($older->json('more'));
+        $this->assertSame('Message 1', $older->json('messages.0.text'));
     }
 
     /**
@@ -246,26 +221,6 @@ class ChatTest extends IsolatedAccountTestCase
         $chatService->markAsRead($this->currentUserId, $otherUser->id);
 
         // Verify all read
-        $this->assertEquals(0, $chatService->getTotalUnreadMessageCount($this->currentUserId));
-    }
-
-    /**
-     * Test marking messages as read via the controller endpoint.
-     */
-    public function testMarkReadViaController(): void
-    {
-        $otherUser = User::factory()->create();
-        $chatService = resolve(ChatService::class);
-
-        $chatService->sendDirectMessage($otherUser->id, $this->currentUserId, 'Unread message');
-        $this->assertEquals(1, $chatService->getTotalUnreadMessageCount($this->currentUserId));
-
-        $response = $this->post('/chat/read', [
-            'playerId' => $otherUser->id,
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJson(['success' => true]);
         $this->assertEquals(0, $chatService->getTotalUnreadMessageCount($this->currentUserId));
     }
 
@@ -324,7 +279,6 @@ class ChatTest extends IsolatedAccountTestCase
         if ($user1Conv === null) {
             $this->fail('Conversation not found.');
         }
-        $this->assertEquals($user1->username, $user1Conv['partner_name']);
         $this->assertEquals('Hello user1', $user1Conv['last_message']);
     }
 
@@ -367,33 +321,6 @@ class ChatTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Test formatting messages for frontend response.
-     */
-    public function testFormatMessagesForFrontend(): void
-    {
-        $otherUser = User::factory()->create();
-        $chatService = resolve(ChatService::class);
-
-        $chatService->sendDirectMessage($this->currentUserId, $otherUser->id, 'My message');
-        $chatService->sendDirectMessage($otherUser->id, $this->currentUserId, 'Their message');
-
-        $messages = $chatService->getConversation($this->currentUserId, $otherUser->id);
-        $formatted = $chatService->formatMessagesForFrontend($messages, $this->currentUserId);
-
-        $this->assertArrayHasKey('chatItems', $formatted);
-        $this->assertArrayHasKey('chatItemsByDateAsc', $formatted);
-        $this->assertCount(2, $formatted['chatItemsByDateAsc']);
-
-        // First message is own (odd class)
-        $firstKey = $formatted['chatItemsByDateAsc'][0];
-        $this->assertEquals('odd', $formatted['chatItems'][$firstKey]['altClass']);
-
-        // Second message is from other player (no odd class)
-        $secondKey = $formatted['chatItemsByDateAsc'][1];
-        $this->assertEquals('', $formatted['chatItems'][$secondKey]['altClass']);
-    }
-
-    /**
      * Test sending an alliance chat message via the controller.
      */
     public function testSendAllianceMessageViaController(): void
@@ -403,17 +330,9 @@ class ChatTest extends IsolatedAccountTestCase
         // Re-fetch and re-authenticate so the user's alliance_id is reflected in auth.
         $this->be(User::findOrFail($this->currentUserId));
 
-        $response = $this->post('/chat/send', [
-            'mode' => 3,
-            'associationId' => $alliance->id,
-            'text' => 'Alliance message!',
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJson(['status' => 'OK']);
-
-        $data = $response->json();
-        $this->assertEquals($alliance->id, $data['targetAssociationId']);
+        $this->post('/chat/send', ['allianceId' => $alliance->id, 'text' => 'Alliance message!'])
+            ->assertStatus(200)
+            ->assertJson(['success' => true]);
 
         $this->assertDatabaseHas('chat_messages', [
             'sender_id' => $this->currentUserId,
@@ -432,40 +351,12 @@ class ChatTest extends IsolatedAccountTestCase
         $allianceService = resolve(AllianceService::class);
         $alliance = $allianceService->createAlliance($otherUser->id, 'OA' . substr(md5(uniqid()), 0, 5), 'OtherAlliance');
 
-        $response = $this->post('/chat/send', [
-            'mode' => 3,
-            'associationId' => $alliance->id,
-            'text' => 'Sneaky message',
-        ]);
+        $this->post('/chat/send', ['allianceId' => $alliance->id, 'text' => 'Sneaky message'])->assertStatus(422);
+        $this->assertDatabaseMissing('chat_messages', ['alliance_id' => $alliance->id]);
 
-        $response->assertStatus(200);
-        $response->assertJson(['status' => 'NOT_AUTHORIZED']);
-    }
-
-    /**
-     * Test getting alliance chat history via the controller.
-     */
-    public function testGetAllianceHistoryViaController(): void
-    {
-        $alliance = $this->createAllianceForCurrentUser();
-
-        $chatService = resolve(ChatService::class);
-        $chatService->sendAllianceMessage($this->currentUserId, $alliance->id, 'Alliance test');
-
-        // Re-fetch and re-authenticate so the user's alliance_id is reflected in auth.
-        $this->be(User::findOrFail($this->currentUserId));
-
-        $response = $this->post('/chat/history', [
-            'mode' => 4,
-            'associationId' => $alliance->id,
-        ]);
-
-        $response->assertStatus(200);
-
-        $data = $response->json();
-        $this->assertArrayHasKey('chatItems', $data);
-        $this->assertCount(1, $data['chatItemsByDateAsc']);
-        $this->assertEquals($alliance->id, $data['associationId']);
+        // Nor can they read it.
+        $this->getJson('/chat/thread?allianceId=' . $alliance->id)->assertStatus(422);
+        $this->assertNull($this->interfaceState($this->get('/chat?allianceId=' . $alliance->id))['contacts']['thread']);
     }
 
     /**
@@ -474,14 +365,16 @@ class ChatTest extends IsolatedAccountTestCase
     public function testChatPageShowsAllianceThread(): void
     {
         $alliance = $this->createAllianceForCurrentUser();
+        resolve(ChatService::class)->sendAllianceMessage($this->currentUserId, $alliance->id, 'Alliance test');
 
         // Re-fetch and re-authenticate so the user's alliance_id is reflected in auth.
         $this->be(User::findOrFail($this->currentUserId));
 
-        $response = $this->get('/chat?allianceId=' . $alliance->id);
-        $response->assertStatus(200);
-        $response->assertSee('Alliance Chat');
-        $response->assertSee($alliance->alliance_tag);
+        $contacts = $this->interfaceState($this->get('/chat?allianceId=' . $alliance->id)->assertStatus(200))['contacts'];
+
+        $this->assertSame($alliance->alliance_tag, $contacts['alliance']['tag']);
+        $this->assertSame($alliance->id, $contacts['thread']['alliance']);
+        $this->assertSame('Alliance test', $contacts['thread']['messages'][0]['text']);
     }
 
     /**
@@ -506,22 +399,21 @@ class ChatTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Test getting history with updateUnread flag marks messages as read.
+     * Test that reading the latest messages of a thread marks them as read.
      */
-    public function testHistoryUpdateUnreadMarksAsRead(): void
+    public function testReadingAThreadMarksItAsRead(): void
     {
         $otherUser = User::factory()->create();
         $chatService = resolve(ChatService::class);
 
-        $chatService->sendDirectMessage($otherUser->id, $this->currentUserId, 'Unread via history');
+        $message = $chatService->sendDirectMessage($otherUser->id, $this->currentUserId, 'Unread via thread');
         $this->assertEquals(1, $chatService->getTotalUnreadMessageCount($this->currentUserId));
 
-        $this->post('/chat/history', [
-            'mode' => 2,
-            'playerId' => $otherUser->id,
-            'updateUnread' => 1,
-        ]);
+        // Looking at what came before does not show the new one.
+        $this->getJson('/chat/thread?playerId=' . $otherUser->id . '&before=' . $message->id);
+        $this->assertEquals(1, $chatService->getTotalUnreadMessageCount($this->currentUserId));
 
+        $this->getJson('/chat/thread?playerId=' . $otherUser->id);
         $this->assertEquals(0, $chatService->getTotalUnreadMessageCount($this->currentUserId));
     }
 
@@ -530,54 +422,9 @@ class ChatTest extends IsolatedAccountTestCase
      */
     public function testSendMessageToNonExistentPlayer(): void
     {
-        $response = $this->post('/chat/send', [
-            'mode' => 1,
-            'playerId' => 999999,
-            'text' => 'Hello nobody',
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJson(['status' => 'INVALID_PARAMETERS']);
-    }
-
-    /**
-     * Test invalid mode returns error.
-     */
-    public function testInvalidModeReturnsError(): void
-    {
-        $response = $this->post('/chat/send', [
-            'mode' => 99,
-            'text' => 'Invalid mode',
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJson(['status' => 'INVALID_PARAMETERS']);
-    }
-
-    /**
-     * Test loading more (older) messages via pagination endpoint.
-     */
-    public function testLoadMoreMessages(): void
-    {
-        $otherUser = User::factory()->create();
-        $chatService = resolve(ChatService::class);
-
-        // Send several messages
-        $messages = [];
-        for ($i = 1; $i <= 5; $i++) {
-            $messages[] = $chatService->sendDirectMessage($this->currentUserId, $otherUser->id, "Message $i");
-        }
-
-        // Load messages before the last one
-        $response = $this->post('/chat/more', [
-            'playerId' => $otherUser->id,
-            'beforeId' => $messages[4]->id,
-        ]);
-
-        $response->assertStatus(200);
-
-        $data = $response->json();
-        $this->assertArrayHasKey('chatItems', $data);
-        $this->assertCount(4, $data['chatItemsByDateAsc']);
+        $this->post('/chat/send', ['playerId' => 999999999, 'text' => 'Hello nobody'])
+            ->assertStatus(422)
+            ->assertJson(['success' => false, 'message' => __('t_interface.chat.no_conversation')]);
+        $this->getJson('/chat/thread?playerId=999999999')->assertStatus(422);
     }
 }

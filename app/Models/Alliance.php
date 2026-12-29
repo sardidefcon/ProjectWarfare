@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User $founder
+ * @property-read AllianceHighscore|null $highscore
  * @property-read Collection<int, AllianceMember> $members
  * @property-read int|null $members_count
  * @property-read Collection<int, AllianceRank> $ranks

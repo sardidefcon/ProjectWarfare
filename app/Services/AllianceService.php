@@ -242,6 +242,18 @@ class AllianceService
     }
 
     /**
+     * Applications waiting for an answer that this player can see.
+     */
+    public function getApplicationCountFor(User $user): int
+    {
+        if ($user->alliance_id === null || !$this->getAllianceMember($user->alliance_id, $user->id)?->hasPermission(AllianceRank::PERMISSION_SEE_APPLICATIONS)) {
+            return 0;
+        }
+
+        return AllianceApplication::where('alliance_id', $user->alliance_id)->where('status', AllianceApplication::STATUS_PENDING)->count();
+    }
+
+    /**
      * Accept an alliance application.
      *
      * @param int $applicationId
@@ -463,75 +475,51 @@ class AllianceService
             throw new Exception('Cannot assign rank to founder');
         }
 
-        // Update rank
-        $member->rank_id = $rankId;
+        // Update rank, which must be one of this alliance
+        $member->rank_id = $rankId === null ? null : $this->getRank($allianceId, $rankId)->id;
         $member->save();
     }
 
     /**
-     * Update rank permissions.
+     * Change the name of a rank and what its members may do.
      *
-     * @param int $allianceId
-     * @param array $rankPermissions Array with rank IDs as keys and permission bitmasks as values
-     * @param int $updatingUserId
-     * @return void
+     * @param array<int, string> $permissions
      * @throws Exception
      */
-    public function updateRankPermissions(int $allianceId, array $rankPermissions, int $updatingUserId): void
+    public function updateRank(int $allianceId, int $rankId, string $name, array $permissions, int $updatingUserId): void
     {
-        // Verify the updating user has permission
         $member = $this->getAllianceMember($allianceId, $updatingUserId);
         if (!$member || !$member->hasPermission(AllianceRank::PERMISSION_MANAGE_ALLY)) {
             throw new Exception('You do not have permission to update rank permissions');
         }
 
-        foreach ($rankPermissions as $rankId => $permissionsBitmask) {
-            $rank = AllianceRank::where('alliance_id', $allianceId)
-                ->where('id', $rankId)
-                ->first();
-
-            if (!$rank) {
-                continue; // Skip if rank doesn't exist
-            }
-
-            // Convert bitmask to array of permission strings
-            $permissions = $this->convertBitmaskToPermissions($permissionsBitmask);
-
-            // Update permissions
-            $rank->permissions = $permissions;
-            $rank->save();
-        }
+        $rank = $this->getRank($allianceId, $rankId);
+        $rank->rank_name = $name;
+        $rank->permissions = array_values(array_intersect(AllianceRank::PERMISSIONS, $permissions));
+        $rank->save();
     }
 
     /**
-     * Convert permission bitmask to array of permission strings.
+     * Delete a rank. Its members stay in the alliance without a rank.
      *
-     * @param int $bitmask
-     * @return array
+     * @throws Exception
      */
-    private function convertBitmaskToPermissions(int $bitmask): array
+    public function deleteRank(int $allianceId, int $rankId, int $deletingUserId): void
     {
-        $permissions = [];
-        $permissionMap = [
-            1 => AllianceRank::PERMISSION_SEE_APPLICATIONS,
-            2 => AllianceRank::PERMISSION_EDIT_APPLICATIONS,
-            4 => AllianceRank::PERMISSION_SEE_MEMBERS,
-            8 => AllianceRank::PERMISSION_KICK_USER,
-            16 => AllianceRank::PERMISSION_SEE_MEMBER_ONLINE_STATUS,
-            32 => AllianceRank::PERMISSION_SEND_CIRCULAR_MSG,
-            64 => AllianceRank::PERMISSION_DELETE_ALLY,
-            128 => AllianceRank::PERMISSION_MANAGE_ALLY,
-            256 => AllianceRank::PERMISSION_RIGHT_HAND,
-            2048 => AllianceRank::PERMISSION_MANAGE_CLASSES,
-        ];
-
-        foreach ($permissionMap as $bit => $permission) {
-            if (($bitmask & $bit) === $bit) {
-                $permissions[] = $permission;
-            }
+        $member = $this->getAllianceMember($allianceId, $deletingUserId);
+        if (!$member || !$member->hasPermission(AllianceRank::PERMISSION_MANAGE_ALLY)) {
+            throw new Exception('You do not have permission to delete ranks');
         }
 
-        return $permissions;
+        $this->getRank($allianceId, $rankId)->delete();
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function getRank(int $allianceId, int $rankId): AllianceRank
+    {
+        return AllianceRank::where('alliance_id', $allianceId)->find($rankId) ?? throw new Exception('Rank not found in alliance');
     }
 
     /**
@@ -579,10 +567,10 @@ class AllianceService
 
         $alliance = Alliance::findOrFail($allianceId);
 
-        if (isset($settings['homepage'])) {
+        if (array_key_exists('homepage', $settings)) {
             $alliance->homepage_url = $settings['homepage'];
         }
-        if (isset($settings['logo_url'])) {
+        if (array_key_exists('logo_url', $settings)) {
             $alliance->logo_url = $settings['logo_url'];
         }
         if (isset($settings['open'])) {
@@ -736,11 +724,6 @@ class AllianceService
         $alliance = Alliance::findOrFail($allianceId);
         $members = $alliance->members;
 
-        Log::info('Alliance broadcast - members before filter', [
-            'total_members' => $members->count(),
-            'sender_id' => $sendingUserId,
-        ]);
-
         // Filter members based on recipients
         if (!in_array('-1', $recipients)) {
             // Filter by specific ranks
@@ -752,45 +735,25 @@ class AllianceService
         // Send message to each recipient
         $senderPlayer = resolve(PlayerService::class, ['player_id' => $sendingUserId]);
 
-        $messageCount = 0;
         foreach ($members as $allianceMember) {
-            Log::info('Processing member for broadcast', [
-                'member_id' => $allianceMember->id,
-                'user_id' => $allianceMember->user_id,
-                'sender_id' => $sendingUserId,
-            ]);
-
             if ($allianceMember->user_id === $sendingUserId) {
-                Log::info('Skipping sender');
                 continue; // Don't send to self
             }
 
             $recipientPlayer = resolve(PlayerService::class, ['player_id' => $allianceMember->user_id]);
             $messageService = resolve(MessageService::class, ['player' => $recipientPlayer]);
 
-            Log::info('Sending broadcast message', [
-                'recipient_id' => $recipientPlayer->getId(),
-                'recipient_name' => $recipientPlayer->getUsername(),
-            ]);
-
             // Create the broadcast message using the MessageService
             $messageService->sendSystemMessageToPlayer(
                 $recipientPlayer,
                 AllianceBroadcast::class,
                 [
-                    'sender_name' => $senderPlayer->getUsername(),
+                    'sender_name' => $senderPlayer->getUsername(false),
                     'alliance_tag' => $alliance->alliance_tag,
                     'message' => $text,
                 ]
             );
-            $messageCount++;
         }
-
-        Log::info('Broadcast messages created', [
-            'count' => $messageCount,
-            'alliance_id' => $allianceId,
-            'sender_id' => $sendingUserId,
-        ]);
     }
 
     /**

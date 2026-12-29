@@ -4,6 +4,9 @@ import { page, store, t, urls } from './store.js';
 
 const listeners = [];
 
+/** What the screen is looking at, such as a folder. It goes along with every request for the state. */
+export const query = {};
+
 /** Calls back whenever there is a new state to draw. */
 export const onChange = (callback) => listeners.push(callback);
 
@@ -11,6 +14,7 @@ export const onChange = (callback) => listeners.push(callback);
 export async function refresh(baseId = null) {
     const url = new URL(urls.state, location.href);
     if (page) url.searchParams.set('page', page);
+    Object.entries(query).forEach(([name, value]) => value && url.searchParams.set(name, value));
     if (baseId) url.searchParams.set('cp', baseId);
 
     const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
@@ -46,11 +50,12 @@ function problemIn(answer) {
 export async function ask(url, data = {}, { method = 'POST' } = {}) {
     let answer;
     try {
-        const response = await fetch(url, {
+        const isQuestion = method === 'GET';
+        const response = await fetch(isQuestion && Object.keys(data).length ? `${url}?${new URLSearchParams(data)}` : url, {
             method,
             headers: { Accept: 'application/json', 'X-CSRF-TOKEN': store.state.token },
             credentials: 'same-origin',
-            body: method === 'GET' ? undefined : new URLSearchParams({ _token: store.state.token, ...data }),
+            body: isQuestion ? undefined : new URLSearchParams({ _token: store.state.token, ...data }),
         });
         answer = await response.json();
         if (!response.ok) answer.success = false;

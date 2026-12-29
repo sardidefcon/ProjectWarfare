@@ -71,7 +71,7 @@ abstract class ExpeditionGameMessage extends GameMessage
         $params = parent::formatReservedParams($params);
 
         // Get the message body from the language files with the correct variation number.
-        $translatedBody = nl2br(__('t_messages.' . static::$baseKey . '.body.' . $params['message_variation_id'], $params));
+        $translatedBody = __('t_messages.' . static::$baseKey . '.body.' . $params['message_variation_id'], $params);
 
         // Replace placeholders in translated body with actual values.
         $translatedBody = $this->replacePlaceholders($translatedBody);

@@ -1,6 +1,6 @@
 /** Small pieces of markup shared by all screens. */
 
-import { countdown, escape, number } from './format.js';
+import { countdown, escape, number, short } from './format.js';
 import { ICONS } from './icons.js';
 import { now, RESOURCES, t } from './store.js';
 
@@ -52,6 +52,16 @@ export const stepper = (name, value, max) => `<div class="step">
     <input type="number" inputmode="numeric" min="0" max="${max}" value="${value}" data-input="${name}" aria-label="${t('quantity')}">
     ${button('more', icon('plus'), { value: name, 'aria-label': t('more') })}
 </div>`;
+
+/** Resources in a row, each with its picture. Those that are not there stay out. */
+export const resourceRow = (values) => `<span class="rs">${values
+    .map((value, index) => (value > 0 ? `<span><img src="${picture(RESOURCES[index])}" alt="${t(RESOURCES[index])}">${short(value)}</span>` : ''))
+    .join('')}</span>`;
+
+/** Field of a dossier. What the player types survives until the dossier is closed. */
+export const field = (name, label, value, { rows = 0, hint = null, ...rest } = {}) => `<label class="field"><span>${label}</span>${rows
+    ? `<textarea rows="${rows}" name="${name}" data-input="${name}" ${attributes(rest)}>${escape(value)}</textarea>`
+    : `<input type="text" name="${name}" value="${escape(value)}" data-input="${name}" ${attributes(rest)}>`}${hint ? `<small>${hint}</small>` : ''}</label>`;
 
 let toastTimer;
 

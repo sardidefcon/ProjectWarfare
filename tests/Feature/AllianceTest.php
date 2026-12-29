@@ -9,6 +9,7 @@ use OGame\Models\AllianceMember;
 use OGame\Models\AllianceRank;
 use OGame\Models\User;
 use OGame\Services\AllianceService;
+use OGame\Services\PlayerService;
 use Tests\IsolatedAccountTestCase;
 
 /**
@@ -37,9 +38,130 @@ class AllianceTest extends IsolatedAccountTestCase
      */
     public function testAlliancePageLoads(): void
     {
-        $response = $this->get('/alliance');
-        $response->assertStatus(200);
-        $response->assertSee('Alliance');
+        $other = resolve(AllianceService::class)->createAlliance(User::factory()->create()->id, $this->uniqueTag(), $this->uniqueName());
+
+        // A link to an alliance opens it, even if it is not among those of the list.
+        $alliance = $this->interfaceState($this->get('/alliance/info/' . $other->id)->assertStatus(200))['alliance'];
+
+        $this->assertNull($alliance['own']);
+        $this->assertSame($other->id, $alliance['visited']);
+        $this->assertContains($other->id, array_column($alliance['list'], 'id'));
+        $this->assertSame([], $alliance['applied']);
+    }
+
+    /**
+     * Test the life of an alliance through the orders of the interface.
+     */
+    public function testAllianceOrders(): void
+    {
+        // Both players need a base to open pages.
+        $founderId = $this->currentUserId;
+        $this->createAndLoginUser();
+        $applicant = User::findOrFail($this->currentUserId);
+        $this->signInAgain($founderId);
+
+        $this->post('/alliance/store', ['tag' => $this->uniqueTag(), 'name' => $this->uniqueName()])->assertJson(['success' => true]);
+        $founder = $this->signInAgain($founderId);
+        $allianceId = (int)$founder->alliance_id;
+
+        $application = resolve(AllianceService::class)->applyToAlliance($applicant->id, $allianceId, 'Let me in');
+
+        $state = $this->interfaceState($this->get('/alliance'));
+        $this->assertSame(1, $state['counts']['applications']);
+        $this->assertSame('Let me in', $state['alliance']['own']['applications'][0]['message']);
+        $this->assertTrue($state['alliance']['own']['isFounder']);
+        $this->assertSameSize(AllianceRank::PERMISSIONS, $state['alliance']['own']['may']);
+
+        $this->post('/alliance/applications/accept', ['application_id' => $application->id])->assertJson(['success' => true]);
+
+        $this->post('/alliance/ranks/create', ['name' => 'Officer', 'permissions' => ['see_applications']])->assertJson(['success' => true]);
+        $rank = AllianceRank::where('alliance_id', $allianceId)->firstOrFail();
+        $this->post('/alliance/ranks/update', ['rank_id' => $rank->id, 'name' => 'Captain', 'permissions' => ['kick_user', 'see_members']])->assertJson(['success' => true]);
+        $this->post('/alliance/members/assign-rank', ['user_id' => $applicant->id, 'rank_id' => $rank->id])->assertJson(['success' => true]);
+        $this->post('/alliance/texts', ['internal' => 'For us', 'external' => 'For all'])->assertJson(['success' => true]);
+        $this->post('/alliance/circular', ['text' => 'All hands on deck', 'ranks' => [$rank->id]])->assertJson(['success' => true]);
+        $this->assertDatabaseHas('messages', ['user_id' => $applicant->id, 'key' => 'alliance_broadcast']);
+
+        $own = $this->interfaceState($this->get('/alliance'))['alliance']['own'];
+        $this->assertSame([['id' => $rank->id, 'name' => 'Captain', 'may' => ['see_members', 'kick_user']]], $own['ranks']);
+        $this->assertSame([null, $rank->id], array_column($own['team'], 'rankId'));
+        $this->assertSame('For us', $own['internalText']);
+
+        // Without a rank, a member stays and loses what it allowed.
+        $this->post('/alliance/ranks/delete', ['rank_id' => $rank->id])->assertJson(['success' => true]);
+        $this->assertNull(AllianceMember::where('user_id', $applicant->id)->firstOrFail()->rank_id);
+
+        $this->signInAgain($applicant->id);
+        $own = $this->interfaceState($this->get('/alliance'))['alliance']['own'];
+        $this->assertSame([], $own['may']);
+        $this->assertSame([null, null], array_column($own['team'], 'online'), 'Without the permission nobody shows as online.');
+        $this->post('/alliance/members/kick', ['user_id' => $founder->id])->assertStatus(400)->assertJson(['success' => false]);
+        $this->post('/alliance/leave')->assertJson(['success' => true]);
+
+        $this->signInAgain($applicant->id);
+        $this->assertNotNull($this->interfaceState($this->get('/alliance'))['alliance']['freeAt'], 'Leaving makes a player wait.');
+
+        $this->signInAgain($founder->id);
+        $this->post('/alliance/disband')->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('alliances', ['id' => $allianceId]);
+    }
+
+    /**
+     * Test that the settings are saved together, can be emptied and only take addresses that are safe to open.
+     */
+    public function testAllianceSettings(): void
+    {
+        $alliance = resolve(AllianceService::class)->createAlliance($this->currentUserId, $this->uniqueTag(), $this->uniqueName());
+        $this->signInAgain($this->currentUserId);
+        $settings = ['tag' => $this->uniqueTag('NEW'), 'name' => $this->uniqueName('Renamed'), 'open' => 0, 'founder_title' => 'Admiral', 'newcomer_title' => 'Recruit'];
+
+        $this->postJson('/alliance/settings', [...$settings, 'homepage' => 'javascript:alert(1)'])->assertStatus(422);
+        $this->post('/alliance/settings', [...$settings, 'homepage' => 'https://example.com'])->assertJson(['success' => true]);
+
+        $alliance->refresh();
+        $this->assertSame($settings['tag'], $alliance->alliance_tag);
+        $this->assertSame($settings['name'], $alliance->alliance_name);
+        $this->assertSame('https://example.com', $alliance->homepage_url);
+        $this->assertSame('Admiral', $alliance->founder_rank_name);
+        $this->assertFalse($alliance->is_open);
+
+        $this->post('/alliance/settings', $settings)->assertJson(['success' => true]);
+        $this->assertNull($alliance->refresh()->homepage_url);
+    }
+
+    /**
+     * Test that ranks of other alliances cannot be used, changed or deleted.
+     */
+    public function testRanksOfOtherAlliancesAreOutOfReach(): void
+    {
+        $allianceService = resolve(AllianceService::class);
+        $stranger = User::factory()->create();
+        $foreign = $allianceService->createAlliance($stranger->id, $this->uniqueTag(), $this->uniqueName());
+        $foreignRank = $allianceService->createRank($foreign->id, 'Theirs', ['manage_ally'], $stranger->id);
+
+        $alliance = $allianceService->createAlliance($this->currentUserId, $this->uniqueTag(), $this->uniqueName());
+        $member = User::factory()->create();
+        $allianceService->acceptApplication($allianceService->applyToAlliance($member->id, $alliance->id)->id, $this->currentUserId);
+        $this->signInAgain($this->currentUserId);
+
+        $this->post('/alliance/members/assign-rank', ['user_id' => $member->id, 'rank_id' => $foreignRank->id])->assertStatus(400);
+        $this->post('/alliance/ranks/update', ['rank_id' => $foreignRank->id, 'name' => 'Ours'])->assertStatus(400);
+        $this->post('/alliance/ranks/delete', ['rank_id' => $foreignRank->id])->assertStatus(400);
+
+        $this->assertNull(AllianceMember::where('user_id', $member->id)->firstOrFail()->rank_id);
+        $this->assertSame('Theirs', $foreignRank->refresh()->rank_name);
+    }
+
+    /**
+     * Signs in with fresh data, as the alliance of a player is kept with the session.
+     */
+    private function signInAgain(int $userId): User
+    {
+        $user = User::findOrFail($userId);
+        $this->be($user);
+        $this->app->forgetInstance(PlayerService::class);
+
+        return $user;
     }
 
     /**

@@ -3,11 +3,11 @@
 namespace OGame\Services;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use OGame\Events\ChatMessageSent;
 use OGame\Models\ChatMessage;
 use OGame\Models\IgnoredPlayer;
-use OGame\Models\User;
 
 /**
  * Class ChatService.
@@ -107,16 +107,6 @@ class ChatService
     }
 
     /**
-     * Mark all alliance messages as read for a user.
-     * (Uses the read_at on sender's own view - we track per-message read status)
-     */
-    public function markAllianceAsRead(int $allianceId): void
-    {
-        // Alliance messages don't have per-user read tracking in this schema.
-        // The frontend handles unread counts via cookies/local state.
-    }
-
-    /**
      * Get unread message counts per sender for a user.
      *
      * @return array<int, int> Map of sender_id => unread count
@@ -155,50 +145,36 @@ class ChatService
     /**
      * Get recent conversations for a user (unique chat partners with last message info).
      *
-     * @return array<int, array{partner_id: int, partner_name: string, last_message: string, last_message_date: Carbon, unread_count: int}>
+     * @return array<int, array{partner_id: int, last_message: string, last_message_date: Carbon, is_own: bool, unread_count: int}>
      */
-    public function getRecentConversations(int $userId): array
+    public function getRecentConversations(int $userId, int $limit = 100): array
     {
-        // Get all direct messages involving this user, ordered by most recent
-        $messages = ChatMessage::where(function ($q) use ($userId) {
-            $q->where('sender_id', $userId)->orWhere('recipient_id', $userId);
-        })
-            ->whereNull('alliance_id')
-            ->with('sender')
-            ->orderBy('created_at', 'desc')
-            ->get();
+        // Latest message exchanged with each player.
+        $latest = ChatMessage::whereNull('alliance_id')
+            ->where(fn (Builder $query) => $query->where('sender_id', $userId)->orWhere('recipient_id', $userId))
+            ->selectRaw('MAX(id)')
+            ->groupByRaw('CASE WHEN sender_id = ? THEN recipient_id ELSE sender_id END', [$userId]);
 
         $unreadCounts = $this->getUnreadCounts($userId);
         $conversations = [];
 
-        foreach ($messages as $message) {
-            $partnerId = $message->sender_id === $userId ? $message->recipient_id : $message->sender_id;
-
-            if ($partnerId === null) {
+        foreach (ChatMessage::whereIn('id', $latest)->latest('id')->limit($limit)->get() as $message) {
+            $isOwn = $message->sender_id === $userId;
+            $partnerId = $isOwn ? $message->recipient_id : $message->sender_id;
+            if ($partnerId === null || $message->created_at === null) {
                 continue;
             }
 
-            if (isset($conversations[$partnerId])) {
-                continue;
-            }
-
-            $createdAt = $message->created_at;
-            if ($createdAt === null) {
-                continue;
-            }
-
-            $partner = $message->sender_id === $partnerId ? $message->sender : User::find($partnerId);
-
-            $conversations[$partnerId] = [
+            $conversations[] = [
                 'partner_id' => $partnerId,
-                'partner_name' => $partner->username ?? 'Unknown',
                 'last_message' => $message->message,
-                'last_message_date' => $createdAt,
+                'last_message_date' => $message->created_at,
+                'is_own' => $isOwn,
                 'unread_count' => $unreadCounts[$partnerId] ?? 0,
             ];
         }
 
-        return array_values($conversations);
+        return $conversations;
     }
 
     /**
@@ -210,49 +186,5 @@ class ChatService
         return !IgnoredPlayer::where('user_id', $recipientId)
             ->where('ignored_user_id', $senderId)
             ->exists();
-    }
-
-    /**
-     * Format chat messages for the frontend response.
-     *
-     * @param Collection<int, ChatMessage> $messages
-     * @return array{chatItems: array<int|string, array<string, mixed>>, chatItemsByDateAsc: list<numeric-string>}
-     */
-    public function formatMessagesForFrontend(Collection $messages, int $currentPlayerId): array
-    {
-        $chatItems = [];
-        $chatItemsByDateAsc = [];
-
-        foreach ($messages as $message) {
-            $key = (string) $message->id;
-            $isOwnMessage = $message->sender_id === $currentPlayerId;
-
-            $createdAt = $message->created_at;
-
-            $item = [
-                'date' => $createdAt !== null ? $createdAt->timestamp : 0,
-                'newClass' => '',
-                'playerName' => $message->sender->username,
-                'altClass' => $isOwnMessage ? 'odd' : '',
-                'chatID' => $message->id,
-                'chatContent' => e($message->message),
-            ];
-
-            // Add reply reference data if present
-            if ($message->replyTo) {
-                $item['refData'] = [
-                    'author' => $message->replyTo->sender->username ?? 'Unknown',
-                    'text' => e($message->replyTo->message),
-                ];
-            }
-
-            $chatItems[$key] = $item;
-            $chatItemsByDateAsc[] = $key;
-        }
-
-        return [
-            'chatItems' => $chatItems,
-            'chatItemsByDateAsc' => $chatItemsByDateAsc,
-        ];
     }
 }

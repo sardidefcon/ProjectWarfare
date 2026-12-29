@@ -61,6 +61,7 @@ class InterfaceStateService
         private PlanetMoveService $planetMoves,
         private PlanetServiceFactory $planetFactory,
         private SettingsService $settings,
+        private AllianceService $alliances,
     ) {
     }
 
@@ -83,6 +84,7 @@ class InterfaceStateService
                 'messages' => $this->messages->getUnreadMessagesCount(),
                 'chat' => $this->chat->getTotalUnreadMessageCount($this->player->getId()),
                 'buddies' => $this->buddies->getUnreadRequestsCount($this->player->getId()),
+                'applications' => $this->alliances->getApplicationCountFor($this->player->getUser()),
             ],
             'base' => $this->currentBaseState($planet),
             'bases' => $this->basesState($planet),

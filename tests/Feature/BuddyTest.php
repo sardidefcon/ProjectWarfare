@@ -18,12 +18,29 @@ class BuddyTest extends IsolatedAccountTestCase
      */
     public function testBuddiesPageLoads(): void
     {
-        $response = $this->get('/buddies');
-        $response->assertStatus(200);
-        $response->assertSee('Buddies');
-        $response->assertSee('My buddies');
-        $response->assertSee('Buddy requests');
-        $response->assertSee('Ignored Players');
+        $friend = User::factory()->create();
+        $suitor = User::factory()->create();
+        $idol = User::factory()->create();
+        $pest = User::factory()->create();
+        $buddyService = resolve(BuddyService::class);
+        $buddyService->acceptRequest($buddyService->sendRequest($this->currentUserId, $friend->id)->id, $friend->id);
+        $buddyService->sendRequest($suitor->id, $this->currentUserId, 'Together?');
+        $buddyService->sendRequest($this->currentUserId, $idol->id);
+        $buddyService->ignorePlayer($this->currentUserId, $pest->id);
+
+        $state = $this->interfaceState($this->get('/buddies')->assertStatus(200));
+        $comrades = $state['comrades'];
+
+        $this->assertSame([$friend->id], array_column($comrades['list'], 'id'));
+        $this->assertSame([$suitor->id], array_column(array_column($comrades['received'], 'commander'), 'id'));
+        $this->assertSame('Together?', $comrades['received'][0]['message']);
+        $this->assertSame([$idol->id], array_column(array_column($comrades['sent'], 'commander'), 'id'));
+        $this->assertSame([$pest->id], array_column($comrades['ignored'], 'id'));
+
+        // Only comrades show whether they are online.
+        $this->assertIsBool($comrades['list'][0]['online']);
+        $this->assertNull($comrades['received'][0]['commander']['online']);
+        $this->assertSame(0, $state['counts']['buddies'], 'Seeing the requests marks them as seen.');
     }
 
     /**
@@ -64,7 +81,7 @@ class BuddyTest extends IsolatedAccountTestCase
 
         // Try to send duplicate request
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('A buddy request already exists between these users.');
+        $this->expectExceptionMessage('A comrade request already exists between these users.');
         $buddyService->sendRequest($this->currentUserId, $otherUser->id);
     }
 
@@ -413,12 +430,9 @@ class BuddyTest extends IsolatedAccountTestCase
         $request = $buddyService->sendRequest($this->currentUserId, $otherUser->id);
 
         // Cancel via controller
-        $response = $this->post('/buddies', [
-            'action' => 3,
-            'id' => $request->id,
-        ]);
+        $response = $this->post("/buddies/requests/{$request->id}/cancel");
 
-        $response->assertRedirect('/buddies');
+        $response->assertJson(['success' => true]);
         $this->assertDatabaseMissing('buddy_requests', ['id' => $request->id]);
     }
 
@@ -434,12 +448,9 @@ class BuddyTest extends IsolatedAccountTestCase
         $request = $buddyService->sendRequest($otherUser->id, $this->currentUserId);
 
         // Accept via controller
-        $response = $this->post('/buddies', [
-            'action' => 5,
-            'id' => $request->id,
-        ]);
+        $response = $this->post("/buddies/requests/{$request->id}/accept");
 
-        $response->assertRedirect('/buddies');
+        $response->assertJson(['success' => true]);
 
         // Verify the request was accepted
         $this->assertDatabaseHas('buddy_requests', [
@@ -460,12 +471,9 @@ class BuddyTest extends IsolatedAccountTestCase
         $request = $buddyService->sendRequest($otherUser->id, $this->currentUserId);
 
         // Reject via controller
-        $response = $this->post('/buddies', [
-            'action' => 4,
-            'id' => $request->id,
-        ]);
+        $response = $this->post("/buddies/requests/{$request->id}/reject");
 
-        $response->assertRedirect('/buddies');
+        $response->assertJson(['success' => true]);
         $this->assertDatabaseMissing('buddy_requests', ['id' => $request->id]);
     }
 
@@ -482,12 +490,9 @@ class BuddyTest extends IsolatedAccountTestCase
         $buddyService->acceptRequest($request->id, $otherUser->id);
 
         // Delete via controller
-        $response = $this->post('/buddies', [
-            'action' => 10,
-            'id' => $otherUser->id,
-        ]);
+        $response = $this->post("/buddies/{$otherUser->id}/remove");
 
-        $response->assertRedirect('/buddies');
+        $response->assertJson(['success' => true]);
         $this->assertDatabaseMissing('buddy_requests', ['id' => $request->id]);
     }
 
@@ -569,63 +574,23 @@ class BuddyTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Test the online buddies API endpoint.
+     * Test finding players by name.
      */
-    public function testOnlineBuddiesEndpoint(): void
+    public function testSearchEndpoint(): void
     {
-        $buddyService = resolve(BuddyService::class);
+        $name = 'Findable' . uniqid();
+        $otherUser = User::factory()->create(['username' => $name]);
 
-        // Create users and make them buddies - use unique usernames
-        $timestamp = time();
-        $onlineUser = User::factory()->create(['username' => 'OnlineTest' . $timestamp]);
-        $offlineUser = User::factory()->create(['username' => 'OfflineTest' . $timestamp]);
+        $response = $this->getJson('/buddies/search?name=' . substr($name, 4))->assertStatus(200);
+        $this->assertSame([$otherUser->id], array_column($response->json('players'), 'id'));
 
-        // Make both users buddies with current user
-        $request1 = $buddyService->sendRequest($this->currentUserId, $onlineUser->id);
-        $buddyService->acceptRequest($request1->id, $onlineUser->id);
-
-        $request2 = $buddyService->sendRequest($this->currentUserId, $offlineUser->id);
-        $buddyService->acceptRequest($request2->id, $offlineUser->id);
-
-        // Set online user's time to now (online) - time field stores Unix timestamp as string
-        // Note: time is not in fillable array, so we use direct assignment
-        $onlineUser->time = (string)time();
-        $onlineUser->save();
-
-        // Set offline user's time to 20 minutes ago (offline)
-        $offlineUser->time = (string)(time() - 1200);
-        $offlineUser->save();
-
-        // Call the endpoint
-        $response = $this->get('/buddies/online');
-
-        $response->assertStatus(200);
-        $response->assertJson([
-            'success' => true,
-            'count' => 1,
-        ]);
-
-        // Check that both buddies are in the response (online and offline)
-        $data = $response->json();
-        $this->assertCount(2, $data['buddies']);
-
-        // Verify online status is correctly set
-        /** @var array<string, mixed> $buddies */
-        $buddies = $data['buddies'];
-        $onlineBuddy = collect($buddies)->firstWhere('id', $onlineUser->id);
-        $offlineBuddy = collect($buddies)->firstWhere('id', $offlineUser->id);
-
-        $this->assertNotNull($onlineBuddy);
-        $this->assertTrue($onlineBuddy['isOnline']);
-
-        $this->assertNotNull($offlineBuddy);
-        $this->assertFalse($offlineBuddy['isOnline']);
+        $this->getJson('/buddies/search?name=a')->assertStatus(422);
     }
 
     /**
-     * Test ignoring a player via controller redirects to buddies page.
+     * Test ignoring a player via controller.
      */
-    public function testIgnorePlayerControllerRedirect(): void
+    public function testIgnorePlayerViaController(): void
     {
         $otherUser = User::factory()->create();
 
@@ -633,8 +598,7 @@ class BuddyTest extends IsolatedAccountTestCase
             'ignored_user_id' => $otherUser->id,
         ]);
 
-        $response->assertRedirect('/buddies');
-        $response->assertSessionHas('status', 'Player ignored successfully!');
+        $response->assertJson(['success' => true]);
 
         // Verify the player is ignored
         $this->assertDatabaseHas('ignored_players', [
@@ -644,9 +608,9 @@ class BuddyTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Test unignoring a player via controller redirects to buddies page.
+     * Test unignoring a player via controller.
      */
-    public function testUnignorePlayerControllerRedirect(): void
+    public function testUnignorePlayerViaController(): void
     {
         $otherUser = User::factory()->create();
         $buddyService = resolve(BuddyService::class);
@@ -658,8 +622,7 @@ class BuddyTest extends IsolatedAccountTestCase
             'ignored_user_id' => $otherUser->id,
         ]);
 
-        $response->assertRedirect('/buddies');
-        $response->assertSessionHas('status', 'Player unignored successfully.');
+        $response->assertJson(['success' => true]);
 
         // Verify the player is no longer ignored
         $this->assertDatabaseMissing('ignored_players', [
@@ -681,7 +644,7 @@ class BuddyTest extends IsolatedAccountTestCase
 
         // Ignored user tries to send a buddy request to current user
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage(__('Cannot send buddy request to this user.'));
+        $this->expectExceptionMessage('Cannot send comrade request to this user.');
 
         $buddyService->sendRequest($ignoredUser->id, $this->currentUserId, 'Hello!');
     }
@@ -716,7 +679,7 @@ class BuddyTest extends IsolatedAccountTestCase
         $response->assertStatus(400);
         $response->assertJson([
             'success' => false,
-            'message' => __('Cannot send buddy request to this user.'),
+            'message' => 'Cannot send comrade request to this user.',
         ]);
 
         // Verify no buddy request was created

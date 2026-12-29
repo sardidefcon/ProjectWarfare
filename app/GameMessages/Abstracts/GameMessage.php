@@ -2,13 +2,11 @@
 
 namespace OGame\GameMessages\Abstracts;
 
-use Exception;
 use OGame\Facades\AppUtil;
-use OGame\Factories\PlanetServiceFactory;
-use OGame\Factories\PlayerServiceFactory;
-use OGame\Models\Enums\PlanetType;
 use OGame\Models\Message;
-use OGame\Models\Planet\Coordinate;
+use OGame\Models\Planet;
+use OGame\Models\User;
+use OGame\Services\ObjectService;
 
 /**
  * GameMessage class which contains unique parsing logic for a specific message type.
@@ -44,10 +42,8 @@ abstract class GameMessage
      * GameMessage constructor.
      *
      * @param Message $message
-     * @param PlanetServiceFactory $planetServiceFactory
-     * @param PlayerServiceFactory $playerServiceFactory
      */
-    public function __construct(Message $message, protected PlanetServiceFactory $planetServiceFactory, protected PlayerServiceFactory $playerServiceFactory)
+    public function __construct(Message $message)
     {
         // Clone the message to prevent any changes to the original message affecting this object.
         // This is important because otherwise mutations such as setting the viewed flag after loading this object
@@ -94,17 +90,11 @@ abstract class GameMessage
     }
 
     /**
-     * Return the message creation date as a formatted string.
-     *
-     * @return string
+     * When the message was sent, as a timestamp.
      */
-    public function getDateFormatted(): string
+    public function getTime(): int
     {
-        // Return in this format: 18.03.2024 14:50:38
-        if ($this->message->created_at === null) {
-            return '';
-        }
-        return $this->message->created_at->format('d.m.Y H:i:s');
+        return (int)$this->message->created_at?->timestamp;
     }
 
     /**
@@ -156,56 +146,74 @@ abstract class GameMessage
         $params = $this->formatReservedParams($params);
 
         // Get the message body from the language files.
-        $translatedBody = nl2br(__('t_messages.' . $this->key . '.body', $params));
+        $translatedBody = __('t_messages.' . $this->key . '.body', $params);
 
         // Replace placeholders in translated body with actual values.
         return $this->replacePlaceholders($translatedBody);
     }
 
     /**
-     * Get the body of the message for the full message view (overlay).
+     * Figures of the report, for messages that are more than a text.
      *
-     * @return string
+     * @return array<string, mixed>|null
      */
-    public function getBodyFull(): string
+    public function getDetails(): array|null
     {
-        // Default to the same body as the regular message.
-        return $this->getBody();
+        return null;
     }
 
     /**
-     * Returns the footer actions of the message.
+     * How the interface refers to a place. A base that no longer exists has no name.
      *
-     * @return string
+     * @return array{name: string|null, coordinates: string, type: int}
      */
-    public function getFooterActions(): string
+    protected function place(int $galaxy, int $system, int $position, int $type): array
     {
-        // TODO: implement footer actions for messages (e.g. attack planet, favorite message, etc).
-        return '';
+        $name = Planet::where(['galaxy' => $galaxy, 'system' => $system, 'planet' => $position, 'planet_type' => $type])->value('name');
+
+        return ['name' => $name, 'coordinates' => "{$galaxy}:{$system}:{$position}", 'type' => $type];
     }
 
     /**
-     * Returns the footer details of the message.
+     * Name and coordinates in a line of text.
      *
-     * @return string
+     * @param array{name: string|null, coordinates: string, type: int} $place
      */
-    public function getFooterDetails(): string
+    protected function describe(array $place): string
     {
-        // TODO: currently only implemented for espionage reports. If used for more message types
-        // move logic to here from the espionage report class and abstract.
-        return '';
+        return trim("{$place['name']} [{$place['coordinates']}]");
     }
 
     /**
-     * Build the URL for the full message view with tab/subtab context.
+     * What a missile strike did to the defenses. Older messages keep it as an array, newer ones as JSON.
      *
-     * @return string
+     * @return array<int, string>
      */
-    protected function getFullMessageUrl(): string
+    protected function defensesHit(): array
     {
-        $url = route('messages.ajax.getmessage', ['messageId' => $this->message->id]);
-        $url .= '?tab=' . urlencode($this->tab) . '&subtab=' . urlencode($this->subtab);
-        return $url;
+        $data = $this->message->params['defenses_data'] ?? [];
+        $defenses = is_array($data) ? $data : (json_decode($data, true) ?? []);
+
+        return ['Defenses hit:', ...($defenses === [] ? ['None'] : array_map(
+            fn (array $defense): string => "{$defense['name']}: {$defense['destroyed']} destroyed, {$defense['after']} left",
+            array_values($defenses),
+        ))];
+    }
+
+    /**
+     * Names and amounts of objects, by their machine name.
+     *
+     * @param array<string, int> $amounts
+     * @return array<int, array{object: string, name: string, amount: int}>
+     */
+    protected function objects(array $amounts): array
+    {
+        $objects = [];
+        foreach (array_filter($amounts) as $machineName => $amount) {
+            $objects[] = ['object' => $machineName, 'name' => ObjectService::getObjectByMachineName($machineName)->title, 'amount' => (int)$amount];
+        }
+
+        return $objects;
     }
 
     /**
@@ -286,89 +294,30 @@ abstract class GameMessage
     }
 
     /**
-     * Replace placeholders in the message body with actual values.
-     *
-     * @param string $body
-     * @return string
+     * Replace the ids of players and places in a text with their names. The result is plain text:
+     * names come from players and are not safe to use as HTML.
      */
-    protected function replacePlaceholders(string $body): string
+    protected function replacePlaceholders(string $text): string
     {
-        // Find and replace the following placeholders:
-        // [player]{playerId}[/player] with the player name.
-        // [planet]{planetId}[/planet] with the planet name and coordinates.
-        // [coordinates]{galaxy}:{system}:{position}[/coordinates] with coordinates.
-        // [debrisfield]{galaxy}:{system}:{position}[/debrisfield] with coordinates.
-        $body = preg_replace_callback('/\[player\](\d+)\[\/player\]/', function ($matches) {
-            $playerService = null;
-            try {
-                $playerServiceFactory =  resolve(PlayerServiceFactory::class);
-                $playerService = $playerServiceFactory->make((int)$matches[1]);
-            } catch (Exception $e) {
-                // Do nothing
-            }
+        return preg_replace_callback_array([
+            '/\[player\](\d+)\[\/player\]/' => fn (array $match): string => User::find((int)$match[1])->username ?? 'Unknown Player',
+            '/\[planet\](\d+)\[\/planet\]/' => fn (array $match): string => $this->planetName((int)$match[1]),
+            '/\[(coordinates|debrisfield)\](\d+:\d+:\d+)\[\/\1\]/' => fn (array $match): string => ($match[1] === 'debrisfield' ? 'Wreckage ' : '') . "[{$match[2]}]",
+        ], $text) ?? '';
+    }
 
-            if ($playerService !== null && $playerService->getId() > 0) {
-                $playerName = $playerService->getUsername();
-            } else {
-                $playerName = 'Unknown Player';
-            }
+    /**
+     * Current name of a base, or the one it had when the message was sent.
+     */
+    protected function base(int $planetId, string $name, string $coordinates): string
+    {
+        return $planetId > 0 ? $this->planetName($planetId) : "{$name} [{$coordinates}]";
+    }
 
-            return $playerName;
-        }, $body) ?? '';
+    private function planetName(int $planetId): string
+    {
+        $planet = Planet::find($planetId);
 
-        $body = preg_replace_callback('/\[planet\](\d+)\[\/planet\]/', function ($matches) {
-            $planetService = null;
-            try {
-                $planetServiceFactory = resolve(PlanetServiceFactory::class);
-                $planetService = $planetServiceFactory->make((int)$matches[1]);
-            } catch (Exception $e) {
-                // Do nothing
-            }
-
-            if ($planetService !== null) {
-                $planetIcon = '';
-                $planetIconTitle = '';
-                $planetIconHtml = '';
-                switch ($planetService->getPlanetType()) {
-                    case PlanetType::Planet:
-                        $planetIconHtml = '<img src="' . asset('img/planets/medium/' . $planetService->getPlanetBiomeType() . '_' . $planetService->getPlanetImageType() . '.png') . '" width="16" height="16" class="tooltip js_hideTipOnMobile" title="Base">';
-                        break;
-                    case PlanetType::Moon:
-                        $planetIcon = 'moon';
-                        $planetIconTitle = 'Outpost';
-                        break;
-                    case PlanetType::DebrisField:
-                        $planetIcon = 'tf';
-                        $planetIcon = 'Wreckage';
-                        break;
-                }
-                if (empty($planetIconHtml)) {
-                    $planetIconHtml = '<figure class="planetIcon ' . $planetIcon . ' tooltip js_hideTipOnMobile" title="' . $planetIconTitle . '"></figure>';
-                }
-                $planetName = '<a href="' . route('galaxy.index', ['galaxy' => $planetService->getPlanetCoordinates()->galaxy, 'system' => $planetService->getPlanetCoordinates()->system, 'position' => $planetService->getPlanetCoordinates()->position]) . '" class="txt_link">'
-                                . $planetIconHtml . ' '
-                                . $planetService->getPlanetName() . ' [' . $planetService->getPlanetCoordinates()->asString() . ']</a>';
-            } else {
-                $planetName = 'Unknown Base';
-            }
-
-            return $planetName;
-        }, $body) ?? '';
-
-        $body = preg_replace_callback('/\[coordinates\](\d+):(\d+):(\d+)\[\/coordinates\]/', function ($matches) {
-            $coordinates = new Coordinate((int)$matches[1], (int)$matches[2], (int)$matches[3]);
-            return '<a href="' . route('galaxy.index', ['galaxy' => $coordinates->galaxy, 'system' => $coordinates->system, 'position' => $coordinates->position]) . '" class="txt_link">
-                                <figure class="planetIcon planet tooltip js_hideTipOnMobile" title="Base"></figure>
-                            [' . $coordinates->asString() . ']</a>';
-        }, $body) ?? '';
-
-        $body = preg_replace_callback('/\[debrisfield\](\d+):(\d+):(\d+)\[\/debrisfield\]/', function ($matches) {
-            $coordinates = new Coordinate((int)$matches[1], (int)$matches[2], (int)$matches[3]);
-            return '<a href="' . route('galaxy.index', ['galaxy' => $coordinates->galaxy, 'system' => $coordinates->system, 'position' => $coordinates->position]) . '" class="txt_link">
-                                <figure class="planetIcon tf tooltip js_hideTipOnMobile" title="Base"></figure>
-                            debris field [' . $coordinates->asString() . ']</a>';
-        }, $body) ?? '';
-
-        return $body;
+        return $planet === null ? 'Unknown Base' : "{$planet->name} [{$planet->galaxy}:{$planet->system}:{$planet->planet}]";
     }
 }

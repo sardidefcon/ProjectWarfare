@@ -169,7 +169,7 @@ class GalaxyController extends OGameController
             'positionFilters' => '',
             'system' => $system,
             'playerId' => $isDestroyed ? 99999 : $planetPlayer?->getId(),
-            'playerName' => $isDestroyed ? 'Deep space' : ($planetPlayer?->getUsername() ?? ''),
+            'playerName' => $isDestroyed ? 'Deep space' : ($planetPlayer?->getUsername(false) ?? ''),
         ];
     }
 
@@ -543,21 +543,21 @@ class GalaxyController extends OGameController
                     'playerId' => $player->getId(),
                     'link' => 'javascript:void(0);',
                     'title' => __('t_buddies.ui.buddy_request_to_player'),
-                    'playerName' => $player->getUsername(),
+                    'playerName' => $player->getUsername(false),
                 ],
                 'ignore' => [
                     'available' => $isForeignPlayer && !$isTargetAdmin,
                     'playerId' => $player->getId(),
                     'link' => 'javascript:void(0);',
                     'title' => __('t_buddies.ui.ignore_player_title'),
-                    'playerName' => $player->getUsername(),
+                    'playerName' => $player->getUsername(false),
                 ],
                 'support' => [
                     'available' => $isTargetAdmin,
                     'playerId' => $player->getId(),
                     'link' => 'javascript:void(0);', // TODO: Implement proper support contact link when messaging system is ready
                     'title' => __('t_ingame.galaxy.contact_support'),
-                    'playerName' => $player->getUsername(),
+                    'playerName' => $player->getUsername(false),
                 ],
                 'highscore' => [
                     'available' => $playerRank !== null,
@@ -574,7 +574,7 @@ class GalaxyController extends OGameController
                 ],
             ],
             'playerId' => $player->getId(),
-            'playerName' => $player->getUsername(),
+            'playerName' => $player->getUsername(false),
             'isAdmin' => $player->isAdmin(),
             'isInactive' => $player->isInactive(),
             'isLongInactive' => $player->isLongInactive(),

@@ -337,7 +337,7 @@ class MoonDestructionMission extends GameMission
         $this->messageService->sendSystemMessageToPlayer($defenderPlayer, MoonDestroyed::class, [
             'moon_name' => $moonName,
             'moon_coords' => '[coordinates]' . $moonCoords . '[/coordinates]',
-            'attacker_name' => $attackerPlayer->getUsername(),
+            'attacker_name' => $attackerPlayer->getUsername(false),
         ]);
 
         // Create return mission with surviving units and resources
@@ -395,7 +395,7 @@ class MoonDestructionMission extends GameMission
         $this->messageService->sendSystemMessageToPlayer($defenderPlayer, MoonDestructionRepelled::class, [
             'moon_name' => $moonName,
             'moon_coords' => '[coordinates]' . $moonCoords . '[/coordinates]',
-            'attacker_name' => $attackerPlayer->getUsername(),
+            'attacker_name' => $attackerPlayer->getUsername(false),
             'destruction_chance' => number_format($destructionChance, 2) . '%',
             'loss_chance' => number_format($lossChance, 2) . '%',
         ]);
@@ -426,7 +426,7 @@ class MoonDestructionMission extends GameMission
         $this->messageService->sendSystemMessageToPlayer($defenderPlayer, MoonDestructionRepelled::class, [
             'moon_name' => $moonName,
             'moon_coords' => '[coordinates]' . $moonCoords . '[/coordinates]',
-            'attacker_name' => $attackerPlayer->getUsername(),
+            'attacker_name' => $attackerPlayer->getUsername(false),
             'destruction_chance' => number_format($destructionChance, 2) . '%',
             'loss_chance' => number_format($lossChance, 2) . '%',
         ]);

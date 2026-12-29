@@ -183,7 +183,7 @@ class EspionageMission extends GameMission
 
         if ($defenderUserId) {
             // Params expected by t_messages.espionage_detected.*
-            $attackerName = $originPlayer->getUsername();
+            $attackerName = $originPlayer->getUsername(false);
 
             $params = [
                 // IMPORTANT: pass the raw mission planet id inside [planet]...[/planet]
@@ -468,7 +468,7 @@ class EspionageMission extends GameMission
 
         $report->player_info = [
             'player_id' => (string)$targetPlayer->getId(),
-            'player_name' => $targetPlayer->getUsername(),
+            'player_name' => $targetPlayer->getUsername(false),
         ];
 
         // Resources

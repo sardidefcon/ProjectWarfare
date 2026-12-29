@@ -55,7 +55,7 @@ class ExpeditionGainShips extends ExpeditionGameMessage
 
         // Append the captured units to the body if the params are set.
         if (!empty($params)) {
-            $translatedBody .= '<br /><br />' . __('t_messages.expedition_units_captured');
+            $translatedBody .= "\n\n" . __('t_messages.expedition_units_captured');
 
             // Get object service
             $objectService = app(ObjectService::class);
@@ -67,7 +67,7 @@ class ExpeditionGainShips extends ExpeditionGameMessage
                     $unit_id = (int)str_replace('unit_', '', $key);
                     // Load gameobject based on the unit id.
                     $unit = $objectService->getUnitObjectById($unit_id);
-                    $translatedBody .= '<br />' . $unit->title . ': ' . AppUtil::formatNumber((int)$value);
+                    $translatedBody .= "\n" . $unit->title . ': ' . AppUtil::formatNumber((int)$value);
                 }
             }
         }

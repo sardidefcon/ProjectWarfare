@@ -154,30 +154,4 @@ class GameMessageFactory
             throw new RuntimeException('Game message not found: ' . $message->key);
         }
     }
-
-    /**
-     * Get all class keys that have a certain tab and optionally subtab. This is for knowing which messages to display
-     * in the game messages page in what tab/subtab.
-     *
-     * @param string $tab
-     * @param string|null $subtab
-     * @return array<int, string>
-     */
-    public static function GetGameMessageKeysByTab(string $tab, string|null $subtab = null): array
-    {
-        $matchingKeys = [];
-
-        foreach (self::$gameMessageClasses as $id => $className) {
-            try {
-                $gameMessage = resolve($className);
-                if ($gameMessage->getTab() === $tab && ($subtab === null || $gameMessage->getSubtab() === $subtab)) {
-                    $matchingKeys[] = $id;
-                }
-            } catch (BindingResolutionException $e) {
-                throw new RuntimeException('Game message not found: ' . $className);
-            }
-        }
-
-        return $matchingKeys;
-    }
 }

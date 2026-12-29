@@ -164,10 +164,17 @@ class PlanetMoveService
 
         // Move planet coordinates. Building plots depend on the climate, so scale them when it changes.
         $climateService = resolve(ClimateService::class);
-        $oldSpace = $climateService->multiplier($climateService->forContinent($planetModel->galaxy), ClimateEffect::Space);
-        $newSpace = $climateService->multiplier($climateService->forContinent($move->target_galaxy), ClimateEffect::Space);
+        $oldClimate = $climateService->forContinent($planetModel->galaxy);
+        $newClimate = $climateService->forContinent($move->target_galaxy);
+        $oldSpace = $climateService->multiplier($oldClimate, ClimateEffect::Space);
+        $newSpace = $climateService->multiplier($newClimate, ClimateEffect::Space);
         if ($oldSpace > 0 && $oldSpace !== $newSpace) {
             $planetModel->field_max = (int) round($planetModel->field_max / $oldSpace * $newSpace);
+        }
+
+        // Scenes belong to a climate, so the base only gets another one when its climate changes.
+        if ($oldClimate !== $newClimate) {
+            $planetModel->scene = resolve(BaseSceneService::class)->pick($newClimate);
         }
 
         $planetModel->galaxy = $move->target_galaxy;

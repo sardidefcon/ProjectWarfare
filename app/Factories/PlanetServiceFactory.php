@@ -8,6 +8,7 @@ use OGame\Enums\ClimateEffect;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\Planet;
 use OGame\Models\Planet\Coordinate;
+use OGame\Services\BaseSceneService;
 use OGame\Services\CharacterClassService;
 use OGame\Services\ClimateService;
 use OGame\Services\PlanetService;
@@ -506,7 +507,9 @@ class PlanetServiceFactory
 
         // Apply the climate and add the Server planet fields bonus setting.
         $climateService = resolve(ClimateService::class);
-        $spaceMultiplier = $climateService->multiplier($climateService->forContinent($planet->galaxy), ClimateEffect::Space);
+        $climate = $climateService->forContinent($planet->galaxy);
+        $planet->scene = resolve(BaseSceneService::class)->pick($climate);
+        $spaceMultiplier = $climateService->multiplier($climate, ClimateEffect::Space);
         $base_fields = (int)round($plots * $spaceMultiplier) + $this->settings->planetFieldsBonus();
 
         // Apply Discoverer class planet size bonus (+10%)

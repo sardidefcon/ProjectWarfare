@@ -45,11 +45,10 @@ class ResourcesController extends AbstractBuildingsController
         $this->planet = $player->planets->current();
 
         // Prepare custom properties.
-        // Header filename objects are the building IDs that make up the header filename
-        // to be used in the background image of the page header.
-        if ($this->planet->isPlanet()) {
-            $this->header_filename_objects = [1, 2, 3, 4, 12, 212];
-        } elseif ($this->planet->isMoon()) {
+        // Planets show the scene of their climate, moons an image whose filename
+        // is made up of the IDs of their buildings.
+        $this->scene_page = 'resources';
+        if ($this->planet->isMoon()) {
             $this->header_filename_objects = [41, 42, 43];
         }
 

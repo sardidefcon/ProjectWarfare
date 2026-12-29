@@ -12,7 +12,9 @@
         <div id="facilities">
             <div class="c-left"></div>
             <div class="c-right"></div>
-            <header data-anchor="technologyDetails" data-technologydetails-size="large" style="background-image:url('{{ asset('img/headers/facilities/' . $header_filename . '.jpg') }}');">
+            <header data-anchor="technologyDetails" data-technologydetails-size="large"
+                    @if ($planet->isMoon()) style="background-image:url('{{ asset('img/headers/facilities/' . $header_filename . '.jpg') }}');" @endif>
+                @includeWhen($planet->isPlanet(), 'ingame.shared.buildings.base-scene')
                 <h2>{{ __('t_ingame.facilities_page.page_title') }} - {{ $planet_name }}</h2>
                 @if (isset($jump_gate_level) && $jump_gate_level > 0)
                     <div id="slot01" class="slot">

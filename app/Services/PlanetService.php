@@ -2231,6 +2231,16 @@ class PlanetService
     }
 
     /**
+     * Number of the artwork scene of this base within its climate.
+     *
+     * @return int
+     */
+    public function getScene(): int
+    {
+        return $this->planet->scene;
+    }
+
+    /**
      * Multiplier that the climate of this base applies to one of its aspects.
      *
      * @param ClimateEffect $effect

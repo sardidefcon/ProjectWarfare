@@ -3321,6 +3321,176 @@ body {
     }
 }
 
+/* Class, officers and shop: the merchants' screen with people and goods */
+.sc {
+    .seller.member {
+        min-height: 124px;
+
+        > img {
+            width: 104px;
+            height: 104px;
+        }
+
+        .tx small {
+            line-height: 1.2;
+            white-space: normal;
+        }
+
+        .figures {
+            display: flex;
+            gap: 6px 18px;
+
+            span {
+                width: 108px;
+            }
+
+            b {
+                display: block;
+                font-size: 22px;
+                line-height: 1.1;
+                color: var(--sand);
+            }
+
+            small {
+                display: block;
+                line-height: 1.15;
+                white-space: normal;
+            }
+        }
+
+        > em {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+        }
+    }
+
+    .seller.person {
+        padding-block: 0;
+        padding-left: 0;
+        overflow: hidden;
+
+        > img {
+            width: 124px;
+            height: 124px;
+            object-fit: cover;
+        }
+    }
+
+    .goods {
+        h2 + p {
+            margin: -2px 0 8px;
+            color: var(--dim);
+        }
+
+        > div {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .tile > button > img {
+            aspect-ratio: 16/9;
+        }
+
+        .tile > button > span {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0 8px;
+            min-height: 0;
+        }
+
+        .tile small {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--sand);
+        }
+
+        .tile small img {
+            display: inline;
+            width: 20px;
+            height: 20px;
+            margin-right: 3px;
+            object-fit: contain;
+            vertical-align: -5px;
+        }
+
+        .tile.on {
+            box-shadow: 0 0 0 3px var(--sand);
+        }
+
+        .bronze {
+            border-top: 3px solid #b0713d;
+        }
+
+        .silver {
+            border-top: 3px solid #b9bcb8;
+        }
+
+        .gold {
+            border-top: 3px solid #e0b040;
+        }
+    }
+
+    .portrait img {
+        width: 100%;
+        max-height: 420px;
+        border: 6px solid #f3f1e6;
+        box-shadow: 0 3px 10px #0006;
+        object-fit: cover;
+        object-position: 50% 30%;
+    }
+}
+
+/* Without room next to the name, the figures go below it */
+@media (max-width: 1199px), (max-height: 619px) {
+    .sc {
+        .seller.member {
+            min-height: 0;
+
+            > img {
+                width: 60px;
+                height: 60px;
+            }
+
+            .figures {
+                flex: 1 0 100%;
+                gap: 8px;
+                padding-top: 5px;
+                border-top: 1px solid #ffffff1a;
+
+                span {
+                    flex: 1;
+                    width: auto;
+                }
+
+                b {
+                    font-size: 18px;
+                }
+            }
+
+            > em {
+                right: 8px;
+                left: auto;
+            }
+        }
+
+        .seller.person {
+            padding: 0 10px 6px 0;
+
+            > img {
+                width: 76px;
+                height: 76px;
+            }
+
+            .figures {
+                margin-left: 10px;
+            }
+        }
+    }
+}
+
 /* Ranking: the table of members with fewer columns */
 .sc {
     .desk.ranks {
@@ -4340,6 +4510,10 @@ body {
             }
         }
 
+        .portrait img {
+            max-height: 240px;
+        }
+
         .tr {
             grid-template-rows: auto auto;
             min-height: 56px;
@@ -4645,6 +4819,10 @@ body {
         .paper .sign p {
             font-size: 15px;
             line-height: 1.1;
+        }
+
+        .portrait {
+            display: none;
         }
 
         .tools {

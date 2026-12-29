@@ -2,25 +2,21 @@
 
 namespace OGame\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
+use Exception;
 use Illuminate\View\View;
+use OGame\Services\StaffStateService;
 
 class PremiumController extends OGameController
 {
     /**
-     * Shows the premium/officers index page
+     * Shows the officers.
      *
-     * @return View
+     * @throws Exception
      */
-    public function index(): View
+    public function index(StaffStateService $state): View
     {
         $this->setBodyId('premium');
 
-        // Get current user's dark matter balance
-        $darkMatter = Auth::user()->dark_matter ?? 0;
-
-        return view('ingame.premium.index', [
-            'darkMatter' => $darkMatter,
-        ]);
+        return view('ingame.base')->with(['page' => 'staff', 'screen' => 'officers', 'state' => $state->page()]);
     }
 }

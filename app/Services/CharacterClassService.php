@@ -145,17 +145,17 @@ class CharacterClassService
 
         // Check if user can afford the change
         if ($cost > 0 && !$this->darkMatterService->canAfford($user, $cost)) {
-            throw new Exception('Not enough Influence to change class');
+            throw new Exception(__('t_interface.staff.too_expensive'));
         }
 
         // Check if trying to select the same class
         if ($user->character_class === $newClass->value) {
-            throw new Exception('This class is already selected');
+            throw new Exception(__('t_interface.staff.already_chosen'));
         }
 
         // Check if user has active fleet missions
         if ($this->hasActiveFleetMissions($user)) {
-            throw new Exception('Cannot change character class while fleet missions are active. Please wait for all fleets to return.');
+            throw new Exception(__('t_interface.staff.fleets_away'));
         }
 
         // Deduct Dark Matter if not free
@@ -191,12 +191,12 @@ class CharacterClassService
     public function deselectClass(User $user): void
     {
         if ($user->character_class === null) {
-            throw new Exception('No character class selected');
+            throw new Exception(__('t_interface.staff.no_class'));
         }
 
         // Check if user has active fleet missions
         if ($this->hasActiveFleetMissions($user)) {
-            throw new Exception('Cannot deactivate character class while fleet missions are active. Please wait for all fleets to return.');
+            throw new Exception(__('t_interface.staff.fleets_away'));
         }
 
         $user->character_class = null;
@@ -213,7 +213,7 @@ class CharacterClassService
      * @param User $user
      * @return bool
      */
-    private function hasActiveFleetMissions(User $user): bool
+    public function hasActiveFleetMissions(User $user): bool
     {
         return FleetMission::where('user_id', $user->id)
             ->where('processed', 0)

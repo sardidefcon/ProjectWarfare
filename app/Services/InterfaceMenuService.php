@@ -53,7 +53,6 @@ class InterfaceMenuService
             ]),
             $this->section('supplies', [
                 $this->item('shop', route('shop.index')),
-                $this->item('inventory', route('shop.index') . '#page=inventory'),
                 $this->item('rewards', route('rewards.index')),
                 $this->item('production', route('resources.settings')),
             ]),

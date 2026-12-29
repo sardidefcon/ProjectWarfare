@@ -392,7 +392,7 @@ class CharacterClassServiceTest extends TestCase
     public function testCannotChangeClassWithActiveFleets(): void
     {
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Cannot change character class while fleet missions are active');
+        $this->expectExceptionMessage(__('t_interface.staff.fleets_away'));
 
         // Create a user with a class
         $user = \OGame\Models\User::factory()->create([
@@ -453,7 +453,7 @@ class CharacterClassServiceTest extends TestCase
     public function testCannotDeselectClassWithActiveFleets(): void
     {
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Cannot deactivate character class while fleet missions are active');
+        $this->expectExceptionMessage(__('t_interface.staff.fleets_away'));
 
         // Create a user with a class
         $user = \OGame\Models\User::factory()->create([

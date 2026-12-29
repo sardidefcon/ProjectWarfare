@@ -97,6 +97,7 @@ class InterfaceComposer
             'ranking' => 'highscore.index',
             'shop' => 'shop.index',
             'officers' => 'premium.index',
+            'classes' => 'characterclass.index',
             'production' => 'resources.settings',
             // Orders
             'state' => 'interface.state',
@@ -139,6 +140,8 @@ class InterfaceComposer
             'dismissMerchant' => 'merchant.dismiss',
             'bargain' => 'merchant.scrap.bargain',
             'sellScrap' => 'merchant.scrap.execute',
+            'chooseClass' => 'characterclass.select',
+            'leaveClass' => 'characterclass.deselect',
             'rename' => 'planetabandon.rename',
             'startRepairs' => 'facilities.startrepairs',
             'completeRepairs' => 'facilities.completerepairs',

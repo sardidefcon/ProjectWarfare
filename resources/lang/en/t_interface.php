@@ -30,7 +30,6 @@ return [
         'search' => 'Search',
         'notes' => 'Notes',
         'shop' => 'Shop',
-        'inventory' => 'Inventory',
         'rewards' => 'Rewards',
         'production' => 'Production settings',
         'settings' => 'Settings',
@@ -316,7 +315,7 @@ return [
 
         // Influence
         'influence_owned' => ':amount to spend',
-        'influence_use' => 'Influence speeds up orders, hires officers and pays the merchant. All your bases share it.',
+        'influence_use' => 'Influence speeds up orders, pays the merchants and changes your class. All your bases share it.',
         'open_officers' => 'Officers',
         'open_shop' => 'Shop',
 
@@ -737,8 +736,100 @@ return [
         'previous_page' => 'Previous page',
         'next_page' => 'Next page',
 
+        // Class, officers and shop
+        'classes' => 'Class',
+        'officers' => 'Officers',
+        'shop' => 'Shop',
+        'classes_use' => 'One class for all your bases, with its own strengths.',
+        'officers_use' => 'Five specialists who would work for all your bases.',
+        'shop_use' => 'Items that shorten what is in progress.',
+        'your_class' => 'Your class',
+        'strengths' => 'What you get',
+        'choose_class' => 'Choose',
+        'choose_class_free' => 'Choose for free',
+        'class_question' => 'Become :name?',
+        'class_free_first' => 'Your first choice is free. After that, each change costs :amount Influence.',
+        'class_change_price' => 'Changing costs Influence every time.',
+        'class_replaces' => 'You lose the strengths of the :name.',
+        'class_chosen' => 'You are now :name',
+        'class_left' => 'You have no class now',
+        'leave_class' => 'Leave the class',
+        'leave_class_question' => 'You lose its strengths. Choosing a class again costs :amount Influence.',
+        'leave_class_free' => 'You lose its strengths until you choose a class again.',
+        'fleets_away' => 'Your fleets have to come home first.',
+        'price' => 'Price',
+        'time_saved' => 'Saves',
+        'would_get' => 'What this officer would bring',
+        'not_hiring' => 'Officers cannot be hired yet.',
+        'not_selling' => 'The shop is not open yet.',
+        'soon' => 'Coming soon',
+        'speed_up_now' => 'Until then, you can pay Influence to speed up any order in progress. Tap the order to see its price.',
+        'qualities' => ['bronze' => 'Bronze', 'silver' => 'Silver', 'gold' => 'Gold'],
+
         // Errors
         'failed' => 'That did not work. Try again.',
         'offline' => 'No connection to the server.',
+    ],
+
+    // Each strength is a figure and what it changes.
+    'staff' => [
+        'too_expensive' => 'You do not have enough Influence.',
+        'already_chosen' => 'This is already your class.',
+        'no_class' => 'You have not chosen a class.',
+        'fleets_away' => 'Your fleets have to come home before you change your class.',
+        'classes' => [
+            'miner' => [
+                'use' => 'For those who grow through production and trade.',
+                'strengths' => [
+                    ['+25%', 'Resource production'],
+                    ['+10%', 'Electricity production'],
+                    ['+100%', 'Speed of cargo ships'],
+                    ['+25%', 'Hold of cargo ships'],
+                    ['+50%', 'Bonus of Engineering Vehicles'],
+                    ['150%', 'Highest load of Engineering Vehicles'],
+                ],
+                'shipUse' => 'A tracked vehicle that raises the production of Mines, Electronics Plants and Refineries. The highest bonus depends on the levels of those buildings.',
+            ],
+            'warrior' => [
+                'use' => 'For those who live from their fleet and its battles.',
+                'strengths' => [
+                    ['+100%', 'Speed of warships'],
+                    ['+100%', 'Speed of Salvage Ships'],
+                    ['−50%', 'Fuel that ships need'],
+                    ['+20%', 'Hold of Salvage Ships and Survey Ships'],
+                    ['+2', 'Levels of combat research'],
+                    ['+2', 'Fleets at sea'],
+                    ['+5', 'Plots at outposts'],
+                    ['', 'Exact speed settings for fleets'],
+                ],
+                'shipUse' => 'Firepower, armor, speed and a large hold. It recovers part of the wreckage right after a battle.',
+            ],
+            'explorer' => [
+                'use' => 'For those who look for fortune far from home.',
+                'strengths' => [
+                    ['−25%', 'Research time'],
+                    ['+2', 'Expeditions at once'],
+                    ['+50%', 'Finds of expeditions'],
+                    ['−50%', 'Enemies on expeditions'],
+                    ['+10%', 'Size of new bases'],
+                    ['+20%', 'Radar range'],
+                    ['75%', 'Loot from inactive players'],
+                    ['', 'Sees the wreckage of expeditions on the map'],
+                ],
+                'shipUse' => 'Fast and spacious, built for expeditions. It finds and recovers wreckage on the way.',
+            ],
+        ],
+        'officers' => [
+            'commander' => ['name' => 'Chief of Staff', 'use' => 'Keeps orders and bases organized.', 'strengths' => [['+40', 'Favorites'], ['', 'Queue for buildings'], ['', 'Cargo needed at a glance']]],
+            'admiral' => ['name' => 'Fleet Commander', 'use' => 'Leads more fleets at once.', 'strengths' => [['+2', 'Fleets at sea'], ['+1', 'Expeditions at once'], ['', 'Fleets escape more often']]],
+            'engineer' => ['name' => 'Chief Engineer', 'use' => 'Protects defenses and the power grid.', 'strengths' => [['−50%', 'Defenses lost in battle'], ['+10%', 'Electricity production']]],
+            'geologist' => ['name' => 'Production Director', 'use' => 'Gets more out of every plant.', 'strengths' => [['+10%', 'Resource production']]],
+            'technocrat' => ['name' => 'Science Advisor', 'use' => 'Speeds up research and intelligence.', 'strengths' => [['+2', 'Levels of Intelligence'], ['−25%', 'Research time']]],
+        ],
+        'items' => [
+            'kraken' => 'Shortens the work on buildings.',
+            'detroid' => 'Shortens the orders of the Naval Arsenal.',
+            'newtron' => 'Shortens the research in progress.',
+        ],
     ],
 ];

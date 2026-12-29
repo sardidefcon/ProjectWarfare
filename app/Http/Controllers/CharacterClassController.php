@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use OGame\Enums\CharacterClass;
 use OGame\Services\CharacterClassService;
+use OGame\Services\StaffStateService;
 
 class CharacterClassController extends OGameController
 {
@@ -23,36 +24,15 @@ class CharacterClassController extends OGameController
     }
 
     /**
-     * Shows the character class selection page
+     * Shows the classes to choose from.
      *
-     * @return View
+     * @throws Exception
      */
-    public function index(): View
+    public function index(StaffStateService $state): View
     {
         $this->setBodyId('characterclassselection');
 
-        $user = Auth::user();
-        if ($user === null) {
-            abort(403);
-        }
-
-        $currentClass = $this->characterClassService->getCharacterClass($user);
-        $changeCost = $this->characterClassService->getChangeCost($user);
-
-        // Get all character classes
-        $classes = [
-            CharacterClass::COLLECTOR,
-            CharacterClass::GENERAL,
-            CharacterClass::DISCOVERER,
-        ];
-
-        return view('ingame.characterclass.index', [
-            'currentClass' => $currentClass,
-            'changeCost' => $changeCost,
-            'classes' => $classes,
-            'darkMatter' => $user->dark_matter,
-            'isFreeSelection' => !$user->character_class_free_used,
-        ]);
+        return view('ingame.base')->with(['page' => 'staff', 'screen' => 'classes', 'state' => $state->page()]);
     }
 
     /**
@@ -83,7 +63,7 @@ class CharacterClassController extends OGameController
             if (!$this->characterClassService->canChangeClass($user, $newClass)) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Not enough Influence to change class',
+                    'message' => __('t_interface.staff.too_expensive'),
                     'lackingDM' => true,
                 ], 400);
             }

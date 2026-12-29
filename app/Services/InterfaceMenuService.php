@@ -3,7 +3,7 @@
 namespace OGame\Services;
 
 /**
- * Everything the player can go to, apart from the five main screens that are always visible.
+ * Everything the player can go to, grouped for the menu. The most used places have a picture.
  */
 class InterfaceMenuService
 {
@@ -36,14 +36,16 @@ class InterfaceMenuService
     {
         $sections = [
             $this->section('command', [
+                $this->item('merchant', route('merchant.index'), 'merchant'),
+                $this->item('alliance', route('alliance.index'), 'alliance'),
+                $this->item('ranking', route('highscore.index'), 'overview-normal'),
                 $this->item('officers', route('premium.index'), 'officers'),
                 $this->item('class', route('characterclass.index'), 'commander'),
-                $this->item('merchant', route('merchant.index'), 'merchant'),
                 $this->item('market', route('merchant.resource-market'), 'market'),
-                $this->item('ranking', route('highscore.index'), 'overview-normal'),
-                $this->item('movement', route('fleet.movement'), 'movement'),
             ]),
             $this->section('contacts', [
+                $this->item('movement', route('fleet.movement')),
+                $this->item('messages', route('messages.index'), count: 'messages'),
                 $this->item('chat', route('chat.index'), count: 'chat'),
                 $this->item('buddies', route('buddies.index'), count: 'buddies'),
                 $this->item('search', $this->tool('search')),

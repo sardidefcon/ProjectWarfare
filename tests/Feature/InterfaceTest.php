@@ -127,6 +127,21 @@ class InterfaceTest extends IsolatedAccountTestCase
     }
 
     /**
+     * Every page marks the main screen it belongs to, and the menu leads to the ones without room on phones.
+     */
+    public function testNavigation(): void
+    {
+        foreach (['/research' => 'base', '/galaxy' => 'map', '/fleet' => 'fleet', '/merchant' => 'merchant', '/messages' => 'reports', '/alliance' => 'alliance'] as $path => $tab) {
+            $this->get($path)->assertStatus(200)->assertSee('data-tab="' . $tab . '"', false);
+        }
+
+        $addresses = array_column(array_merge(...array_column($this->interfaceSetup($this->get('/overview'))['menu'], 'items')), 'url');
+        foreach (['merchant.index', 'alliance.index', 'messages.index', 'highscore.index'] as $route) {
+            $this->assertContains(route($route), $addresses);
+        }
+    }
+
+    /**
      * The windows of the old interface have an address of their own in the new one.
      */
     public function testTools(): void

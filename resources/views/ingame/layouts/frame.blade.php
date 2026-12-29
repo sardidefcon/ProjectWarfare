@@ -19,6 +19,7 @@
 <body id="{{ $body_id ?: 'ingamepage' }}" class="@yield('body_class')">
 <div id="sc-app" data-tab="{{ $tab }}">
     <header id="sc-top" class="sc"></header>
+    <nav id="sc-bases" class="sc" aria-label="{{ __('t_interface.ui.your_bases') }}"></nav>
     <main id="sc-view" tabindex="-1">@yield('screen')</main>
     <section id="sc-ops" class="sc" aria-label="{{ __('t_interface.ui.operations') }}"></section>
     <nav id="sc-dock" class="sc" aria-label="{{ __('t_interface.ui.main') }}"></nav>

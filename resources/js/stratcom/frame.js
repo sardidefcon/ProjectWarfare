@@ -4,7 +4,17 @@ import { countdown, escape, number, short } from './format.js';
 import { menu, now, operations, RESOURCES, stock, store, t, urls } from './store.js';
 import { $, button, icon, link, objectImage, picture, progress, timeLeft } from './ui.js';
 
-const TABS = ['base', 'map', 'fleet', 'reports', 'alliance'];
+/** Those marked as wide have no room on phones, where "more" and the top bar lead to them. */
+const TABS = [
+    { name: 'base', screen: 'industry' },
+    { name: 'arsenal', screen: 'arsenal' },
+    { name: 'research', screen: 'research' },
+    { name: 'map' },
+    { name: 'fleet' },
+    { name: 'merchant', wide: true },
+    { name: 'reports', wide: true, count: 'messages' },
+    { name: 'alliance', wide: true },
+];
 
 /** Picture of a fleet, by the type of its mission. */
 const MISSION_IMAGES = {
@@ -30,7 +40,15 @@ export function drawTop() {
         value: 3, style: energy.free < 0 ? 'low' : '',
     });
 
+    const influence = button('resource', `<img src="${picture('influence')}" alt="${t('influence')}"><b>${short(player.influence)}</b><small>${t('influence')}</small><i></i>`, {
+        value: 4, style: 'inf',
+    });
+
     const waiting = counts.chat + counts.buddies;
+    const badge = (count) => (count ? `<em>${count}</em>` : '');
+
+    // With several bases, wide screens show them all in a row instead of the selector.
+    $('#sc-app').classList.toggle('many', !alone);
 
     $('#sc-top').classList.toggle('alarm', underAttack);
     $('#sc-top').innerHTML = `
@@ -40,10 +58,10 @@ export function drawTop() {
             ${button('bases', `<img src="${base.image}" alt=""><span><b>${escape(base.name)}</b><small>${base.coordinates} · ${base.climate}</small></span>`, { style: 'cur', 'aria-label': t('all_bases') })}
             ${alone ? '' : button('step-base', icon('chevron-right'), { value: 1, style: 'arr', 'aria-label': t('next_base') })}
         </div>
-        <div class="res">${stores}${electricity}</div>
+        <div class="res">${stores}${electricity}${influence}</div>
         <div class="me">
-            ${link(urls.officers, `<img src="${picture('influence')}" alt="${t('influence')}">${short(player.influence)}`, { style: 'inf' })}
-            ${button('menu', `<img src="${picture('headers/commander')}" alt="${t('menu')}">${waiting ? `<em>${waiting}</em>` : ''}`, { style: 'av' })}
+            ${link(urls.reports, `<img src="${picture('reports')}" alt="${t('reports')}">${badge(counts.messages)}`, { style: 'mail' })}
+            ${button('menu', `<img src="${picture('headers/commander')}" alt="${t('menu')}">${badge(waiting)}`, { style: 'av' })}
         </div>`;
 
     drawStock();
@@ -65,29 +83,47 @@ export function drawStock() {
     });
 }
 
-export function drawDock(screen) {
-    const { counts } = store.state;
-    const current = $('#sc-app').dataset.tab;
-    const quick = (url, image, name, extra = {}) =>
-        link(url, `${icon(image)}<span class="w">${t(name)}</span>`, { style: 'plate', 'aria-label': t(name), ...extra });
+/** All bases with their resources and what they are building. Only wide screens show it. */
+export function drawBases() {
+    const { bases } = store.state;
+    const element = $('#sc-bases');
+    const scrolled = element.scrollLeft;
 
-    const tabs = TABS.map((tab) => {
-        const badge = tab === 'reports' && counts.messages ? `<em>${counts.messages}</em>` : '';
-        const target = tab === 'base' ? { 'data-screen': 'industry' } : {};
+    element.innerHTML = bases.map((base) => {
+        const status = base.building
+            ? `<small class="busy">${base.building.name} ${base.building.level} · ${timeLeft(base.building.end)}</small>`
+            : `<small class="idle">${t('builders_free')}</small>`;
+        const amounts = RESOURCES.map((name, index) =>
+            `<span><img src="${picture(name)}" alt="${t(name)}">${short(base.current ? stock(index) : base.stock[index])}</span>`).join('');
 
-        return link(urls[tab === 'base' ? 'industry' : tab], `<img src="${picture(tab)}" alt="">${t(tab)}${badge}`, {
-            'aria-current': tab === current ? 'page' : null, ...target,
+        // The current base leads to its details, as there is nowhere to go.
+        return button(base.current ? 'dossier' : 'go-base', `<img src="${base.image}" alt="">
+            <span class="tx"><b>${escape(base.name)}${base.wreck ? icon('alert-triangle') : ''}</b>${status}<span class="rs">${amounts}</span></span>`, {
+            value: base.current ? 'details' : base.id, 'aria-current': base.current ? 'true' : null,
         });
     }).join('');
+    element.scrollLeft = scrolled;
+}
+
+export function drawDock(screen) {
+    const { counts, player } = store.state;
+    const { tab } = $('#sc-app').dataset;
+    const current = tab === 'base' && TABS.some(({ name }) => name === screen) ? screen : tab;
+
+    const tabs = TABS.map(({ name, screen: target, wide, count }) => {
+        const label = name === 'arsenal' ? `<span class="long">${t(name)}</span><span class="short">${t('arsenal_short')}</span>` : t(name);
+
+        return link(urls[target ?? name], `<img src="${picture(name)}" alt="">${label}${count && counts[count] ? `<em>${counts[count]}</em>` : ''}`, {
+            style: wide ? 'wide' : '', 'aria-current': name === current ? 'page' : null, 'data-screen': target,
+        });
+    }).join('');
+    const isElsewhere = !current || TABS.some(({ name, wide }) => wide && name === current);
+    const more = button('menu', `<img src="${picture('more')}" alt="">${t('more_places')}`, { style: `more ${isElsewhere ? 'on' : ''}` });
 
     $('#sc-dock').innerHTML = `
+        <div class="tabs">${tabs}${more}</div>
         <div class="quick">
-            ${quick(urls.arsenal, 'anchor', 'arsenal', { 'data-screen': 'arsenal', 'aria-current': screen === 'arsenal' ? 'page' : null })}
-            ${quick(urls.research, 'world', 'research', { 'data-screen': 'research', 'aria-current': screen === 'research' ? 'page' : null })}
-        </div>
-        <div class="tabs">${tabs}</div>
-        <div class="quick">
-            ${quick(urls.ranking, 'trophy', 'ranking')}
+            ${link(urls.ranking, `${icon('trophy')}<span class="w">${player.rank ? t('rank', { rank: number(player.rank) }) : t('ranking')}</span>`, { style: 'plate', 'aria-label': t('ranking') })}
             ${button('menu', `${icon('list')}<span class="w">${t('menu')}</span>`, { style: 'plate', 'aria-label': t('menu') })}
         </div>`;
 }

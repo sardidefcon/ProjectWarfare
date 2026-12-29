@@ -232,6 +232,7 @@ const dossiers = {
     resource(index) {
         const { resources, objects } = store.state;
         if (Number(index) === 3) return electricity(resources.energy, objects);
+        if (Number(index) === 4) return influence();
 
         const position = Number(index);
         const name = RESOURCES[position];
@@ -327,6 +328,13 @@ const dossiers = {
         };
     },
 };
+
+const influence = () => ({
+    body: `${photo(picture('headers/officers'), t('influence'))}
+        ${heading(t('influence'), t('influence_owned', { amount: number(store.state.player.influence) }))}
+        <p class="t">${t('influence_use')}</p>`,
+    foot: buttonPair([link(urls.officers, t('open_officers'), { style: 'plate' }), link(urls.shop, t('open_shop'), { style: 'plate' })]),
+});
 
 function electricity(energy, objects) {
     // The effects of the next level also say what the current one does.

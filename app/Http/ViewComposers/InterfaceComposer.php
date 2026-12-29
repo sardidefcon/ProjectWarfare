@@ -56,6 +56,7 @@ class InterfaceComposer
             $this->request->routeIs('fleet.*') => 'fleet',
             $this->request->routeIs('messages.*') => 'reports',
             $this->request->routeIs('alliance.*') => 'alliance',
+            $this->request->routeIs('merchant.*') => 'merchant',
             default => null,
         };
     }
@@ -78,7 +79,9 @@ class InterfaceComposer
             'fleet' => 'fleet.index',
             'reports' => 'messages.index',
             'alliance' => 'alliance.index',
+            'merchant' => 'merchant.index',
             'ranking' => 'highscore.index',
+            'shop' => 'shop.index',
             'officers' => 'premium.index',
             'production' => 'resources.settings',
             // Orders

@@ -1,17 +1,19 @@
 /** Entry point of the interface: draws it, reacts to the player and keeps it up to date. */
 
 import { onChange, order, refresh } from './api.js';
-import { drawBase, fitScene, highlight, view, ZONES } from './base.js';
+import { drawBase, fitScene, highlight, view, WIDE, ZONES } from './base.js';
 import { closeDossier, dossier, drawDossier, openDossier, stamp } from './dossiers.js';
 import { countdown, number } from './format.js';
-import { drawDock, drawOperations, drawStock, drawTop } from './frame.js';
+import { drawBases, drawDock, drawOperations, drawStock, drawTop } from './frame.js';
 import { flash, isBasePage, now, operations, store, t, urls } from './store.js';
 import { $, $$, button, icon, progress, toast } from './ui.js';
 
 const LIST_KEY = 'stratcom.list';
+const PANEL_KEY = 'stratcom.panel-hidden';
 
 function draw() {
     drawTop();
+    drawBases();
     drawDock(view.screen);
     drawOperations();
     if (isBasePage()) drawBase();
@@ -117,8 +119,13 @@ const actions = {
     },
 
     'toggle-list'() {
-        view.list = !view.list;
-        localStorage.setItem(LIST_KEY, view.list ? '1' : '');
+        if (WIDE.matches) {
+            view.panel = !view.panel;
+            localStorage.setItem(PANEL_KEY, view.panel ? '' : '1');
+        } else {
+            view.list = !view.list;
+            localStorage.setItem(LIST_KEY, view.list ? '1' : '');
+        }
         drawBase();
     },
 
@@ -269,7 +276,7 @@ document.addEventListener('keydown', (event) => {
 
     if (event.key === 'Escape') {
         if (dossier.name) closeDossier();
-        else if (isBasePage() && !ZONES.includes(view.screen)) goToScreen('harbor');
+        else if (isBasePage() && !ZONES.includes(view.screen)) goToScreen('industry');
     }
 });
 
@@ -401,6 +408,7 @@ onChange(() => {
     // A redraw would interrupt what the player is typing.
     if (document.activeElement?.matches('#sc-sheet input[type=text]')) {
         drawTop();
+        drawBases();
         drawOperations();
     } else {
         draw();
@@ -410,6 +418,8 @@ onChange(() => {
 if (isBasePage()) {
     view.screen = $('#sc-base').dataset.screen;
     view.list = Boolean(localStorage.getItem(LIST_KEY));
+    view.panel = !localStorage.getItem(PANEL_KEY);
+    WIDE.addEventListener('change', drawBase);
 }
 draw();
 

@@ -1,7 +1,7 @@
 /** The screens of a base: its three painted zones, the Naval Arsenal and the research. */
 
-import { duration, escape, number } from './format.js';
-import { affordable, shortage, store, t, urls } from './store.js';
+import { duration, escape, number, short } from './format.js';
+import { affordable, RESOURCES, shortage, stock, store, t, urls } from './store.js';
 import { $, $$, button, icon, link, objectImage, picture, timeLeft } from './ui.js';
 
 export const ZONES = ['industry', 'harbor', 'defenses'];
@@ -10,7 +10,10 @@ const SCENE = { width: 2000, height: 857 };
 /** Part of the scene that is in the middle at first, from 0 (left) to 1 (right). */
 const FOCUS = { industry: 0.58, harbor: 0.6, defenses: 0.6 };
 
-export const view = { screen: 'industry', list: false };
+/** From this size on, the command panel and the row of bases are in sight. The styles use the same one. */
+export const WIDE = window.matchMedia('(min-width: 1200px) and (min-height: 620px)');
+
+export const view = { screen: 'industry', list: false, panel: true };
 
 const element = () => $('#sc-base');
 let drawn = '';
@@ -49,48 +52,91 @@ function marker(machineName, position) {
     });
 }
 
-/** Row of the list view, with the order one tap away. */
-function buildingRow([machineName, object]) {
+const requirementText = (object) => object.requires.filter(({ level, current }) => current < level)
+    .map(({ name, level }) => `${name} ${level}`).join(', ');
+
+/** The order button of a building or research, or what it is waiting for. */
+function nextStep([machineName, object]) {
     const order = orderFor(machineName);
     const missing = shortage(object.price, object);
-    const label = object.level ? t('level', { level: object.level }) : t('not_built');
 
-    let end;
-    if (order) {
-        end = order.end ? `<b>${timeLeft(order.end)}</b>` : `<small>${t('queued')}</small>`;
-    } else if (!object.ready || object.blocked) {
-        end = `<small>${t('locked')}</small>`;
-    } else if (missing) {
-        end = `<small>${Number.isFinite(missing.wait) ? t('in_time', { time: duration(missing.wait) }) : '–'}</small>`;
-    } else {
-        end = button('build', `${icon('chevrons-up')}${object.target}`, { value: machineName, style: 'go', 'aria-label': `${object.name}, ${t('upgrade_to', { level: object.target })}` });
+    if (order) return order.end ? `<b class="run">${timeLeft(order.end)}</b>` : `<small>${t('queued')}</small>`;
+    if (!object.ready) return `<small class="no" title="${t('requires', { list: requirementText(object) })}">${t('requires', { list: requirementText(object) })}</small>`;
+    if (object.blocked) return '<small>–</small>';
+    if (missing) {
+        return `<small>${missing.reason === 'electricity' ? t('needs_electricity', { amount: short(missing.amount) })
+            : Number.isFinite(missing.wait) ? t('in_time', { time: duration(missing.wait) }) : t('locked')}</small>`;
     }
 
-    return `<div class="row">${button('object', `<img src="${objectImage(machineName)}" alt=""><span><b>${object.name}</b><small>${label}</small></span>`, { value: machineName, style: 'g' })}<div class="end">${end}</div></div>`;
+    return button(object.kind === 'research' ? 'study' : 'build', `${icon('chevrons-up')}${object.target}`, {
+        value: machineName, style: 'go', 'aria-label': `${object.name}, ${t('upgrade_to', { level: object.target })}`,
+    });
 }
 
-const unitRow = ([machineName, object]) => `<div class="row">
-    ${button('object', `<img src="${objectImage(machineName)}" alt=""><span><b>${object.name}</b><small>${object.ready ? t('up_to', { count: number(object.blocked ? 0 : affordable(object)) }) : t('locked')}</small></span>`, { value: machineName, style: 'g' })}
-    <b class="end">${number(object.amount)}</b></div>`;
+/** Object of a grid: its picture and number, and below them the next step. */
+function tile([machineName, object]) {
+    const isUnit = object.kind === 'unit';
+    const order = orderFor(machineName);
+    const exists = (isUnit ? object.amount : object.level) > 0;
+    const step = !isUnit ? nextStep([machineName, object])
+        : !object.ready ? nextStep([machineName, object])
+            : `<small>${object.blocked ? '–' : order ? t('in_progress') : t('up_to', { count: short(affordable(object)) })}</small>`;
+
+    return `<div class="tile ${object.ready || exists ? '' : 'lock'} ${exists ? '' : 'none'} ${order ? 'busy' : ''}">
+        ${button('object', `<img src="${objectImage(machineName)}" alt="" loading="lazy"><b class="q">${number(isUnit ? object.amount : object.level)}</b><span>${object.name}</span>`, { value: machineName })}
+        <div class="nx">${step}</div></div>`;
+}
+
+const tiles = (group) => `<div class="grid">${objectsIn(group).map(tile).join('')}</div>`;
+
+const cost = (object) => object.price
+    .map((price, index) => (price > 0 ? `<span class="${index < 3 && stock(index) < price ? 'no' : ''}"><img src="${picture([...RESOURCES, 'electricity'][index])}" alt="">${short(price)}</span>` : ''))
+    .join('');
+
+/** Row of the command panel, with level, cost and order in sight. */
+function panelRow([machineName, object]) {
+    const isUnit = object.kind === 'unit';
+    const amount = isUnit ? object.amount : object.level;
+    const end = isUnit
+        ? (object.ready && !object.blocked && affordable(object) ? button('object', icon('plus'), { value: machineName, style: 'go', 'aria-label': `${t('build')}: ${object.name}` }) : '')
+        : nextStep([machineName, object]);
+
+    return `<div class="line ${amount ? '' : 'none'} ${orderFor(machineName) ? 'busy' : ''}">
+        ${button('object', `<img src="${objectImage(machineName)}" alt=""><b class="q">${short(amount)}</b><span class="tx"><b>${object.name}</b><span class="rs">${cost(object)}</span></span>`, { value: machineName, style: 'g' })}
+        <div class="end">${end}</div></div>`;
+}
+
+const zoneTabs = (name) => `<div class="seg">${ZONES.map((key) => link(urls[key], t(key), {
+    style: 'plate', 'data-screen': key, 'aria-current': key === name ? 'page' : null,
+})).join('')}</div>`;
 
 function zone(name) {
     const { scenes, base } = store.state;
     const scene = scenes[name];
-    const asList = view.list || !scene;
 
-    const tabs = ZONES.map((key) => link(urls[key], t(key), { style: 'plate', 'data-screen': key, 'aria-current': key === name ? 'page' : null })).join('');
-    const toggle = scene ? button('toggle-list', `${icon(view.list ? 'photo' : 'list')}<span>${t(view.list ? 'scene' : 'list')}</span>`, {
-        style: 'plate sq', 'aria-label': t(view.list ? 'show_scene' : 'show_list'),
-    }) : '';
-    const head = `<div class="over"><div class="seg">${tabs}</div>${toggle}</div>`;
-
-    if (asList) {
-        const rows = objectsIn(name).map(name === 'defenses' ? unitRow : buildingRow).join('');
-        const banner = scene ? '' : `<div class="hero low" style="--im:url(${base.image})"><div><h1>${escape(base.name)}</h1><p>${base.coordinates}</p></div></div>`;
-
-        return `<div class="room zone ${scene ? '' : 'moon'}">${banner}<div class="rows">${rows || `<p>${t('no_buildings')}</p>`}</div></div>${head}`;
+    if (!scene) {
+        return `<div class="room moon"><div class="hero low" style="--im:url(${base.image})"><div><h1>${escape(base.name)}</h1><p>${base.coordinates}</p></div></div>${tiles(name)}</div>
+            <div class="over">${zoneTabs(name)}</div>`;
     }
 
+    // Wide screens have room for the panel next to the scene, the others show one or the other.
+    if (WIDE.matches && view.panel) {
+        return `<section class="panel" aria-label="${t('panel')}">
+            <div class="cap">${zoneTabs(name)}${button('toggle-list', icon('chevron-left'), { style: 'plate sq', 'aria-label': t('hide_panel'), title: t('hide_panel') })}</div>
+            <div class="lines">${objectsIn(name).map(panelRow).join('')}</div></section>${painting(name, scene)}`;
+    }
+
+    const asList = !WIDE.matches && view.list;
+    const toggle = WIDE.matches
+        ? button('toggle-list', `${icon('list')}<span>${t('panel')}</span>`, { style: 'plate', 'aria-label': t('show_panel') })
+        : button('toggle-list', `${icon(view.list ? 'photo' : 'list')}<span>${t(view.list ? 'scene' : 'list')}</span>`, {
+            style: 'plate sq', 'aria-label': t(view.list ? 'show_scene' : 'show_list'),
+        });
+
+    return `${asList ? `<div class="room zone">${tiles(name)}</div>` : painting(name, scene)}<div class="over">${zoneTabs(name)}${toggle}</div>`;
+}
+
+function painting(name, scene) {
     const layers = scene.layers.map(({ object, image, box: [x, y, width, height] }) =>
         `<img src="${image}" data-object="${object}" alt="" style="${box([x, y, width, height])}">`).join('');
     const markers = Object.entries(scene.markers).map(([machineName, position]) => marker(machineName, position)).join('');
@@ -101,44 +147,15 @@ function zone(name) {
 
     return `<div class="pan" data-focus="${FOCUS[name]}"><div class="scene">
         <img src="${scene.background}" alt="" style="inset:0;width:100%;height:100%">${layers}${markers}
-    </div></div>${head}${unplaced ? `<div class="tray">${unplaced}</div>` : ''}`;
+    </div></div>${unplaced ? `<div class="tray">${unplaced}</div>` : ''}`;
 }
 
 const hero = (image, title, subtitle, actions) =>
     `<div class="hero" style="--im:url(${picture(`headers/${image}`)})"><div><h1>${title}</h1><p>${subtitle}</p></div>${actions}</div>`;
 
-const leave = () => link(urls.harbor, `${icon('x')}${t('leave')}`, { style: 'plate', 'data-screen': 'harbor' });
-
-const requirementText = (object) => object.requires.filter(({ level, current }) => current < level)
-    .map(({ name, level }) => `${name} ${level}`).join(', ');
-
-function card([machineName, object], amount, note, style) {
-    return button('object', `<img src="${objectImage(machineName)}" alt="" loading="lazy"><span class="q">${amount}</span>
-        <span class="tx"><b>${object.name}</b><small>${note}</small></span>`, { value: machineName, style: `card ${style}` });
-}
-
-function unitCard([machineName, object]) {
-    const order = orderFor(machineName);
-    const note = !object.ready ? t('requires', { list: requirementText(object) })
-        : object.blocked ? t(`blocked.${object.blocked}`)
-            : order ? t('in_progress') : t('up_to', { count: number(affordable(object)) });
-
-    return card([machineName, object], number(object.amount), note, `${object.ready ? '' : 'lock'} ${order ? 'busy' : ''}`);
-}
-
-function researchCard([machineName, object]) {
-    const order = orderFor(machineName);
-    const missing = shortage(object.price, object);
-    const note = order ? (order.end ? timeLeft(order.end) : t('queued'))
-        : !object.ready ? t('requires', { list: requirementText(object) })
-            : !missing ? t('ready_to_start')
-                : Number.isFinite(missing.wait) ? t('in_time', { time: duration(missing.wait) })
-                    : missing.reason === 'electricity' ? t('needs_electricity', { amount: number(missing.amount) }) : t('locked');
-
-    return card([machineName, object], object.level, note, `${object.ready || order ? '' : 'lock'} ${order ? 'busy' : ''}`);
-}
-
-const cards = (title, group, draw) => `<h2>${t(title)}</h2><div class="cards">${objectsIn(group).map(draw).join('')}</div>`;
+/** Groups side by side on wide screens, as wide as the number of columns they get. */
+const groups = (columns) => `<div class="groups" style="--groups:${Object.values(columns).map((count) => `minmax(0, ${count}fr)`).join(' ')}">
+    ${Object.entries(columns).map(([group, count]) => `<section style="--columns:${count}"><h2>${t(group)}</h2>${tiles(group)}</section>`).join('')}</div>`;
 
 const rooms = {
     arsenal() {
@@ -147,37 +164,38 @@ const rooms = {
         const subtitle = `${escape(base.name)}, ${level ? t('level', { level }).toLowerCase() : t('not_built').toLowerCase()}`;
         const upgrade = button('object', `${icon('chevrons-up')}${t('upgrade_arsenal')}`, { value: 'shipyard', style: 'plate' });
 
-        return `<div class="room">${hero('shipyard', t('arsenal'), subtitle, upgrade + leave())}
-            ${cards('warships', 'warships', unitCard)}${cards('support', 'support', unitCard)}${cards('defenses', 'defenses', unitCard)}</div>`;
+        return `<div class="room">${hero('shipyard', t('arsenal'), subtitle, upgrade)}
+            ${groups({ warships: 3, support: 3, defenses: 4 })}</div>`;
     },
     research() {
         const { objects } = store.state;
         const upgrade = objects.research_lab
             ? button('object', `${icon('chevrons-up')}${t('upgrade_laboratory')}`, { value: 'research_lab', style: 'plate' }) : '';
 
-        return `<div class="room">${hero('research', t('research'), t('shared_research', { level: objects.research_lab?.level ?? 0 }), upgrade + leave())}
-            ${['combat', 'fleet', 'economy', 'command'].map((group) => cards(group, group, researchCard)).join('')}</div>`;
+        return `<div class="room">${hero('research', t('research'), t('shared_research', { level: objects.research_lab?.level ?? 0 }), upgrade)}
+            ${groups({ combat: 3, fleet: 2, economy: 2, command: 1 })}</div>`;
     },
 };
 
 /** Draws the current screen. The place the player scrolled to survives updates of the same screen. */
 export function drawBase() {
-    const { screen, list } = view;
-    const key = [screen, list, store.state.base.id].join();
-    const old = $('.pan, .room', element());
-    const position = key === drawn && old ? [old.scrollLeft, old.scrollTop] : null;
+    const { screen, list, panel } = view;
+    const key = [screen, list, panel, WIDE.matches, store.state.base.id].join();
+    const scrollers = () => $$('.pan, .room, .lines', element());
+    const positions = key === drawn ? scrollers().map((old) => [old.scrollLeft, old.scrollTop]) : [];
 
     element().innerHTML = rooms[screen] ? rooms[screen]() : zone(screen);
     fitScene();
 
-    const current = $('.pan, .room', element());
-    if (position) {
-        [current.scrollLeft, current.scrollTop] = position;
-    } else if (current.dataset.focus) {
-        const scene = current.firstElementChild;
-        current.scrollLeft = scene.offsetWidth * current.dataset.focus - current.clientWidth / 2;
-        current.scrollTop = (scene.offsetHeight - current.clientHeight) * 0.75;
-    }
+    scrollers().forEach((current, index) => {
+        if (positions[index]) {
+            [current.scrollLeft, current.scrollTop] = positions[index];
+        } else if (current.dataset.focus) {
+            const scene = current.firstElementChild;
+            current.scrollLeft = scene.offsetWidth * current.dataset.focus - current.clientWidth / 2;
+            current.scrollTop = (scene.offsetHeight - current.clientHeight) * 0.75;
+        }
+    });
     drawn = key;
 }
 

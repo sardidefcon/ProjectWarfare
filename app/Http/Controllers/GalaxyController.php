@@ -17,6 +17,8 @@ use OGame\Models\Planet;
 use OGame\Models\Planet\Coordinate;
 use OGame\Services\BuddyService;
 use OGame\Services\CharacterClassService;
+use OGame\Services\ClimateService;
+use OGame\Services\CoordinateDistanceCalculator;
 use OGame\Services\DebrisFieldService;
 use OGame\Services\PhalanxService;
 use OGame\Services\PlanetMoveService;
@@ -65,8 +67,9 @@ class GalaxyController extends OGameController
         $galaxy_qs = $request->input('galaxy', '0');
         $system_qs = $request->input('system', '0');
         if (!empty($galaxy_qs) && !empty($system_qs)) {
-            $galaxy = (int)$galaxy_qs;
-            $system = (int)$system_qs;
+            // Links from before a change in world size can point outside the map.
+            $galaxy = min(max((int)$galaxy_qs, 1), $settingsService->numberOfGalaxies());
+            $system = min(max((int)$system_qs, 1), $settingsService->systemsPerGalaxy());
         }
 
         return view('ingame.galaxy.index')->with([
@@ -78,6 +81,8 @@ class GalaxyController extends OGameController
             'used_slots' => $player->getFleetSlotsInUse(),
             'max_slots' => $player->getFleetSlotsMax(),
             'max_galaxies' => $settingsService->numberOfGalaxies(),
+            'max_systems' => $settingsService->systemsPerGalaxy(),
+            'max_positions' => $settingsService->positionsPerSystem(),
             'is_in_vacation_mode' => $player->isInVacationMode(),
             'planet_relocation_cost' => (int)$settingsService->get('planet_relocation_cost', 240000),
         ]);
@@ -115,7 +120,8 @@ class GalaxyController extends OGameController
 
         // Render galaxy rows.
         $galaxy_rows = [];
-        for ($i = 1; $i <= 15; $i++) {
+        $positions = resolve(SettingsService::class)->positionsPerSystem();
+        for ($i = 1; $i <= $positions; $i++) {
             if (!empty($planets[$i])) {
                 $galaxy_rows[] = $this->createPlanetRow($galaxy, $system, $i, $planets[$i], $phalanxService);
             } else {
@@ -610,7 +616,6 @@ class GalaxyController extends OGameController
         $colonize_ship_message = "<br><div><img src='/img/galaxy/activity.gif' />" . __('t_galaxy.mission.colonize.no_ship') . "</div>";
 
         $astrophysicsLevel = $this->playerService->getResearchLevel('astrophysics');
-        $canColonizePosition = $this->playerService->canColonizePosition($position);
         $usedFleetSlots = $this->playerService->getFleetSlotsInUse();
         $maximumFleetSlots = $this->playerService->getFleetSlotsMax();
         $canFly = $usedFleetSlots < $maximumFleetSlots;
@@ -620,7 +625,7 @@ class GalaxyController extends OGameController
         if (!$has_colonize_ship) {
             $description .= $colonize_ship_message;
         }
-        if ($astrophysicsLevel === 0 || !$canColonizePosition) {
+        if ($astrophysicsLevel === 0) {
             $description .= '<br>' . __('t_ingame.galaxy.astro_required');
         }
         if (!$canFly) {
@@ -632,7 +637,6 @@ class GalaxyController extends OGameController
 
         $canColonize = $has_colonize_ship
             && $astrophysicsLevel > 0
-            && $canColonizePosition
             && $canFly;
 
         // Check if the current planet already has a pending move.
@@ -734,8 +738,12 @@ class GalaxyController extends OGameController
         }
 
         $planet = $player->planets->current();
-        $galaxy = $request->input('galaxy');
-        $system = $request->input('system');
+        $settingsService = resolve(SettingsService::class);
+        $galaxy = min(max((int)$request->input('galaxy'), 1), $settingsService->numberOfGalaxies());
+        $system = min(max((int)$request->input('system'), 1), $settingsService->systemsPerGalaxy());
+        $climateService = resolve(ClimateService::class);
+        $climate = $climateService->forContinent($galaxy);
+        $temperatures = $climateService->temperatures(new Coordinate($galaxy, $system, 1));
         $galaxyContent = $this->getGalaxyArray($galaxy, $system, $player, $planetServiceFactory, $phalanxService);
         $slotsColonized = $this->calculateColonizedSlots($galaxyContent);
 
@@ -770,6 +778,12 @@ class GalaxyController extends OGameController
                 'canSystemPhalanx' => $can_system_phalanx,
                 'currentPlanetId' => $planet->getPlanetId(),
                 'deuteriumInDebris' => true,
+                'climate' => __('t_galaxy.climate.summary', [
+                    'name' => $climate->getName(),
+                    'min' => $temperatures['min'],
+                    'max' => $temperatures['max'],
+                    'effects' => $climateService->summary($climate),
+                ]),
                 'galaxy' => $galaxy,
                 'system' => $system,
                 'galaxyContent' => $galaxyContent,
@@ -974,7 +988,7 @@ class GalaxyController extends OGameController
         $validated = $request->validate([
             'galaxy' => 'required|integer|min:1',
             'system' => 'required|integer|min:1',
-            'position' => 'required|integer|min:1|max:15',
+            'position' => 'required|integer|min:1|max:' . resolve(SettingsService::class)->positionsPerSystem(),
             'type' => 'required|integer',
             'missile_count' => 'required|integer|min:0',
             'target_priority' => 'required|integer|min:0|max:7',
@@ -1107,7 +1121,7 @@ class GalaxyController extends OGameController
             return PHP_INT_MAX; // Return very large number to make it out of range
         }
 
-        // Same galaxy, different system
-        return abs($from->system - $to->system);
+        // Same galaxy, different system (the galaxy wraps around)
+        return resolve(CoordinateDistanceCalculator::class)->getSystemDistance($from->system, $to->system);
     }
 }

@@ -99,7 +99,7 @@ enum CharacterClass: int
                 '-25% research time',
                 'Increased gain on successful expeditions',
                 '+10% larger bases when establishing a base',
-                'Wreckage created on expeditions will be visible in the Theater view.',
+                'Wreckage created on expeditions will be visible on the World Map.',
                 '+2 expeditions',
                 '-50% chance of expedition enemies',
                 '+20% radar range',

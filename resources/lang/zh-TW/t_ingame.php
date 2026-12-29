@@ -833,9 +833,6 @@ return [
 
         'astrophysics_max_colonies'             => '最大殖民地數量',
         'astrophysics_max_expeditions'          => '最大遠征數量',
-        'astrophysics_note_1'                   => '位置 3 和 13 可從等級 4 開始殖民。',
-        'astrophysics_note_2'                   => '位置 2 和 14 可從等級 6 開始殖民。',
-        'astrophysics_note_3'                   => '位置 1 和 15 可從等級 8 開始殖民。',
     ],
 
     'options' => [

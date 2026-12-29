@@ -2,13 +2,29 @@
 
 return [
     'planet' => [
-        'description' => [
-            'nearest' => 'Thanks to the strong sun in these low latitudes, solar power is highly efficient. However, bases here tend to be small and provide only small amounts of Fuel.',
-            'normal' => 'Bases in this latitude are usually well balanced, with sufficient sources of Fuel, a good supply of solar power and enough room for development.',
-            'biggest' => 'The biggest bases of a sector generally lie in this latitude. There is enough sun for solar power, and sufficient Fuel sources can be expected.',
-            'farthest' => 'In these cold, high latitudes there is little sun for solar power. However, bases here usually provide significant sources of Fuel.',
-        ],
         'destroyed' => 'Destroyed Base',
+    ],
+    'climate' => [
+        'temperate' => [
+            'name' => 'Temperate',
+            'description' => 'Temperate continent. The land is easy to build on, with labour and infrastructure close at hand.',
+        ],
+        'arid' => [
+            'name' => 'Arid',
+            'description' => 'Arid continent. Vast oil fields and long hours of sunshine, but the lack of water and the dust hold back the electronics industry.',
+        ],
+        'arctic' => [
+            'name' => 'Arctic',
+            'description' => 'Arctic continent. Rich in rare earths for the electronics industry, but the polar night limits solar power and facilities need heating.',
+        ],
+        'effect' => [
+            'fuel' => 'Fuel',
+            'components' => 'Components',
+            'solar' => 'Solar power',
+            'consumption' => 'Electricity consumption',
+            'space' => 'Building plots',
+        ],
+        'summary' => ':name climate, :min to :max°C · :effects',
     ],
     'mission' => [
         'colonize' => [

@@ -129,7 +129,7 @@ class ResourcesController extends AbstractBuildingsController
             $production_without_class = new Resources();
             $production_without_class->add($productionindex->mine);
             $production_without_class->add($productionindex->plasma_technology);
-            $production_without_class->add($productionindex->planet_slot);
+            $production_without_class->add($productionindex->climate);
             $production_without_class->add($productionindex->engineer);
             $production_without_class->add($productionindex->geologist);
             $production_without_class->add($productionindex->commanding_staff);

@@ -36,8 +36,6 @@ class PlanetFactory extends Factory
             'planet_type' => 1,
             'diameter' => 300,
             'field_max' => rand(140, 250),
-            'temp_min' => rand(0, 100),
-            'temp_max' => rand(0, 100) + 40,
             'metal' => 0,
             'crystal' => 0,
             'deuterium' => 0,

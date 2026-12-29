@@ -322,6 +322,32 @@ class PlanetMoveTest extends IsolatedAccountTestCase
     }
 
     /**
+     * Moving to another climate changes the building plots, so the temperate bonus can't be taken along.
+     */
+    public function testRelocationToAnotherClimateScalesBuildingPlots(): void
+    {
+        $this->assertEquals(190, $this->planetService->getPlanetFieldMax());
+
+        $this->scheduleAndProcessMove(new Coordinate(2, 50, 8));
+        $this->planetService->reloadPlanet();
+
+        $this->assertEquals('2:50:8', $this->planetService->getPlanetCoordinates()->asString());
+        $this->assertEquals(165, $this->planetService->getPlanetFieldMax());
+        $this->assertGreaterThanOrEqual(30, $this->planetService->getPlanetTempMin());
+    }
+
+    /**
+     * A base can't be moved to a location that isn't on the map.
+     */
+    public function testRelocationOutsideOfMap(): void
+    {
+        $response = $this->post(route('planetMove.move'), ['_token' => csrf_token(), 'galaxy' => 9, 'system' => 1, 'position' => 1]);
+
+        $response->assertOk();
+        $response->assertJsonPath('error', __('t_ingame.planet_move.invalid_target'));
+    }
+
+    /**
      * Test that a move executes correctly after the countdown expires.
      */
     public function testRelocationCountdownExpiresAndMoves(): void

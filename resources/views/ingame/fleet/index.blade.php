@@ -167,7 +167,7 @@
             var DONUT_GALAXY = 1;
             var DONUT_SYSTEM = 1;
             var MAX_GALAXY = {{ $settings->numberOfGalaxies() }};
-            var MAX_SYSTEM = {{ \OGame\GameConstants\UniverseConstants::MAX_SYSTEM_COUNT }};
+            var MAX_SYSTEM = {{ $settings->systemsPerGalaxy() }};
             var MAX_POSITION = {{ \OGame\GameConstants\UniverseConstants::EXPEDITION_POSITION }};
             var SPEEDFAKTOR_FLEET_PEACEFUL = {{ $settings->fleetSpeedPeaceful() }};
             var SPEEDFAKTOR_FLEET_WAR = {{ $settings->fleetSpeedWar() }};

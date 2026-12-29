@@ -13,6 +13,7 @@ use OGame\Services\NPCPlayerService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
+use OGame\Services\SettingsService;
 
 /**
  * Evaluates OGame tactical retreat (fleet flee) before combat rounds.
@@ -167,7 +168,7 @@ class TacticalRetreatService
 
         $coords = $planet->getPlanetCoordinates();
         $neighborPosition = $coords->position + 1;
-        if ($neighborPosition > UniverseConstants::MAX_PLANET_POSITION) {
+        if ($neighborPosition > resolve(SettingsService::class)->positionsPerSystem()) {
             $neighborPosition = $coords->position - 1;
         }
         if ($neighborPosition < UniverseConstants::MIN_PLANET_POSITION) {

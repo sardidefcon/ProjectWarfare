@@ -4,6 +4,7 @@ namespace OGame\Services;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Date;
+use OGame\Enums\ClimateEffect;
 use OGame\Enums\DarkMatterTransactionType;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\GameMessages\PlanetRelocationSuccess;
@@ -161,14 +162,17 @@ class PlanetMoveService
         }
         $oldCoordinate = new Coordinate($planetModel->galaxy, $planetModel->system, $planetModel->planet);
 
-        // Move planet coordinates and recalculate temperature.
+        // Move planet coordinates. Building plots depend on the climate, so scale them when it changes.
+        $climateService = resolve(ClimateService::class);
+        $oldSpace = $climateService->multiplier($climateService->forContinent($planetModel->galaxy), ClimateEffect::Space);
+        $newSpace = $climateService->multiplier($climateService->forContinent($move->target_galaxy), ClimateEffect::Space);
+        if ($oldSpace > 0 && $oldSpace !== $newSpace) {
+            $planetModel->field_max = (int) round($planetModel->field_max / $oldSpace * $newSpace);
+        }
+
         $planetModel->galaxy = $move->target_galaxy;
         $planetModel->system = $move->target_system;
         $planetModel->planet = $move->target_position;
-
-        $planetData = $planetServiceFactory->planetData($move->target_position, false);
-        $planetModel->temp_max = rand($planetData['temperature'][0], $planetData['temperature'][1]);
-        $planetModel->temp_min = $planetModel->temp_max - 40;
         $planetModel->save();
 
         // If the planet has a moon, move it too.
@@ -181,10 +185,6 @@ class PlanetMoveService
             $moonModel->galaxy = $move->target_galaxy;
             $moonModel->system = $move->target_system;
             $moonModel->planet = $move->target_position;
-
-            $avgTemp = (int) (($planetData['temperature'][0] + $planetData['temperature'][1]) / 2);
-            $moonModel->temp_max = $avgTemp;
-            $moonModel->temp_min = $avgTemp - 40;
             $moonModel->save();
 
             // Deactivate the jump gate on the relocated moon for 24 hours.
@@ -389,8 +389,9 @@ class PlanetMoveService
      */
     private function calculateCoordinateDistance(Coordinate $from, Coordinate $to): int
     {
-        $diffGalaxy = abs($from->galaxy - $to->galaxy);
-        $diffSystem = abs($from->system - $to->system);
+        $distanceCalculator = resolve(CoordinateDistanceCalculator::class);
+        $diffGalaxy = $distanceCalculator->getGalaxyDistance($from->galaxy, $to->galaxy);
+        $diffSystem = $distanceCalculator->getSystemDistance($from->system, $to->system);
         $diffPlanet = abs($from->position - $to->position);
 
         if ($diffGalaxy != 0) {

@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Date;
 use OGame\Enums\FleetSpeedType;
 use OGame\Factories\GameMissionFactory;
 use OGame\Factories\PlanetServiceFactory;
-use OGame\GameConstants\UniverseConstants;
 use OGame\GameMessages\AcsDefendArrivalHost;
 use OGame\GameMessages\AcsDefendArrivalSender;
 use OGame\GameMissions\Abstracts\GameMission;
@@ -119,32 +118,18 @@ class FleetMissionService
     {
         $fromCoordinate = $fromPlanet->getPlanetCoordinates();
 
-        $diffGalaxy = abs($fromCoordinate->galaxy - $to->galaxy);
-        $diffSystem = abs($fromCoordinate->system - $to->system);
+        // Both galaxies and systems wrap around, so fleets always take the shortest way.
+        $diffGalaxy = $this->coordinateDistanceCalculator->getGalaxyDistance($fromCoordinate->galaxy, $to->galaxy);
+        $deltaSystem = $this->coordinateDistanceCalculator->getSystemDistance($fromCoordinate->system, $to->system);
         $diffPlanet = abs($fromCoordinate->position - $to->position);
 
         // If the galaxies are different
         if ($diffGalaxy != 0) {
-            $diff2 = abs($diffGalaxy -  $this->settingsService->numberOfGalaxies());
-
-            if ($diff2 < $diffGalaxy) {
-                return $diff2 * 20000;
-            } else {
-                return $diffGalaxy * 20000;
-            }
+            return $diffGalaxy * 20000;
         }
 
         // If the system are different
-        if ($diffSystem != 0) {
-            $diff2 = abs($diffSystem - UniverseConstants::MAX_SYSTEM_COUNT);
-            $deltaSystem = 0;
-
-            if ($diff2 < $diffSystem) {
-                $deltaSystem = $diff2;
-            } else {
-                $deltaSystem = $diffSystem;
-            }
-
+        if ($deltaSystem != 0) {
             // Calculate empty and inactive systems to subtract from distance
             $emptySystems = $this->coordinateDistanceCalculator->getNumEmptySystems($fromCoordinate, $to);
             $inactiveSystems = $this->coordinateDistanceCalculator->getNumInactiveSystems($fromCoordinate, $to);

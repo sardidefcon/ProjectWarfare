@@ -23,8 +23,6 @@ use Illuminate\Support\Carbon;
  * @property int $diameter
  * @property int $field_current
  * @property int $field_max
- * @property int $temp_min
- * @property int $temp_max
  * @property float $metal
  * @property int $metal_production
  * @property float $metal_max

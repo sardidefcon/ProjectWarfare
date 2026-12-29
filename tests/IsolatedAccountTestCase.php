@@ -12,6 +12,7 @@ use OGame\Models\User;
 use OGame\Services\InitialUserDataService;
 use OGame\Services\PlanetService;
 use OGame\Services\SettingsService;
+use Tests\Support\FixedStartingPositionService;
 use Tests\Traits\AssertsMessages;
 use Tests\Traits\AssertsPageState;
 use Tests\Traits\CreatesForeignFixtures;
@@ -88,16 +89,6 @@ abstract class IsolatedAccountTestCase extends TestCase
         // is a part of the test suite.
         $settingsService->set('registration_planet_amount', $this->userPlanetAmount);
 
-        // Reset planet assignment to start within valid galaxy bounds.
-        // This ensures tests don't fail when the database has planets in galaxies
-        // beyond the configured max (e.g., from previous test runs with different settings).
-        $maxGalaxies = $settingsService->numberOfGalaxies();
-        $lastAssignedGalaxy = (int)$settingsService->get('last_assigned_galaxy', 1);
-        if ($lastAssignedGalaxy > $maxGalaxies) {
-            $settingsService->set('last_assigned_galaxy', 1);
-            $settingsService->set('last_assigned_system', 1);
-        }
-
         // Create a new user and login so we can access ingame features.
         $this->createAndLoginUser();
 
@@ -120,13 +111,11 @@ abstract class IsolatedAccountTestCase extends TestCase
      */
     protected function createAndLoginUser(): void
     {
-        // Seed the planet allocator so the homeworld lands at a fixed, collision-safe
-        // system far from both the seeded Legor admin account (1:1:2) and any planets
-        // leaked by non-transactional tests (Admin/Ban/Buddy populate systems 1..N).
-        // Without this, position-based colonisation tests collide with Legor's 1:1:2, and
-        // the distance between the two home planets drifts (raising deuterium fuel past
-        // the budget in FleetDispatchLargeResourcesTest).
-        resolve(SettingsService::class)->set('last_assigned_system', 400);
+        // Start far from both the seeded system account (1:1:2) and any planets leaked by
+        // non-transactional tests (Admin/Ban/Buddy populate the regions from 20 onwards).
+        // Without this, the distance between the two home planets drifts (raising the fuel
+        // past the budget in FleetDispatchLargeResourcesTest).
+        FixedStartingPositionService::$firstRegion = 60;
 
         $user = $this->createUser();
 

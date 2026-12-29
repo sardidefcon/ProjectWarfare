@@ -950,9 +950,6 @@ return [
         // Tabella astrofisica
         'astrophysics_max_colonies'             => 'Colonie massime',
         'astrophysics_max_expeditions'          => 'Spedizioni massime',
-        'astrophysics_note_1'                   => 'Le posizioni 3 e 13 possono essere popolate dal livello 4 in poi.',
-        'astrophysics_note_2'                   => 'Le posizioni 2 e 14 possono essere popolate dal livello 6 in poi.',
-        'astrophysics_note_3'                   => 'Le posizioni 1 e 15 possono essere popolate dal livello 8 in poi.',
     ],
 
     // -------------------------------------------------------------------------

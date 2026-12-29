@@ -7,6 +7,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use OGame\Enums\Climate;
+use OGame\Enums\ClimateEffect;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\Factories\PlayerServiceFactory;
 use OGame\GameObjects\Models\Abstracts\GameObject;
@@ -2200,57 +2202,43 @@ class PlanetService
      */
     public function calculatePlanetBonuses(Resources $baseIncome): Resources
     {
-        // Calculate the planet position production bonuses.
         $baseIncome = $this->calculatePlanetProductionBonuses($baseIncome);
         return $baseIncome;
     }
 
     /**
-     * Calculate the planet position production bonuses.
+     * Applies the climate of the base to its basic income.
      *
      * @param Resources $baseIncome
      * @return Resources
      */
     public function calculatePlanetProductionBonuses(Resources $baseIncome): Resources
     {
-        $position = $this->planet->planet;
-
-        $bonus = $this->getProductionForPositionBonuses($position);
-
-        $metalMultiplier = $bonus['metal'];
-        $crystalMultiplier = $bonus['crystal'];
-        $deuteriumMultiplier = $bonus['deuterium'];
-
-        // Apply multipliers to the base income
-        $baseIncome->metal->set($baseIncome->metal->get() * $metalMultiplier);
-        $baseIncome->crystal->set($baseIncome->crystal->get() * $crystalMultiplier);
-        $baseIncome->deuterium->set($baseIncome->deuterium->get() * $deuteriumMultiplier);
+        $baseIncome->crystal->set($baseIncome->crystal->get() * $this->getClimateMultiplier(ClimateEffect::Components));
+        $baseIncome->deuterium->set($baseIncome->deuterium->get() * $this->getClimateMultiplier(ClimateEffect::Fuel));
 
         return $baseIncome;
     }
 
     /**
-     * Retrieves production bonuses for a given position.
+     * Climate of the continent this base is on.
      *
-     * @param int $position
-     * @return array{metal: float, crystal: float, deuterium: float}
+     * @return Climate
      */
-    public function getProductionForPositionBonuses(int $position): array
+    public function getClimate(): Climate
     {
-        // Define production bonuses by position
-        $productionBonuses = [
-            1 => ['metal' => 1, 'crystal' => 1.4, 'deuterium' => 1],
-            2 => ['metal' => 1, 'crystal' => 1.3, 'deuterium' => 1],
-            3 => ['metal' => 1, 'crystal' => 1.2, 'deuterium' => 1],
-            6 => ['metal' => 1.17, 'crystal' => 1, 'deuterium' => 1],
-            7 => ['metal' => 1.23, 'crystal' => 1, 'deuterium' => 1],
-            8 => ['metal' => 1.35, 'crystal' => 1, 'deuterium' => 1],
-            9 => ['metal' => 1.23, 'crystal' => 1, 'deuterium' => 1],
-            10 => ['metal' => 1.17, 'crystal' => 1, 'deuterium' => 1],
-        ];
+        return resolve(ClimateService::class)->forContinent($this->planet->galaxy);
+    }
 
-        // Return bonuses or default values
-        return $productionBonuses[$position] ?? ['metal' => 1, 'crystal' => 1, 'deuterium' => 1];
+    /**
+     * Multiplier that the climate of this base applies to one of its aspects.
+     *
+     * @param ClimateEffect $effect
+     * @return float
+     */
+    public function getClimateMultiplier(ClimateEffect $effect): float
+    {
+        return resolve(ClimateService::class)->multiplier($this->getClimate(), $effect);
     }
 
     /**
@@ -2584,27 +2572,13 @@ class PlanetService
     }
 
     /**
-     * Get planet average temperature.
-     *
-     * @return int
-     */
-    public function getPlanetTempAvg(): int
-    {
-        return (int)round(($this->getPlanetTempMin() + $this->getPlanetTempMax()) / 2);
-    }
-
-    /**
      * Get planet minimum temperature.
      *
      * @return int
      */
     public function getPlanetTempMin(): int
     {
-        if (!empty($this->planet->temp_min)) {
-            return $this->planet->temp_min;
-        }
-
-        return 0;
+        return resolve(ClimateService::class)->temperatures($this->getPlanetCoordinates())['min'];
     }
 
     /**
@@ -2614,11 +2588,7 @@ class PlanetService
      */
     public function getPlanetTempMax(): int
     {
-        if (!empty($this->planet->temp_max)) {
-            return $this->planet->temp_max;
-        }
-
-        return 0;
+        return resolve(ClimateService::class)->temperatures($this->getPlanetCoordinates())['max'];
     }
 
     /**

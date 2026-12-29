@@ -9,7 +9,7 @@ return [
         // Planet stats panel (typewriter animation)
         'diameter'             => 'Diameter',
         'temperature'          => 'Temperature',
-        'position'             => 'Position',
+        'position'             => 'Location',
         'points'               => 'Points',
         'honour_points'        => 'Honour points',
         'score_place'          => 'Place',
@@ -39,10 +39,11 @@ return [
         'blockers_title' => 'The following things are currently standing in the way of your base relocation:',
         'no_blockers'    => 'Nothing can get in the way of the base\'s planned relocation now.',
         'cooldown_title' => 'Time until next possible relocation',
-        'to_galaxy'      => 'To theater',
+        'to_galaxy'      => 'To the World Map',
         'relocate'       => 'Relocate',
         'cancel'         => 'cancel',
-        'explanation'    => 'The relocation allows you to move your bases to another position in a distant sector of your choosing.<br /><br />The actual relocation first takes place 24 hours after activation. In this time, you can use your bases as normal. A countdown shows you how much time remains prior to the relocation.<br /><br />Once the countdown has run down and the base is to be moved, none of your fleets that are stationed there can be active. At this time, there should also be nothing in construction, nothing being repaired and nothing researched. If there is a construction task, a repair task or a fleet still active upon the countdown\'s expiry, the relocation will be cancelled.<br /><br />If the relocation is successful, you will be charged 240.000 Influence. The bases, the buildings and the stored resources including the outpost will be moved immediately. Your fleets travel to the new coordinates automatically with the speed of the slowest ship. The rapid deployment hub to a relocated outpost is deactivated for 24 hours.',
+        'invalid_target' => 'This location does not exist on the World Map.',
+        'explanation'    => 'The relocation allows you to move your bases to another location in a region of your choosing. The climate of the new continent will apply to it, including its building plots.<br /><br />The actual relocation first takes place 24 hours after activation. In this time, you can use your bases as normal. A countdown shows you how much time remains prior to the relocation.<br /><br />Once the countdown has run down and the base is to be moved, none of your fleets that are stationed there can be active. At this time, there should also be nothing in construction, nothing being repaired and nothing researched. If there is a construction task, a repair task or a fleet still active upon the countdown\'s expiry, the relocation will be cancelled.<br /><br />If the relocation is successful, you will be charged 240.000 Influence. The bases, the buildings and the stored resources including the outpost will be moved immediately. Your fleets travel to the new coordinates automatically with the speed of the slowest ship. The rapid deployment hub to a relocated outpost is deactivated for 24 hours.',
     ],
 
     // -------------------------------------------------------------------------
@@ -364,8 +365,8 @@ return [
         'max_planet_warning'       => 'Attention! No further bases may be established at the moment. Two levels of Expeditionary Operations research are necessary for each new base. Do you still want to send your fleet?',
 
         // Galaxy / network
-        'empty_systems'            => 'Empty Sectors',
-        'inactive_systems'         => 'Inactive Sectors',
+        'empty_systems'            => 'Empty Regions',
+        'inactive_systems'         => 'Inactive Regions',
         'network_on'               => 'On',
         'network_off'              => 'Off',
 
@@ -399,15 +400,15 @@ return [
 
     'galaxy' => [
         // Vacation mode
-        'vacation_error'               => 'You cannot use the theater view whilst in vacation mode!',
+        'vacation_error'               => 'You cannot use the World Map whilst in vacation mode!',
 
         // Navigation / header
-        'system'                       => 'Sector',
+        'system'                       => 'Region',
         'go'                           => 'Go!',
 
         // System action buttons
-        'system_phalanx'               => 'Sector Radar',
-        'system_espionage'             => 'Sector Reconnaissance',
+        'system_phalanx'               => 'Region Radar',
+        'system_espionage'             => 'Region Reconnaissance',
         'discoveries'                  => 'Discoveries',
         'discoveries_tooltip'          => 'Launch a discovery mission to all possible locations',
 
@@ -454,9 +455,9 @@ return [
         'legend_honorable'             => 'Honorable target',
 
         // loca JS object (unique galaxy strings)
-        'phalanx_restricted'           => 'The sector radar can only be used by the alliance class Researcher!',
+        'phalanx_restricted'           => 'The region radar can only be used by the alliance class Researcher!',
         'astro_required'               => 'You have to research Expeditionary Operations first.',
-        'galaxy_nav'                   => 'Theater',
+        'galaxy_nav'                   => 'Continent',
         'activity'                     => 'Activity',
         'no_action'                    => 'No actions available.',
         'time_minute_abbr'             => 'm',
@@ -609,7 +610,7 @@ return [
         'bbcode_text_ph'        => 'Text...',
         'bbcode_player_ph'      => 'Player ID or name',
         'bbcode_item_ph'        => 'Item ID',
-        'bbcode_coord_ph'       => 'Theater:sector:latitude',
+        'bbcode_coord_ph'       => 'Continent:region:location',
         'bbcode_chars_left'     => 'Characters remaining',
         'bbcode_ok'             => 'Ok',
         'bbcode_cancel'         => 'Cancel',
@@ -857,7 +858,7 @@ return [
         'warrior_bonus_1'               => '+10% speed for ships travelling between alliance members',
         'warrior_bonus_2'               => '+1 combat research levels',
         'warrior_bonus_3'               => '+1 intelligence research level',
-        'warrior_bonus_4'               => 'Reconnaissance can be used to scan whole sectors.',
+        'warrior_bonus_4'               => 'Reconnaissance can be used to scan whole regions.',
         'trader_bonus_1'                => '+10% speed for transporters',
         'trader_bonus_2'                => '+5% resource production',
         'trader_bonus_3'                => '+5% electricity production',
@@ -865,7 +866,7 @@ return [
         'trader_bonus_5'                => '+10% outpost storage capacity',
         'researcher_bonus_1'            => '+5% larger bases when establishing a base',
         'researcher_bonus_2'            => '+10% speed to expedition destination',
-        'researcher_bonus_3'            => 'The sector radar can be used to scan fleet movements in whole sectors.',
+        'researcher_bonus_3'            => 'The region radar can be used to scan fleet movements in whole regions.',
         'class_not_implemented'         => 'Alliance class system not yet implemented',
 
         // Create alliance form
@@ -991,9 +992,6 @@ return [
         // Astrophysics table
         'astrophysics_max_colonies'             => 'Maximum bases',
         'astrophysics_max_expeditions'          => 'Maximum expeditions',
-        'astrophysics_note_1'                   => 'Positions 3 and 13 can be populated from level 4 onwards.',
-        'astrophysics_note_2'                   => 'Positions 2 and 14 can be populated from level 6 onwards.',
-        'astrophysics_note_3'                   => 'Positions 1 and 15 can be populated from level 8 onwards.',
     ],
 
     // -------------------------------------------------------------------
@@ -1094,9 +1092,9 @@ return [
         'economy_notifications'                     => 'Create economy messages:',
 
         // Tab 3 – Display > Galaxy
-        'section_galaxy_display'                    => 'Theater',
+        'section_galaxy_display'                    => 'World Map',
         'detailed_activity'                         => 'Detailed activity display:',
-        'preserve_galaxy_system'                    => 'Preserve theater/sector with base change:',
+        'preserve_galaxy_system'                    => 'Preserve continent/region with base change:',
 
         // Tab 4 – Extended > Vacation Mode
         'section_vacation'                          => 'Vacation Mode',
@@ -1201,7 +1199,7 @@ return [
         'menu_shipyard'             => 'Naval Arsenal',
         'menu_defense'              => 'Defense',
         'menu_fleet'                => 'Fleet',
-        'menu_galaxy'               => 'Theater',
+        'menu_galaxy'               => 'World Map',
         'menu_alliance'             => 'Alliance',
         'menu_officers'             => 'Recruit Officers',
         'menu_shop'                 => 'Shop',
@@ -1552,12 +1550,12 @@ return [
         'dev_dm_amount'                => 'Influence amount:',
         'dev_dm_desc'                  => 'Enter positive value to add or negative value to subtract influence. Supports k/m/b suffixes.',
         'dev_enable_free_class'        => 'Enable Free Class Changes',
-        'dev_galaxy'                   => 'Theater:',
+        'dev_galaxy'                   => 'Continent:',
         'dev_goto_class'               => 'Go to Class Selection',
         'dev_level_to_set'             => 'Level to set:',
         'dev_light_fighter'            => 'Patrol boat',
         'dev_moon_size'                => 'Outpost Size (for Create Outpost):',
-        'dev_position'                 => 'Position:',
+        'dev_position'                 => 'Location:',
         'dev_quick_shortcut_desc'      => 'Quick shortcut for testing Navigator class:',
         'dev_reset_buildings'          => 'Set all buildings to level 0',
         'dev_reset_class'              => 'Reset Character Class',
@@ -1573,7 +1571,7 @@ return [
         'dev_set_research_level'       => 'Set research level for current player:',
         'dev_set_shipyard'             => 'Set all facilities to level 12',
         'dev_set_storages'             => 'Set all storages to level 15',
-        'dev_system'                   => 'Sector:',
+        'dev_system'                   => 'Region:',
         'dev_title'                    => 'Developer shortcuts',
         'dev_units_amount'             => 'Amount of units to add:',
         'dev_update_dm'                => 'Update Influence',
@@ -1599,9 +1597,16 @@ return [
         'fleet_speed_holding'          => 'Holding fleet speed:',
         'fleet_speed_peaceful'         => 'Peaceful fleet speed:',
         'fleet_speed_war'              => 'War fleet speed:',
-        'galaxy_count'                 => 'Number of theaters:',
-        'galaxy_ignore_empty'          => 'Empty sectors are ignored:',
-        'galaxy_ignore_inactive'       => 'Inactive sectors are ignored:',
+        'galaxy_count'                 => 'Number of continents:',
+        'galaxy_count_attribute'       => 'number of continents',
+        'system_count'                 => 'Regions per continent:',
+        'system_count_attribute'       => 'number of regions',
+        'position_count'               => 'Locations per region:',
+        'position_count_attribute'     => 'number of locations',
+        'section_climate'              => 'Climate settings.',
+        'climate_desc'                 => 'Change in percent compared to a normal base. Applies to every base right away, except for the building plots, which only change for new bases.',
+        'galaxy_ignore_empty'          => 'Empty regions are ignored:',
+        'galaxy_ignore_inactive'       => 'Inactive regions are ignored:',
         'hamill_probability'           => 'Hamill Manoeuvre Probability (1 in X chance):',
         'highscore_admin_visible'      => 'Show admins in highscore:',
         'highscore_admin_visible_desc' => 'When enabled, admin users appear in highscores with orange-highlighted names. When disabled (default), admins are excluded from rankings entirely.',
@@ -1624,7 +1629,7 @@ return [
         'section_expedition'           => 'Expedition settings.',
         'section_expedition_slots'     => 'Expedition slots and reward multipliers.',
         'section_expedition_weights'   => 'Expedition outcome weights.',
-        'section_galaxy'               => 'Theater settings.',
+        'section_galaxy'               => 'World Map settings.',
         'section_highscore'            => 'Highscore settings.',
         'section_income_note'          => 'Note: basic income values below are multiplied by economy speed.',
         'section_new_player'           => 'New player settings.',
@@ -1737,9 +1742,11 @@ return [
         'fleet_speed_holding'  => 'Holding fleet speed:',
         'fleet_speed_peace'    => 'Peaceful fleet speed:',
         'fleet_speed_war'      => 'War fleet speed:',
-        'ignore_empty'         => 'Empty sectors are ignored',
-        'ignore_inactive'      => 'Inactive sectors are ignored',
-        'num_galaxies'         => 'Number of theaters:',
+        'ignore_empty'         => 'Empty regions are ignored',
+        'ignore_inactive'      => 'Inactive regions are ignored',
+        'num_galaxies'         => 'Number of continents:',
+        'num_systems'          => 'Regions per continent:',
+        'num_positions'        => 'Locations per region:',
         'planet_field_bonus'   => 'Building plot bonus:',
         'research_speed'       => 'Research speed:',
     ],

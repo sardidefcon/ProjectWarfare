@@ -196,15 +196,15 @@ class PhalanxServiceTest extends UnitTestCase
     public function testCanScanAcrossGalaxyWrap(): void
     {
         $moonGalaxy = 1;
-        $moonSystem = 490;
+        $moonSystem = 90;
         $phalanxLevel = 4; // Range 15
 
-        // 485 systems linearly, but only 14 via wrap-around
+        // 85 systems linearly, but only 14 via wrap-around
         $targetCoords = new Coordinate(1, 5, 8);
 
         $this->assertTrue($this->phalanxService->canScanTarget($moonGalaxy, $moonSystem, $phalanxLevel, $targetCoords));
 
-        $outOfRangeCoords = new Coordinate(1, 7, 8); // 16 systems via wrap (490 -> 499 -> 1 -> 7)
+        $outOfRangeCoords = new Coordinate(1, 7, 8); // 16 systems via wrap (90 -> 99 -> 1 -> 7)
         $this->assertFalse($this->phalanxService->canScanTarget($moonGalaxy, $moonSystem, $phalanxLevel, $outOfRangeCoords));
     }
 }

@@ -13,6 +13,7 @@ use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
 use OGame\Services\SettingsService;
+use OGame\Services\StartingPositionService;
 use Tests\IsolatedAccountTestCase;
 
 /**
@@ -39,7 +40,7 @@ class HamillManoeuvreTest extends IsolatedAccountTestCase
         }
 
         // Determine a new planet position
-        $coordinate = $planetServiceFactory->determineNewPlanetPosition();
+        $coordinate = resolve(StartingPositionService::class)->determine();
 
         // Create the additional planet
         $this->secondPlanetService = $planetServiceFactory->createAdditionalPlanetForPlayer($player, $coordinate);

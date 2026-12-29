@@ -4,6 +4,7 @@ namespace OGame\Services;
 
 use Illuminate\Support\Facades\Date;
 use OGame\Factories\GameMissionFactory;
+use OGame\GameConstants\UniverseConstants;
 use OGame\Models\Setting;
 
 /**
@@ -365,7 +366,27 @@ class SettingsService
      */
     public function numberOfGalaxies(): int
     {
-        return (int)$this->get('number_of_galaxies', 9);
+        return (int)$this->get('number_of_galaxies', 8);
+    }
+
+    /**
+     * Returns the number of systems in each galaxy.
+     *
+     * @return int
+     */
+    public function systemsPerGalaxy(): int
+    {
+        return (int)$this->get('systems_per_galaxy', 99);
+    }
+
+    /**
+     * Returns the number of planet positions in each system.
+     *
+     * @return int
+     */
+    public function positionsPerSystem(): int
+    {
+        return (int)$this->get('positions_per_system', UniverseConstants::MAX_PLANET_POSITION);
     }
 
     /**

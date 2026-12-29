@@ -48,18 +48,9 @@ class ColonisationMission extends GameMission
             return new MissionPossibleStatus(false);
         }
 
-        // Only possible for slots 1-15 (planet positions, not expedition position 16).
-        if ($targetCoordinate->position < UniverseConstants::MIN_PLANET_POSITION || $targetCoordinate->position > UniverseConstants::MAX_PLANET_POSITION) {
+        // Only possible for the planet positions of this server (not the expedition position 16).
+        if ($targetCoordinate->position < UniverseConstants::MIN_PLANET_POSITION || $targetCoordinate->position > $this->settings->positionsPerSystem()) {
             return new MissionPossibleStatus(false);
-        }
-
-        // Check if the player's Astrophysics level is high enough for this position.
-        $player = $planet->getPlayer();
-        if ($player === null) {
-            return new MissionPossibleStatus(false);
-        }
-        if (!$player->canColonizePosition($targetCoordinate->position)) {
-            return new MissionPossibleStatus(false, __('Your knowledge of astrophysics is not sufficient to colonize this planet position.'));
         }
 
         // If no colony ships are present in the fleet, the mission is not possible.

@@ -2,6 +2,14 @@
 
 @section('content')
 
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            @foreach ($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+        </div>
+    @endif
+
     @if (session('status'))
         <div class="alert alert-success">
             {{ session('status') }}
@@ -468,18 +476,46 @@
                                     </square-checkbox>
                                 </div>
                             </div>
-                            <div class="fieldwrapper" style="margin-bottom: 50px;">
+                            <div class="fieldwrapper">
                                 <label class="styled textBeefy">{{ __('t_ingame.admin.galaxy_count') }}</label>
                                 <div class="thefield">
                                     <select name="number_of_galaxies" class="w130" data-value="{{ $number_of_galaxies }}">
-                                        <option value="5"{{ $number_of_galaxies == 5 ? ' selected' : '' }}>5</option>
-                                        <option value="6"{{ $number_of_galaxies == 6 ? ' selected' : '' }}>6</option>
-                                        <option value="7"{{ $number_of_galaxies == 7 ? ' selected' : '' }}>7</option>
-                                        <option value="8"{{ $number_of_galaxies == 8 ? ' selected' : '' }}>8</option>
-                                        <option value="9"{{ $number_of_galaxies == 9 ? ' selected' : '' }}>9</option>
+                                        @foreach (range(count(config('climate.pattern')), \OGame\GameConstants\UniverseConstants::MAX_GALAXY_COUNT, count(config('climate.pattern'))) as $count)
+                                            <option value="{{ $count }}"{{ $number_of_galaxies == $count ? ' selected' : '' }}>{{ $count }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                             </div>
+                            <div class="fieldwrapper">
+                                <label class="styled textBeefy">{{ __('t_ingame.admin.system_count') }}</label>
+                                <div class="thefield">
+                                    <input type="text" pattern="[0-9]*" class="textInput w50 textCenter textBeefy" value="{{ $systems_per_galaxy }}" size="6" name="systems_per_galaxy">
+                                    ({{ \OGame\GameConstants\UniverseConstants::MIN_SYSTEM_COUNT }} - {{ \OGame\GameConstants\UniverseConstants::MAX_SYSTEM_COUNT }})
+                                </div>
+                            </div>
+                            <div class="fieldwrapper">
+                                <label class="styled textBeefy">{{ __('t_ingame.admin.position_count') }}</label>
+                                <div class="thefield">
+                                    <input type="text" pattern="[0-9]*" class="textInput w50 textCenter textBeefy" value="{{ $positions_per_system }}" size="6" name="positions_per_system">
+                                    ({{ \OGame\GameConstants\UniverseConstants::MIN_POSITION_COUNT }} - {{ \OGame\GameConstants\UniverseConstants::MAX_PLANET_POSITION }})
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="box_highlight textCenter no_buddies">{{ __('t_ingame.admin.section_climate') }}</p>
+
+                        <div class="group bborder" style="display: block; margin-bottom: 50px;">
+                            <p style="padding: 5px 10px;">{{ __('t_ingame.admin.climate_desc') }}</p>
+                            @foreach ($climates as $climate)
+                                @foreach ($climate_effects as $effect)
+                                    <div class="fieldwrapper">
+                                        <label class="styled textBeefy">{{ $climate->getName() }} - {{ $effect->getName() }} (%):</label>
+                                        <div class="thefield">
+                                            <input type="text" pattern="-?[0-9]*" class="textInput w50 textCenter textBeefy" value="{{ $climate_service->percent($climate, $effect) }}" size="6" name="{{ $climate_service::settingKey($climate, $effect) }}">
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @endforeach
                         </div>
                     </div>
 

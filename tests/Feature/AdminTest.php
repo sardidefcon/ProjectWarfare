@@ -2,6 +2,13 @@
 
 namespace Tests\Feature;
 
+use DOMDocument;
+use DOMElement;
+use DOMXPath;
+use OGame\Enums\Climate;
+use OGame\Enums\ClimateEffect;
+use OGame\Services\ClimateService;
+use OGame\Services\SettingsService;
 use Tests\IsolatedAccountTestCase;
 
 /**
@@ -64,5 +71,52 @@ class AdminTest extends IsolatedAccountTestCase
             $response = $this->get($route);
             $response->assertStatus(200);
         }
+    }
+
+    /**
+     * The form of the settings page can be saved, including the world size and climates.
+     */
+    public function testAdminCanChangeWorldSizeAndClimates(): void
+    {
+        $this->artisan('ogamex:admin:assign-role', ['username' => $this->currentUsername]);
+        $settings = resolve(SettingsService::class);
+        $form = ['_token' => csrf_token(), ...$this->settingsForm()];
+        $this->assertSame('30', $form['climate_arid_fuel']);
+
+        $this->post('/admin/server-settings', [...$form, 'number_of_galaxies' => '12', 'systems_per_galaxy' => '150', 'climate_arid_fuel' => '45'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(12, $settings->numberOfGalaxies());
+        $this->assertSame(150, $settings->systemsPerGalaxy());
+        $this->assertSame(45, resolve(ClimateService::class)->percent(Climate::Arid, ClimateEffect::Fuel));
+
+        // Not a multiple of the climate pattern, and smaller than the region of the current base.
+        $this->post('/admin/server-settings', [...$form, 'number_of_galaxies' => '6', 'systems_per_galaxy' => '20'])
+            ->assertSessionHasErrors(['number_of_galaxies', 'systems_per_galaxy']);
+        $this->assertSame(12, $settings->numberOfGalaxies());
+    }
+
+    /**
+     * Current values of the settings form, as a browser would submit them.
+     *
+     * @return array<string, string>
+     */
+    private function settingsForm(): array
+    {
+        $values = [];
+        $document = new DOMDocument();
+        @$document->loadHTML((string)$this->get('/admin/server-settings')->getContent());
+        $xpath = new DOMXPath($document);
+        foreach ($xpath->query('//input[@type="text" and @name]') ?: [] as $input) {
+            if ($input instanceof DOMElement) {
+                $values[$input->getAttribute('name')] = $input->getAttribute('value');
+            }
+        }
+        foreach ($xpath->query('//select[@name]/option[@selected]') ?: [] as $option) {
+            if ($option instanceof DOMElement && $option->parentNode instanceof DOMElement) {
+                $values[$option->parentNode->getAttribute('name')] = $option->getAttribute('value');
+            }
+        }
+
+        return $values;
     }
 }

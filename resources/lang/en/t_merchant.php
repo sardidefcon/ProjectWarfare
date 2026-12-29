@@ -100,7 +100,7 @@ return [
     'scrap_merchant_desc' => 'The scrap merchant accepts used ships and defence systems.',
     'scrap_rules' => 'Rules|Usually the scrap merchant will pay back 35% of the construction costs of ships and defence systems. However you can only receive as many resources back as you have space for in your storage.<br /><br />With the help of Influence you can renegotiate. In doing so, the percentage of the construction costs that the scrap merchant pays you will increase by 5 - 14%. Each round of negotiations are 2,000 Influence more expensive than the last. The scrap merchant will pay out no more than 75% of the construction costs.',
     'offer' => 'Offer',
-    'scrap_merchant_quote' => 'You won`t get a better offer in any other theater.',
+    'scrap_merchant_quote' => 'You won`t get a better offer on any other continent.',
     'bargain' => 'Bargain',
     'ships' => 'Ships',
     'defensive_structures' => 'Defensive structures',

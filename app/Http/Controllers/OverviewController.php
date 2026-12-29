@@ -111,6 +111,7 @@ class OverviewController extends OGameController
             'planet_diameter' => $planet->getPlanetDiameter(),
             'planet_temp_min' => $planet->getPlanetTempMin(),
             'planet_temp_max' => $planet->getPlanetTempMax(),
+            'planet_climate' => $planet->getClimate()->getName(),
             'planet_coordinates' => $planet->getPlanetCoordinates()->asString(),
             'planet_galaxy' => $planet->getPlanetCoordinates()->galaxy,
             'planet_system' => $planet->getPlanetCoordinates()->system,

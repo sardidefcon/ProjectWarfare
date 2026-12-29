@@ -40,6 +40,13 @@ class PlanetMoveController extends OGameController
 
         $targetCoordinate = new Coordinate($galaxy, $system, $position);
 
+        // Validate the target position is on the map of this server.
+        if ($galaxy < 1 || $galaxy > $settingsService->numberOfGalaxies()
+            || $system < 1 || $system > $settingsService->systemsPerGalaxy()
+            || $position < 1 || $position > $settingsService->positionsPerSystem()) {
+            return response()->json(['error' => __('t_ingame.planet_move.invalid_target')]);
+        }
+
         // Validate the target position is empty.
         $existingPlanet = $planetServiceFactory->makePlanetForCoordinate($targetCoordinate, false);
         if ($existingPlanet !== null) {

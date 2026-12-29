@@ -8,6 +8,8 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
 use OGame\Models\Planet\Coordinate;
 use OGame\Services\SettingsService;
+use OGame\Services\StartingPositionService;
+use Tests\Support\FixedStartingPositionService;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -21,6 +23,9 @@ abstract class TestCase extends BaseTestCase
         $app = require __DIR__ . '/../bootstrap/app.php';
 
         $app->make(Kernel::class)->bootstrap();
+
+        $app->bind(StartingPositionService::class, FixedStartingPositionService::class);
+        FixedStartingPositionService::$firstRegion = 20;
 
         return $app;
     }
@@ -48,7 +53,7 @@ abstract class TestCase extends BaseTestCase
                 $offset = rand(-10, 10);
             } while ($minSystemDistance > 0 && abs($offset) < $minSystemDistance);
 
-            $coordinate->system = max(1, min(499, $anchor->system + $offset));
+            $coordinate->system = max(1, min($settingsService->systemsPerGalaxy(), $anchor->system + $offset));
             $coordinate->position = rand($minPosition, $maxPosition);
 
             $planetCount = DB::table('planets')

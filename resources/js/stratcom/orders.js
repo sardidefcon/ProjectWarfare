@@ -14,7 +14,8 @@ export async function send(url, data, done, options) {
     sending = true;
     $('#sc-app').classList.add('sending');
     try {
-        done?.(await order(url, data, options));
+        const answer = await order(url, data, options);
+        done?.(answer);
     } catch (error) {
         toast(error.message);
         await refresh().catch(() => {});

@@ -3,216 +3,118 @@
 namespace OGame\Http\Controllers;
 
 use Exception;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use OGame\Services\AccountStateService;
 use OGame\Services\PlayerService;
 
+/**
+ * The account of the player: name, password, recon and vacation.
+ */
 class OptionsController extends OGameController
 {
     /**
-     * Shows the overview index page
-     *
-     * @param PlayerService $player
-     * @return View
+     * @throws Exception
      */
-    public function index(PlayerService $player): View
+    public function index(AccountStateService $state): View
     {
         $this->setBodyId('preferences');
 
-        $canUpdateUsername = true;
-        if ($lastChange = $player->getLastUsernameChange()) {
-            $canUpdateUsername = $lastChange->addWeek()->isPast();
-        }
-
-        return view('ingame.options.index')->with([
-            'username' => $player->getUsername(),
-            'current_email' => $player->getEmail(),
-            'canUpdateUsername' => $canUpdateUsername,
-            'player' => $player,
-            'espionage_probes_amount' => $player->getEspionageProbesAmount(),
-        ]);
+        return view('ingame.base')->with(['page' => 'account', 'screen' => 'account', 'state' => $state->page()]);
     }
 
     /**
-     * Process change username submit request.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     *
-     * @return array<string,string>
-     * @throws Exception
+     * Changes the name of the player, once a week at most.
      */
-    public function processChangeUsername(Request $request, PlayerService $player): array|null
+    public function name(Request $request, PlayerService $player): JsonResponse
     {
-        $name = $request->input('new_username_username');
-        if (!empty($name)) {
-            // Check if username validates.
-            $validationResult = $player->isUsernameValid($name);
-            if (!$validationResult['valid']) {
-                return array('error' => $validationResult['error']);
-            }
+        $input = $request->validate(['name' => 'required|string|max:20', 'password' => 'required|string']);
 
-            // Update username
-            $player->setUsername($name);
-            $player->save();
-
-            return array('success' => __('t_ingame.options.msg_settings_saved'));
+        if ($player->getLastUsernameChange()?->addWeek()->isFuture()) {
+            return $this->problem(__('t_interface.account.name_too_soon'));
+        }
+        if (!Hash::check($input['password'], $player->getUser()->password)) {
+            return $this->problem(__('t_interface.account.wrong_password'));
         }
 
-        return array();
-    }
-
-    /**
-     * Process vacation mode activation/deactivation request.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     *
-     * @return array<string,string>
-     */
-    public function processVacationMode(Request $request, PlayerService $player): array
-    {
-        $vacationModeChecked = $request->has('urlaubs_modus');
-
-        // If player is currently in vacation mode
-        if ($player->isInVacationMode()) {
-            // Player wants to deactivate vacation mode
-            if (!$vacationModeChecked) {
-                if ($player->canDeactivateVacationMode()) {
-                    $player->deactivateVacationMode();
-                    return array('success' => __('t_ingame.options.msg_vacation_deactivated'));
-                } else {
-                    return array('error' => __('t_ingame.options.msg_vacation_min_duration'));
-                }
-            }
-            // If checkbox is still checked while in vacation mode, do nothing
-            return array();
-        } else {
-            // Player is not in vacation mode and wants to activate it
-            if ($vacationModeChecked) {
-                if ($player->canActivateVacationMode()) {
-                    $player->activateVacationMode();
-                    return array('success' => __('t_ingame.options.msg_vacation_activated'));
-                } else {
-                    return array('error' => __('t_ingame.options.msg_vacation_fleets_in_transit'));
-                }
-            }
+        $check = $player->isUsernameValid($input['name']);
+        if (!$check['valid']) {
+            return $this->problem($check['error']);
         }
 
-        return array();
-    }
-
-    /**
-     * Process password change request.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return array<string,string>|null
-     */
-    public function processChangePassword(Request $request, PlayerService $player): array|null
-    {
-        $currentPassword = $request->input('db_password');
-
-        // Only process if the password section was submitted
-        if (empty($currentPassword)) {
-            return null;
-        }
-
-        $newPassword = $request->input('newpass1');
-        $confirmPassword = $request->input('newpass2');
-
-        if (!Hash::check($currentPassword, $player->getUser()->password)) {
-            return ['error' => __('t_ingame.options.msg_password_incorrect')];
-        }
-
-        if ($newPassword !== $confirmPassword) {
-            return ['error' => __('t_ingame.options.msg_password_mismatch')];
-        }
-
-        $length = strlen($newPassword);
-        if ($length < 4 || $length > 128) {
-            return ['error' => __('t_ingame.options.msg_password_length_invalid')];
-        }
-
-        $player->getUser()->forceFill(['password' => Hash::make($newPassword)])->save();
-
-        return ['success' => __('t_ingame.options.msg_settings_saved')];
-    }
-
-    /**
-     * Process espionage probes amount save request.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return array<string,string>|null
-     */
-    public function processEspionageProbesAmount(Request $request, PlayerService $player): array|null
-    {
-        // Only process if the field is present in the request
-        if (!array_key_exists('espionage_probes_amount', $request->all())) {
-            return null;
-        }
-
-        $amount = $request->input('espionage_probes_amount');
-
-        // Allow empty string to clear the setting
-        if ($amount === '' || $amount === null) {
-            $player->setEspionageProbesAmount(null);
-            $player->save();
-            return array('success' => __('t_ingame.options.msg_settings_saved'));
-        }
-
-        // Validate that it's a positive integer
-        $amount = (int) $amount;
-        if ($amount < 1) {
-            return array('error' => __('t_ingame.options.msg_probes_min_one'));
-        }
-
-        $player->setEspionageProbesAmount($amount);
+        $player->setUsername($input['name']);
         $player->save();
 
-        return array('success' => __('t_ingame.options.msg_settings_saved'));
+        return $this->done();
+    }
+
+    public function password(Request $request, PlayerService $player): JsonResponse
+    {
+        $input = $request->validate([
+            'current' => 'required|string',
+            'password' => 'required|string|min:8|max:128',
+            'repeated' => 'required|string',
+        ]);
+
+        if (!Hash::check($input['current'], $player->getUser()->password)) {
+            return $this->problem(__('t_interface.account.wrong_password'));
+        }
+        if ($input['password'] !== $input['repeated']) {
+            return $this->problem(__('t_interface.account.different_passwords'));
+        }
+
+        $player->getUser()->forceFill(['password' => Hash::make($input['password'])])->save();
+
+        return $this->done();
     }
 
     /**
-     * Save handler for index() form.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return RedirectResponse
+     * Sets how many Recon Drones leave on every mission. Without an amount, the game decides.
      */
-    public function save(Request $request, PlayerService $player): RedirectResponse
+    public function drones(Request $request, PlayerService $player): JsonResponse
     {
-        // Define change handlers.
-        $change_handlers = [
-            'processChangeUsername',
-            'processChangePassword',
-            'processVacationMode',
-            'processEspionageProbesAmount'
-        ];
+        $input = $request->validate(['amount' => 'nullable|integer|min:1|max:1000000']);
 
-        // Loop through change handlers, execute them and if it triggers
-        // return its message.
-        foreach ($change_handlers as $method) {
-            $change_handler = $this->{$method}($request, $player);
-            if ($change_handler) {
-                if (!empty($change_handler['success_logout'])) {
-                    return redirect()->route('options.index')->with('success_logout', $change_handler['success_logout']);
-                }
+        $player->setEspionageProbesAmount(isset($input['amount']) ? (int)$input['amount'] : null);
+        $player->save();
 
-                if (!empty($change_handler[ 'success'])) {
-                    return redirect()->route('options.index')->with('success', $change_handler['success']);
-                }
+        return $this->done();
+    }
 
-                if (!empty($change_handler[ 'error'])) {
-                    return redirect()->route('options.index')->with('error', $change_handler['error']);
-                }
+    /**
+     * Starts or ends the vacation.
+     */
+    public function vacation(Request $request, PlayerService $player): JsonResponse
+    {
+        $isStart = $request->validate(['active' => 'required|boolean'])['active'];
+
+        if ((bool)$isStart === $player->isInVacationMode()) {
+            return $this->done();
+        }
+        if ($isStart) {
+            if (!$player->canActivateVacationMode()) {
+                return $this->problem(__('t_ingame.options.msg_vacation_fleets_in_transit'));
             }
+            $player->activateVacationMode();
+        } else {
+            if (!$player->canDeactivateVacationMode()) {
+                return $this->problem(__('t_ingame.options.msg_vacation_min_duration'));
+            }
+            $player->deactivateVacationMode();
         }
 
-        // No actual change has been detected, return to index page.
-        return redirect()->route('options.index');
+        return $this->done();
+    }
+
+    private function done(): JsonResponse
+    {
+        return response()->json(['success' => true]);
+    }
+
+    private function problem(string $message): JsonResponse
+    {
+        return response()->json(['success' => false, 'message' => $message]);
     }
 }

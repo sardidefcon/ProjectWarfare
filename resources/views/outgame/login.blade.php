@@ -8,6 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#3c3e37">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="{{ __('t_external.home.meta_description') }}">
     <title>{{ __('t_external.login.page_title') }}</title>
@@ -17,11 +18,11 @@
 </head>
 <body>
 <main class="hero">
+    <a class="brand" href="{{ route('login') }}">
+        <img src="/img/brand/emblem.png" alt="" width="48" height="48">
+        <span>{{ config('app.name') }}</span>
+    </a>
     <div class="intro">
-        <a class="brand" href="{{ route('login') }}">
-            <img src="/img/brand/emblem.png" alt="" width="84" height="84">
-            <span>{{ config('app.name') }}</span>
-        </a>
         <h1>{{ __('t_external.home.title') }}</h1>
         <p>{{ __('t_external.home.description') }}</p>
     </div>

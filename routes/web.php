@@ -9,7 +9,6 @@ use OGame\Http\Controllers\Admin\ServerSettingsController as AdminServerSettings
 use OGame\Http\Controllers\AllianceController;
 use OGame\Http\Controllers\AllianceDepotController;
 use OGame\Http\Controllers\BuddiesController;
-use OGame\Http\Controllers\ChangeNickController;
 use OGame\Http\Controllers\CharacterClassController;
 use OGame\Http\Controllers\ChatController;
 use OGame\Http\Controllers\DefenseController;
@@ -77,7 +76,7 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     // Resources
     Route::get('/resources', [ResourcesController::class, 'index'])->name('resources.index');
     Route::get('/resources/settings', [ResourcesController::class, 'settings'])->name('resources.settings');
-    Route::post('/resources/settings', [ResourcesController::class, 'settingsUpdate'])->name('resources.settingsUpdate');
+    Route::post('/resources/settings', [ResourcesController::class, 'setOutput'])->name('resources.output');
     Route::get('/ajax/resources', [ResourcesController::class, 'ajax'])->name('resources.ajax');
     Route::get('/resources/add-buildrequest', [ResourcesController::class, 'addBuildRequest'])->name('resources.addbuildrequest');
     Route::post('/resources/add-buildrequest', [ResourcesController::class, 'addBuildRequest'])->name('resources.addbuildrequest.post');
@@ -204,7 +203,10 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/characterclass/deselect', [CharacterClassController::class, 'deselectClass'])->name('characterclass.deselect');
 
     Route::get('/options', [OptionsController::class, 'index'])->name('options.index');
-    Route::post('/options', [OptionsController::class, 'save'])->name('options.save');
+    Route::post('/options/name', [OptionsController::class, 'name'])->name('options.name');
+    Route::post('/options/password', [OptionsController::class, 'password'])->name('options.password');
+    Route::post('/options/drones', [OptionsController::class, 'drones'])->name('options.drones');
+    Route::post('/options/vacation', [OptionsController::class, 'vacation'])->name('options.vacation');
 
     Route::get('/highscore', [HighscoreController::class, 'index'])->name('highscore.index');
 
@@ -227,29 +229,25 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/buddies/unignore', [BuddiesController::class, 'unignorePlayer'])->name('buddies.unignore');
 
     Route::get('/rewards', [RewardsController::class, 'index'])->name('rewards.index');
-    Route::get('/planet-move', [PlanetMoveController::class, 'index'])->name('planetMove.index');
     Route::post('/ajax/planet-move', [PlanetMoveController::class, 'move'])->name('planetMove.move');
     Route::get('/ajax/planet-move/cancel', [PlanetMoveController::class, 'cancel'])->name('planetMove.cancel');
 
-    Route::get('/overlay/search', [SearchController::class, 'overlay'])->name('search.overlay');
-    Route::post('/ajax/search', [SearchController::class, 'search'])->name('search.ajax');
+    Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+    Route::get('/ajax/search', [SearchController::class, 'search'])->name('search.ajax');
 
-    Route::match(['get', 'post'], '/overlay/notes', [NotesController::class, 'overlay'])->name('notes.overlay');
-    Route::get('/overlay/notes/view', [NotesController::class, 'view'])->name('notes.view');
-    Route::post('/ajax/notes/create', [NotesController::class, 'ajaxCreate'])->name('notes.ajax.create');
+    Route::get('/notes', [NotesController::class, 'index'])->name('notes.index');
+    Route::post('/notes', [NotesController::class, 'save'])->name('notes.save');
+    Route::post('/notes/delete', [NotesController::class, 'delete'])->name('notes.delete');
 
     Route::get('/overlay/planet-abandon', [PlanetAbandonController::class, 'overlay'])->name('planetabandon.overlay');
     Route::post('ajax/planet-abandon/rename', [PlanetAbandonController::class, 'rename'])->name('planetabandon.rename');
     Route::post('ajax/planet-abandon/abandon-confirm', [PlanetAbandonController::class, 'abandonConfirm'])->name('planetabandon.abandon.confirm');
     Route::post('ajax/planet-abandon/abandon', [PlanetAbandonController::class, 'abandon'])->name('planetabandon.abandon');
 
-    Route::get('/overlay/changenick', [ChangeNickController::class, 'overlay'])->name('changenick.overlay');
-    Route::post('ajax/changenick/rename', [ChangeNickController::class, 'rename'])->name('changenick.rename');
-
     Route::get('/overlay/payment', [PaymentController::class, 'overlay'])->name('payment.overlay');
     Route::get('/overlay/payment/iframe', [PaymentController::class, 'iframe'])->name('payment.iframesrc');
 
-    Route::get('/overlay/server-settings', [ServerSettingsController::class, 'overlay'])->name('serversettings.overlay');
+    Route::get('/server', [ServerSettingsController::class, 'index'])->name('server.index');
 });
 
 // Group: all logged in pages:

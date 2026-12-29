@@ -4,7 +4,9 @@ namespace OGame\Services;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as BaseCollection;
+use OGame\Models\BuddyRequest;
 use OGame\Models\Enums\PlanetType;
+use OGame\Models\IgnoredPlayer;
 use OGame\Models\Planet;
 use OGame\Models\User;
 
@@ -13,6 +15,29 @@ use OGame\Models\User;
  */
 class CommanderStateService
 {
+    public function __construct(private BuddyService $buddies)
+    {
+    }
+
+    /**
+     * Adds what each player is to this one: a comrade, ignored or just another player.
+     *
+     * @param array<int, array<string, mixed>> $commanders By the id of the player
+     * @return array<int, array<string, mixed>>
+     */
+    public function relate(array $commanders, int $userId): array
+    {
+        $comrades = $this->buddies->getBuddies($userId)
+            ->map(fn (BuddyRequest $request): int => $request->sender_user_id === $userId ? $request->receiver_user_id : $request->sender_user_id)
+            ->all();
+        $ignored = $this->buddies->getIgnoredPlayers($userId)->map(fn (IgnoredPlayer $entry): int => $entry->ignored_user_id)->all();
+
+        return array_map(fn (array $commander): array => [
+            ...$commander,
+            'relation' => in_array($commander['id'], $comrades, true) ? 'comrade' : (in_array($commander['id'], $ignored, true) ? 'ignored' : 'other'),
+        ], $commanders);
+    }
+
     /**
      * @param Collection<int, User>|BaseCollection<int, User> $users
      * @param array<int, int>|null $visible Players who let this one see whether they are online, or null for all

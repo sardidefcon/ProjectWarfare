@@ -1,5 +1,6 @@
 /** Entry point of the interface: draws it, reacts to the player and keeps it up to date. */
 
+import * as account from './account.js';
 import * as alliance from './alliance.js';
 import { onChange, refresh } from './api.js';
 import { drawBase, highlight, view, WIDE, ZONES } from './base.js';
@@ -11,16 +12,22 @@ import { drawBases, drawDock, drawOperations, drawStock, drawTop } from './frame
 import * as fleet from './fleet.js';
 import * as map from './map.js';
 import * as merchant from './merchant.js';
+import * as notes from './notes.js';
 import { isSending, send } from './orders.js';
+import * as production from './production.js';
 import * as ranking from './ranking.js';
 import * as reports from './reports.js';
 import { fitScenes } from './scene.js';
+import * as search from './search.js';
+import * as server from './server.js';
 import * as staff from './staff.js';
 import { flash, isBasePage, now, operations, page, store, t, urls } from './store.js';
 import { $, $$, button, icon, progress, toast } from './ui.js';
 
 /** The module of the screen, if it is not the base. */
-const screens = { fleet, map, reports, chat, comrades, alliance, merchant, ranking, staff }[page] ?? null;
+const screens = {
+    fleet, map, reports, chat, comrades, alliance, merchant, ranking, staff, production, account, search, notes, server,
+}[page] ?? null;
 
 const LIST_KEY = 'stratcom.list';
 const PANEL_KEY = 'stratcom.panel-hidden';

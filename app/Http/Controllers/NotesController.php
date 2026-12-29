@@ -8,120 +8,46 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use OGame\Services\NoteService;
 
+/**
+ * The notes that a player keeps.
+ */
 class NotesController extends OGameController
 {
     /**
-     * Shows the notes popup page
-     *
-     * @param Request $request
-     * @param NoteService $noteService
-     * @return View
+     * @throws Exception
      */
-    public function overlay(Request $request, NoteService $noteService): View
+    public function index(NoteService $notes): View
     {
-        $data = [];
-
-        $notesDeleted = false;
-
-        if ($request->isMethod('post')) {
-            $deleteMethod = $request->input('noticeDeleteMethode');
-
-            if ($deleteMethod === "1") {
-                $noteIds = $request->input('delIds', []);
-                if (!empty($noteIds)) {
-                    $noteService->deleteMarkedNotes($noteIds);
-                    $notesDeleted = true;
-                }
-            } elseif ($deleteMethod === "2") {
-                $noteService->deleteAllNotesForUser();
-                $notesDeleted = true;
-            }
-
-            if ($notesDeleted) {
-                $data['success'] = __('Note(s) has(ve) been deleted');
-            }
-        }
-
-        $data['notes'] = $noteService->getAllNotesForUser();
-        return view('ingame.notes.overlay', $data);
+        return view('ingame.base')->with(['page' => 'notes', 'screen' => 'notes', 'state' => $notes->page()]);
     }
 
     /**
-     * Shows the notes view popup page
-     *
-     * @param Request $request
-     * @param NoteService $noteService
-     * @return View
+     * Saves a note, which is a new one unless it has an id.
      */
-    public function view(Request $request, NoteService $noteService): View
+    public function save(Request $request, NoteService $notes): JsonResponse
     {
-        $note = null;
+        $input = $request->validate([
+            'id' => 'nullable|integer',
+            'priority' => 'required|integer|between:1,3',
+            'subject' => 'required|string|max:32',
+            'text' => 'nullable|string|max:5000',
+        ]);
+        $values = ['priority' => (int)$input['priority'], 'subject' => $input['subject'], 'content' => $input['text'] ?? ''];
 
-        $noteId = $request->input('id');
-        if ($noteId) {
-            $note = $noteService->getNoteById($noteId);
+        if (empty($input['id'])) {
+            return response()->json(['success' => true, 'id' => $notes->createNoteForUser($values)->id]);
+        }
+        if (!$notes->noteExistsAndBelongsToUser((int)$input['id'])) {
+            return response()->json(['success' => false, 'message' => __('t_interface.account.no_note')]);
         }
 
-        return view('ingame.notes.create')->with([
-            'noteId' => $note ? $note->id : 0,
-            'priority' => $note ? $note->priority : 2,
-            'subject' => $note ? $note->subject : '',
-            'content' => $note ? $note->content : '',
-        ]);
+        return response()->json(['success' => true, 'id' => $notes->updateNoteForUser((int)$input['id'], $values)->id]);
     }
 
-    /**
-     * Create a new note
-     *
-     * @param Request $request
-     * @param NoteService $noteService
-     * @return JsonResponse
-     */
-    public function ajaxCreate(Request $request, NoteService $noteService): JsonResponse
+    public function delete(Request $request, NoteService $notes): JsonResponse
     {
-        $validated = $request->validate([
-            'id' => [
-                'nullable',
-                'integer',
-                function ($attribute, $value, $fail) use ($noteService) {
-                    if (!empty($value) && !$noteService->noteExistsAndBelongsToUser($value)) {
-                        $fail('The selected note ID does not exist.');
-                    }
-                },
-            ],
-            'noticePrio' => 'nullable|integer|min:1|max:3',
-            'noticeSubject' => 'nullable|string|max:32',
-            'noticeText' => 'nullable|string|max:5000',
-        ]);
+        $notes->deleteMarkedNotes([(int)$request->validate(['id' => 'required|integer'])['id']]);
 
-        $data = [
-            'priority' => $validated['noticePrio'] ?? 2,
-            'subject' => $validated['noticeSubject'] ?? __('Your subject'),
-            'content' => $validated['noticeText'],
-        ];
-
-        try {
-            if (!empty($validated['id'])) {
-                // Update existing note
-                $note = $noteService->updateNoteForUser($validated['id'], $data);
-                $message = __('Note edited');
-            } else {
-                // Create new note
-                $note = $noteService->createNoteForUser($data);
-                $message = __('Note has been added');
-            }
-
-            return response()->json([
-                'id' => $note->id,
-                'error' => null,
-                'success' =>  $message
-            ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'id' => null,
-                'error' => __('Failed to process note'),
-                'success' => null
-            ], 500);
-        }
+        return response()->json(['success' => true]);
     }
 }

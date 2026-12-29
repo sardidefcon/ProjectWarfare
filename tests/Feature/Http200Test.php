@@ -36,6 +36,12 @@ class Http200Test extends IsolatedAccountTestCase
             '/buddies',
             '/rewards',
             '/highscore',
+            '/options',
+            '/search',
+            '/notes',
+            '/server',
+            '/server?show=rules',
+            '/server?show=legal',
         ];
 
         foreach ($routes as $route) {

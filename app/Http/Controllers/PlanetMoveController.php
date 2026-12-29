@@ -4,7 +4,6 @@ namespace OGame\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\Models\Planet\Coordinate;
 use OGame\Services\BuildingQueueService;
@@ -18,17 +17,6 @@ use OGame\Services\UnitQueueService;
 
 class PlanetMoveController extends OGameController
 {
-    /**
-     * Shows the notes popup page
-     *
-     * @return View
-     */
-    public function overlay(): View
-    {
-        // TODO: add correct template for this page.
-        return view('ingame.notes.overlay');
-    }
-
     /**
      * Schedule a planet relocation (24-hour countdown).
      */

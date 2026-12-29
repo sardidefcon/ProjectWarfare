@@ -21,7 +21,7 @@ use RuntimeException;
 
 class ColonisationMission extends GameMission
 {
-    protected static string $name = 'Colonisation';
+    protected static string $name = 'Establish Base';
     protected static int $typeId = 7;
     protected static bool $hasReturnMission = false;
     protected static FleetSpeedType $fleetSpeedType = FleetSpeedType::peaceful;

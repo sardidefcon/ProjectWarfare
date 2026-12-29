@@ -66,7 +66,7 @@
                    rel="{{ route('research.halveresearch') }}?queue_item_id={{ $build_active->id }}">
                     <div class="build-faster-img" alt="@lang('Halve time')"></div>
                     <span class="build-txt">@lang('Halve time')</span>
-                    <span class="dm_cost">@lang('Costs:') {{ number_format($halvingCost) }} DM</span>
+                    <span class="dm_cost">@lang('Costs:') {{ number_format($halvingCost) }} Influence</span>
                 </a>
             </td>
         </tr>
@@ -74,7 +74,7 @@
     </table>
     <script type="text/javascript">
         var cancelBuildListEntryUrl = '{{ route('research.cancelbuildrequest') }}';
-        var questionresearch = 'Do you want to reduce the research time of the current research project by 50% of the total research time for <span style="font-weight: bold;">{{ number_format($halvingCost) }} Dark Matter</span>?';
+        var questionresearch = 'Do you want to reduce the research time of the current research project by 50% of the total research time for <span style="font-weight: bold;">{{ number_format($halvingCost) }} Influence</span>?';
         var priceresearch = {{ $halvingCost }};
         var referrerPage = $.deparam.querystring().page;
 

@@ -60,7 +60,7 @@ class GameObjectProperties
         $this->capacity = new GameObjectProperty('Cargo Capacity', $capacity, $calculationService);
 
         $calculationService = new FuelPropertyService($parentObject, $fuel);
-        $this->fuel = new GameObjectProperty('Fuel usage (Deuterium)', $fuel, $calculationService);
+        $this->fuel = new GameObjectProperty('Fuel usage', $fuel, $calculationService);
 
         $fuelCapacityValue = $fuel_capacity ?? $capacity;
         $calculationService = new FuelCapacityPropertyService($parentObject, $fuelCapacityValue);

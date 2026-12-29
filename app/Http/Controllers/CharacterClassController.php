@@ -83,7 +83,7 @@ class CharacterClassController extends OGameController
             if (!$this->characterClassService->canChangeClass($user, $newClass)) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Not enough Dark Matter to change class',
+                    'message' => 'Not enough Influence to change class',
                     'lackingDM' => true,
                 ], 400);
             }

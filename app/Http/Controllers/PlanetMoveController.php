@@ -52,7 +52,7 @@ class PlanetMoveController extends OGameController
         // Validate the player doesn't already have an active move for this planet.
         $activeMove = $planetMoveService->getActiveMoveForPlanet($planet);
         if ($activeMove !== null) {
-            return response()->json(['error' => 'A planet relocation is already in progress.']);
+            return response()->json(['error' => 'A base relocation is already in progress.']);
         }
 
         // Validate the planet is not on cooldown from a recent relocation.
@@ -63,7 +63,7 @@ class PlanetMoveController extends OGameController
         // Validate the player can afford the relocation cost (check only, don't deduct yet).
         $cost = (int) $settingsService->get('planet_relocation_cost', 240000);
         if (!$darkMatterService->canAfford($user, $cost)) {
-            return response()->json(['error' => 'Insufficient Dark Matter. You need ' . number_format($cost) . ' DM.']);
+            return response()->json(['error' => 'Insufficient Influence. You need ' . number_format($cost) . ' Influence.']);
         }
 
         // Validate no active building queue on the current planet.
@@ -105,7 +105,7 @@ class PlanetMoveController extends OGameController
         $activeMove = $planetMoveService->getActiveMoveForPlanet($planet);
 
         if ($activeMove === null) {
-            return response()->json(['error' => 'No active planet relocation found.']);
+            return response()->json(['error' => 'No active base relocation found.']);
         }
 
         $planetMoveService->cancelMove($activeMove);

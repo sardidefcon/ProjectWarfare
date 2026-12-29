@@ -18,7 +18,7 @@ use Tests\FleetDispatchTestCase;
 class PathfinderExpeditionDebrisHarvestTest extends FleetDispatchTestCase
 {
     protected int $missionType = 8; // Harvest mission (recycling)
-    protected string $missionName = 'Harvest Debris';
+    protected string $missionName = 'Salvage';
 
     /**
      * Prepare the planet for the test, so it has the required buildings and research.

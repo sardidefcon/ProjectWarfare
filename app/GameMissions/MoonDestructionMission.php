@@ -31,7 +31,7 @@ use RuntimeException;
 
 class MoonDestructionMission extends GameMission
 {
-    protected static string $name = 'Moon Destruction';
+    protected static string $name = 'Outpost Strike';
     protected static int $typeId = 9;
     protected static bool $hasReturnMission = true;
     protected static bool $blockedByServerAttackBlock = true;

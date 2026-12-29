@@ -24,9 +24,9 @@ class MessagesTest extends MoonTestCase
     public function testRegistrationMessageReceived(): void
     {
         $this->assertMessageReceivedAndContains('universe', '', [
-            'Welcome to OGameX!',
+            'Welcome to Project Warfare!',
             'msg_new',
-            'Greetings Emperor ' . $this->currentUsername . '!',
+            'Greetings Commander ' . $this->currentUsername . '!',
         ]);
     }
 
@@ -176,9 +176,9 @@ class MessagesTest extends MoonTestCase
         $this->assertStringContainsString('planetIcon tf', $body, 'Debris field icon not found in message body');
 
         // Assert that the debris field resources are present
-        $this->assertStringContainsString('5,000 Metal', $body, 'Metal amount not found in message body');
-        $this->assertStringContainsString('4,000 Crystal', $body, 'Crystal amount not found in message body');
-        $this->assertStringContainsString('3,000 Deuterium', $body, 'Deuterium amount not found in message body');
+        $this->assertStringContainsString('5,000 Materials', $body, 'Materials amount not found in message body');
+        $this->assertStringContainsString('4,000 Components', $body, 'Components amount not found in message body');
+        $this->assertStringContainsString('3,000 Fuel', $body, 'Fuel amount not found in message body');
 
         // Assert that the original placeholder tags are not present in the final message
         $this->assertStringNotContainsString('[debrisfield]', $body, 'Debris field tag still present in message body');
@@ -206,11 +206,11 @@ class MessagesTest extends MoonTestCase
 
         // Check that the response is successful and it contains the espionage report message.
         $response->assertStatus(200);
-        $response->assertSee('Espionage report');
+        $response->assertSee('Reconnaissance report');
         $response->assertSee('Chance of counter-espionage');
         $response->assertSee('1,000'); // 1000 metal
         $response->assertSee('500'); // 500 crystal
-        $response->assertSee('debris field'); // debris field
+        $response->assertSee('wreckage'); // debris field
         $response->assertSee('5,000'); // debris field 5,000 metal
     }
 

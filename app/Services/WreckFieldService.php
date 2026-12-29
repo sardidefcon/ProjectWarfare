@@ -484,7 +484,7 @@ class WreckFieldService
         }
 
         if (!$this->wreckField->canBeRepaired()) {
-            throw new Exception('Wreck field cannot be repaired');
+            throw new Exception('Damaged fleet cannot be repaired');
         }
 
         if ($this->wreckField->getTotalShips() === 0) {
@@ -575,7 +575,7 @@ class WreckFieldService
         }
 
         if (!$this->wreckField->canBeBurned()) {
-            throw new Exception('Wreck field cannot be burned while repairs are in progress');
+            throw new Exception('Damaged fleet cannot be scuttled while repairs are in progress');
         }
 
         $this->wreckField->status = 'burned';

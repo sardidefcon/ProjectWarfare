@@ -51,7 +51,7 @@ class PhalanxController extends OGameController
         // Check if current planet is a moon
         if (!$current_planet->isMoon()) {
             $response['is_error'] = true;
-            $response['error_message'] = 'Sensor Phalanx can only be used from a moon.';
+            $response['error_message'] = 'Long-Range Radar can only be used from an outpost.';
             return response()->json($response);
         }
 
@@ -60,7 +60,7 @@ class PhalanxController extends OGameController
 
         if ($phalanx_level === 0) {
             $response['is_error'] = true;
-            $response['error_message'] = 'No Sensor Phalanx built on this moon.';
+            $response['error_message'] = 'No Long-Range Radar built on this outpost.';
             return response()->json($response);
         }
 
@@ -85,7 +85,7 @@ class PhalanxController extends OGameController
         // Check if enough deuterium
         if (!$phalanxService->hasEnoughDeuterium($current_planet->deuterium()->get())) {
             $response['is_error'] = true;
-            $response['error_message'] = 'Not enough Deuterium!';
+            $response['error_message'] = 'Not enough Fuel!';
             return response()->json($response);
         }
 
@@ -94,20 +94,20 @@ class PhalanxController extends OGameController
             $target_planet = $planetServiceFactory->makePlanetForCoordinate($target_coordinate);
         } catch (Exception $e) {
             $response['is_error'] = true;
-            $response['error_message'] = 'No planet found at these coordinates.';
+            $response['error_message'] = 'No base found at these coordinates.';
             return response()->json($response);
         }
 
         if ($target_planet === null) {
             $response['is_error'] = true;
-            $response['error_message'] = 'No planet found at these coordinates.';
+            $response['error_message'] = 'No base found at these coordinates.';
             return response()->json($response);
         }
 
         $target_player = $target_planet->getPlayer();
         if ($target_player === null) {
             $response['is_error'] = true;
-            $response['error_message'] = 'No planet found at these coordinates.';
+            $response['error_message'] = 'No base found at these coordinates.';
             return response()->json($response);
         }
 
@@ -116,7 +116,7 @@ class PhalanxController extends OGameController
             $response['target']['planet_name'] = $target_planet->getPlanetName();
             $response['target']['player_name'] = $target_player->getUsername();
             $response['is_error'] = true;
-            $response['error_message'] = 'Moons cannot be scanned with Sensor Phalanx.';
+            $response['error_message'] = 'Outposts cannot be scanned with the Long-Range Radar.';
             return response()->json($response);
         }
 
@@ -125,7 +125,7 @@ class PhalanxController extends OGameController
             $response['target']['planet_name'] = $target_planet->getPlanetName();
             $response['target']['player_name'] = $target_player->getUsername();
             $response['is_error'] = true;
-            $response['error_message'] = 'Administrator planets cannot be scanned.';
+            $response['error_message'] = 'Administrator bases cannot be scanned.';
             return response()->json($response);
         }
 
@@ -134,7 +134,7 @@ class PhalanxController extends OGameController
             $response['target']['planet_name'] = $target_planet->getPlanetName();
             $response['target']['player_name'] = $target_player->getUsername();
             $response['is_error'] = true;
-            $response['error_message'] = 'You cannot scan your own planets.';
+            $response['error_message'] = 'You cannot scan your own bases.';
             return response()->json($response);
         }
 

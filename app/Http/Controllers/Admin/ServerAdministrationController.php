@@ -859,9 +859,9 @@ class ServerAdministrationController extends OGameController
     private function planetTypeLabel(int $planetType): string
     {
         return match ($planetType) {
-            PlanetType::Planet->value => 'Planet',
-            PlanetType::Moon->value => 'Moon',
-            PlanetType::DebrisField->value => 'Debris',
+            PlanetType::Planet->value => 'Base',
+            PlanetType::Moon->value => 'Outpost',
+            PlanetType::DebrisField->value => 'Wreckage',
             PlanetType::DeepSpace->value => 'Deep Space',
             default => 'Unknown',
         };

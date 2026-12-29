@@ -27,7 +27,7 @@ class FleetDispatchMoonDestructionTest extends FleetDispatchTestCase
     /**
      * @var string The mission name for the test, displayed in UI.
      */
-    protected string $missionName = 'Moon Destruction';
+    protected string $missionName = 'Outpost Strike';
 
     /**
      * Prepare the planet for the test, so it has the required buildings and research.

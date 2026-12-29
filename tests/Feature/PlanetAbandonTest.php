@@ -28,7 +28,7 @@ class PlanetAbandonTest extends IsolatedAccountTestCase
             'password' => 'password',
         ]);
         $response->assertStatus(200);
-        $this->assertStringContainsString('Planet has been abandoned successfully!', (string)$response->getContent());
+        $this->assertStringContainsString('Base has been abandoned successfully!', (string)$response->getContent());
 
         // Soft-delete: row remains with destroyed flag.
         $abandonedRow = \OGame\Models\Planet::find($abandonedPlanetId);
@@ -61,7 +61,7 @@ class PlanetAbandonTest extends IsolatedAccountTestCase
                         'password' => 'password',
                     ]);
                     $response->assertStatus(200);
-                    $this->assertStringContainsString('Planet has been abandoned successfully!', (string)$response->getContent());
+                    $this->assertStringContainsString('Base has been abandoned successfully!', (string)$response->getContent());
                 }
             }
         }
@@ -79,6 +79,6 @@ class PlanetAbandonTest extends IsolatedAccountTestCase
 
         // Assert that response is HTTP 200 but contains error message.
         $response->assertStatus(200);
-        $this->assertStringContainsString('Cannot abandon only remaining planet', (string)$response->getContent());
+        $this->assertStringContainsString('Cannot abandon only remaining base', (string)$response->getContent());
     }
 }

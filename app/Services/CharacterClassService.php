@@ -145,7 +145,7 @@ class CharacterClassService
 
         // Check if user can afford the change
         if ($cost > 0 && !$this->darkMatterService->canAfford($user, $cost)) {
-            throw new Exception('Not enough Dark Matter to change class');
+            throw new Exception('Not enough Influence to change class');
         }
 
         // Check if trying to select the same class

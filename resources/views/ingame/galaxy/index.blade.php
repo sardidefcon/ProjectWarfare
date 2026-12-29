@@ -586,11 +586,11 @@
                             updateDeuteriumAfterScan(response.scan_cost);
                             showPhalanxResults(response);
                         } else {
-                            alert('Phalanx scan failed: ' + (response.error || 'Unknown error'));
+                            alert('Radar scan failed: ' + (response.error || 'Unknown error'));
                         }
                     },
                     error: function(xhr) {
-                        var error_message = 'Phalanx scan failed';
+                        var error_message = 'Radar scan failed';
                         if (xhr.responseJSON && xhr.responseJSON.error) {
                             error_message = xhr.responseJSON.error;
                         }
@@ -712,11 +712,11 @@
                             updateDeuteriumAfterScan(response.scan_cost);
                             updatePhalanxContent(response);
                         } else {
-                            alert('Phalanx refresh failed: ' + (response.error || 'Unknown error'));
+                            alert('Radar refresh failed: ' + (response.error || 'Unknown error'));
                         }
                     },
                     error: function(xhr) {
-                        var error_message = 'Phalanx refresh failed';
+                        var error_message = 'Radar refresh failed';
                         if (xhr.responseJSON && xhr.responseJSON.error) {
                             error_message = xhr.responseJSON.error;
                         }

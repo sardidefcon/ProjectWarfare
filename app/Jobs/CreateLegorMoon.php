@@ -65,7 +65,7 @@ class CreateLegorMoon implements ShouldQueue
 
         $moon = new Planet();
         $moon->user_id = $planet->user_id;
-        $moon->name = 'Moon';
+        $moon->name = 'Outpost';
         $moon->galaxy = $planet->galaxy;
         $moon->system = $planet->system;
         $moon->planet = $planet->planet;

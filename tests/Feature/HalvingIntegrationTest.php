@@ -278,7 +278,7 @@ class HalvingIntegrationTest extends IsolatedAccountTestCase
         $responseData = $response->json();
 
         $this->assertFalse($responseData['success'], 'Halving should fail');
-        $this->assertStringContainsString('Insufficient Dark Matter', $responseData['message']);
+        $this->assertStringContainsString('Insufficient Influence', $responseData['message']);
     }
 
     /**

@@ -268,7 +268,7 @@ class WreckFieldTest extends IsolatedAccountTestCase
         $wreckFieldService->loadForCoordinates($coords);
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Wreck field cannot be burned while repairs are in progress');
+        $this->expectExceptionMessage('Damaged fleet cannot be scuttled while repairs are in progress');
 
         $wreckFieldService->burnWreckField();
     }

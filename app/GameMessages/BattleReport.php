@@ -181,7 +181,7 @@ class BattleReport extends GameMessage
                 if ($attackerPlanet !== null) {
                     $attacker_planet_name = $attackerPlanet->getPlanetName();
                     $attacker_planet_coords = $attackerPlanet->getPlanetCoordinates()->asString();
-                    $attacker_planet_type = $attackerPlanet->getPlanetType() === PlanetType::Moon ? 'Moon' : 'Planet';
+                    $attacker_planet_type = $attackerPlanet->getPlanetType() === PlanetType::Moon ? 'Outpost' : 'Base';
                 } else {
                     $attacker_planet_name = __('Unknown');
                     $attacker_planet_coords = '';

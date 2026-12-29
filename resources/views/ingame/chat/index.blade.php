@@ -24,7 +24,7 @@
                     @if($chatPartnerAlliance)<a href="{{ route('alliance.index') }}" id="otherPlayerAllianceTag">{{ $chatPartnerAlliance->alliance_tag }}</a> @endif<a href="{{ route('chat.index', ['playerId' => $chatPartner->id]) }}" id="otherPlayerName">{{ $chatPartner->username }}</a>
                     @if(isset($chatPartnerPlanet) && $chatPartnerPlanet)
                         <a href="{{ route('galaxy.index', ['galaxy' => $chatPartnerPlanet->galaxy, 'system' => $chatPartnerPlanet->system]) }}" class="txt_link">
-                            <img src="{{ asset($chatPartnerPlanetImage) }}" width="16" height="16" alt="Planet">
+                            <img src="{{ asset($chatPartnerPlanetImage) }}" width="16" height="16" alt="Base">
                             <span>[{{ $chatPartnerPlanet->galaxy }}:{{ $chatPartnerPlanet->system }}:{{ $chatPartnerPlanet->planet }}]</span>
                         </a>
                     @endif

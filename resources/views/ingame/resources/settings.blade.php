@@ -413,7 +413,7 @@
                             </td>
                             <td>
                                 <div class="tooltipCustom smallOfficer stab {{ $officers['commanding_staff'] ? '' : 'grayscale' }}"
-                                     title="+2% mine production<br>+2% energy production">
+                                     title="+2% resource production<br>+2% electricity production">
                                     <img src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif" width="25" height="25">
                                 </div>
                             </td>

@@ -44,7 +44,7 @@ class DestroyedPlanetTest extends IsolatedAccountTestCase
             'password' => 'password',
         ]);
         $response->assertStatus(200);
-        $this->assertStringContainsString('Planet has been abandoned successfully!', (string) $response->getContent());
+        $this->assertStringContainsString('Base has been abandoned successfully!', (string) $response->getContent());
 
         $row = Planet::find($planetId);
         $this->assertNotNull($row, 'Abandoned planet row should still exist');
@@ -693,7 +693,7 @@ class DestroyedPlanetTest extends IsolatedAccountTestCase
         $moonOutbound->save();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot abandon planet with active fleet missions.');
+        $this->expectExceptionMessage('Cannot abandon base with active fleet missions.');
         $abandonedPlanet->markAsDestroyed();
     }
 }

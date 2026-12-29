@@ -55,7 +55,7 @@ class FleetDispatchDeployTest extends FleetDispatchTestCase
         $this->assertMessageReceivedAndContains('fleets', 'other', [
             'One of your fleets from',
             'has reached',
-            'Metal: 100',
+            'Materials: 100',
             $this->planetService->getPlanetName(),
             $destinationPlanet->getPlanetName()
         ]);
@@ -68,7 +68,7 @@ class FleetDispatchDeployTest extends FleetDispatchTestCase
         // Assert that message has been sent to player and contains the correct information.
         $this->assertMessageReceivedAndContains('fleets', 'other', [
             'Your fleet is returning from',
-            'Metal:',
+            'Materials:',
             $this->planetService->getPlanetName(),
             $secondPlanet->getPlanetName()
         ]);

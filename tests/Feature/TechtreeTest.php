@@ -115,7 +115,7 @@ class TechtreeTest extends IsolatedAccountTestCase
 
             try {
                 $response->assertStatus(200);
-                $response->assertDontSee(['Speed','Cargo Capacity','Fuel usage (Deuterium)']);
+                $response->assertDontSee(['Speed','Cargo Capacity','Fuel usage']);
             } catch (AssertionFailedError $e) {
                 $this->fail('AJAX techinfo applications page for "' . $defenseObject->title . '"');
             }
@@ -135,7 +135,7 @@ class TechtreeTest extends IsolatedAccountTestCase
 
             try {
                 $response->assertStatus(200);
-                $response->assertSee(['Speed','Cargo Capacity','Fuel usage (Deuterium)']);
+                $response->assertSee(['Speed','Cargo Capacity','Fuel usage']);
             } catch (AssertionFailedError $e) {
                 $this->fail('AJAX techinfo applications page for "' . $nonDefenseObject->title . '"');
             }

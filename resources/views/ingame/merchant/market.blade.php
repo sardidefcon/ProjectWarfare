@@ -23,7 +23,7 @@
 
                                 @php
                                     $resources = ['metal' => 1, 'crystal' => 2, 'deuterium' => 3];
-                                    $resourceNames = ['metal' => 'Metal', 'crystal' => 'Crystal', 'deuterium' => 'Deuterium'];
+                                    $resourceNames = ['metal' => 'Materials', 'crystal' => 'Components', 'deuterium' => 'Fuel'];
                                     $rowIndex = 0;
                                 @endphp
 
@@ -172,7 +172,7 @@
 
                                 @php
                                     $resources = ['metal' => 1, 'crystal' => 2, 'deuterium' => 3];
-                                    $resourceNames = ['metal' => 'Metal', 'crystal' => 'Crystal', 'deuterium' => 'Deuterium'];
+                                    $resourceNames = ['metal' => 'Materials', 'crystal' => 'Components', 'deuterium' => 'Fuel'];
                                     $rowIndex = 0;
                                 @endphp
 

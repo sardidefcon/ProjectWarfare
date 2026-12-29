@@ -232,15 +232,15 @@ class GalaxyController extends OGameController
             'planetType' => 2,
             'resources' => [
                 'metal' => [
-                    'name' => 'Metal',
+                    'name' => 'Materials',
                     'amount' => $debrisResources->metal->get(),
                 ],
                 'crystal' => [
-                    'name' => 'Crystal',
+                    'name' => 'Components',
                     'amount' => $debrisResources->crystal->get(),
                 ],
                 'deuterium' => [
-                    'name' => 'Deuterium',
+                    'name' => 'Fuel',
                     'amount' => $debrisResources->deuterium->get(),
                 ],
             ],

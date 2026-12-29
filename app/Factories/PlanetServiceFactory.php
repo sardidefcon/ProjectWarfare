@@ -433,7 +433,7 @@ class PlanetServiceFactory
      */
     public function createAdditionalPlanetForPlayer(PlayerService $player, Coordinate $coordinate): PlanetService
     {
-        return $this->createPlanet($player, $coordinate, 'Colony', PlanetType::Planet);
+        return $this->createPlanet($player, $coordinate, 'Base', PlanetType::Planet);
     }
 
     /**
@@ -485,7 +485,7 @@ class PlanetServiceFactory
             throw new RuntimeException('Planet has no owner.');
         }
 
-        return $this->createPlanet($player, $planet->getPlanetCoordinates(), 'Moon', PlanetType::Moon, $debrisAmount, $moonChance, $xFactor);
+        return $this->createPlanet($player, $planet->getPlanetCoordinates(), 'Outpost', PlanetType::Moon, $debrisAmount, $moonChance, $xFactor);
     }
 
     /**

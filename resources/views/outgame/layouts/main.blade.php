@@ -21,15 +21,15 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta name="language" content="{{ app()->getLocale() }}"/>
-    <meta name="author" content="OGameX"/>
-    <meta name="publisher" content="OGameX"/>
-    <meta name="copyright" content="OGameX"/>
+    <meta name="author" content="Project Warfare"/>
+    <meta name="publisher" content="Project Warfare"/>
+    <meta name="copyright" content="Project Warfare"/>
     <meta name="audience" content="all"/>
     <meta name="Expires" content="never"/>
     <meta name="Keywords"
-          content="Game, Browser, online, for free, legendary, MMOG, Science fiction, space, space ship"/>
+          content="Game, Browser, online, for free, legendary, MMOG, strategy, modern warfare, navy, warships"/>
     <meta name="Description"
-          content="OGameX - The legendary game in the space! Discover the universe together with thousands of players."/>
+          content="Project Warfare - A strategy game of modern warfare. Conquer the world together with thousands of players."/>
     <meta name="robots" content="index,follow"/>
     <meta name="Revisit" content="After 14 days"/>
     <title>{{ config('app.name', 'Laravel') }}</title>

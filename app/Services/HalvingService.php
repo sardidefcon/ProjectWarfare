@@ -185,7 +185,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Dark Matter. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
             }
 
             // Debit Dark Matter
@@ -194,7 +194,7 @@ class HalvingService
 
             // Record transaction
             $object = ObjectService::getObjectById($queueItem->object_id);
-            $description = "Halving building: {$object->title} on planet {$planet->getPlanetName()} (ID: {$planet->getPlanetId()})";
+            $description = "Halving building: {$object->title} on base {$planet->getPlanetName()} (ID: {$planet->getPlanetId()})";
             $this->transactionService->recordTransaction(
                 $lockedUser,
                 -$cost,
@@ -267,7 +267,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Dark Matter. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
             }
 
             // Debit Dark Matter
@@ -276,7 +276,7 @@ class HalvingService
 
             // Record transaction
             $object = ObjectService::getObjectById($queueItem->object_id);
-            $description = "Completing building: {$object->title} on planet {$planet->getPlanetName()} (ID: {$planet->getPlanetId()})";
+            $description = "Completing building: {$object->title} on base {$planet->getPlanetName()} (ID: {$planet->getPlanetId()})";
             $this->transactionService->recordTransaction(
                 $lockedUser,
                 -$cost,
@@ -353,7 +353,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Dark Matter. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
             }
 
             // Debit Dark Matter
@@ -363,7 +363,7 @@ class HalvingService
             // Record transaction
             $object = ObjectService::getResearchObjectById($queueItem->object_id);
             $planet = $player->planets->getById((int)$queueItem->planet_id);
-            $description = "Halving research: {$object->title} on planet {$planet->getPlanetName()} (ID: {$queueItem->planet_id})";
+            $description = "Halving research: {$object->title} on base {$planet->getPlanetName()} (ID: {$queueItem->planet_id})";
             $this->transactionService->recordTransaction(
                 $lockedUser,
                 -$cost,
@@ -451,7 +451,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Dark Matter. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
             }
 
             // Debit Dark Matter
@@ -460,7 +460,7 @@ class HalvingService
 
             // Record transaction
             $object = ObjectService::getUnitObjectById($queueItem->object_id);
-            $description = "Halving unit: {$object->title} on planet {$planet->getPlanetName()} (ID: {$planet->getPlanetId()})";
+            $description = "Halving unit: {$object->title} on base {$planet->getPlanetName()} (ID: {$planet->getPlanetId()})";
             $this->transactionService->recordTransaction(
                 $lockedUser,
                 -$cost,
@@ -570,7 +570,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Dark Matter. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
             }
 
             // Debit Dark Matter
@@ -579,7 +579,7 @@ class HalvingService
 
             // Record transaction
             $object = ObjectService::getUnitObjectById($queueItem->object_id);
-            $description = "Completing unit: {$object->title} on planet {$planet->getPlanetName()} (ID: {$planet->getPlanetId()})";
+            $description = "Completing unit: {$object->title} on base {$planet->getPlanetName()} (ID: {$planet->getPlanetId()})";
             $this->transactionService->recordTransaction(
                 $lockedUser,
                 -$cost,

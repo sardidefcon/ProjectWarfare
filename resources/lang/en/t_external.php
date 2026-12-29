@@ -17,12 +17,12 @@ return [
 
     // Login form (header)
     'login' => [
-        'page_title'        => 'OGame - Conquer the universe',
+        'page_title'        => 'Project Warfare - Conquer the world',
         'btn'               => 'Login',
         'email_label'       => 'Email address:',
         'password_label'    => 'Password:',
-        'universe_label'    => 'Universe:',
-        'universe_option_1' => '1. Universe',
+        'universe_label'    => 'World:',
+        'universe_option_1' => 'World 1',
         'submit'            => 'Log in',
         'forgot_password'   => 'Forgot your password?',
         'forgot_email'      => 'Forgot your email address?',
@@ -34,7 +34,7 @@ return [
         'play_free'    => 'PLAY FOR FREE!',
         'email_label'  => 'Email address:',
         'password_label' => 'Password:',
-        'universe_label' => 'Universe:',
+        'universe_label' => 'World:',
         'distinctions' => 'Distinctions',
         'terms_html'   => 'Our <a class="" target="_blank" href="#" title="T&amp;Cs"> T&amp;Cs </a> and <a class="" target="_blank" href="#" title="Privacy Policy"> Privacy Policy </a> apply in the game',
         'submit'       => 'Register',
@@ -43,15 +43,15 @@ return [
     // Top navigation tabs
     'nav' => [
         'home'  => 'Home',
-        'about' => 'About OGame',
+        'about' => 'About',
         'media' => 'Media',
         'wiki'  => 'Wiki',
     ],
 
     // Home tab content
     'home' => [
-        'title'            => 'OGame - Conquer the universe',
-        'description_html' => '<em>OGame</em> is a strategy game set in space, with thousands of players from across the world competing at the same time. You only need a regular web browser to play.',
+        'title'            => 'Project Warfare - Conquer the world',
+        'description_html' => '<em>Project Warfare</em> is a strategy game of modern warfare, with thousands of players from across the world competing at the same time. You only need a regular web browser to play.',
         'board_btn'        => 'Board',
         'trailer_title'    => 'Trailer',
     ],
@@ -63,7 +63,7 @@ return [
         'terms'          => 'T&Cs',
         'contact'        => 'Contact',
         'rules'          => 'Rules',
-        'copyright'      => '© OGameX. All rights reserved.',
+        'copyright'      => '© Project Warfare. All rights reserved.',
     ],
 
     // Inline JS strings
@@ -98,12 +98,12 @@ return [
     'universe_characteristics' => [
         'fleet_speed'     => 'Fleet Speed: the higher the value, the less time you have left to react to an attack.',
         'economy_speed'   => 'Economy Speed: the higher the value, the faster constructions and research will be completed and resources gathered.',
-        'debris_ships'    => 'Some of the ships destroyed in battle will enter the debris field.',
-        'debris_defence'  => 'Some of the defensive structures destroyed in battle will enter the debris field.',
-        'dark_matter_gift' => 'You will receive Dark Matter as a reward for confirming your email address.',
+        'debris_ships'    => 'Some of the ships destroyed in battle will become wreckage.',
+        'debris_defence'  => 'Some of the defensive structures destroyed in battle will become wreckage.',
+        'dark_matter_gift' => 'You will receive Influence as a reward for confirming your email address.',
         'aks_on'          => 'Alliance battle system activated',
         'planet_fields'   => 'The maximum amount of building slots has been increased.',
-        'wreckfield'      => 'Space Dock activated: some destroyed ships can be restored using the Space Dock.',
-        'universe_big'    => 'Amount of Galaxies in the Universe',
+        'wreckfield'      => 'Dry Dock activated: some destroyed ships can be restored using the Dry Dock.',
+        'universe_big'    => 'Number of Theaters in the World',
     ],
 ];

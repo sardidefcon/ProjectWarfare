@@ -112,7 +112,7 @@
                 <div class="activation disabled"></div>
                 <a href="javascript:void(0);" tabindex="1" title="{{ $tooltip }}" class="detail_button tooltipHTML js_hideTipOnMobile slideIn" ref="{{ $item['ref'] }}">
                     <div class="sale_badge disabled"></div>
-                    <span class="ecke"><span class="level price">{{ $item['price_label'] }} DM</span></span>
+                    <span class="ecke"><span class="level price">{{ $item['price_label'] }} Inf.</span></span>
                 </a>
             </div>
         </div>

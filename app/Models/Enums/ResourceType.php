@@ -20,9 +20,9 @@ enum ResourceType: string
     public function getTranslation(): string
     {
         return match ($this) {
-            self::Metal => 'Metal',
-            self::Crystal => 'Crystal',
-            self::Deuterium => 'Deuterium',
+            self::Metal => 'Materials',
+            self::Crystal => 'Components',
+            self::Deuterium => 'Fuel',
         };
     }
 }

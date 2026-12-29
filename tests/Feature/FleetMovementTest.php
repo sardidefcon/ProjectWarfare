@@ -265,9 +265,9 @@ class FleetMovementTest extends FleetDispatchTestCase
         $response->assertStatus(200);
 
         // Should show ship info in tooltip
-        $response->assertSee('Small Cargo');
-        $response->assertSee('Metal');
-        $response->assertSee('Crystal');
+        $response->assertSee('Supply Ship');
+        $response->assertSee('Materials');
+        $response->assertSee('Components');
     }
 
     /**
@@ -361,7 +361,7 @@ class FleetMovementTest extends FleetDispatchTestCase
 
         $response = $this->get('/fleet/movement');
         $response->assertStatus(200);
-        $response->assertSee('Moon Destruction');
+        $response->assertSee('Outpost Strike');
         $response->assertSee('hostile', false);
     }
 }

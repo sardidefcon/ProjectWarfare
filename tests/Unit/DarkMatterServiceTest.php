@@ -74,7 +74,7 @@ class DarkMatterServiceTest extends UnitTestCase
         $user->save();
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Insufficient Dark Matter');
+        $this->expectExceptionMessage('Insufficient Influence');
 
         $this->darkMatterService->debit(
             $user,

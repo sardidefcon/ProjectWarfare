@@ -22,7 +22,7 @@ use Tests\FleetDispatchTestCase;
 class FleetDispatchCounterEspionageTest extends FleetDispatchTestCase
 {
     protected int $missionType = 6;
-    protected string $missionName = 'Espionage';
+    protected string $missionName = 'Reconnaissance';
 
     protected function basicSetup(): void
     {
@@ -37,7 +37,7 @@ class FleetDispatchCounterEspionageTest extends FleetDispatchTestCase
     protected function messageCheckMissionArrival(): void
     {
         $this->assertMessageReceivedAndContains('fleets', 'espionage', [
-            'Espionage report from',
+            'Reconnaissance report from',
         ]);
     }
 
@@ -450,7 +450,7 @@ class FleetDispatchCounterEspionageTest extends FleetDispatchTestCase
 
         // Verify attacker received espionage report (confirms mission completed)
         $this->assertMessageReceivedAndContains('fleets', 'espionage', [
-            'Espionage report from',
+            'Reconnaissance report from',
         ]);
 
         // Check that espionage_detected message was created
@@ -464,7 +464,7 @@ class FleetDispatchCounterEspionageTest extends FleetDispatchTestCase
         if ($espionageDetectedMessage) {
             $gameMessage = GameMessageFactory::createGameMessage($espionageDetectedMessage);
             $body = $gameMessage->getBody();
-            $this->assertStringContainsString('was sighted near your planet', $body);
+            $this->assertStringContainsString('was sighted near your base', $body);
         }
     }
 }

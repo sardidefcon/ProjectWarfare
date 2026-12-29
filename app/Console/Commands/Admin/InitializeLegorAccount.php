@@ -25,7 +25,7 @@ class InitializeLegorAccount extends Command
     public function handle(PlanetServiceFactory $planetServiceFactory): int
     {
         // Check if Legor already exists (created by migration)
-        $legor = User::where('username', 'Legor')->first();
+        $legor = User::where('username', 'High Command')->first();
 
         if ($legor) {
             // Legor exists, check if moon already exists
@@ -81,8 +81,8 @@ class InitializeLegorAccount extends Command
         if ($userId !== null) {
             $user->id = $userId;
         }
-        $user->username = 'Legor';
-        $user->email = 'legor@ogamex.local';
+        $user->username = 'High Command';
+        $user->email = 'high-command@game.local';
         $user->password = Hash::make(Str::random(32));
         $user->lang = 'en';
         $user->time = (string) now()->timestamp;
@@ -101,7 +101,7 @@ class InitializeLegorAccount extends Command
         $planetService = $planetServiceFactory->createPlanetAtPosition(
             $playerService,
             $coordinate,
-            'Arakis'
+            'Headquarters'
         );
 
         $this->info("Created Legor account with planet Arakis at 1:1:2");

@@ -24,7 +24,7 @@ class MessagesTest extends MoonTestCase
     public function testRegistrationMessageReceived(): void
     {
         $this->assertMessageReceivedAndContains('universe', '', [
-            'Welcome to Project Warfare!',
+            'Welcome to ' . config('app.name') . '!',
             'msg_new',
             'Greetings Commander ' . $this->currentUsername . '!',
         ]);

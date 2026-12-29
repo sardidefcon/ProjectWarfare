@@ -299,13 +299,13 @@
                                                                             href="" title="">Platinum Components
                                                                         Booster</a></li>
                                                                 <li class="markItUpButton markItUpButton5-22 "><a
-                                                                            href="" title="">DETROID Bronze</a></li>
+                                                                            href="" title="">Extra Shift Bronze</a></li>
                                                                 <li class="markItUpButton markItUpButton5-23 "><a
-                                                                            href="" title="">DETROID Gold</a></li>
+                                                                            href="" title="">Extra Shift Gold</a></li>
                                                                 <li class="markItUpButton markItUpButton5-24 "><a
-                                                                            href="" title="">DETROID Platinum</a></li>
+                                                                            href="" title="">Extra Shift Platinum</a></li>
                                                                 <li class="markItUpButton markItUpButton5-25 "><a
-                                                                            href="" title="">DETROID Silver</a></li>
+                                                                            href="" title="">Extra Shift Silver</a></li>
                                                                 <li class="markItUpButton markItUpButton5-26 "><a
                                                                             href="" title="">Bronze Fuel
                                                                         Booster</a></li>
@@ -424,25 +424,25 @@
                                                                 <li class="markItUpButton markItUpButton5-67 "><a
                                                                             href="" title="">Gold Fleet Slots</a></li>
                                                                 <li class="markItUpButton markItUpButton5-68 "><a
-                                                                            href="" title="">KRAKEN Bronze</a></li>
+                                                                            href="" title="">Construction Crew Bronze</a></li>
                                                                 <li class="markItUpButton markItUpButton5-69 "><a
-                                                                            href="" title="">KRAKEN Gold</a></li>
+                                                                            href="" title="">Construction Crew Gold</a></li>
                                                                 <li class="markItUpButton markItUpButton5-70 "><a
-                                                                            href="" title="">KRAKEN Platinum
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Construction Crew Platinum
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-71 "><a
-                                                                            href="" title="">KRAKEN Bronze
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Construction Crew Bronze
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-72 "><a
-                                                                            href="" title="">KRAKEN Gold (Lifeforms)</a>
+                                                                            href="" title="">Construction Crew Gold</a>
                                                                 </li>
                                                                 <li class="markItUpButton markItUpButton5-73 "><a
-                                                                            href="" title="">KRAKEN Silver
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Construction Crew Silver
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-74 "><a
-                                                                            href="" title="">KRAKEN Platinum</a></li>
+                                                                            href="" title="">Construction Crew Platinum</a></li>
                                                                 <li class="markItUpButton markItUpButton5-75 "><a
-                                                                            href="" title="">KRAKEN Silver</a></li>
+                                                                            href="" title="">Construction Crew Silver</a></li>
                                                                 <li class="markItUpButton markItUpButton5-76 "><a
                                                                             href="" title="">Bronze Materials Booster</a>
                                                                 </li>
@@ -486,37 +486,37 @@
                                                                 <li class="markItUpButton markItUpButton5-91 "><a
                                                                             href="" title="">Silver Outpost Plots</a></li>
                                                                 <li class="markItUpButton markItUpButton5-92 "><a
-                                                                            href="" title="">Bronze M.O.O.N.S.</a></li>
+                                                                            href="" title="">Bronze Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-93 "><a
-                                                                            href="" title="">Bronze M.O.O.N.S.</a></li>
+                                                                            href="" title="">Bronze Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-94 "><a
-                                                                            href="" title="">Gold M.O.O.N.S.</a></li>
+                                                                            href="" title="">Gold Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-95 "><a
-                                                                            href="" title="">Gold M.O.O.N.S.</a></li>
+                                                                            href="" title="">Gold Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-96 "><a
-                                                                            href="" title="">Silver M.O.O.N.S.</a></li>
+                                                                            href="" title="">Silver Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-97 "><a
-                                                                            href="" title="">Silver M.O.O.N.S.</a></li>
+                                                                            href="" title="">Silver Outpost Grant</a></li>
                                                                 <li class="markItUpButton markItUpButton5-98 "><a
-                                                                            href="" title="">NEWTRON Bronze</a></li>
+                                                                            href="" title="">Research Grant Bronze</a></li>
                                                                 <li class="markItUpButton markItUpButton5-99 "><a
-                                                                            href="" title="">NEWTRON Gold</a></li>
+                                                                            href="" title="">Research Grant Gold</a></li>
                                                                 <li class="markItUpButton markItUpButton5-100 "><a
-                                                                            href="" title="">NEWTRON Bronze
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Research Grant Bronze
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-101 "><a
-                                                                            href="" title="">NEWTRON Gold
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Research Grant Gold
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-102 "><a
-                                                                            href="" title="">NEWTRON Platinum
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Research Grant Platinum
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-103 "><a
-                                                                            href="" title="">NEWTRON Silver
-                                                                        (Lifeforms)</a></li>
+                                                                            href="" title="">Research Grant Silver
+                                                                       </a></li>
                                                                 <li class="markItUpButton markItUpButton5-104 "><a
-                                                                            href="" title="">NEWTRON Platinum</a></li>
+                                                                            href="" title="">Research Grant Platinum</a></li>
                                                                 <li class="markItUpButton markItUpButton5-105 "><a
-                                                                            href="" title="">NEWTRON Silver</a></li>
+                                                                            href="" title="">Research Grant Silver</a></li>
                                                                 <li class="markItUpButton markItUpButton5-106 "><a
                                                                             href="" title="">Bronze Building Plots</a>
                                                                 </li>

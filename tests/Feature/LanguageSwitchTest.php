@@ -39,10 +39,22 @@ class LanguageSwitchTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Ingame layout exposes a French language switcher link.
+     * Ingame layout hides the language switcher links unless they are enabled.
+     */
+    public function testIngameLayoutHidesSwitcherByDefault(): void
+    {
+        $response = $this->get('/overview');
+        $response->assertStatus(200);
+        $response->assertDontSee(route('language.switch', ['lang' => 'fr']), false);
+    }
+
+    /**
+     * Ingame layout exposes a French language switcher link when enabled.
      */
     public function testIngameLayoutShowsFrenchSwitcher(): void
     {
+        config(['app.language_switcher' => true]);
+
         $response = $this->get('/overview');
         $response->assertStatus(200);
         $response->assertSee(route('language.switch', ['lang' => 'fr']), false);

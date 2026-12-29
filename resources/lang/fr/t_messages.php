@@ -2,8 +2,8 @@
 
 return [
     'welcome_message' => [
-        'from' => 'OGameX',
-        'subject' => 'Bienvenue sur OGameX !',
+        'from' => config('app.name'),
+        'subject' => 'Bienvenue sur '.config('app.name').' !',
         'body' => 'Salutations Empereur :player !
 
 Félicitations pour le début de votre illustre carrière. Je serai là pour vous guider dans vos premiers pas.
@@ -17,7 +17,7 @@ Développez ensuite votre mine de métal et votre mine de cristal pour produire 
 Vous pouvez trouver plus d’aide, de conseils et de tactiques ici :
 
 Chat Discord : serveur Discord
-Forum : Forum OGameX
+Forum : Forum '.config('app.name').'
 Assistance : assistance au jeu
 
 Vous ne trouverez que les annonces actuelles et les modifications apportées au jeu dans les forums.
@@ -130,7 +130,7 @@ Chance de contre-espionnage : :chance%',
             '6' => 'Le nouveau module de navigation est toujours buggé. Le saut de l\'expédition les a non seulement conduits dans la mauvaise direction, mais a également utilisé tout le combustible de deutérium. Heureusement, le saut des flottes les a rapprochés de la lune de départ de la planète. Un peu déçu, l\'expédition revient désormais sans puissance d\'impulsion. Le voyage de retour prendra plus de temps que prévu.',
             '7' => 'Votre expédition a découvert le vaste vide de l\'espace. Il n’y avait même pas un seul petit astéroïde, aucun rayonnement ou particule qui aurait pu rendre cette expédition intéressante.',
             '8' => 'Eh bien, nous savons maintenant que ces anomalies rouges de classe 5 ont non seulement des effets chaotiques sur les systèmes de navigation du navire, mais génèrent également des hallucinations massives chez l\'équipage. L\'expédition n\'a rien rapporté.',
-            '9' => 'Votre expédition a pris de superbes photos d\'une super nova. Rien de nouveau n\'a pu être obtenu de l\'expédition, mais au moins il y a de bonnes chances de remporter le concours "Meilleure image de l\'univers" dans le numéro du mois prochain du magazine OGame.',
+            '9' => 'Votre expédition a pris de superbes photos d\'une super nova. Rien de nouveau n\'a pu être obtenu de l\'expédition, mais au moins il y a de bonnes chances de remporter le concours "Meilleure image de l\'univers" dans le numéro du mois prochain du magazine '.config('app.name').'.',
             '10' => 'Votre flotte d\'expédition a suivi des signaux étranges pendant un certain temps. À la fin, ils ont remarqué que ces signaux étaient envoyés par une vieille sonde envoyée il y a des générations pour saluer les espèces étrangères. La sonde a été sauvée et certains musées de votre planète ont déjà manifesté leur intérêt.',
             '11' => 'Malgré des premiers scans très prometteurs de ce secteur, nous sommes malheureusement revenus bredouille.',
             '12' => 'Hormis quelques petits animaux de compagnie pittoresques venus d’une planète marécageuse inconnue, cette expédition ne rapporte rien d’excitant du voyage.',

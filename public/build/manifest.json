@@ -1,6 +1,6 @@
 {
   "resources/css/ingame.css": {
-    "file": "assets/ingame-DUZwEvl9.css",
+    "file": "assets/ingame-CUjL5t73.css",
     "name": "ingame",
     "names": [
       "ingame.css"
@@ -9,7 +9,7 @@
     "isEntry": true
   },
   "resources/css/outgame.css": {
-    "file": "assets/outgame-Bd4b_3cr.css",
+    "file": "assets/outgame-Zet1H69e.css",
     "name": "outgame",
     "names": [
       "outgame.css"
@@ -18,13 +18,8 @@
     "isEntry": true
   },
   "resources/js/ingame.js": {
-    "file": "assets/ingame-d9e2d17e.js",
+    "file": "assets/ingame-71841fae.js",
     "src": "resources/js/ingame.js",
-    "isEntry": true
-  },
-  "resources/js/outgame.js": {
-    "file": "assets/outgame-1a0852d6.js",
-    "src": "resources/js/outgame.js",
     "isEntry": true
   }
 }

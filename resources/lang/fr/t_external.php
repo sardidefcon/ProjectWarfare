@@ -8,7 +8,7 @@ return [
         'desc3' => 'Voici une liste des navigateurs les plus populaires. Cliquez sur l\'un des symboles pour accéder à la page de téléchargement :',
     ],
     'login' => [
-        'page_title' => 'OGame - Conquérir l\'univers',
+        'page_title' => config('app.name').' - Conquérir l\'univers',
         'btn' => 'Se connecter',
         'email_label' => 'Adresse email:',
         'password_label' => 'Mot de passe:',
@@ -30,13 +30,13 @@ return [
     ],
     'nav' => [
         'home' => 'Accueil',
-        'about' => 'À propos d\'OGame',
+        'about' => 'À propos d\''.config('app.name'),
         'media' => 'Médias',
         'wiki' => 'Wiki',
     ],
     'home' => [
-        'title' => 'OGame - Conquérir l\'univers',
-        'description_html' => '<em>OGame</em> est un jeu de stratégie se déroulant dans l\'espace, avec des milliers de joueurs du monde entier s\'affrontant en même temps. Vous n\'avez besoin que d\'un navigateur Web classique pour jouer.',
+        'title' => config('app.name').' - Conquérir l\'univers',
+        'description_html' => '<em>'.config('app.name').'</em> est un jeu de stratégie se déroulant dans l\'espace, avec des milliers de joueurs du monde entier s\'affrontant en même temps. Vous n\'avez besoin que d\'un navigateur Web classique pour jouer.',
         'board_btn' => 'Forum',
         'trailer_title' => 'Bande-annonce',
     ],
@@ -46,7 +46,7 @@ return [
         'terms' => 'Conditions générales',
         'contact' => 'Contact',
         'rules' => 'Règles',
-        'copyright' => '© OGameX. Tous droits réservés.',
+        'copyright' => '© '.config('app.name').'. Tous droits réservés.',
     ],
     'js' => [
         'login' => 'Se connecter',

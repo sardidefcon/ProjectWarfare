@@ -190,8 +190,8 @@ abstract class TestCommand extends Command
 
         // Check if the login was successful by calling the overview page and checking if the player ID is present.
         $response = $this->httpClient->request('GET', '/overview');
-        if ($response->getStatusCode() != 200 || !str_contains($response->getBody()->getContents(), 'ogame-player-id')) {
-            $this->error("Login failed, no 'ogame-player-id' metatag found while accessing /overview. Status: " . $response->getStatusCode());
+        if ($response->getStatusCode() != 200 || !str_contains($response->getBody()->getContents(), 'game-player-id')) {
+            $this->error("Login failed, no 'game-player-id' metatag found while accessing /overview. Status: " . $response->getStatusCode());
         } else {
             $this->info("Login successful.");
         }
@@ -257,8 +257,8 @@ abstract class TestCommand extends Command
                 $response = $promise->wait();
                 if ($response) {
                     $statusCode = $response->getStatusCode();
-                    if ($response->getStatusCode() != 200 || strpos($response->getBody()->getContents(), 'ogame-player-id') === false) {
-                        $this->error("Request failed, no 'ogame-player-id' metatag found while accessing URL in parallel loop. Status: " . $response->getStatusCode());
+                    if ($response->getStatusCode() != 200 || strpos($response->getBody()->getContents(), 'game-player-id') === false) {
+                        $this->error("Request failed, no 'game-player-id' metatag found while accessing URL in parallel loop. Status: " . $response->getStatusCode());
                     } else {
                         $startTime = $timeLogs[$i]['start']->format('Y-m-d H:i:s.u');
                         $endTime = $timeLogs[$i]['end']->format('Y-m-d H:i:s.u');

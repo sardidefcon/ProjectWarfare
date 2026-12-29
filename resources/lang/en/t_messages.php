@@ -3,8 +3,8 @@
 return [
     // ------------------------
     'welcome_message' => [
-        'from' => 'Project Warfare',
-        'subject' => 'Welcome to Project Warfare!',
+        'from' => config('app.name'),
+        'subject' => 'Welcome to '.config('app.name').'!',
         'body' => 'Greetings Commander :player!
 
 Congratulations on starting your illustrious career. I will be here to guide you through your first steps.
@@ -18,7 +18,7 @@ Then expand your Foundry and Electronics Plant to produce vital resources. Other
 You can find more help, tips and tactics here:
 
 Discord Chat: Discord Server
-Forum: Project Warfare Forum
+Forum: '.config('app.name').' Forum
 Support: Game Support
 
 You’ll only find current announcements and changes to the game in the forums.

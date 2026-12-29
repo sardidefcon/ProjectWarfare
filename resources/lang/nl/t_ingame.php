@@ -506,7 +506,7 @@ return [
         'tab_communication' => 'Communicatie',
         'tab_economy'       => 'Economie',
         'tab_universe'      => 'Universum',
-        'tab_system'        => 'OGame',
+        'tab_system'        => config('app.name'),
         'tab_favourites'    => 'Favorieten',
 
         // Vloten subtabbladen
@@ -794,7 +794,7 @@ return [
         // Info popup
         'info_title'                    => 'Alliantie-informatie',
         'apply_confirm'                 => 'Wil je je aanmelden bij deze alliantie?',
-        'redirect_confirm'              => 'Door deze link te volgen, verlaat je OGame. Wil je doorgaan?',
+        'redirect_confirm'              => 'Door deze link te volgen, verlaat je '.config('app.name').'. Wil je doorgaan?',
 
         // Klassen tab
         'class_selection_header'        => 'Klasseselectie',

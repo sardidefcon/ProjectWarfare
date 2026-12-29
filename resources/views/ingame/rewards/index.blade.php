@@ -44,12 +44,12 @@
                                     <div class="rewardlist-item-text">
                                         <h3>Let`s go, Commander</h3>
                                         <div class="rewardlist-item-wrapper">
-                                            <p>Greetings, Commander Lieutenant Cupid!
+                                            <p>Greetings, Commander {{ auth()->user()->username }}!
 
                                                 The supplies from your Amphibious Assault Ship have been unloaded and are now available to help develop your base. The perfect time to expand your nation!
 
                                                 Good luck!
-                                                The Project Warfare Starter Aid</p>
+                                                The {{ config('app.name') }} Starter Aid</p>
                                             <a class="reward-button disabled" href="javascript:void(0)">Not fulfilled</a>
                                         </div>
                                         <div class="rewardlist-item-bottom"></div>
@@ -65,12 +65,12 @@
                                     <div class="rewardlist-item-text">
                                         <h3>The base is growing!</h3>
                                         <div class="rewardlist-item-wrapper">
-                                            <p>Greetings, Commander Lieutenant Cupid!
+                                            <p>Greetings, Commander {{ auth()->user()->username }}!
 
                                                 Your subordinates want to make themselves useful. We have provided you with a Construction Crew to help accelerate the improvements to your base. Increase your production and soon your nation will grow to untold strength!
 
                                                 Good luck!
-                                                The Project Warfare Starter Aid</p>
+                                                The {{ config('app.name') }} Starter Aid</p>
                                             <a class="reward-button disabled" href="javascript:void(0)">Not fulfilled</a>
                                         </div>
                                         <div class="rewardlist-item-bottom"></div>
@@ -86,12 +86,12 @@
                                     <div class="rewardlist-item-text">
                                         <h3>Supply and demand</h3>
                                         <div class="rewardlist-item-wrapper">
-                                            <p>Greetings, Commander Lieutenant Cupid!
+                                            <p>Greetings, Commander {{ auth()->user()->username }}!
 
                                                 When the Materials Depot is overflowing and the assembly line stands still because there are no more Components, it is a good time to pay a visit to the resource merchant. Best check out his offers now.
 
                                                 Good luck!
-                                                The Project Warfare Starter Aid</p>
+                                                The {{ config('app.name') }} Starter Aid</p>
                                             <a class="reward-button disabled" href="javascript:void(0)">Not fulfilled</a>
                                         </div>
                                         <div class="rewardlist-item-bottom"></div>
@@ -107,12 +107,12 @@
                                     <div class="rewardlist-item-text">
                                         <h3>Progress through technology</h3>
                                         <div class="rewardlist-item-wrapper">
-                                            <p>Greetings, Commander Lieutenant Cupid!
+                                            <p>Greetings, Commander {{ auth()->user()->username }}!
 
                                                 Your base has to be protected from enemy commanders. Infantry Trenches are an effective means of fighting back against attacking ships. Protect your new home!
 
                                                 Good luck!
-                                                The Project Warfare Starter Aid</p>
+                                                The {{ config('app.name') }} Starter Aid</p>
                                             <a class="reward-button disabled" href="javascript:void(0)">Not fulfilled</a>
                                         </div>
                                         <div class="rewardlist-item-bottom"></div>
@@ -128,12 +128,12 @@
                                     <div class="rewardlist-item-text">
                                         <h3>Progress through technology</h3>
                                         <div class="rewardlist-item-wrapper">
-                                            <p>Greetings, Commander Lieutenant Cupid!
+                                            <p>Greetings, Commander {{ auth()->user()->username }}!
 
                                                 Our scientists are racking their brains. How about we support them a little in their hard work? A Research Grant should be of good use to them.
 
                                                 Good luck!
-                                                The Project Warfare Starter Aid</p>
+                                                The {{ config('app.name') }} Starter Aid</p>
                                             <a class="reward-button disabled" href="javascript:void(0)">Not fulfilled</a>
                                         </div>
                                         <div class="rewardlist-item-bottom"></div>
@@ -149,12 +149,12 @@
                                     <div class="rewardlist-item-text">
                                         <h3>Conquer the seas</h3>
                                         <div class="rewardlist-item-wrapper">
-                                            <p>Greetings, Commander Lieutenant Cupid!
+                                            <p>Greetings, Commander {{ auth()->user()->username }}!
 
                                                 We need to strengthen our forces if we don`t want to end up being our enemy`s play toy. An Extra Shift can accelerate production in the Naval Arsenal. That way the fleet will be ready to go at all times!
 
                                                 Good luck!
-                                                The Project Warfare Starter Aid</p>
+                                                The {{ config('app.name') }} Starter Aid</p>
                                             <a class="reward-button disabled" href="javascript:void(0)">Not fulfilled</a>
                                         </div>
                                         <div class="rewardlist-item-bottom"></div>
@@ -170,12 +170,12 @@
                                     <div class="rewardlist-item-text">
                                         <h3>Expansion of the nation</h3>
                                         <div class="rewardlist-item-wrapper">
-                                            <p>Greetings, Commander Lieutenant Cupid!
+                                            <p>Greetings, Commander {{ auth()->user()->username }}!
 
                                                 The foundations for a powerful nation are set. The Commanding Staff are now available to you for 3 days to support you in the consolidation of your nation. Drive research forward and soon new locations will be open to you and available for your bases!
 
                                                 Good luck!
-                                                The Project Warfare Starter Aid</p>
+                                                The {{ config('app.name') }} Starter Aid</p>
                                             <a class="reward-button disabled" href="javascript:void(0)">Not fulfilled</a>
                                         </div>
                                         <div class="rewardlist-item-bottom"></div>

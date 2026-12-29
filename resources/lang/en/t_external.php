@@ -7,53 +7,38 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    // Browser outdated warning
-    'browser_warning' => [
-        'title'  => 'Your browser is not up to date.',
-        'desc1'  => 'Your Internet Explorer version does not correspond to the existing standards and is not supported by this website anymore.',
-        'desc2'  => 'To use this website please update your web browser to a current version or use another web browser. If you are already using the latest version, please reload the page to display it properly.',
-        'desc3'  => "Here's a list of the most popular browsers. Click on one of the symbols to get to the download page:",
-    ],
-
-    // Login form (header)
+    // Login form
     'login' => [
-        'page_title'        => 'Project Warfare - Conquer the world',
-        'btn'               => 'Login',
-        'email_label'       => 'Email address:',
-        'password_label'    => 'Password:',
-        'universe_label'    => 'World:',
-        'universe_option_1' => 'World 1',
-        'submit'            => 'Log in',
-        'forgot_password'   => 'Forgot your password?',
-        'forgot_email'      => 'Forgot your email address?',
-        'terms_accept_html' => 'With the login I accept the <a class="" href="#" target="_blank" title="T&amp;Cs">T&amp;Cs</a>',
+        'page_title'     => config('app.name').' - Modern naval strategy',
+        'btn'            => 'Log in',
+        'email_label'    => 'Email address',
+        'password_label' => 'Password',
+        'submit'         => 'Log in',
     ],
 
-    // Registration form (sidebar)
+    // Registration form
     'register' => [
-        'play_free'    => 'PLAY FOR FREE!',
-        'email_label'  => 'Email address:',
-        'password_label' => 'Password:',
-        'universe_label' => 'World:',
-        'distinctions' => 'Distinctions',
-        'terms_html'   => 'Our <a class="" target="_blank" href="#" title="T&amp;Cs"> T&amp;Cs </a> and <a class="" target="_blank" href="#" title="Privacy Policy"> Privacy Policy </a> apply in the game',
-        'submit'       => 'Register',
+        'btn'            => 'Create account',
+        'email_label'    => 'Email address',
+        'password_label' => 'Password',
+        'password_hint'  => 'At least 8 characters.',
+        'terms_html'     => 'By creating an account you accept the <a data-dialog href=":terms">T&amp;Cs</a> and the <a data-dialog href=":privacy">Privacy Policy</a>.',
+        'submit'         => 'Create account',
     ],
 
-    // Top navigation tabs
-    'nav' => [
-        'home'  => 'Home',
-        'about' => 'About',
-        'media' => 'Media',
-        'wiki'  => 'Wiki',
-    ],
-
-    // Home tab content
+    // Home page content
     'home' => [
-        'title'            => 'Project Warfare - Conquer the world',
-        'description_html' => '<em>Project Warfare</em> is a strategy game of modern warfare, with thousands of players from across the world competing at the same time. You only need a regular web browser to play.',
-        'board_btn'        => 'Board',
-        'trailer_title'    => 'Trailer',
+        'title'            => 'Modern naval strategy in your browser',
+        'description'      => 'Build your bases, develop your technology and send your fleet to fight other players for control of the sea.',
+        'meta_description' => 'A browser strategy game of modern naval warfare: build bases, develop technology and command your fleet.',
+        'bases_title'      => 'Build your bases',
+        'bases_text'       => 'Produce materials, components and fuel, and raise coastal defenses to protect them.',
+        'arsenal_title'    => 'Arm your navy',
+        'arsenal_text'     => 'From patrol boats to a supercarrier: every ship has its role and its price.',
+        'fleet_title'      => 'Send your fleet',
+        'fleet_text'       => 'Scout, transport, salvage and attack across the theaters of the world.',
+        'close'            => 'Close',
+        'load_error'       => 'This page could not be loaded. Please try again.',
     ],
 
     // Footer
@@ -63,35 +48,7 @@ return [
         'terms'          => 'T&Cs',
         'contact'        => 'Contact',
         'rules'          => 'Rules',
-        'copyright'      => '© Project Warfare. All rights reserved.',
-    ],
-
-    // Inline JS strings
-    'js' => [
-        'login'            => 'Login',
-        'close'            => 'Close',
-        'age_check_failed' => 'We are sorry, but you are not eligible to register. Please see our T&C for more information.',
-    ],
-
-    // jQuery ValidationEngine strings
-    'validation' => [
-        'required'                  => 'This field is required',
-        'make_decision'             => 'Make a decision',
-        'accept_terms'              => 'You must accept the T&Cs.',
-        'length'                    => 'Between 3 and 20 characters allowed.',
-        'pw_length'                 => 'Between 4 and 20 characters allowed.',
-        'email'                     => 'You need to enter a valid email address!',
-        'invalid_chars'             => 'Contains invalid characters.',
-        'no_begin_end_underscore'   => 'Your name may not start or end with an underscore.',
-        'no_begin_end_whitespace'   => 'Your name may not start or end with a space.',
-        'max_three_underscores'     => 'Your name may not contain more than 3 underscores in total.',
-        'max_three_whitespaces'     => 'Your name may not include more than 3 spaces in total.',
-        'no_consecutive_underscores' => 'You may not use two or more underscores one after the other.',
-        'no_consecutive_whitespaces' => 'You may not use two or more spaces one after the other.',
-        'username_available'        => 'This username is available.',
-        'username_loading'          => 'Please wait, loading...',
-        'username_taken'            => 'This username is not available anymore.',
-        'only_letters'              => 'Use characters only.',
+        'copyright'      => '© '.config('app.name').'. All rights reserved.',
     ],
 
     // Universe selection characteristics tooltip texts

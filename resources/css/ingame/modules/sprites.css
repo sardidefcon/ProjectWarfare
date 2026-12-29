@@ -256,21 +256,21 @@
 .sprite.characterclassboni.small.lightfighter { background-position-x: -240px; }
 
 .sprite.buttons.small {
-    background-image: url('/img/mco/marketplace/offer_sprite_32x32.png');
+    background-image: none;
     background-repeat: no-repeat;
     width: 32px;
     height: 32px;
 }
 
 .sprite.buttons.medium {
-    background-image: url('/img/mco/marketplace/offer_sprite_64x64.png');
+    background-image: none;
     background-repeat: no-repeat;
     width: 32px;
     height: 32px;
 }
 
 .sprite.buttons.large {
-    background-image: url('/img/mco/marketplace/offer_sprite_128x128.png');
+    background-image: none;
     background-repeat: no-repeat;
     width: 32px;
     height: 32px;

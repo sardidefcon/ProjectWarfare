@@ -95,7 +95,7 @@
 <li class="slide_0 panel activePage" style="width: 335px; height: 332px;">
     @foreach($shopItems as $item)
         @php
-            // Costruiamo il titolo: es. "KRAKEN" + " " + "Gold"
+            // Costruiamo il titolo: es. "Construction Crew" + " " + "Gold"
             $itemName = __('t_resources.' . $item['name_key'] . '.title') . ' ' . __('t_ingame.shop.tier_' . $item['tier_key']);
 
             // Corretto il parametro da 'time' a 'duration' per matchare la traduzione

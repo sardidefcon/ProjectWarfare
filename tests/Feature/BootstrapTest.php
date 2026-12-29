@@ -27,7 +27,7 @@ class BootstrapTest extends TestCase
         $response = $this->get('/login');
 
         // Check for existence of register form
-        $response->assertSee('subscribeForm');
+        $response->assertSee('id="register"', false);
 
         // Simulate form data
         // Generate random email

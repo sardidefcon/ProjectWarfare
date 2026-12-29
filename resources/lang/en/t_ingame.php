@@ -833,7 +833,7 @@ return [
         // Info popup
         'info_title'                    => 'Alliance Information',
         'apply_confirm'                 => 'Do you want to apply to this alliance?',
-        'redirect_confirm'              => 'By following this link, you will leave Project Warfare. Do you wish to continue?',
+        'redirect_confirm'              => 'By following this link, you will leave '.config('app.name').'. Do you wish to continue?',
 
         // Classes tab
         'class_selection_header'        => 'Class Selection',
@@ -1542,7 +1542,7 @@ return [
         'dev_create_expedition_debris' => 'Create Expedition Wreckage (Position 16)',
         'dev_create_moon'              => 'Create Outpost',
         'dev_create_planet'            => 'Create Base',
-        'dev_create_planet_moon'       => 'Create planet/moon at coordinates:',
+        'dev_create_planet_moon'       => 'Create base/outpost at coordinates:',
         'dev_debris_amount'            => 'Wreckage Amount:',
         'dev_debris_resources_label'   => 'Resources to add:',
         'dev_delete_debris_btn'        => 'Delete Wreckage',

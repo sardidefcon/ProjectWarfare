@@ -25740,7 +25740,7 @@ if (ogame === undefined) {
 
 ogame.Notify = function (title, text, options) {
   this.canNotify = false;
-  this.title = title || 'OGame';
+  this.title = title || document.title;
   this.options = options || {};
   this.options.body = text || ''; // Let's check if the browser supports notifications
 

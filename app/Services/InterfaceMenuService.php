@@ -8,17 +8,6 @@ namespace OGame\Services;
 class InterfaceMenuService
 {
     /**
-     * Windows of the old interface that are shown on a page of their own until they are redesigned.
-     *
-     * @see \OGame\Http\Controllers\ToolController
-     */
-    public const array TOOLS = [
-        'abandon' => 'planetabandon.overlay',
-        'jump-gate' => 'jumpgate.index',
-        'alliance-depot' => 'alliance-depot.index',
-    ];
-
-    /**
      * Languages of the switcher, which is hidden unless it is enabled in the configuration.
      */
     private const array LANGUAGES = ['en' => 'EN', 'it' => 'IT', 'nl' => 'NL', 'fr' => 'FR', 'zh-TW' => '繁體中文'];

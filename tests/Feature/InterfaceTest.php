@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use OGame\Models\Resources;
 use OGame\Models\User;
-use OGame\Services\InterfaceMenuService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
 use Tests\IsolatedAccountTestCase;
@@ -140,18 +139,6 @@ class InterfaceTest extends IsolatedAccountTestCase
         foreach (['merchant.index', 'alliance.index', 'messages.index', 'chat.index', 'buddies.index', 'highscore.index'] as $route) {
             $this->assertContains(route($route), $addresses);
         }
-    }
-
-    /**
-     * The windows of the old interface have an address of their own in the new one.
-     */
-    public function testTools(): void
-    {
-        foreach (array_keys(InterfaceMenuService::TOOLS) as $tool) {
-            $this->get("/tools/{$tool}")->assertStatus(200)->assertSee(__("t_interface.tools.{$tool}"));
-        }
-
-        $this->get('/tools/unknown')->assertStatus(404);
     }
 
     private function currentPlanet(): PlanetService

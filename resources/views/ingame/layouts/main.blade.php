@@ -241,13 +241,6 @@
                         'error'    => __('t_ingame.shared.error'),
                     ]) !!};
 
-                    function openPlanetRenameGiveupBox() {
-                        openOverlay("{{ route('planetabandon.overlay') }}", {
-                            title: "{{ __('t_ingame.overview.abandon_rename_modal', ['planet_name' => $currentPlanet->getPlanetName()]) }}",
-                            'class': "planetRenameOverlay"
-                        });
-                    }
-
                     var locaPremium = {!! json_encode([
                         'buildingHalfOverlay' => __('t_ingame.layout.premium_building_half'),
                         'buildingFullOverlay' => __('t_ingame.layout.premium_building_full'),

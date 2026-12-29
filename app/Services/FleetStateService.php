@@ -102,7 +102,7 @@ class FleetStateService
      *
      * @return array<int, array<string, mixed>>
      */
-    private function ships(PlanetService $planet): array
+    public function ships(PlanetService $planet): array
     {
         $ships = [];
         foreach (['warships', 'support'] as $group) {

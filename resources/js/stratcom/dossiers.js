@@ -82,8 +82,8 @@ function buildingLinks(machineName) {
         shipyard: () => open(urls.arsenal, 'open_arsenal', { 'data-screen': 'arsenal' }),
         research_lab: () => open(urls.research, 'open_research', { 'data-screen': 'research' }),
         missile_silo: () => button('dossier', t('destroy_missiles'), { value: 'missiles', style: 'plate' }),
-        alliance_depot: () => open(urls.allianceDepot, 'open_depot'),
-        jump_gate: () => (base.outpost ? open(urls.jumpGate, 'open_hub') : ''),
+        alliance_depot: () => open(urls.depot, 'open_depot'),
+        jump_gate: () => (base.outpost ? open(urls.hub, 'open_hub') : ''),
     }[machineName]?.() ?? '';
 }
 
@@ -287,8 +287,24 @@ const dossiers = {
                 <form class="pick" data-form="rename"><input type="text" name="name" maxlength="20" value="${escape(dossier.input.name ?? base.name)}" data-input="name" aria-label="${t('new_name')}"><button class="plate">${t('rename')}</button></form>`,
             foot: (base.move ? button('cancel-move', t('cancel_move'), { style: 'plate' }) : '') + buttonPair([
                 link(urls.production, t('open_production'), { style: 'plate' }),
-                link(urls.abandon, t('abandon'), { style: 'plate' }),
+                button('dossier', t('abandon'), { value: 'abandon', style: 'plate' }),
             ]),
+        };
+    },
+
+    abandon() {
+        const { base, bases } = store.state;
+        const own = bases.filter(({ outpost }) => !outpost);
+        const isOnly = !base.outpost && own.length < 2;
+        const hasOutpost = !base.outpost && bases.some(({ outpost, coordinates }) => outpost && coordinates === base.coordinates);
+
+        return {
+            body: `${photo(base.image, base.coordinates)}${heading(t('abandon_question', { name: escape(base.name) }), base.climate)}
+                <p class="t">${isOnly ? t('abandon_only') : t('abandon_use')}</p>
+                ${!isOnly && hasOutpost ? `<p class="t">${t('abandon_outpost')}</p>` : ''}
+                ${isOnly ? '' : `<form id="sc-abandon" data-form="abandon"><input type="hidden" name="id" value="${base.id}">
+                    <label class="field"><span>${t('abandon_password')}</span><input type="password" name="password" required autocomplete="current-password" data-input="password" value="${escape(dossier.input.password ?? '')}"></label></form>`}`,
+            foot: `${isOnly ? '' : `<button class="go red" form="sc-abandon">${t('abandon')}</button>`}${button('dossier', t('back'), { value: 'details', style: 'plate' })}`,
         };
     },
 

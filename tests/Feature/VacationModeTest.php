@@ -401,14 +401,7 @@ class VacationModeTest extends FleetDispatchTestCase
         // Verify player is not in vacation mode
         $this->assertFalse($player->isInVacationMode());
 
-        // Submit the options form with vacation mode checkbox
-        $response = $this->post('/options', [
-            '_token' => csrf_token(),
-            'urlaubs_modus' => 'on',
-        ]);
-
-        // Should redirect back to options page
-        $response->assertRedirect('/options');
+        $this->postJson('/options/vacation', ['active' => 1])->assertOk()->assertJsonPath('success', true);
 
         $player->load($player->getId());
 
@@ -432,16 +425,11 @@ class VacationModeTest extends FleetDispatchTestCase
         $player->activateVacationMode();
         $this->assertTrue($player->isInVacationMode());
 
-        // Travel 48 hours
+        // It cannot end before 48 hours
+        $this->postJson('/options/vacation', ['active' => 0])->assertOk()->assertJsonPath('success', false);
+
         $this->travel(48)->hours();
-
-        // Submit the options form without vacation mode checkbox (deactivating it)
-        $response = $this->post('/options', [
-            '_token' => csrf_token(),
-        ]);
-
-        // Should redirect back to options page
-        $response->assertRedirect('/options');
+        $this->postJson('/options/vacation', ['active' => 0])->assertOk()->assertJsonPath('success', true);
 
         $player->load($player->getId());
 

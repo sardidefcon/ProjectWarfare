@@ -5,13 +5,17 @@ namespace OGame\Http\Controllers;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OGame\Services\AccountStateService;
 use OGame\Services\AllianceStateService;
 use OGame\Services\ContactStateService;
 use OGame\Services\FleetStateService;
 use OGame\Services\InterfaceStateService;
 use OGame\Services\MerchantStateService;
+use OGame\Services\NoteService;
+use OGame\Services\ProductionStateService;
 use OGame\Services\RankingStateService;
 use OGame\Services\ReportStateService;
+use OGame\Services\ServerStateService;
 use OGame\Services\StaffStateService;
 
 /**
@@ -34,6 +38,10 @@ class InterfaceController extends OGameController
         MerchantStateService $merchant,
         RankingStateService $ranking,
         StaffStateService $staff,
+        ProductionStateService $production,
+        AccountStateService $account,
+        NoteService $notes,
+        ServerStateService $server,
     ): JsonResponse {
         return response()->json(match ($request->input('page')) {
             'base' => $interface->base(),
@@ -45,6 +53,10 @@ class InterfaceController extends OGameController
             'merchant' => $merchant->page(),
             'ranking' => $ranking->page($request->integer('category') === 2, $request->integer('type'), $request->integer('p'), $request->integer('searchRelId')),
             'staff' => $staff->page(),
+            'production' => $production->page(),
+            'account' => $account->page(),
+            'notes' => $notes->page(),
+            'server' => $server->page(),
             default => $interface->frame(),
         });
     }

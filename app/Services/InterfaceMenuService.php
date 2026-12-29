@@ -13,15 +13,9 @@ class InterfaceMenuService
      * @see \OGame\Http\Controllers\ToolController
      */
     public const array TOOLS = [
-        'notes' => 'notes.overlay',
-        'search' => 'search.overlay',
-        'name' => 'changenick.overlay',
         'abandon' => 'planetabandon.overlay',
         'jump-gate' => 'jumpgate.index',
         'alliance-depot' => 'alliance-depot.index',
-        'server' => 'serversettings.overlay',
-        'rules' => 'rules.ajax',
-        'legal' => 'legal.ajax',
     ];
 
     /**
@@ -48,20 +42,18 @@ class InterfaceMenuService
                 $this->item('messages', route('messages.index'), count: 'messages'),
                 $this->item('chat', route('chat.index'), count: 'chat'),
                 $this->item('buddies', route('buddies.index'), count: 'buddies'),
-                $this->item('search', $this->tool('search')),
-                $this->item('notes', $this->tool('notes')),
+                $this->item('search', route('search.index')),
+                $this->item('notes', route('notes.index')),
             ]),
             $this->section('supplies', [
                 $this->item('shop', route('shop.index')),
-                $this->item('rewards', route('rewards.index')),
                 $this->item('production', route('resources.settings')),
             ]),
             $this->section('account', [
                 $this->item('settings', route('options.index')),
-                $this->item('name', $this->tool('name')),
-                $this->item('server', $this->tool('server')),
-                $this->item('rules', $this->tool('rules')),
-                $this->item('legal', $this->tool('legal')),
+                $this->item('server', route('server.index')),
+                $this->item('rules', route('server.index', ['show' => 'rules'])),
+                $this->item('legal', route('server.index', ['show' => 'legal'])),
                 [...$this->item('logout', route('logout')), 'post' => true],
             ]),
         ];
@@ -87,11 +79,6 @@ class InterfaceMenuService
         }
 
         return $sections;
-    }
-
-    private function tool(string $tool): string
-    {
-        return route('tool.show', ['tool' => $tool]);
     }
 
     /**

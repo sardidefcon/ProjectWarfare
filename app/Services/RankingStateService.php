@@ -4,8 +4,6 @@ namespace OGame\Services;
 
 use Exception;
 use OGame\Enums\HighscoreTypeEnum;
-use OGame\Models\BuddyRequest;
-use OGame\Models\IgnoredPlayer;
 use OGame\Models\User;
 
 /**
@@ -20,7 +18,6 @@ class RankingStateService
         private InterfaceStateService $interface,
         private HighscoreService $highscores,
         private CommanderStateService $commanders,
-        private BuddyService $buddies,
     ) {
     }
 
@@ -94,13 +91,7 @@ class RankingStateService
     private function players(int $page): array
     {
         $entries = $this->highscores->getHighscorePlayers(self::PER_PAGE, $page);
-        $userId = $this->player->getId();
-
-        $comrades = $this->buddies->getBuddies($userId)
-            ->map(fn (BuddyRequest $request): int => $request->sender_user_id === $userId ? $request->receiver_user_id : $request->sender_user_id)
-            ->all();
-        $ignored = $this->buddies->getIgnoredPlayers($userId)->map(fn (IgnoredPlayer $entry): int => $entry->ignored_user_id)->all();
-        $commanders = $this->commanders->describe(User::findMany(array_column($entries, 'id')), []);
+        $commanders = $this->commanders->relate($this->commanders->describe(User::findMany(array_column($entries, 'id')), []), $this->player->getId());
 
         $list = [];
         foreach ($entries as $entry) {
@@ -111,7 +102,6 @@ class RankingStateService
             }
             $list[] = [
                 ...$commanders[$id],
-                'relation' => in_array($id, $comrades, true) ? 'comrade' : (in_array($id, $ignored, true) ? 'ignored' : 'other'),
                 'position' => $entry['rank'],
                 'score' => (int)$entry['points'],
                 'ships' => $entry['total_ships'],

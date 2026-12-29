@@ -2,6 +2,7 @@
 
 namespace OGame\Services;
 
+use Exception;
 use OGame\Models\Note;
 use RuntimeException;
 
@@ -21,7 +22,8 @@ class NoteService
         /**
          * The PlayerService object.
          */
-        private PlayerService $player
+        private PlayerService $player,
+        private InterfaceStateService $interface,
     ) {
     }
 
@@ -44,32 +46,6 @@ class NoteService
     }
 
     /**
-     * Retrieve all notes for the current player.
-     *
-     * @return Note[] Array of Note objects.
-     */
-    public function getAllNotesForUser(): array
-    {
-        return Note::where('user_id', $this->player->getId())
-               ->orderBy('created_at', 'desc')
-               ->get()
-               ->all();
-    }
-
-    /**
-     * Retrieve a specific note for the current user.
-     *
-     * @param int $noteId
-     * @return Note|null
-     */
-    public function getNoteById(int $noteId): Note|null
-    {
-        return Note::where('id', $noteId)
-            ->where('user_id', $this->player->getId())
-            ->first();
-    }
-
-    /**
      * Update a specific note for the current user.
      *
      * @param int $noteId
@@ -89,17 +65,6 @@ class NoteService
         $note->update($data);
 
         return $note;
-    }
-
-    /**
-     * Deletes all the notes.
-     *
-     * @return void
-     */
-    public function deleteAllNotesForUser(): void
-    {
-        Note::where('user_id', $this->player->getId())
-            ->delete();
     }
 
     /**
@@ -126,5 +91,27 @@ class NoteService
         return Note::where('id', $noteId)
             ->where('user_id', $this->player->getId())
             ->exists();
+    }
+
+    /**
+     * What the interface shows: the most important notes first, and the newest of them.
+     *
+     * @return array<string, mixed>
+     * @throws Exception
+     */
+    public function page(): array
+    {
+        $notes = Note::where('user_id', $this->player->getId())->orderBy('priority')->orderByDesc('updated_at')->orderByDesc('id')->get();
+
+        return [
+            ...$this->interface->frame(),
+            'notes' => $notes->map(fn (Note $note): array => [
+                'id' => $note->id,
+                'subject' => (string)$note->subject,
+                'text' => (string)$note->content,
+                'priority' => $note->priority,
+                'time' => (int)$note->updated_at?->timestamp,
+            ])->all(),
+        ];
     }
 }

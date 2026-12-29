@@ -4,25 +4,16 @@ namespace OGame\Http\Controllers;
 
 use Exception;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use OGame\Http\Controllers\Abstracts\AbstractBuildingsController;
-use OGame\Models\{
-    ProductionIndex,
-    Resources,
-};
-use OGame\Services\CharacterClassService;
 use OGame\Services\InterfaceStateService;
 use OGame\Services\ObjectService;
-use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
-use OGame\Services\SettingsService;
+use OGame\Services\ProductionStateService;
 
 class ResourcesController extends AbstractBuildingsController
 {
-    protected PlanetService $planet;
-
     /**
      * Shows the industry of the current base.
      *
@@ -47,157 +38,30 @@ class ResourcesController extends AbstractBuildingsController
     }
 
     /**
-     * Resources settings page.
+     * Shows what the plants of the current base produce.
      *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return View
      * @throws Exception
      */
-    public function settings(Request $request, PlayerService $player): View
+    public function settings(ProductionStateService $state): View
     {
         $this->setBodyId('resourceSettings');
-        $this->planet = $player->planets->current();
 
-        $building_resource_rows = [];
-        $building_energy_rows = [];
-
-        $productionindex_total = new ProductionIndex();
-        $productionindex_total->total->add($this->planet->getPlanetBasicIncome());
-
-        // Buildings that provide resource income
-        // Get all buildings that have production values.
-        foreach (ObjectService::getGameObjectsWithProduction() as $building) {
-            $level = $this->planet->getObjectLevel($building->machine_name);
-            $productionindex = $this->planet->getObjectProductionIndex($building, $level);
-
-            // Add the production index, but crawler energy needs special handling
-            // because it should only be counted once (not per mine)
-            $productionindex_total->add($productionindex);
-
-            // Calculate production without character class bonus for individual building display
-            $production_without_class = new Resources();
-            $production_without_class->add($productionindex->mine);
-            $production_without_class->add($productionindex->plasma_technology);
-            $production_without_class->add($productionindex->climate);
-            $production_without_class->add($productionindex->engineer);
-            $production_without_class->add($productionindex->geologist);
-            $production_without_class->add($productionindex->commanding_staff);
-            $production_without_class->add($productionindex->items);
-
-            // Round the values
-            $production_without_class->metal->set(ceil($production_without_class->metal->get()));
-            $production_without_class->crystal->set(ceil($production_without_class->crystal->get()));
-            $production_without_class->deuterium->set(ceil($production_without_class->deuterium->get()));
-            $production_without_class->energy->set(floor($production_without_class->energy->get()));
-
-            $percentage = $this->planet->getBuildingPercent($building->machine_name);
-
-            if ($production_without_class->energy->get() < 0) {
-                // Building consumes energy (resource building)
-                $building_resource_rows[] = [
-                    'id' => $building->id,
-                    'title' => $building->title,
-                    'level' => $level,
-                    'production' => $production_without_class,
-                    'actual_energy_use' => floor($production_without_class->energy->get() * ($this->planet->getResourceProductionFactor() / 100)),
-                    'percentage' => $percentage,
-                ];
-            } else {
-                // Building produces energy (energy building)
-                $building_energy_rows[] = [
-                    'id' => $building->id,
-                    'type' => $building->type,
-                    'title' => $building->title,
-                    'level' => $level,
-                    'production' => $production_without_class,
-                    'percentage' => $percentage,
-                ];
-            }
-        }
-
-        // Add crawler energy consumption separately (only once, not per mine)
-        // Get metal mine object to access the crawler energy calculation
-        $metalMine = ObjectService::getGameObjectsWithProductionByMachineName('metal_mine');
-        $settingsService = app(SettingsService::class);
-        $metalMine->production->planetService = $this->planet;
-        $metalMine->production->playerService = $player;
-        $metalMine->production->characterClassService = app(CharacterClassService::class);
-        $metalMine->production->universe_speed = $settingsService->economySpeed();
-        $crawlerEnergy = $metalMine->production->getCrawlerEnergyConsumption();
-        $productionindex_total->crawler->energy->set($crawlerEnergy);
-
-        $production_factor = $this->planet->getResourceProductionFactor();
-
-        $productionindex_total->total->metal->set($this->planet->getMetalProductionPerHour());
-        $productionindex_total->total->crystal->set($this->planet->getCrystalProductionPerHour());
-        $productionindex_total->total->deuterium->set($this->planet->getDeuteriumProductionPerHour());
-
-        // Get crawler information
-        $crawler_count = $this->planet->getObjectAmount('crawler');
-        $metalMineLevel = $this->planet->getObjectLevel('metal_mine');
-        $crystalMineLevel = $this->planet->getObjectLevel('crystal_mine');
-        $deuteriumMineLevel = $this->planet->getObjectLevel('deuterium_synthesizer');
-        $max_crawlers = ($metalMineLevel + $crystalMineLevel + $deuteriumMineLevel) * 8;
-        $crawler_percentage = $this->planet->getBuildingPercent('crawler');
-
-        // Get max crawler overload percentage (Collector: 150%, Others: 100%)
-        $characterClassService = app(CharacterClassService::class);
-        $max_crawler_overload = $characterClassService->getMaxCrawlerOverload($player->getUser());
-
-        return view('ingame.resources.settings')->with([
-            'currentPlayer' => $player,
-            'basic_income' => $this->planet->getPlanetBasicIncome(),
-            'planet_name' => $this->planet->getPlanetName(),
-            'building_resource_rows' => $building_resource_rows,
-            'building_energy_rows' => $building_energy_rows,
-            'production_total' => $productionindex_total,
-            'production_factor' => $production_factor,
-            'metal' => $this->planet->metal()->get(),
-            'metal_storage' => $this->planet->metalStorage()->get(),
-            'metal_storage_formatted' => $this->planet->metalStorage()->getFormatted(),
-            'crystal' => $this->planet->crystal()->get(),
-            'crystal_storage' => $this->planet->crystalStorage()->get(),
-            'crystal_storage_formatted' => $this->planet->crystalStorage()->getFormatted(),
-            'deuterium' => $this->planet->deuterium()->get(),
-            'deuterium_storage' => $this->planet->deuteriumStorage()->get(),
-            'deuterium_storage_formatted' => $this->planet->deuteriumStorage()->getFormatted(),
-            'plasma_technology_level' => $player->getResearchLevel('plasma_technology'),
-            'crawler_count' => $crawler_count,
-            'max_crawlers' => $max_crawlers,
-            'crawler_percentage' => $crawler_percentage,
-            'max_crawler_overload' => $max_crawler_overload,
-            'officers' => [
-                'commanding_staff' => $player->hasCommandingStaff(),
-                'engineer'  => $player->hasEngineer(),
-                'geologist' => $player->hasGeologist(),
-            ]
-        ]);
+        return view('ingame.base')->with(['page' => 'production', 'screen' => 'production', 'state' => $state->page()]);
     }
 
     /**
-     * Resources settings page.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     *
-     * @return RedirectResponse
-     * @throws Exception
+     * Sets how hard a plant of the current base works.
      */
-    public function settingsUpdate(Request $request, PlayerService $player): RedirectResponse
+    public function setOutput(Request $request, PlayerService $player): JsonResponse
     {
-        $this->planet = $player->planets->current();
+        $input = $request->validate(['id' => 'required|integer', 'percentage' => 'required|integer|multiple_of:10']);
 
-        foreach ($request->input() as $key => $value) {
-            if (stristr($key, 'last')) {
-                $object_id = (int)str_replace('last', '', $key);
-                // Update percentage (in increments of 10)
-                $this->planet->setBuildingPercent($object_id, (int)$value);
-            }
-        }
+        $isPlant = in_array((int)$input['id'], [
+            ...array_column(ObjectService::getGameObjectsWithProduction(), 'id'),
+            ObjectService::getUnitObjectByMachineName('crawler')->id,
+        ], true);
+        $isSet = $isPlant && $player->planets->current()->setBuildingPercent((int)$input['id'], intdiv((int)$input['percentage'], 10));
 
-        // @TODO: add resource recalculation method here when this value will be
-        // cached.
-        return redirect()->route('resources.settings');
+        return response()->json(['success' => $isSet]);
     }
 }

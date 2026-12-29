@@ -2,116 +2,84 @@
 
 namespace Tests\Feature;
 
-use OGame\Services\PlayerService;
+use Illuminate\Support\Facades\Hash;
+use OGame\Models\User;
 use Tests\IsolatedAccountTestCase;
 
 /**
- * Test options page functionality.
+ * What the player can change about their account.
  */
 class OptionsTest extends IsolatedAccountTestCase
 {
     /**
-     * Test that options page loads successfully.
+     * The page tells the current settings.
      */
-    public function testOptionsPageLoads(): void
+    public function testPage(): void
     {
-        $response = $this->get('/options');
-        $response->assertStatus(200);
-        $response->assertSee('Options');
+        $this->user()->forceFill(['espionage_probes_amount' => 15])->save();
+
+        $account = $this->interfaceState($this->get('/options')->assertOk())['account'];
+
+        $this->assertSame($this->user()->username, $account['name']);
+        $this->assertSame(15, $account['drones']);
+        $this->assertNull($account['nameFrom']);
+        $this->assertFalse($account['vacation']['active']);
     }
 
     /**
-     * Test that saving espionage probes amount persists the value.
+     * The number of drones can be set and left to the game again.
      */
-    public function testSaveEspionageProbesAmount(): void
+    public function testDrones(): void
     {
-        $playerService = resolve(PlayerService::class, ['player_id' => $this->currentUserId]);
+        $this->assertNull($this->user()->espionage_probes_amount);
 
-        // Initially should be null
-        $this->assertNull($playerService->getEspionageProbesAmount());
+        $this->postJson('/options/drones', ['amount' => '10'])->assertOk()->assertJsonPath('success', true);
+        $this->assertSame(10, $this->user()->espionage_probes_amount);
 
-        // Save a value
-        $response = $this->post('/options', [
-            'espionage_probes_amount' => '10',
-            '_token' => csrf_token(),
-        ]);
+        $this->postJson('/options/drones', ['amount' => '0'])->assertUnprocessable();
+        $this->assertSame(10, $this->user()->espionage_probes_amount);
 
-        $response->assertRedirect('/options');
-        $response->assertSessionHas('success');
-
-        // Reload player service to get fresh data
-        $playerService = resolve(PlayerService::class, ['player_id' => $this->currentUserId]);
-
-        // Verify the value was saved
-        $this->assertEquals(10, $playerService->getEspionageProbesAmount());
+        $this->postJson('/options/drones', ['amount' => ''])->assertOk()->assertJsonPath('success', true);
+        $this->assertNull($this->user()->espionage_probes_amount);
     }
 
     /**
-     * Test that saving empty espionage probes amount clears the value.
+     * A new name needs the password and has to wait a week for the next one.
      */
-    public function testSaveEspionageProbesAmountEmpty(): void
+    public function testName(): void
     {
-        $playerService = resolve(PlayerService::class, ['player_id' => $this->currentUserId]);
+        $this->user()->forceFill(['password' => Hash::make('old-password')])->save();
+        $name = 'Admiral ' . random_int(1000, 999999);
 
-        // Set an initial value
-        $playerService->setEspionageProbesAmount(10);
-        $playerService->save();
+        $this->postJson('/options/name', ['name' => $name, 'password' => 'wrong'])->assertOk()->assertJsonPath('success', false);
+        $this->assertNotSame($name, $this->user()->username);
 
-        // Verify it's set
-        $this->assertEquals(10, $playerService->getEspionageProbesAmount());
+        $this->postJson('/options/name', ['name' => $name, 'password' => 'old-password'])->assertOk()->assertJsonPath('success', true);
+        $this->assertSame($name, $this->user()->username);
 
-        // Save empty value
-        $response = $this->post('/options', [
-            'espionage_probes_amount' => '',
-            '_token' => csrf_token(),
-        ]);
-
-        $response->assertRedirect('/options');
-
-        // Reload player service to get fresh data
-        $playerService = resolve(PlayerService::class, ['player_id' => $this->currentUserId]);
-
-        // Verify the value was cleared
-        $this->assertNull($playerService->getEspionageProbesAmount());
+        $this->postJson('/options/name', ['name' => 'Another Name', 'password' => 'old-password'])->assertOk()->assertJsonPath('success', false);
+        $this->assertSame($name, $this->user()->username);
     }
 
     /**
-     * Test that saved espionage probes amount is displayed in the options view.
+     * A new password needs the current one and has to be written twice.
      */
-    public function testEspionageProbesAmountDisplayedInView(): void
+    public function testPassword(): void
     {
-        $playerService = resolve(PlayerService::class, ['player_id' => $this->currentUserId]);
+        $this->user()->forceFill(['password' => Hash::make('old-password')])->save();
+        $input = ['current' => 'old-password', 'password' => 'new-password', 'repeated' => 'new-password'];
 
-        // Set a value
-        $playerService->setEspionageProbesAmount(15);
-        $playerService->save();
+        $this->postJson('/options/password', [...$input, 'current' => 'wrong'])->assertOk()->assertJsonPath('success', false);
+        $this->postJson('/options/password', [...$input, 'repeated' => 'different'])->assertOk()->assertJsonPath('success', false);
+        $this->postJson('/options/password', [...$input, 'password' => 'short', 'repeated' => 'short'])->assertUnprocessable();
+        $this->assertTrue(Hash::check('old-password', $this->user()->password));
 
-        // Load the options page
-        $response = $this->get('/options');
-        $response->assertStatus(200);
-
-        // Check that the value is in the input field
-        $response->assertSee('value="15"', false);
+        $this->postJson('/options/password', $input)->assertOk()->assertJsonPath('success', true);
+        $this->assertTrue(Hash::check('new-password', $this->user()->password));
     }
 
-    /**
-     * Test that invalid espionage probes amount (less than 1) shows error.
-     */
-    public function testSaveEspionageProbesAmountInvalid(): void
+    private function user(): User
     {
-        $playerService = resolve(PlayerService::class, ['player_id' => $this->currentUserId]);
-
-        // Try to save invalid value (0)
-        $response = $this->post('/options', [
-            'espionage_probes_amount' => '0',
-            '_token' => csrf_token(),
-        ]);
-
-        $response->assertRedirect('/options');
-        $response->assertSessionHas('error');
-
-        // Verify the value was not saved
-        $playerService = resolve(PlayerService::class, ['player_id' => $this->currentUserId]);
-        $this->assertNull($playerService->getEspionageProbesAmount());
+        return User::findOrFail($this->currentUserId);
     }
 }

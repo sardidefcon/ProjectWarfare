@@ -176,7 +176,6 @@
                     var userData = {
                         "id": "108130"
                     };
-                    var changeNickLink = "{{ route('changenick.overlay') }}";
                     var showOutlawWarning = true;
                     var miniFleetLink = "{{ route('fleet.dispatch.sendminifleet') }}";
                     var ogameUrl = "{{ str_replace('/', '\/', URL::to('/')) }}";

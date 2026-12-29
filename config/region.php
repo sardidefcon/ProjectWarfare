@@ -1,0 +1,82 @@
+<?php
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | Stages of a base
+    |--------------------------------------------------------------------------
+    |
+    | Percentage of its building plots that a base must have in use to be drawn
+    | at each stage. Below the first figure it is a newly established camp.
+    |
+    */
+
+    'stages' => [
+        'developing' => 10,
+        'complete' => 50,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scene of each climate
+    |--------------------------------------------------------------------------
+    |
+    | Landscape shown for the regions of each climate. For now they all share
+    | the only one available. To give a climate its own, add it below and put
+    | its name here.
+    |
+    */
+
+    'climates' => [
+        'temperate' => 'temperate-coast',
+        'arid' => 'temperate-coast',
+        'arctic' => 'temperate-coast',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scenes
+    |--------------------------------------------------------------------------
+    |
+    | Images are in public/img/regions/<scene>/: the two halves of the landscape
+    | (west.webp and east.webp) and one transparent image per piece. Every scene
+    | needs the same pieces, except for the names of the complete bases, which
+    | each plot chooses.
+    |
+    | All measures share one canvas that covers both halves. A plot is the corner
+    | from which its pieces are placed, and pieces give their offset from it.
+    | Plots are in order of location; locations without a plot only appear in the
+    | list below the map. 'airfield' moves the airfield of that plot, 'label' is
+    | where the flag and name of a base stand, and 'free_label' where the marker
+    | of a free plot does. 'area' is the part of a plot that can be clicked.
+    |
+    */
+
+    'scenes' => [
+        'temperate-coast' => [
+            'width' => 4096,
+            'height' => 1024,
+            'area' => ['x' => 0, 'y' => 63, 'width' => 473, 'height' => 237],
+            'free_label' => [228, 190],
+            'plots' => [
+                ['x' => 15, 'y' => 575, 'complete' => 'complete-cape'],
+                ['x' => 415, 'y' => 265, 'complete' => 'complete-bay', 'airfield' => [-20, 0]],
+                ['x' => 765, 'y' => 590, 'complete' => 'complete-cape'],
+                ['x' => 1175, 'y' => 267, 'complete' => 'complete-bay'],
+                ['x' => 1515, 'y' => 565, 'complete' => 'complete-cape'],
+                ['x' => 2080, 'y' => 267, 'complete' => 'complete-bay'],
+                ['x' => 2430, 'y' => 575, 'complete' => 'complete-cape'],
+                ['x' => 2885, 'y' => 300, 'complete' => 'complete-bay', 'airfield' => [-520, 20]],
+                ['x' => 3188, 'y' => 565, 'complete' => 'complete-cape'],
+                ['x' => 3590, 'y' => 270, 'complete' => 'complete-bay', 'airfield' => [-10, 0]],
+            ],
+            'pieces' => [
+                'camp' => ['x' => 33, 'y' => 84, 'width' => 244.5, 'label' => [140, 90]],
+                'developing' => ['x' => 1.5, 'y' => 70.5, 'width' => 370, 'label' => [182, 78]],
+                'complete-bay' => ['x' => 1.5, 'y' => 70.5, 'width' => 369.5, 'label' => [182, 78]],
+                'complete-cape' => ['x' => 1.5, 'y' => 66, 'width' => 378.5, 'label' => [182, 78]],
+                'airfield' => ['x' => 282, 'y' => 59.4, 'width' => 231.5],
+            ],
+        ],
+    ],
+];

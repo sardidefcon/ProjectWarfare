@@ -280,6 +280,21 @@
             </div>
             <div id="galaxyContent">
                 <div id="regionClimate" style="text-align: center; padding: 6px 0;"></div>
+                <div id="regionMap" role="region" aria-label="{{ __('t_galaxy.map.title') }}">
+                    <div id="regionMapView"><div id="regionMapCanvas"></div></div>
+                    <button type="button" class="regionMapArrow" id="regionMapWest" aria-label="{{ __('t_galaxy.map.west') }}" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+                    </button>
+                    <button type="button" class="regionMapArrow" id="regionMapEast" aria-label="{{ __('t_galaxy.map.east') }}" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+                    </button>
+                    <div id="regionMapCard" aria-live="polite" hidden>
+                        <button type="button" id="regionMapClose" aria-label="{{ __('t_galaxy.map.close') }}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+                        </button>
+                        <div id="regionMapDetails"></div>
+                    </div>
+                </div>
                 <div class="galaxyTable">
                     <div class="galaxyRow ctGalaxyHead">
                         <div class="galaxyCell span11">
@@ -612,6 +627,7 @@
         <script type="text/javascript">
             var buildListCountdowns = new Array();
             (function($){
+                regionMap.init();
                 initGalaxyNew();
                 $(document.documentElement).off( "keyup" );
                 $(document.documentElement).on( "keyup", keyevent );

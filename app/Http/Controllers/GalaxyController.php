@@ -24,6 +24,7 @@ use OGame\Services\PhalanxService;
 use OGame\Services\PlanetMoveService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
+use OGame\Services\RegionMapService;
 use OGame\Services\SettingsService;
 
 class GalaxyController extends OGameController
@@ -42,6 +43,11 @@ class GalaxyController extends OGameController
      * @var BuddyService
      */
     private BuddyService $buddyService;
+
+    /**
+     * @var array<int, PlanetService> Planets of the requested system by position.
+     */
+    private array $planetsInView = [];
 
     /**
      * Shows the galaxy index page.
@@ -106,18 +112,7 @@ class GalaxyController extends OGameController
         $this->playerService = $player;
         $this->planetServiceFactory = $planetServiceFactory;
 
-        // Retrieve all planets from this galaxy and system.
-        $planet_list = Planet::where([
-            'galaxy' => $galaxy,
-            'system' => $system,
-            'planet_type' => PlanetType::Planet->value
-        ])->get();
-
-        $planets = [];
-        foreach ($planet_list as $planet) {
-            $planetService = $planetServiceFactory->makeFromModel($planet);
-            $planets[$planet->planet] = $planetService;
-        }
+        $this->planetsInView = $planets = $this->getPlanets($galaxy, $system);
 
         // Render galaxy rows.
         $galaxy_rows = [];
@@ -142,6 +137,27 @@ class GalaxyController extends OGameController
         }
 
         return $galaxy_rows;
+    }
+
+    /**
+     * Retrieves all planets of a system by position.
+     *
+     * @return array<int, PlanetService>
+     */
+    private function getPlanets(int $galaxy, int $system): array
+    {
+        $planet_list = Planet::where([
+            'galaxy' => $galaxy,
+            'system' => $system,
+            'planet_type' => PlanetType::Planet->value
+        ])->get();
+
+        $planets = [];
+        foreach ($planet_list as $planet) {
+            $planets[$planet->planet] = $this->planetServiceFactory->makeFromModel($planet);
+        }
+
+        return $planets;
     }
 
     /**
@@ -789,6 +805,12 @@ class GalaxyController extends OGameController
                 'galaxy' => $galaxy,
                 'system' => $system,
                 'galaxyContent' => $galaxyContent,
+                'map' => resolve(RegionMapService::class)->build(
+                    $climate,
+                    $this->planetsInView,
+                    $player,
+                    $settingsService->positionsPerSystem()
+                ),
                 'hasAdmiral' => $player->hasAdmiral(),
                 'hasBirthdayPlanet' => false,
                 'isOutlaw' => false,

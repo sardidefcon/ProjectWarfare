@@ -31,6 +31,8 @@ class Http200Test extends IsolatedAccountTestCase
             '/alliance',
             '/premium',
             '/shop',
+            '/characterclass',
+            '/merchant/scrap',
             '/buddies',
             '/rewards',
             '/highscore',

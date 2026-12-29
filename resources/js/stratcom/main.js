@@ -15,11 +15,12 @@ import { isSending, send } from './orders.js';
 import * as ranking from './ranking.js';
 import * as reports from './reports.js';
 import { fitScenes } from './scene.js';
+import * as staff from './staff.js';
 import { flash, isBasePage, now, operations, page, store, t, urls } from './store.js';
 import { $, $$, button, icon, progress, toast } from './ui.js';
 
 /** The module of the screen, if it is not the base. */
-const screens = { fleet, map, reports, chat, comrades, alliance, merchant, ranking }[page] ?? null;
+const screens = { fleet, map, reports, chat, comrades, alliance, merchant, ranking, staff }[page] ?? null;
 
 const LIST_KEY = 'stratcom.list';
 const PANEL_KEY = 'stratcom.panel-hidden';

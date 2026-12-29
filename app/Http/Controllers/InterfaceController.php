@@ -12,6 +12,7 @@ use OGame\Services\InterfaceStateService;
 use OGame\Services\MerchantStateService;
 use OGame\Services\RankingStateService;
 use OGame\Services\ReportStateService;
+use OGame\Services\StaffStateService;
 
 /**
  * Keeps the interface up to date without reloading the page.
@@ -32,6 +33,7 @@ class InterfaceController extends OGameController
         AllianceStateService $alliances,
         MerchantStateService $merchant,
         RankingStateService $ranking,
+        StaffStateService $staff,
     ): JsonResponse {
         return response()->json(match ($request->input('page')) {
             'base' => $interface->base(),
@@ -42,6 +44,7 @@ class InterfaceController extends OGameController
             'alliance' => $alliances->page($request->integer('alliance_id')),
             'merchant' => $merchant->page(),
             'ranking' => $ranking->page($request->integer('category') === 2, $request->integer('type'), $request->integer('p'), $request->integer('searchRelId')),
+            'staff' => $staff->page(),
             default => $interface->frame(),
         });
     }

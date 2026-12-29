@@ -168,14 +168,14 @@
             var DONUT_SYSTEM = 1;
             var MAX_GALAXY = {{ $settings->numberOfGalaxies() }};
             var MAX_SYSTEM = {{ $settings->systemsPerGalaxy() }};
-            var MAX_POSITION = {{ \OGame\GameConstants\UniverseConstants::EXPEDITION_POSITION }};
+            var MAX_POSITION = {{ $settings->expeditionPosition() }};
             var SPEEDFAKTOR_FLEET_PEACEFUL = {{ $settings->fleetSpeedPeaceful() }};
             var SPEEDFAKTOR_FLEET_WAR = {{ $settings->fleetSpeedWar() }};
             var SPEEDFAKTOR_FLEET_HOLDING = {{ $settings->fleetSpeedHolding() }};
             var PLANETTYPE_PLANET = 1;
             var PLANETTYPE_DEBRIS = 2;
             var PLANETTYPE_MOON = 3;
-            var EXPEDITION_POSITION = {{ \OGame\GameConstants\UniverseConstants::EXPEDITION_POSITION }};
+            var EXPEDITION_POSITION = {{ $settings->expeditionPosition() }};
             var MAX_NUMBER_OF_PLANETS = {{ $player->getMaxPlanetAmount() }};
             var COLONIZATION_ENABLED = true;
 

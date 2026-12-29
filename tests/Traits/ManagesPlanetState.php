@@ -14,7 +14,7 @@ use OGame\Services\ObjectService;
  * @property \OGame\Services\PlanetService $planetService
  * @property \OGame\Services\PlanetService|null $secondPlanetService
  * @property \Carbon\Carbon $defaultTestTime
- * @method \OGame\Models\Planet\Coordinate getSafeEmptyCoordinate(\OGame\Models\Planet\Coordinate $anchor, int $minPosition = 4, int $maxPosition = 12, int $minSystemDistance = 0)
+ * @method \OGame\Models\Planet\Coordinate getSafeEmptyCoordinate(\OGame\Models\Planet\Coordinate $anchor, int $minPosition = 4, int $maxPosition = 7, int $minSystemDistance = 0)
  * @method never fail(string $message = '')
  * @method \Illuminate\Testing\TestResponse get(string $uri, array $headers = [])
  * @method void travelTo(mixed $date)
@@ -24,7 +24,7 @@ trait ManagesPlanetState
     /**
      * Gets a nearby empty coordinate for the current user. This is useful for testing interactions towards empty planets.
      */
-    protected function getNearbyEmptyCoordinate(int $minPosition = 4, int $maxPosition = 12, int $minSystemDistance = 0): Coordinate
+    protected function getNearbyEmptyCoordinate(int $minPosition = 4, int $maxPosition = 7, int $minSystemDistance = 0): Coordinate
     {
         return $this->getSafeEmptyCoordinate(
             $this->planetService->getPlanetCoordinates(),

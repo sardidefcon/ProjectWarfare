@@ -691,7 +691,7 @@ class FleetController extends OGameController
                 $units->addUnit(ObjectService::getUnitObjectByMachineName('espionage_probe'), $probeCount);
                 break;
             case 8: // Recycle
-                if ($position === UniverseConstants::EXPEDITION_POSITION) {
+                if ($position === $settingsService->expeditionPosition()) {
                     $responseMessage = __('t_ingame.fleet.fleet_dispatch');
                     $units->addUnit(ObjectService::getUnitObjectByMachineName('pathfinder'), $shipCount);
                 } else {
@@ -1260,10 +1260,9 @@ class FleetController extends OGameController
             ]);
         }
 
-        // The expedition position stays valid on servers with fewer planet positions.
         $maxPositions = $settingsService->positionsPerSystem();
         $isPlanetPosition = $position >= UniverseConstants::MIN_PLANET_POSITION && $position <= $maxPositions;
-        if (!$isPlanetPosition && $position !== UniverseConstants::EXPEDITION_POSITION) {
+        if (!$isPlanetPosition && $position !== $settingsService->expeditionPosition()) {
             return __('Invalid position coordinate. Must be between :min and :max.', [
                 'min' => UniverseConstants::MIN_PLANET_POSITION,
                 'max' => $maxPositions,

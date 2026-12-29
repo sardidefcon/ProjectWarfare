@@ -99,7 +99,7 @@ class ClimateServiceTest extends UnitTestCase
      */
     public function testPositionDoesNotAffectProduction(): void
     {
-        foreach (range(1, 15) as $position) {
+        foreach (range(1, 10) as $position) {
             $this->createAndSetPlanetModel(['planet' => $position, 'metal_mine' => 10, 'crystal_mine' => 10, 'deuterium_synthesizer' => 10, 'solar_plant' => 20]);
             $production[] = [
                 $this->planetService->getMetalProductionPerHour(),

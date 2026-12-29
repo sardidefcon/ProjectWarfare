@@ -15,6 +15,7 @@ use OGame\Models\Planet;
 use OGame\Services\ClimateService;
 use OGame\Services\PlayerService;
 use OGame\Services\SettingsService;
+use OGame\Services\WorldSizeService;
 
 class ServerSettingsController extends OGameController
 {
@@ -130,7 +131,9 @@ class ServerSettingsController extends OGameController
         $settingsService->set('ignore_inactive_systems_on', request('ignore_inactive_systems_on', 0));
         $settingsService->set('number_of_galaxies', $worldSize['number_of_galaxies']);
         $settingsService->set('systems_per_galaxy', $worldSize['systems_per_galaxy']);
+        $expeditionPosition = $settingsService->expeditionPosition();
         $settingsService->set('positions_per_system', $worldSize['positions_per_system']);
+        resolve(WorldSizeService::class)->moveExpeditionPosition($expeditionPosition, $settingsService->expeditionPosition());
         foreach ($climateEffects as $key => $percent) {
             $settingsService->set($key, $percent);
         }
@@ -171,7 +174,7 @@ class ServerSettingsController extends OGameController
     }
 
     /**
-     * Validate the size of the world. It can't leave existing bases outside the map.
+     * Validate the size of the world. It can't leave existing bases or fleets outside the map.
      *
      * @return array{number_of_galaxies: int, systems_per_galaxy: int, positions_per_system: int}
      */
@@ -183,13 +186,14 @@ class ServerSettingsController extends OGameController
             'positions_per_system' => (int)request('positions_per_system', $settingsService->positionsPerSystem()),
         ];
 
-        $planets = Planet::query()->toBase()->selectRaw('MAX(galaxy) AS galaxy, MAX(`system`) AS `system`, MAX(planet) AS planet')->first();
+        $planets = Planet::query()->toBase()->selectRaw('MAX(galaxy) AS galaxy, MAX(`system`) AS `system`')->first();
+        $highestPosition = resolve(WorldSizeService::class)->highestPositionInUse($settingsService->expeditionPosition());
 
         Validator::make($size, [
             // Climates repeat in a fixed pattern, so the split is only fair for multiples of it.
             'number_of_galaxies' => ['integer', 'max:' . UniverseConstants::MAX_GALAXY_COUNT, 'multiple_of:' . count(config('climate.pattern')), 'min:' . max(1, (int)$planets?->galaxy)],
             'systems_per_galaxy' => ['integer', 'max:' . UniverseConstants::MAX_SYSTEM_COUNT, 'min:' . max(UniverseConstants::MIN_SYSTEM_COUNT, (int)$planets?->system)],
-            'positions_per_system' => ['integer', 'max:' . UniverseConstants::MAX_PLANET_POSITION, 'min:' . max(UniverseConstants::MIN_POSITION_COUNT, (int)$planets?->planet)],
+            'positions_per_system' => ['integer', 'max:' . UniverseConstants::MAX_PLANET_POSITION, 'min:' . max(UniverseConstants::MIN_POSITION_COUNT, $highestPosition)],
         ], [], [
             'number_of_galaxies' => __('t_ingame.admin.galaxy_count_attribute'),
             'systems_per_galaxy' => __('t_ingame.admin.system_count_attribute'),

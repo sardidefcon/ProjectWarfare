@@ -42,11 +42,11 @@ class RecycleMission extends GameMission
             return new MissionPossibleStatus(false);
         }
 
-        // Check if this is an expedition debris field (position 16)
-        $isExpeditionDebris = $targetCoordinate->position === 16;
+        // Check if this is an expedition debris field
+        $isExpeditionDebris = $targetCoordinate->position === $this->settings->expeditionPosition();
 
-        // For expedition debris (position 16): require Pathfinders
-        // For regular debris (positions 1-15): require Recyclers
+        // For expedition debris: require Pathfinders
+        // For regular debris: require Recyclers
         if ($isExpeditionDebris) {
             // Expedition debris can only be harvested by Pathfinders
             if ($units->getAmountByMachineName('pathfinder') === 0) {
@@ -104,9 +104,9 @@ class RecycleMission extends GameMission
         $debrisField = app(DebrisFieldService::class);
         $debrisField->loadOrCreateForCoordinates($targetCoordinate);
 
-        // Check if this is expedition debris (position 16) - harvested by Pathfinders
-        // or regular debris (positions 1-15) - harvested by Recyclers
-        $isExpeditionDebris = $targetCoordinate->position === 16;
+        // Check if this is expedition debris - harvested by Pathfinders
+        // or regular debris - harvested by Recyclers
+        $isExpeditionDebris = $targetCoordinate->position === $this->settings->expeditionPosition();
 
         if ($isExpeditionDebris) {
             // Get pathfinder unit count and capacity

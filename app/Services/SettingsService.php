@@ -4,7 +4,6 @@ namespace OGame\Services;
 
 use Illuminate\Support\Facades\Date;
 use OGame\Factories\GameMissionFactory;
-use OGame\GameConstants\UniverseConstants;
 use OGame\Models\Setting;
 
 /**
@@ -386,7 +385,17 @@ class SettingsService
      */
     public function positionsPerSystem(): int
     {
-        return (int)$this->get('positions_per_system', UniverseConstants::MAX_PLANET_POSITION);
+        return (int)$this->get('positions_per_system', 10);
+    }
+
+    /**
+     * Returns the position that expedition missions are sent to: the one after the last planet position.
+     *
+     * @return int
+     */
+    public function expeditionPosition(): int
+    {
+        return $this->positionsPerSystem() + 1;
     }
 
     /**

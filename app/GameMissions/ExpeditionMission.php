@@ -129,8 +129,8 @@ class ExpeditionMission extends GameMission
             return new MissionPossibleStatus(false);
         }
 
-        // Expedition mission is only possible for position 16.
-        if ($targetCoordinate->position !== 16) {
+        // Expedition mission is only possible for the expedition position.
+        if ($targetCoordinate->position !== $this->settings->expeditionPosition()) {
             return new MissionPossibleStatus(false);
         }
 
@@ -751,15 +751,15 @@ class ExpeditionMission extends GameMission
         $battleResult = $battleEngine->simulateBattle();
 
         // Create battle report for expedition battle
-        // Note: Battle report uses origin planet coordinates, not deep space position 16
+        // Note: Battle report uses origin planet coordinates, not the expedition position
         $reportId = $this->createExpeditionBattleReport($player, $npcPlayer, $originPlanet, $battleResult);
 
-        // Create debris field for expedition battles at position 16 (deep space)
+        // Create debris field for expedition battles at the expedition position (deep space)
         // Expedition battles create debris fields that can only be collected by Pathfinders (Discoverer class)
         if ($mission->galaxy_to === null || $mission->system_to === null) {
             throw new RuntimeException('Expedition mission has no target coordinate.');
         }
-        $expeditionCoords = new Coordinate($mission->galaxy_to, $mission->system_to, 16);
+        $expeditionCoords = new Coordinate($mission->galaxy_to, $mission->system_to, $this->settings->expeditionPosition());
         $debrisFieldService = resolve(DebrisFieldService::class);
         $debrisFieldService->loadOrCreateForCoordinates($expeditionCoords);
 
@@ -837,7 +837,7 @@ class ExpeditionMission extends GameMission
         BattleResult $battleResult
     ): int {
         // Create new battle report record
-        // Note: Expedition battles are reported at the origin planet, not deep space position 16
+        // Note: Expedition battles are reported at the origin planet, not the expedition position
         $report = new BattleReport();
         $report->planet_galaxy = $originPlanet->getPlanetCoordinates()->galaxy;
         $report->planet_system = $originPlanet->getPlanetCoordinates()->system;
@@ -858,7 +858,7 @@ class ExpeditionMission extends GameMission
             'player_id' => $npcPlayer->getId(),
             'planet_id' => null, // NPCs don't have planets
             'planet_coords' => $originPlanet->getPlanetCoordinates()->galaxy . ':' .
-                               $originPlanet->getPlanetCoordinates()->system . ':16',
+                               $originPlanet->getPlanetCoordinates()->system . ':' . $this->settings->expeditionPosition(),
             'resource_loss' => $battleResult->defenderResourceLoss->sum(),
             'units' => $battleResult->defenderUnitsStart->toArray(),
             'weapon_technology' => $battleResult->defenderWeaponLevel,

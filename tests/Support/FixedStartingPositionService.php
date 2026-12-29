@@ -20,7 +20,7 @@ class FixedStartingPositionService extends StartingPositionService
     {
         for ($region = self::$firstRegion; $region <= 99; $region++) {
             $taken = Planet::where('galaxy', 1)->where('system', $region)->pluck('planet')->all();
-            $free = array_diff(range(4, 12), $taken);
+            $free = array_diff(range(4, 7), $taken);
 
             if (count($taken) < self::MAX_BASES_PER_REGION && $free !== []) {
                 return new Coordinate(1, $region, $free[array_rand($free)]);

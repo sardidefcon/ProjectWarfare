@@ -48,7 +48,7 @@ class ColonisationMission extends GameMission
             return new MissionPossibleStatus(false);
         }
 
-        // Only possible for the planet positions of this server (not the expedition position 16).
+        // Only possible for the planet positions of this server (not the expedition position).
         if ($targetCoordinate->position < UniverseConstants::MIN_PLANET_POSITION || $targetCoordinate->position > $this->settings->positionsPerSystem()) {
             return new MissionPossibleStatus(false);
         }

@@ -48,11 +48,4 @@ final class UniverseConstants
      * For the size of the current server, use SettingsService::positionsPerSystem().
      */
     public const int MAX_PLANET_POSITION = 15;
-
-    /**
-     * The expedition position in a system.
-     * This is the special position where expedition missions are sent.
-     * It's one position beyond MAX_PLANET_POSITION, also on servers with fewer positions.
-     */
-    public const int EXPEDITION_POSITION = 16;
 }

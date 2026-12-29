@@ -34,9 +34,9 @@ class AllianceDepotSupplyRocketTest extends IsolatedAccountTestCase
         // Create a buddy and their planet with Alliance Depot
         $buddyUser = User::factory()->create();
         $planetServiceFactory = resolve(PlanetServiceFactory::class);
-        // Use getNearbyEmptyCoordinate with positions outside the allocator range (4-12) to
+        // Use getNearbyEmptyCoordinate with positions outside the allocator range (4-7) to
         // guarantee no collision even when two test users share the same galaxy/system.
-        $buddyCoordinate = $this->getNearbyEmptyCoordinate(13, 15);
+        $buddyCoordinate = $this->getNearbyEmptyCoordinate(8, 10);
         $buddyPlanet = Planet::factory()->create([
             'user_id' => $buddyUser->id,
             'galaxy'  => $buddyCoordinate->galaxy,
@@ -142,9 +142,9 @@ class AllianceDepotSupplyRocketTest extends IsolatedAccountTestCase
         // Create a buddy and their planet with Alliance Depot but minimal deuterium
         $buddyUser = User::factory()->create();
         $planetServiceFactory = resolve(PlanetServiceFactory::class);
-        // Use getNearbyEmptyCoordinate with positions outside the allocator range (4-12) to
+        // Use getNearbyEmptyCoordinate with positions outside the allocator range (4-7) to
         // guarantee no collision even when two test users share the same galaxy/system.
-        $buddyCoordinate = $this->getNearbyEmptyCoordinate(13, 15);
+        $buddyCoordinate = $this->getNearbyEmptyCoordinate(8, 10);
         $buddyPlanet = Planet::factory()->create([
             'user_id' => $buddyUser->id,
             'galaxy'  => $buddyCoordinate->galaxy,
@@ -232,9 +232,9 @@ class AllianceDepotSupplyRocketTest extends IsolatedAccountTestCase
         // Create a buddy and their planet with Alliance Depot
         $buddyUser = User::factory()->create();
         $planetServiceFactory = resolve(PlanetServiceFactory::class);
-        // Use getNearbyEmptyCoordinate with positions outside the allocator range (4-12) to
+        // Use getNearbyEmptyCoordinate with positions outside the allocator range (4-7) to
         // guarantee no collision even when two test users share the same galaxy/system.
-        $buddyCoordinate = $this->getNearbyEmptyCoordinate(13, 15);
+        $buddyCoordinate = $this->getNearbyEmptyCoordinate(8, 10);
         $buddyPlanet = Planet::factory()->create([
             'user_id' => $buddyUser->id,
             'galaxy'  => $buddyCoordinate->galaxy,
@@ -354,8 +354,8 @@ class AllianceDepotSupplyRocketTest extends IsolatedAccountTestCase
         // Use a far-away location to avoid conflicts with other tests
         $buddyUser = User::factory()->create();
         $planetServiceFactory = resolve(PlanetServiceFactory::class);
-        // Use a position outside the allocator range (4-12) to avoid collisions.
-        $buddyPosition = collect([13, 14, 15])->first(
+        // Use a position outside the allocator range (4-7) to avoid collisions.
+        $buddyPosition = collect([8, 9, 10])->first(
             fn ($p) => !Planet::where('galaxy', 4)->where('system', 150)->where('planet', $p)->exists()
         );
         $buddyPlanet = Planet::factory()->create([
@@ -466,9 +466,9 @@ class AllianceDepotSupplyRocketTest extends IsolatedAccountTestCase
         // Create alliance member and their planet with Alliance Depot
         $allianceMemberUser = User::factory()->create();
         $planetServiceFactory = resolve(PlanetServiceFactory::class);
-        // Use getNearbyEmptyCoordinate with positions outside the allocator range (4-12) to
+        // Use getNearbyEmptyCoordinate with positions outside the allocator range (4-7) to
         // guarantee no collision even when two test users share the same galaxy/system.
-        $allianceMemberCoordinate = $this->getNearbyEmptyCoordinate(13, 15);
+        $allianceMemberCoordinate = $this->getNearbyEmptyCoordinate(8, 10);
         $allianceMemberPlanet = Planet::factory()->create([
             'user_id' => $allianceMemberUser->id,
             'galaxy'  => $allianceMemberCoordinate->galaxy,

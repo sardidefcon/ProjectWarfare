@@ -238,7 +238,7 @@
             {
                 let expeditionLink = "{{ route('fleet.index') }}";
 
-                location.href = expeditionLink + "?mission=15&galaxy=" + galaxy + "&system=" + system + "&position=16&type=1";
+                location.href = expeditionLink + "?mission=15&galaxy=" + galaxy + "&system=" + system + "&position={{ $expedition_position }}&type=1";
             }
 
         </script>
@@ -330,8 +330,8 @@
                     </div>
                     @endfor
                     <div class="expeditionDebrisSlotBoxRow">
-                        <div class="expeditionDebrisSlotBoxCell cellPosition">16</div>
-                        <div class="expeditionDebrisSlotBox" id="galaxyRow16">
+                        <div class="expeditionDebrisSlotBoxCell cellPosition">{{ $expedition_position }}</div>
+                        <div class="expeditionDebrisSlotBox" id="galaxyRow{{ $expedition_position }}">
                             <div>
                                 <h3 class="title float_left">{{ __('t_ingame.fleet.deep_space') }}:</h3>
                             </div>
@@ -417,7 +417,7 @@
             var checkTargetUrl = "#?page=componentOnly&component=fleetdispatch&action=checkTarget&asJson=1"
             var missionExpedition = 15
             var spaceObjectTypePlanet = 1
-            var expeditionPosition = 16
+            var expeditionPosition = {{ $expedition_position }}
 
             // Update deuterium after phalanx scan
             function updateDeuteriumAfterScan(scanCost) {

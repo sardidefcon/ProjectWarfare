@@ -118,7 +118,7 @@ class FleetDispatchExpeditionTest extends FleetDispatchTestCase
     }
 
     /**
-     * Assert that check request to dispatch fleet to position 16 fails if user has expedition level 0.
+     * Assert that check request to dispatch fleet to position 11 fails if user has expedition level 0.
      */
     public function testFleetCheckToPosition16Error(): void
     {
@@ -133,7 +133,7 @@ class FleetDispatchExpeditionTest extends FleetDispatchTestCase
     }
 
     /**
-     * Assert that check request to dispatch fleet to position 16 succeeds with expedition mission.
+     * Assert that check request to dispatch fleet to position 11 succeeds with expedition mission.
      */
     public function testFleetCheckToPosition16Success(): void
     {
@@ -153,7 +153,7 @@ class FleetDispatchExpeditionTest extends FleetDispatchTestCase
         $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('large_cargo'), 1);
 
         $currentPlanetCoords = $this->planetService->getPlanetCoordinates();
-        $coordinates = new Coordinate($currentPlanetCoords->galaxy, $currentPlanetCoords->system, 16);
+        $coordinates = new Coordinate($currentPlanetCoords->galaxy, $currentPlanetCoords->system, 11);
         $this->checkTargetFleet($coordinates, $unitCollection, PlanetType::DebrisField, false);
     }
 
@@ -321,7 +321,7 @@ class FleetDispatchExpeditionTest extends FleetDispatchTestCase
     }
 
     /**
-     * Send an expedition mission to position 16 with only espionage units.
+     * Send an expedition mission to position 11 with only espionage units.
      *
      * @return void
      */
@@ -761,14 +761,14 @@ class FleetDispatchExpeditionTest extends FleetDispatchTestCase
     }
 
     /**
-     * Send an expedition mission to position 16.
+     * Send an expedition mission to position 11.
      *
      * @param bool $assertStatus
      * @return void
      */
     protected function sendTestExpedition(bool $assertStatus = true): void
     {
-        // Send fleet to position 16 for expedition
+        // Send fleet to position 11 for expedition
         $unitCollection = new UnitCollection();
         $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('large_cargo'), 1000);
         $this->sendMissionToPosition16($unitCollection, new Resources(1, 1, 0, 0), $assertStatus);

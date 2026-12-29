@@ -2,14 +2,17 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\DB;
 use OGame\Enums\Climate;
 use OGame\Factories\PlanetServiceFactory;
+use OGame\Models\FleetMission;
 use OGame\Models\Planet;
 use OGame\Models\Planet\Coordinate;
 use OGame\Services\ClimateService;
 use OGame\Services\CoordinateDistanceCalculator;
 use OGame\Services\SettingsService;
 use OGame\Services\StartingPositionService;
+use OGame\Services\WorldSizeService;
 use RuntimeException;
 use Tests\IsolatedAccountTestCase;
 
@@ -41,7 +44,7 @@ class WorldMapTest extends IsolatedAccountTestCase
             $coordinate = $this->startingPosition()->determine();
             $this->assertSame(Climate::Temperate, resolve(ClimateService::class)->forContinent($coordinate->galaxy));
             $this->assertLessThanOrEqual(99, $coordinate->system);
-            $this->assertLessThanOrEqual(15, $coordinate->position);
+            $this->assertLessThanOrEqual(10, $coordinate->position);
             $continents[$coordinate->galaxy] = true;
         }
 
@@ -78,7 +81,7 @@ class WorldMapTest extends IsolatedAccountTestCase
         $this->assertNotNull($player);
         $factory = resolve(PlanetServiceFactory::class);
         foreach ([1 => [161, 219], 2 => [140, 190], 4 => [140, 190]] as $galaxy => [$min, $max]) {
-            foreach ([1, 8, 15] as $position) {
+            foreach ([1, 5, 10] as $position) {
                 $plots = $factory->createAdditionalPlanetForPlayer($player, new Coordinate($galaxy, 90, $position))->getPlanetFieldMax();
                 $this->assertGreaterThanOrEqual($min, $plots);
                 $this->assertLessThanOrEqual($max, $plots);
@@ -110,5 +113,33 @@ class WorldMapTest extends IsolatedAccountTestCase
         $this->post('ajax/galaxy', ['_token' => csrf_token(), 'galaxy' => 9, 'system' => 400])
             ->assertJsonPath('system.galaxy', 4)
             ->assertJsonPath('system.system', 99);
+    }
+
+    public function testExpeditionsFollowTheSizeOfTheRegion(): void
+    {
+        $settings = resolve(SettingsService::class);
+        $this->assertSame(11, $settings->expeditionPosition());
+
+        $debrisId = DB::table('debris_fields')->insertGetId(['galaxy' => 4, 'system' => 98, 'planet' => 11, 'metal' => 500, 'crystal' => 0, 'deuterium' => 0]);
+        $mission = new FleetMission();
+        $mission->user_id = $this->currentUserId;
+        $mission->mission_type = 15;
+        $mission->type_from = 1;
+        $mission->type_to = 1;
+        $mission->galaxy_to = 4;
+        $mission->system_to = 98;
+        $mission->position_to = 11;
+        $mission->time_departure = (int)now()->timestamp;
+        $mission->time_arrival = (int)now()->timestamp + 3600;
+        $mission->processed = 0;
+        $mission->save();
+
+        // The expedition position itself doesn't keep a region from shrinking.
+        $worldSize = resolve(WorldSizeService::class);
+        $this->assertLessThanOrEqual(10, $worldSize->highestPositionInUse(11));
+
+        $worldSize->moveExpeditionPosition(11, 16);
+        $this->assertSame(16, DB::table('debris_fields')->where('id', $debrisId)->value('planet'));
+        $this->assertSame(16, $mission->refresh()->position_to);
     }
 }

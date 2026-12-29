@@ -1537,7 +1537,7 @@ return [
         'dev_coordinates'              => 'Coordinates:',
         'dev_create_debris'            => 'Create/delete wreckage at coordinates:',
         'dev_create_debris_btn'        => 'Create/Append Wreckage',
-        'dev_create_expedition_debris' => 'Create Expedition Wreckage (Position 16)',
+        'dev_create_expedition_debris' => 'Create Expedition Wreckage',
         'dev_create_moon'              => 'Create Outpost',
         'dev_create_planet'            => 'Create Base',
         'dev_create_planet_moon'       => 'Create base/outpost at coordinates:',

@@ -221,9 +221,9 @@
                                                        value="{{ $currentPlanet->getPlanetCoordinates()->system }}" min="1" max="{{ $settings->systemsPerGalaxy() }}" name="system">
                                             </div>
                                             <div>
-                                                <label for="position">{{ __('t_ingame.admin.dev_position') }} (1-16)</label>
+                                                <label for="position">{{ __('t_ingame.admin.dev_position') }} (1-{{ $settings->expeditionPosition() }})</label>
                                                 <input type="text" id="position" pattern="^[-+0-9,.kmb]+$" class="textInput w50 textCenter textBeefy"
-                                                       value="{{ $currentPlanet->getPlanetCoordinates()->position }}" min="1" max="16" name="position">
+                                                       value="{{ $currentPlanet->getPlanetCoordinates()->position }}" min="1" max="{{ $settings->expeditionPosition() }}" name="position">
                                             </div>
                                         </div>
                                     </div>
@@ -246,7 +246,7 @@
                                     </div>
                                     <div class="fieldwrapper" style="text-align: center; margin-bottom: 50px; padding-top: 10px; border-top: 1px solid #444;">
                                         <p style="margin-bottom: 10px; color: #999; font-size: 0.9em;">{{ __('t_ingame.admin.dev_quick_shortcut_desc') }}</p>
-                                        <button type="submit" class="btn_blue" onclick="document.getElementById('position').value='16'; document.getElementById('metal').value='100000'; document.getElementById('crystal').value='50000'; document.getElementById('deuterium').value='25000'; return true;">
+                                        <button type="submit" class="btn_blue" onclick="document.getElementById('position').value='{{ $settings->expeditionPosition() }}'; document.getElementById('metal').value='100000'; document.getElementById('crystal').value='50000'; document.getElementById('deuterium').value='25000'; return true;">
                                             {{ __('t_ingame.admin.dev_create_expedition_debris') }}
                                         </button>
                                     </div>

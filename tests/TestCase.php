@@ -36,7 +36,7 @@ abstract class TestCase extends BaseTestCase
     protected function getSafeEmptyCoordinate(
         Coordinate $anchor,
         int $minPosition = 4,
-        int $maxPosition = 12,
+        int $maxPosition = 7,
         int $minSystemDistance = 0
     ): Coordinate {
         $settingsService = resolve(SettingsService::class);

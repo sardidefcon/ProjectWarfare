@@ -615,7 +615,7 @@ class FleetDispatchAcsDefendTest extends FleetDispatchTestCase
 
         $buddyGalaxy  = $this->getBuddyPlanet()->getPlanetCoordinates()->galaxy;
         $buddySystem  = $this->getBuddyPlanet()->getPlanetCoordinates()->system;
-        $attackerPosition = collect([13, 14, 15, 1, 2, 3])->first(
+        $attackerPosition = collect([8, 9, 10, 1, 2, 3])->first(
             fn ($p) => !Planet::where('galaxy', $buddyGalaxy)->where('system', $buddySystem)->where('planet', $p)->exists()
         );
         $attackerPlanet = Planet::factory()->create([
@@ -703,7 +703,7 @@ class FleetDispatchAcsDefendTest extends FleetDispatchTestCase
 
         $buddyGalaxy  = $this->getBuddyPlanet()->getPlanetCoordinates()->galaxy;
         $buddySystem  = $this->getBuddyPlanet()->getPlanetCoordinates()->system;
-        $attackerPosition = collect([13, 14, 15, 1, 2, 3])->first(
+        $attackerPosition = collect([8, 9, 10, 1, 2, 3])->first(
             fn ($p) => !Planet::where('galaxy', $buddyGalaxy)->where('system', $buddySystem)->where('planet', $p)->exists()
         );
         $attackerPlanet = Planet::factory()->create([

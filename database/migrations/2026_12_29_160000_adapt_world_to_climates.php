@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use OGame\Services\WorldSizeService;
 
 return new class () extends Migration {
     /**
@@ -19,6 +20,15 @@ return new class () extends Migration {
         // New servers have 99 regions per continent. Existing ones keep their size if they need it.
         if ((int)DB::table('planets')->max('system') > 99) {
             $this->set('systems_per_galaxy', 499);
+        }
+
+        // New servers have 10 locations per region. Existing ones keep 15 if they need them.
+        // Expeditions go to the position after the last location, which used to be 16.
+        $worldSize = resolve(WorldSizeService::class);
+        if ($worldSize->highestPositionInUse(16) > 10) {
+            $this->set('positions_per_system', 15);
+        } else {
+            $worldSize->moveExpeditionPosition(16, 11);
         }
 
         // Starting positions are now random.

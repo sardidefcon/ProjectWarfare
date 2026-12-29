@@ -83,6 +83,7 @@ class GalaxyController extends OGameController
             'max_galaxies' => $settingsService->numberOfGalaxies(),
             'max_systems' => $settingsService->systemsPerGalaxy(),
             'max_positions' => $settingsService->positionsPerSystem(),
+            'expedition_position' => $settingsService->expeditionPosition(),
             'is_in_vacation_mode' => $player->isInVacationMode(),
             'planet_relocation_cost' => (int)$settingsService->get('planet_relocation_cost', 240000),
         ]);
@@ -120,7 +121,8 @@ class GalaxyController extends OGameController
 
         // Render galaxy rows.
         $galaxy_rows = [];
-        $positions = resolve(SettingsService::class)->positionsPerSystem();
+        $settingsService = resolve(SettingsService::class);
+        $positions = $settingsService->positionsPerSystem();
         for ($i = 1; $i <= $positions; $i++) {
             if (!empty($planets[$i])) {
                 $galaxy_rows[] = $this->createPlanetRow($galaxy, $system, $i, $planets[$i], $phalanxService);
@@ -129,11 +131,11 @@ class GalaxyController extends OGameController
             }
         }
 
-        // Add position 16 (expedition position) with debris field if Discoverer class
+        // Add the expedition position with debris field if Discoverer class
         $characterClassService = app(CharacterClassService::class);
         if ($characterClassService->hasExpeditionDebrisFieldsVisible($player->getUser())) {
-            $expeditionDebrisRow = $this->createExpeditionDebrisRow($galaxy, $system, 16);
-            // Only add the row if there's actually debris at position 16
+            $expeditionDebrisRow = $this->createExpeditionDebrisRow($galaxy, $system, $settingsService->expeditionPosition());
+            // Only add the row if there's actually debris there
             if ($expeditionDebrisRow['planets'] !== null) {
                 $galaxy_rows[] = $expeditionDebrisRow;
             }
@@ -678,7 +680,7 @@ class GalaxyController extends OGameController
     }
 
     /**
-     * Creates a row for the expedition position (16) with debris field if it exists.
+     * Creates a row for the expedition position with debris field if it exists.
      * Only visible to Discoverer class.
      *
      * @param int $galaxy
@@ -688,11 +690,11 @@ class GalaxyController extends OGameController
      */
     private function createExpeditionDebrisRow(int $galaxy, int $system, int $position): array
     {
-        // Check if there's a debris field at position 16
+        // Check if there's a debris field at the expedition position
         $debrisField = app(DebrisFieldService::class);
         $debrisFieldExists = $debrisField->loadForCoordinates(new Coordinate($galaxy, $system, $position));
 
-        // For expedition debris (position 16), the JavaScript expects 'planets' to be a single debris field object,
+        // For expedition debris, the JavaScript expects 'planets' to be a single debris field object,
         // not an array. This is different from normal positions where 'planets' is an array.
         $debrisFieldObject = null;
         if ($debrisFieldExists && $debrisField->getResources()->any()) {

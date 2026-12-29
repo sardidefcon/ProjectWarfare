@@ -334,13 +334,13 @@ class FleetDispatchColoniseTest extends FleetDispatchTestCase
     public function testDispatchFleetColonizeOutsideOfMapFails(): void
     {
         $this->basicSetup();
-        resolve(SettingsService::class)->set('positions_per_system', 12);
+        resolve(SettingsService::class)->set('positions_per_system', 8);
 
         $unitCollection = new UnitCollection();
         $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('colony_ship'), 1);
 
         $planetCoords = $this->planetService->getPlanetCoordinates();
-        $targetCoordinates = new Coordinate($planetCoords->galaxy, $planetCoords->system, 13);
+        $targetCoordinates = new Coordinate($planetCoords->galaxy, $planetCoords->system, 10);
         $this->dispatchFleet($targetCoordinates, $unitCollection, new Resources(0, 0, 0, 0), PlanetType::Planet, 0, false);
     }
 

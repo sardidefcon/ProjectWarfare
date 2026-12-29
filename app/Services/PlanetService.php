@@ -1014,14 +1014,14 @@ class PlanetService
      * Gets the time of upgrading a building on this planet to the next level.
      *
      * @param string $machine_name
+     * @param int|null $target_level The level to reach, or null for the next one.
      * @return int
      * @throws Exception
      */
-    public function getBuildingConstructionTime(string $machine_name): int
+    public function getBuildingConstructionTime(string $machine_name, int|null $target_level = null): int
     {
-        $current_level = $this->getObjectLevel($machine_name);
-        $next_level = $current_level + 1;
-        $price = ObjectService::getObjectPrice($machine_name, $this);
+        $next_level = $target_level ?? $this->getObjectLevel($machine_name) + 1;
+        $price = ObjectService::getObjectRawPrice($machine_name, $next_level);
 
         $robotfactory_level = $this->getObjectLevel('robot_factory');
         $nanitefactory_level = $this->getObjectLevel('nano_factory');
@@ -1186,12 +1186,15 @@ class PlanetService
      * Gets the time of researching a technology.
      *
      * @param string $machine_name
+     * @param int|null $target_level The level to reach, or null for the next one.
      * @return float
      * @throws Exception
      */
-    public function getTechnologyResearchTime(string $machine_name): float
+    public function getTechnologyResearchTime(string $machine_name, int|null $target_level = null): float
     {
-        $price = ObjectService::getObjectPrice($machine_name, $this);
+        $price = $target_level === null
+            ? ObjectService::getObjectPrice($machine_name, $this)
+            : ObjectService::getObjectRawPrice($machine_name, $target_level);
         $research_lab_level = $this->getResearchNetworkLabLevel($machine_name);
 
         // Research speed is = (economy x research speed).

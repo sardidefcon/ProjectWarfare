@@ -17,9 +17,8 @@ class ShipyardMoonTest extends MoonTestCase
         $response = $this->get('/shipyard');
         $response->assertStatus(200);
 
-        // Assert that the crawler (ID 217) is not present in the response
-        $content = $response->getContent() ?: '';
-        $this->assertStringNotContainsString('data-technology="217"', $content, 'Crawler should not be shown on moon shipyard');
+        // Assert that the crawler is not present in the response
+        $this->assertArrayNotHasKey('crawler', $this->interfaceState($response)['objects'], 'Crawler should not be shown on moon shipyard');
     }
 
     /**
@@ -41,8 +40,7 @@ class ShipyardMoonTest extends MoonTestCase
         $response = $this->get('/shipyard');
         $response->assertStatus(200);
 
-        // Assert that the crawler (ID 217) IS present in the response on planet
-        $content = $response->getContent() ?: '';
-        $this->assertStringContainsString('data-technology="217"', $content, 'Crawler should be shown on planet shipyard');
+        // Assert that the crawler IS present in the response on planet
+        $this->assertArrayHasKey('crawler', $this->interfaceState($response)['objects'], 'Crawler should be shown on planet shipyard');
     }
 }

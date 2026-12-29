@@ -707,11 +707,7 @@ class FleetDispatchAttackTest extends FleetDispatchTestCase
         $response = $this->get('/overview');
         $response->assertStatus(200);
 
-        // Check that the class "noAttack" is present in the response which indicates we're not under attack.
-        $this->assertStringContainsString('noAttack', (string)$response->getContent(), 'We are under attack while we should not be.');
-
-        // Check that no title warning is shown.
-        $this->assertStringNotContainsString('You are under attack!', (string)$response->getContent(), 'You are under attack warning title is shown while we should not be under attack.');
+        $this->assertFalse($this->interfaceState($response)['underAttack'], 'We are under attack while we should not be.');
 
         // Get foreign planet.
         $foreignPlanet = $this->createForeignPlanet();
@@ -729,9 +725,9 @@ class FleetDispatchAttackTest extends FleetDispatchTestCase
         $response = $this->get('/overview');
         $response->assertStatus(200);
 
-        $this->assertStringNotContainsString('noAttack', (string)$response->getContent(), 'We are not under attack while we should be. Check if the under attack warning works correctly.');
-        $this->assertStringContainsString('soon', (string)$response->getContent(), 'We are under attack but no warning is shown. Check if the under attack warning works correctly.');
-        $this->assertStringContainsString('You are under attack!', (string)$response->getContent(), 'You are under attack warning title is not shown while we should be under attack. Check if the under attack warning works correctly.');
+        $state = $this->interfaceState($response);
+        $this->assertTrue($state['underAttack'], 'We are not under attack while we should be. Check if the under attack warning works correctly.');
+        $this->assertSame(['hostile'], array_column($state['fleets'], 'status'), 'The attacking fleet is not shown among the operations.');
     }
 
     /**

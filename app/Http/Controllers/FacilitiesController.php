@@ -7,8 +7,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use OGame\Http\Controllers\Abstracts\AbstractBuildingsController;
-use OGame\Services\BuildingQueueService;
 use OGame\Services\HalvingService;
+use OGame\Services\InterfaceStateService;
 use OGame\Services\PlayerService;
 use OGame\Services\SettingsService;
 use OGame\Services\WreckFieldService;
@@ -16,73 +16,13 @@ use OGame\Services\WreckFieldService;
 class FacilitiesController extends AbstractBuildingsController
 {
     /**
-     * ResourcesController constructor.
-     */
-    public function __construct(BuildingQueueService $queue, private WreckFieldService $wreckFieldService)
-    {
-        $this->route_view_index = 'facilities.index';
-        parent::__construct($queue);
-    }
-
-    /**
-     * Shows the facilities index page
+     * Shows the harbor of the current base.
      *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return View
      * @throws Exception
      */
-    public function index(Request $request, PlayerService $player): View
+    public function index(InterfaceStateService $interface): View
     {
-        $this->setBodyId('station');
-        $this->planet = $player->planets->current();
-
-        // Prepare custom properties.
-        // Planets show the scene of their climate, moons an image whose filename
-        // is made up of the IDs of their buildings.
-        $this->scene_page = 'facilities';
-        if ($this->planet->isPlanet()) {
-            $this->objects = [
-                ['robot_factory', 'shipyard', 'research_lab', 'alliance_depot', 'missile_silo', 'nano_factory', 'terraformer', 'space_dock'],
-            ];
-        } elseif ($this->planet->isMoon()) {
-            $this->header_filename_objects = [41, 42, 43];
-            $this->objects = [
-                ['robot_factory', 'shipyard', 'lunar_base', 'sensor_phalanx', 'jump_gate'],
-            ];
-        }
-
-        $params = $this->indexPageParams($request, $player);
-
-        // Add alliance depot level for button visibility
-        if ($this->planet->isPlanet()) {
-            $params['alliance_depot_level'] = $this->planet->getObjectLevel('alliance_depot');
-        }
-
-        return view('ingame.facilities.index')->with($params);
-    }
-
-    /**
-     * Override indexPageParams to add wreck field data.
-     *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return array
-     * @throws Exception
-     */
-    public function indexPageParams(Request $request, PlayerService $player): array
-    {
-        // Get parent parameters
-        $params = parent::indexPageParams($request, $player);
-
-        // Only expose wreck field data when the player has a Space Dock (level >= 1).
-        $spaceDockLevel = $this->planet->getObjectLevel('space_dock');
-        $wreckFieldData = $spaceDockLevel >= 1
-            ? $this->wreckFieldService->getWreckFieldForCurrentPlanet($this->planet)
-            : null;
-        $params['wreckField'] = $wreckFieldData;
-
-        return $params;
+        return view('ingame.base')->with(['screen' => 'harbor', 'state' => $interface->base()]);
     }
 
     /**

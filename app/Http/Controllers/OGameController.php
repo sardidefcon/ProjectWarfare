@@ -12,7 +12,7 @@ class OGameController extends Controller
      * Set body_id attribute for the view which is used to set the <body> tag ID attribute
      * by the view composer.
      *
-     * @see \OGame\Http\ViewComposers\IngameMainComposer
+     * @see \OGame\Http\ViewComposers\InterfaceComposer
      *
      * @param string $bodyId
      * @return void

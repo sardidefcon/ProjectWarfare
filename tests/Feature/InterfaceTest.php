@@ -1,0 +1,162 @@
+<?php
+
+namespace Tests\Feature;
+
+use OGame\Models\Resources;
+use OGame\Services\InterfaceMenuService;
+use OGame\Services\ObjectService;
+use OGame\Services\PlanetService;
+use Tests\IsolatedAccountTestCase;
+
+/**
+ * Test the data that the interface draws the game from.
+ */
+class InterfaceTest extends IsolatedAccountTestCase
+{
+    /**
+     * All screens of the base share a page and only differ in what they open.
+     */
+    public function testBaseScreens(): void
+    {
+        $screens = ['overview' => 'industry', 'resources' => 'industry', 'facilities' => 'harbor', 'defense' => 'defenses', 'shipyard' => 'arsenal', 'research' => 'research'];
+        foreach ($screens as $path => $screen) {
+            $response = $this->get("/{$path}")->assertStatus(200)->assertSee('data-screen="' . $screen . '"', false);
+            $this->assertArrayHasKey('objects', $this->interfaceState($response));
+        }
+    }
+
+    /**
+     * Everything that can be built on a planet can be reached from the interface.
+     */
+    public function testAllObjectsAreOffered(): void
+    {
+        $expected = [];
+        foreach (ObjectService::getObjects() as $object) {
+            if (ObjectService::objectValidPlanetType($object->machine_name, $this->currentPlanet())) {
+                $expected[] = $object->machine_name;
+            }
+        }
+
+        $this->assertEqualsCanonicalizing($expected, array_keys($this->interfaceState($this->get('/overview'))['objects']));
+    }
+
+    /**
+     * After an order the interface asks for the new state without loading the page again.
+     */
+    public function testStateFollowsOrders(): void
+    {
+        $this->getJson('/ajax/interface')->assertOk()->assertJsonPath('queues.build', [])->assertJsonMissingPath('objects');
+
+        $this->addResourceBuildRequest('metal_mine');
+
+        $this->getJson('/ajax/interface?base=1')->assertOk()
+            ->assertJsonPath('queues.build.0.object', 'metal_mine')
+            ->assertJsonPath('queues.build.0.active', true)
+            ->assertJsonPath('objects.metal_mine.level', 0)
+            // The next order would be for the level after the one in the queue.
+            ->assertJsonPath('objects.metal_mine.target', 2);
+    }
+
+    /**
+     * The research in progress comes first and the next order continues after the last one waiting.
+     */
+    public function testResearchQueueOrder(): void
+    {
+        $this->planetAddResources(new Resources(0, 10000, 10000, 0));
+        $this->planetSetObjectLevel('research_lab', 1);
+        for ($i = 0; $i < 3; $i++) {
+            $this->addResearchBuildRequest('energy_technology');
+        }
+
+        $state = $this->interfaceState($this->get('/research'));
+        $this->assertSame([1, 2, 3], array_column($state['queues']['research'], 'level'));
+        $this->assertSame([true, false, false], array_column($state['queues']['research'], 'active'));
+        $this->assertSame(4, $state['objects']['energy_technology']['target']);
+    }
+
+    /**
+     * The price and time shown are the ones that the order will have.
+     */
+    public function testPriceAndTimeMatchTheOrder(): void
+    {
+        $this->planetAddResources(new Resources(10000, 10000, 10000, 0));
+        $before = $this->interfaceState($this->get('/resources'));
+        $offer = $before['objects']['crystal_mine'];
+
+        $this->addResourceBuildRequest('crystal_mine');
+
+        $after = $this->interfaceState($this->get('/resources'));
+        $this->assertEqualsWithDelta($before['resources']['stock'][0] - $offer['price'][0], $after['resources']['stock'][0], 1);
+        $this->assertEqualsWithDelta($before['resources']['stock'][1] - $offer['price'][1], $after['resources']['stock'][1], 1);
+        $this->assertEquals($offer['time'], $after['queues']['build'][0]['duration']);
+    }
+
+    /**
+     * The interface knows what is missing for an object.
+     */
+    public function testRequirements(): void
+    {
+        $this->planetSetObjectLevel('robot_factory', 1);
+
+        $shipyard = $this->interfaceState($this->get('/facilities'))['objects']['shipyard'];
+        $this->assertFalse($shipyard['ready']);
+        $this->assertSame(['robot_factory', 2, 1], [$shipyard['requires'][0]['object'], $shipyard['requires'][0]['level'], $shipyard['requires'][0]['current']]);
+
+        $this->planetSetObjectLevel('robot_factory', 2);
+        $this->assertTrue($this->interfaceState($this->get('/facilities'))['objects']['shipyard']['ready']);
+    }
+
+    /**
+     * Shield domes and missiles have a limit besides their price.
+     */
+    public function testBuildLimit(): void
+    {
+        $planet = $this->currentPlanet();
+        $this->assertNull(ObjectService::getObjectBuildLimit('rocket_launcher', $planet));
+        $this->assertSame(1, ObjectService::getObjectBuildLimit('small_shield_dome', $planet));
+        $this->assertSame(0, ObjectService::getObjectBuildLimit('anti_ballistic_missile', $planet));
+
+        $this->planetSetObjectLevel('missile_silo', 1);
+        $this->planetAddUnit('small_shield_dome', 1);
+        $this->planetAddUnit('anti_ballistic_missile', 3);
+
+        $planet = $this->currentPlanet();
+        $this->assertSame(0, ObjectService::getObjectBuildLimit('small_shield_dome', $planet));
+        $this->assertSame(7, ObjectService::getObjectBuildLimit('anti_ballistic_missile', $planet));
+        $this->assertSame(3, ObjectService::getObjectBuildLimit('interplanetary_missile', $planet));
+    }
+
+    /**
+     * Every page marks the main screen it belongs to, and the menu leads to the ones without room on phones.
+     */
+    public function testNavigation(): void
+    {
+        foreach (['/research' => 'base', '/galaxy' => 'map', '/fleet' => 'fleet', '/merchant' => 'merchant', '/messages' => 'reports', '/alliance' => 'alliance'] as $path => $tab) {
+            $this->get($path)->assertStatus(200)->assertSee('data-tab="' . $tab . '"', false);
+        }
+
+        $addresses = array_column(array_merge(...array_column($this->interfaceSetup($this->get('/overview'))['menu'], 'items')), 'url');
+        foreach (['merchant.index', 'alliance.index', 'messages.index', 'highscore.index'] as $route) {
+            $this->assertContains(route($route), $addresses);
+        }
+    }
+
+    /**
+     * The windows of the old interface have an address of their own in the new one.
+     */
+    public function testTools(): void
+    {
+        foreach (array_keys(InterfaceMenuService::TOOLS) as $tool) {
+            $this->get("/tools/{$tool}")->assertStatus(200)->assertSee(__("t_interface.tools.{$tool}"));
+        }
+
+        $this->get('/tools/unknown')->assertStatus(404);
+    }
+
+    private function currentPlanet(): PlanetService
+    {
+        $this->planetService->reloadPlanet();
+
+        return $this->planetService;
+    }
+}

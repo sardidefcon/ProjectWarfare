@@ -1,11 +1,11 @@
 {
-  "resources/css/ingame.css": {
-    "file": "assets/ingame-Ba7R0Dsn.css",
-    "name": "ingame",
+  "resources/css/old-pages.css": {
+    "file": "assets/old-pages-DhR9g8tP.css",
+    "name": "old-pages",
     "names": [
-      "ingame.css"
+      "old-pages.css"
     ],
-    "src": "resources/css/ingame.css",
+    "src": "resources/css/old-pages.css",
     "isEntry": true
   },
   "resources/css/outgame.css": {
@@ -15,6 +15,21 @@
       "outgame.css"
     ],
     "src": "resources/css/outgame.css",
+    "isEntry": true
+  },
+  "resources/css/stratcom.css": {
+    "file": "assets/stratcom-uWi9ub9r.css",
+    "name": "stratcom",
+    "names": [
+      "stratcom.css"
+    ],
+    "src": "resources/css/stratcom.css",
+    "isEntry": true
+  },
+  "resources/js/stratcom/main.js": {
+    "file": "assets/main-Bc6dyNK1.js",
+    "name": "main",
+    "src": "resources/js/stratcom/main.js",
     "isEntry": true
   },
   "resources/js/ingame.js": {

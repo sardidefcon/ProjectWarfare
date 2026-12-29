@@ -105,32 +105,16 @@ class ResearchQueueCancelTest extends IsolatedAccountTestCase
 
         $this->assertObjectInQueue($response, 'computer_technology', 1, 'Computer Technology level 1 is not in build queue.');
 
-        // Extract the content from the response
-        $pageContent = $response->getContent();
-        if (!$pageContent) {
-            $pageContent = '';
+        $item = $this->queuedOnPage($response, 'computer_technology');
+        if ($item === null) {
+            $this->fail('The item to cancel is not in the queue.');
         }
-        // Use a regular expression to find all matches of 'onclick="cancelbuilding(num1,num2,'
-        preg_match_all('/onclick="cancelbuilding\(\s*(\d+)\s*,\s*(\d+)\s*,/', $pageContent, $matches);
+        $this->cancelResearchBuildRequest($item['objectId'], $item['id']);
 
-        // Check if there are at least three matches
-        // First active build queue has two cancelProduction buttons.
-        // The second active build queue has one cancelProduction button which will be the third.
-        if (count($matches[0]) >= 3) {
-            // Access the numbers from the second occurrence
-            $number1 = (int)$matches[1][2];  // Second occurrence, first number
-            $number2 = (int)$matches[2][2];  // Second occurrence, second number
-
-            // Do POST to cancel build queue item:
-            $this->cancelResearchBuildRequest($number1, $number2);
-
-            // Assert that cancel build queue for computer technology is no longer visible
-            $response = $this->get('/research');
-            $response->assertStatus(200);
-            $this->assertObjectNotInQueue($response, 'computer_technology', 'Computer Technology is in build queue but should have been canceled.');
-        } else {
-            $this->fail('Less than two "cancelbuilding" calls found.');
-        }
+        // Assert that cancel build queue for computer technology is no longer visible
+        $response = $this->get('/research');
+        $response->assertStatus(200);
+        $this->assertObjectNotInQueue($response, 'computer_technology', 'Computer Technology is in build queue but should have been canceled.');
     }
 
     /**
@@ -169,27 +153,13 @@ class ResearchQueueCancelTest extends IsolatedAccountTestCase
      */
     private function pressCancelButtonOnPage(TestResponse $response): void
     {
-        // Extract first and second number on page which looks like this where num1/num2 are ints:
-        // "cancelProduction(num1,num2,"
-        $response->assertSee('cancelbuilding(');
-
-        // Extract the first and second number from the first cancelProduction call
-        $cancelProductionCall = $response->getContent();
-        if (empty($cancelProductionCall)) {
-            $cancelProductionCall = '';
-        }
-        $cancelProductionCall = explode('onclick="cancelbuilding(', $cancelProductionCall);
-        $cancelProductionCall = explode(',', $cancelProductionCall[1]);
-        $number1 = (int)$cancelProductionCall[0];
-        $number2 = (int)$cancelProductionCall[1];
-
-        // Check if both numbers are integers. If not, throw an exception.
-        if (empty($number1) || empty($number2)) {
-            $this->fail('Could not extract the research queue ID from the page.');
+        $item = $this->queuedOnPage($response, 'energy_technology');
+        if ($item === null) {
+            $this->fail('The item to cancel is not in the queue.');
         }
 
         // Do POST to cancel build queue item:
-        $this->cancelResearchBuildRequest($number1, $number2);
+        $this->cancelResearchBuildRequest($item['objectId'], $item['id']);
     }
 
     /**
@@ -213,18 +183,13 @@ class ResearchQueueCancelTest extends IsolatedAccountTestCase
         $response = $this->get('/research');
         $this->assertObjectInQueue($response, 'impulse_drive', 1, 'Impulse Drive 1 is not in research queue.');
 
-        // Extract the first and second number from the first cancelbuilding call
-        $cancelProductionCall = $response->getContent();
-        if (empty($cancelProductionCall)) {
-            $cancelProductionCall = '';
+        $item = $this->queuedOnPage($response, 'energy_technology');
+        if ($item === null) {
+            $this->fail('The item to cancel is not in the queue.');
         }
-        $cancelProductionCall = explode('onclick="cancelbuilding(', $cancelProductionCall);
-        $cancelProductionCall = explode(',', $cancelProductionCall[1]);
-        $number1 = (int)$cancelProductionCall[0];
-        $number2 = (int)$cancelProductionCall[1];
 
         // Cancel Energy technology level 1, this will cancel also Impulse Drive level 1
-        $this->cancelResearchBuildRequest($number1, $number2);
+        $this->cancelResearchBuildRequest($item['objectId'], $item['id']);
 
         // Assert that building queue is empty
         $response = $this->get('/research');

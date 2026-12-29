@@ -76,8 +76,10 @@ return [
     |
     | Number of artwork variants per climate. To add one, save its images in
     | public/img/bases/<climate>/<number>/ with the same file names as scene 1
-    | (1308x600 WebP, layers with transparency) and raise the number here. New
-    | bases get a random scene and keep it, so existing bases never change.
+    | (2000x857 WebP backgrounds, layers cropped and with transparency, their
+    | place in layers.json, plus a thumb.webp for lists) and raise the number
+    | here. New bases get a random scene and keep it, so existing bases never
+    | change.
     |
     */
 

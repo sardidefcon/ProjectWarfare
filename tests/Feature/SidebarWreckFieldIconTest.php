@@ -2,14 +2,12 @@
 
 namespace Tests\Feature;
 
-use DOMDocument;
-use DOMXPath;
 use Illuminate\Support\Facades\DB;
 use OGame\Models\WreckField;
 use Tests\IsolatedAccountTestCase;
 
 /**
- * Sidebar wreck field icon must key off each listed planet's Space Dock,
+ * The wreckage warning in the list of bases must key off each listed planet's Space Dock,
  * not the currently selected planet. Single-planet coverage cannot catch this.
  */
 class SidebarWreckFieldIconTest extends IsolatedAccountTestCase
@@ -41,14 +39,14 @@ class SidebarWreckFieldIconTest extends IsolatedAccountTestCase
         $response = $this->get('/overview?cp=' . $secondPlanet->getPlanetId());
         $response->assertStatus(200);
 
-        $html = (string) $response->getContent();
+        $bases = $this->interfaceState($response)['bases'];
 
         $this->assertTrue(
-            $this->sidebarPlanetHasWreckFieldIcon($html, $this->planetService->getPlanetId()),
+            $this->sidebarPlanetHasWreckFieldIcon($bases, $this->planetService->getPlanetId()),
             'Wreck field icon should appear on the planet that has both a wreck field and Space Dock, even when another planet is selected.'
         );
         $this->assertFalse(
-            $this->sidebarPlanetHasWreckFieldIcon($html, $secondPlanet->getPlanetId()),
+            $this->sidebarPlanetHasWreckFieldIcon($bases, $secondPlanet->getPlanetId()),
             'Wreck field icon should not appear on the selected planet that has no wreck field.'
         );
     }
@@ -73,14 +71,14 @@ class SidebarWreckFieldIconTest extends IsolatedAccountTestCase
         $response = $this->get('/overview?cp=' . $secondPlanet->getPlanetId());
         $response->assertStatus(200);
 
-        $html = (string) $response->getContent();
+        $bases = $this->interfaceState($response)['bases'];
 
         $this->assertFalse(
-            $this->sidebarPlanetHasWreckFieldIcon($html, $this->planetService->getPlanetId()),
+            $this->sidebarPlanetHasWreckFieldIcon($bases, $this->planetService->getPlanetId()),
             'Wreck field icon must not appear when the wreck planet has no Space Dock, even if the selected planet does.'
         );
         $this->assertFalse(
-            $this->sidebarPlanetHasWreckFieldIcon($html, $secondPlanet->getPlanetId()),
+            $this->sidebarPlanetHasWreckFieldIcon($bases, $secondPlanet->getPlanetId()),
             'Wreck field icon should not appear on the selected planet that has no wreck field.'
         );
     }
@@ -110,15 +108,11 @@ class SidebarWreckFieldIconTest extends IsolatedAccountTestCase
         ]);
     }
 
-    private function sidebarPlanetHasWreckFieldIcon(string $html, int $planetId): bool
+    /**
+     * @param array<int, array<string, mixed>> $bases
+     */
+    private function sidebarPlanetHasWreckFieldIcon(array $bases, int $planetId): bool
     {
-        $dom = new DOMDocument();
-        @$dom->loadHTML($html);
-        $xpath = new DOMXPath($dom);
-        $nodes = $xpath->query(
-            "//div[contains(concat(' ', normalize-space(@class), ' '), ' smallplanet ') and @data-planet-id='{$planetId}']//a[contains(concat(' ', normalize-space(@class), ' '), ' wreckFieldIcon ')]"
-        );
-
-        return $nodes !== false && $nodes->length > 0;
+        return array_column($bases, 'wreck', 'id')[$planetId];
     }
 }

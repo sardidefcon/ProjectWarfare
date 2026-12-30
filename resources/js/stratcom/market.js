@@ -4,8 +4,8 @@ import { drawScreen, patch } from './scene.js';
 import { RESOURCES, store, t, urls } from './store.js';
 import { $, button, link, picture, timeLeft } from './ui.js';
 
-const MERCHANTS = ['exchange', 'auction', 'imports', 'scrap'];
-const STAFF = ['shop', 'campaign', 'officers'];
+/** Order of the bar, after the hall itself. */
+const ROOMS = ['campaign', 'shop', 'exchange', 'scrap', 'auction', 'imports', 'officers'];
 const IMAGES = { campaign: 'headers/campaign', officers: 'headers/officers' };
 
 const image = (name) => `--im:url(${picture(IMAGES[name] ?? `market/${name}`)})`;
@@ -33,7 +33,7 @@ const NEWS = {
 export function marketBar(current, rooms) {
     const home = link(urls.market, `<span><b>${t('market')}</b><small>${t('hall.home')}</small></span>`, { css: image('hall'), 'data-key': 'stall-market' });
 
-    return `<nav class="stalls" aria-label="${t('market')}">${home}${[...MERCHANTS, ...STAFF].map((name) => {
+    return `<nav class="stalls" aria-label="${t('market')}">${home}${ROOMS.map((name) => {
         const content = `<span><b>${t(name)}</b><small>${NEWS[name]()}</small></span>`;
         const rest = { css: image(name), 'data-key': `stall-${name}` };
 

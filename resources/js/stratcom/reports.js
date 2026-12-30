@@ -14,6 +14,7 @@ const ATTACK = 1;
 const RECON = 6;
 const SALVAGE = 8;
 const DEBRIS = 2;
+const PLATFORM = 5;
 
 const IMAGES = {
     recon: objectImage('espionage_probe'),
@@ -42,20 +43,24 @@ const withLinks = (text) => escape(text).replace(/\[(\d+:\d+:\d+)\]/g, (match, c
 /** Places without a name already say where they are. */
 const coordinatesOf = ({ name, coordinates }) => (name ? ` <span class="tagged">[${coordinates}]</span>` : '');
 
+const influenceLine = (influence) => (influence ? line(t('influence'), number(influence), { image: picture('influence') }) : '');
+
+const influenceFigure = (influence) => (influence ? `<span class="rs"><span><img src="${picture('influence')}" alt="${t('influence')}">${short(influence)}</span></span>` : '');
+
 /** How a battle ended for the player. */
 const outcome = ({ winner, viewer }) => (winner === 'draw' ? 'draw' : winner === viewer ? 'victory' : 'defeat');
 
 const figure = (symbol, value, label) => `<span title="${label}">${icon(symbol)}${value}</span>`;
 
 const summaries = {
-    recon: ({ place, player, stock, debris, ships, defenses }) => ({
+    recon: ({ place, player, stock, influence, debris, ships, defenses }) => ({
         title: `${placeName(place)}${coordinatesOf(place)}`,
         text: escape(player),
-        figures: `${resourceRow(stock)}<span class="rs">${figure('ship', ships ? short(count(ships)) : '?', t('ships'))}${figure('shield', defenses ? short(count(defenses)) : '?', t('defenses'))}${sum(debris) ? figure('package', short(sum(debris)), t('debris')) : ''}</span>`,
+        figures: `${resourceRow(stock)}${influenceFigure(influence)}<span class="rs">${figure('ship', ships ? short(count(ships)) : '?', t('ships'))}${figure('shield', defenses ? short(count(defenses)) : '?', t('defenses'))}${sum(debris) ? figure('package', short(sum(debris)), t('debris')) : ''}</span>`,
     }),
 
     battle(details) {
-        const { place, viewer, attacker, defender, loot, debris } = details;
+        const { place, viewer, attacker, defender, loot, influence, debris } = details;
         const own = viewer === 'attacker' ? attacker : defender;
         const enemy = viewer === 'attacker' ? defender : attacker;
 
@@ -63,7 +68,7 @@ const summaries = {
             style: outcome(details),
             title: `${t(`battle.${outcome(details)}`)} <span class="tagged">${placeName(place)}</span>${coordinatesOf(place)}`,
             text: t('battle.against', { name: escape(enemy.name) }),
-            figures: `${sum(loot) ? resourceRow(loot) : ''}<span class="rs"><span>${t('battle.losses')} <b class="${own.losses ? 'no' : ''}">${short(own.losses)}</b></span>${sum(debris) ? figure('package', short(sum(debris)), t('debris')) : ''}</span>`,
+            figures: `${sum(loot) ? resourceRow(loot) : ''}${influenceFigure(influence)}<span class="rs"><span>${t('battle.losses')} <b class="${own.losses ? 'no' : ''}">${short(own.losses)}</b></span>${sum(debris) ? figure('package', short(sum(debris)), t('debris')) : ''}</span>`,
         };
     },
 };
@@ -124,14 +129,14 @@ function fleetUrl({ coordinates, type }, mission) {
 const mapLink = ({ coordinates }) => link(mapUrl(coordinates), `${icon('map-pin')}${t('map')}`, { style: 'plate' });
 
 function recon({ id, time, details }) {
-    const { place, player, stock, energy, debris, ships, defenses, buildings, research, counterChance } = details;
+    const { place, player, stock, influence, energy, debris, ships, defenses, buildings, research, counterChance } = details;
     const section = (title, list) => `<h2>${title}${list?.length ? ` <small>${number(count(list))}</small>` : ''}</h2>${list === null ? `<p class="t">${t('recon.not_seen')}</p>` : objectLines(list) || `<p class="t">${t('recon.nothing')}</p>`}`;
 
     return {
         body: `${heading(placeName(place), `${place.coordinates} · ${escape(player)}`)}${line(clock(time), t('recon.counter', { percent: counterChance }))}
-            <h2>${t('recon.storage')}</h2>${amounts([...stock, energy])}
+            <h2>${t('recon.storage')}</h2>${amounts([...stock, energy])}${influenceLine(influence)}
             ${sum(debris) ? `<h2>${t('debris')}</h2>${amounts(debris)}` : ''}
-            ${section(t('ships'), ships)}${section(t('defenses'), defenses)}${section(t('recon.buildings'), buildings)}${section(t('research'), research)}`,
+            ${section(t('ships'), ships)}${section(t('defenses'), defenses)}${place.type === PLATFORM ? '' : `${section(t('recon.buildings'), buildings)}${section(t('research'), research)}`}`,
         foot: `${link(fleetUrl(place, ATTACK), `${icon('swords')}${t('recon.attack')}`, { style: 'go red' })}
             <div class="two">${button('spy-again', `${icon('eye')}${t('recon.again')}`, { value: id, style: 'plate' })}${mapLink(place)}</div>`,
     };
@@ -158,7 +163,7 @@ function rounds(list) {
 }
 
 function battle({ id, time, details }) {
-    const { place, viewer, winner, attacker, defender, loot, lootPercentage, debris, debrisLeft, salvageShips, repaired, wreck, outpostChance, outpostCreated, fled, fledFuel, sabotage } = details;
+    const { place, viewer, winner, attacker, defender, loot, influence, lootPercentage, debris, debrisLeft, salvageShips, repaired, wreck, outpostChance, outpostCreated, fled, fledFuel, sabotage } = details;
     const result = outcome(details);
     const notes = [
         fled && t('battle.fled', { fuel: number(fledFuel) }),
@@ -169,13 +174,13 @@ function battle({ id, time, details }) {
     return {
         body: `<p class="verdict ${result}">${t(`battle.${result}`)}</p>${heading(placeName(place), `${place.coordinates} · ${clock(time)}`)}
             ${notes.map((note) => `<p class="t">${note}</p>`).join('')}
-            ${sum(loot) ? `<h2>${t(viewer === 'attacker' ? 'battle.loot' : 'battle.loot_taken', { percent: lootPercentage })}</h2>${amounts(loot)}` : ''}
+            ${sum(loot) ? `<h2>${t(viewer === 'attacker' ? 'battle.loot' : 'battle.loot_taken', { percent: lootPercentage })}</h2>${amounts(loot)}` : ''}${influenceLine(influence)}
             ${sum(debris) ? `<h2>${t('debris')}</h2>${amounts(debris)}${sum(debrisLeft) < sum(debris) ? line(t('battle.debris_left'), number(sum(debrisLeft))) : ''}` : ''}
             <div class="sides">${side(t('battle.attacker'), attacker)}${side(t('battle.defender'), defender)}</div>
             ${repaired.length ? `<h2>${t('battle.repaired')}</h2>${objectLines(repaired)}` : ''}
             ${wreck.length ? `<h2>${t('battle.wreck')}</h2>${objectLines(wreck)}` : ''}${rounds(details.rounds)}`,
         foot: `${salvageShips ? button('salvage', `${icon('package')}${t('battle.salvage', { count: number(salvageShips) })}`, { value: id, style: 'go' }) : ''}
-            <div class="two">${viewer === 'attacker' && winner !== 'defender' ? link(fleetUrl(place, ATTACK), `${icon('swords')}${t('battle.again')}`, { style: 'plate' }) : ''}${mapLink(place)}</div>`,
+            <div class="two">${viewer === 'attacker' && winner !== 'defender' && !(place.type === PLATFORM && winner === 'attacker') ? link(fleetUrl(place, ATTACK), `${icon('swords')}${t('battle.again')}`, { style: 'plate' }) : ''}${mapLink(place)}</div>`,
     };
 }
 

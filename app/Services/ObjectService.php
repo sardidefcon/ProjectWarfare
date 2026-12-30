@@ -17,6 +17,7 @@ use OGame\GameObjects\Models\ResearchObject;
 use OGame\GameObjects\Models\ShipObject;
 use OGame\GameObjects\Models\StationObject;
 use OGame\GameObjects\Models\UnitObject;
+use OGame\GameObjects\PirateObjects;
 use OGame\GameObjects\ResearchObjects;
 use OGame\GameObjects\StationObjects;
 use OGame\Models\Resources;
@@ -134,6 +135,17 @@ class ObjectService
     }
 
     /**
+     * Get the units that only the pirates of the Black Tide have. Nobody can build them, so
+     * they are in none of the other lists, only found by their name or id.
+     *
+     * @return array<ShipObject|DefenseObject>
+     */
+    public static function getPirateObjects(): array
+    {
+        return self::$loaded[App::getLocale()][PirateObjects::class] ??= PirateObjects::get();
+    }
+
+    /**
      * Get all military ship objects.
      *
      * @return array<ShipObject>
@@ -220,7 +232,7 @@ class ObjectService
     public static function getObjectByMachineName(string $machine_name): GameObject
     {
         $allObjects = [...self::load(BuildingObjects::class), ...self::load(StationObjects::class), ...self::load(ResearchObjects::class),
-                       ...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class)];
+                       ...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class), ...self::getPirateObjects()];
 
         // Loop through all buildings and return the one with the matching UID
         foreach ($allObjects as $object) {
@@ -278,7 +290,7 @@ class ObjectService
      */
     public static function getUnitObjectById(int $object_id): UnitObject
     {
-        $allObjects = [...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class)];
+        $allObjects = [...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class), ...self::getPirateObjects()];
         foreach ($allObjects as $object) {
             if ($object->id === $object_id) {
                 return $object;
@@ -296,7 +308,7 @@ class ObjectService
      */
     public static function getUnitObjectByMachineName(string $machine_name): UnitObject
     {
-        $allObjects = [...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class)];
+        $allObjects = [...self::load(MilitaryShipObjects::class), ...self::load(CivilShipObjects::class), ...self::load(DefenseObjects::class), ...self::getPirateObjects()];
 
         // Loop through all buildings and return the one with the matching UID
         foreach ($allObjects as $object) {

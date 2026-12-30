@@ -22,6 +22,7 @@ const AGGRESSIVE = [1, JOINT_ATTACK, 9];
 const BASE = 1;
 const DEBRIS = 2;
 const OUTPOST = 3;
+const PLATFORM = 5;
 
 const SHIPS = { probe: 210, settler: 208, salvager: 209, pathfinder: 219 };
 const HOURS_OF_DEFENSE = [0, 1, 2, 4, 8, 16, 32];
@@ -58,6 +59,7 @@ const loaded = () => plan.cargo.reduce((sum, amount) => sum + amount, 0);
 const coordinates = ({ continent, region, location }) => `${continent}:${region}:${location}`;
 const hasTarget = () => Boolean(plan.target.continent && plan.target.region && plan.target.location);
 const isExpedition = () => plan.target.location === port().expeditions.location;
+const isAtPlatform = () => plan.target.location === port().world.platform;
 const isHere = () => coordinates(plan.target) === store.state.base.coordinates
     && plan.target.type === (store.state.base.outpost ? OUTPOST : BASE);
 
@@ -252,13 +254,14 @@ function destination() {
         value: `${continent}:${region}:${expeditions.location}:${BASE}`, style: 'place', 'aria-pressed': isExpedition() ? 'true' : 'false',
     })] : [];
 
-    const types = [[BASE, 'base'], [OUTPOST, 'outpost'], [DEBRIS, 'debris']].map(([type, name]) => button('type', t(name), {
+    const bodies = isAtPlatform() ? [[PLATFORM, 'platform'], [DEBRIS, 'debris']] : [[BASE, 'base'], [OUTPOST, 'outpost'], [DEBRIS, 'debris']];
+    const types = bodies.map(([type, name]) => button('type', t(name), {
         value: type, style: 'plate', 'aria-pressed': target.type === type ? 'true' : 'false',
     })).join('');
 
     return `<h2>${t('destination')}</h2>
         <div class="places">${[...attacks, ...bases, ...sea].join('')}</div>
-        <div class="coords">${field('continent', world.continents)}<i>:</i>${field('region', world.regions)}<i>:</i>${field('location', expeditions.location)}
+        <div class="coords">${field('continent', world.continents)}<i>:</i>${field('region', world.regions)}<i>:</i>${field('location', world.platform)}
             ${link(urls.map, `${icon('map-pin')}${t('map')}`, { style: 'plate' })}</div>
         <div class="seg">${types}</div>${whoIsThere()}`;
 }
@@ -267,7 +270,7 @@ function whoIsThere() {
     if (!hasTarget() || !answer) return '';
 
     const { targetPlanet, targetPlayerName, targetInhabited, relation } = answer;
-    const name = isExpedition() ? t('open_sea') : targetInhabited ? escape(targetPlanet.name) : t('free_location');
+    const name = isExpedition() || (isAtPlatform() && !targetInhabited) ? t('open_sea') : targetInhabited ? escape(targetPlanet.name) : t('free_location');
     const owner = relation && relation !== 'own' ? escape(targetPlayerName) : relation === 'own' ? t('yours') : '';
 
     return `<p class="who r-${relation ?? 'free'}"><i>${icon(RELATION_ICONS[relation ?? 'free'])}</i><b>${name}</b> ${owner}</p>`;
@@ -317,16 +320,17 @@ function journey() {
     const current = trip();
     if (!current) return shipCount() ? '' : `<p class="t">${t('choose_ships_use')}</p>`;
 
-    const { speeds } = answer.trip;
+    const { trip: { speeds }, platform } = answer;
     const arrival = now() + current.duration;
     const step = speeds[0].speed;
 
     return `<h2>${t('trip')}</h2>
         <div class="speed"><label for="sc-speed">${t('speed')}</label><input type="range" id="sc-speed" min="${step}" max="100" step="${step}" value="${plan.speed}" data-plan="speed"><b>${plan.speed}%</b></div>
+        ${platform && arrival >= platform.expiresAt ? `<p class="t no">${t('platform_leaves_first', { time: clock(platform.expiresAt) })}</p>` : ''}
         ${line(t('arrives'), `${clock(arrival)} <small>${duration(current.duration)}</small>`, { image: picture('time') })}
         ${comesBack() ? line(t('back_home'), clock(arrival + staysFor() + current.duration), { image: picture('time') }) : line(t('stays_there'), '')}
         ${line(t('fuel_needed'), number(current.fuel), { image: picture('fuel'), style: current.fuel > stock(2) ? 'no' : '' })}
-        ${AGGRESSIVE.includes(plan.mission) ? `<label class="check"><input type="checkbox" data-plan="escort" ${plan.escort ? 'checked' : ''}><span>${t('return_if_empty')}</span></label>` : ''}`;
+        ${AGGRESSIVE.includes(plan.mission) && !platform ? `<label class="check"><input type="checkbox" data-plan="escort" ${plan.escort ? 'checked' : ''}><span>${t('return_if_empty')}</span></label>` : ''}`;
 }
 
 function signature() {
@@ -556,7 +560,10 @@ export function onInput(field, isFinal) {
         plan.ships[key] = value;
         change();
     } else if (name === 'target' && plan.target[key] !== (value || '')) {
-        setTarget({ [key]: value || '' });
+        // Off the coast there is nothing but the platform and its wreckage.
+        const wasAtPlatform = isAtPlatform();
+        const type = key !== 'location' || (value === port().world.platform) === wasAtPlatform ? {} : { type: wasAtPlatform ? BASE : PLATFORM };
+        setTarget({ [key]: value || '', ...type });
     }
 
     if (isFinal && field.type === 'number') {

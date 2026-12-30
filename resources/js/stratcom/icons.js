@@ -1,5 +1,6 @@
 // Outlines from Tabler Icons (MIT license)
 export const ICONS = {
+    'rig': "<path d='M3 13h18' /><path d='M5 13l-1 8' /><path d='M19 13l1 8' /><path d='M9 13l0 8' /><path d='M15 13l0 8' /><path d='M8 13l3 -10h2l3 10' /><path d='M9.5 8h5' />",
     'chevron-left': "<path d='M15 6l-6 6l6 6' />",
     'chevron-right': "<path d='M9 6l6 6l-6 6' />",
     'chevron-up': "<path d='M6 15l6 -6l6 6' />",

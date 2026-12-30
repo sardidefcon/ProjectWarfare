@@ -12,6 +12,7 @@ use OGame\Models\Alliance;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
 use OGame\Models\Highscore;
+use OGame\Models\PiratePlatform;
 use OGame\Models\Planet;
 use OGame\Models\Planet\Coordinate;
 use OGame\Services\BuddyService;
@@ -24,6 +25,7 @@ use OGame\Services\InterfaceStateService;
 use OGame\Services\PhalanxService;
 use OGame\Services\PlanetMoveService;
 use OGame\Services\PlanetService;
+use OGame\Services\PlatformService;
 use OGame\Services\PlayerService;
 use OGame\Services\RegionMapService;
 use OGame\Services\SettingsService;
@@ -114,6 +116,12 @@ class GalaxyController extends OGameController
             if ($expeditionDebrisRow['planets'] !== null) {
                 $galaxy_rows[] = $expeditionDebrisRow;
             }
+        }
+
+        // Wreckage of the battles for a platform, which everyone can see
+        $platformRow = $this->createExpeditionDebrisRow($galaxy, $system, $settingsService->platformPosition());
+        if ($platformRow['planets'] !== null) {
+            $galaxy_rows[] = $platformRow;
         }
 
         return $galaxy_rows;
@@ -729,7 +737,7 @@ class GalaxyController extends OGameController
     /**
      * Bases on the chart of a continent.
      */
-    public function continent(Request $request, PlayerService $player, ContinentMapService $charts, SettingsService $settings): JsonResponse
+    public function continent(Request $request, PlayerService $player, ContinentMapService $charts, PlatformService $platforms, SettingsService $settings): JsonResponse
     {
         if ($player->isInVacationMode()) {
             return response()->json([
@@ -739,11 +747,14 @@ class GalaxyController extends OGameController
         }
 
         $continent = min(max($request->integer('continent'), 1), $settings->numberOfGalaxies());
+        $platforms->maintain();
 
         return response()->json([
             'success' => true,
             'continent' => $continent,
             'bases' => $charts->bases($continent, $player),
+            'platforms' => $platforms->onContinent($continent, $player->getId())->map(fn (PiratePlatform $platform): array => $platforms->describe($platform, $player)),
+            'wreckage' => (object)$platforms->wreckage($continent),
         ]);
     }
 
@@ -762,6 +773,9 @@ class GalaxyController extends OGameController
         $climateService = resolve(ClimateService::class);
         $climate = $climateService->forContinent($galaxy);
         $temperatures = $climateService->temperatures(new Coordinate($galaxy, $system, 1));
+        $platforms = resolve(PlatformService::class);
+        $platforms->maintain();
+        $platform = $platforms->at(new Coordinate($galaxy, $system, $settingsService->platformPosition()), $player->getId());
         $galaxyContent = $this->getGalaxyArray($galaxy, $system, $player, $planetServiceFactory, $phalanxService);
         $slotsColonized = $this->calculateColonizedSlots($galaxyContent);
 
@@ -799,6 +813,8 @@ class GalaxyController extends OGameController
             'galaxy' => $galaxy,
             'system' => $system,
             'galaxyContent' => $galaxyContent,
+            'platform' => $platform === null ? null : $platforms->describe($platform, $player),
+            'offshore' => resolve(RegionMapService::class)->platform($climate),
             'map' => resolve(RegionMapService::class)->build(
                 $climate,
                 $this->planetsInView,

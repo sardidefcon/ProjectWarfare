@@ -56,9 +56,10 @@ class EspionageReport extends GameMessage
         return [
             'kind' => 'recon',
             'place' => $this->target(),
-            'player' => User::find($report->planet_user_id)->username ?? __('Unknown'),
+            'player' => isset($report->player_info['platform_level']) ? __('t_interface.platforms.pirates') : User::find($report->planet_user_id)->username ?? __('Unknown'),
             'playerId' => $report->planet_user_id,
             'stock' => [$resources['metal'] ?? 0, $resources['crystal'] ?? 0, $resources['deuterium'] ?? 0],
+            'influence' => $resources['influence'] ?? 0,
             'energy' => $resources['energy'] ?? 0,
             'debris' => [$debris['metal'] ?? 0, $debris['crystal'] ?? 0, $debris['deuterium'] ?? 0],
             'ships' => $this->section($report->ships),
@@ -76,7 +77,7 @@ class EspionageReport extends GameMessage
     {
         $report = $this->report();
 
-        return $this->place((int)$report->planet_galaxy, (int)$report->planet_system, (int)$report->planet_position, (int)$report->planet_type);
+        return $this->place((int)$report->planet_galaxy, (int)$report->planet_system, (int)$report->planet_position, (int)$report->planet_type, $report->player_info['platform_level'] ?? null);
     }
 
     /**

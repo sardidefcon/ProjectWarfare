@@ -399,6 +399,30 @@ class SettingsService
     }
 
     /**
+     * Returns the position of the platforms taken by the pirates: at sea, after the expeditions.
+     */
+    public function platformPosition(): int
+    {
+        return $this->expeditionPosition() + 1;
+    }
+
+    /**
+     * Returns for how many regions there is one pirate platform, or 0 for none.
+     */
+    public function platformRegions(): int
+    {
+        return (int)$this->get('platform_regions', 5);
+    }
+
+    /**
+     * Returns for how many days a pirate platform stays in one place.
+     */
+    public function platformDays(): int
+    {
+        return max(1, (int)$this->get('platform_days', 3));
+    }
+
+    /**
      * Returns the name of the universe.
      *
      * @return string

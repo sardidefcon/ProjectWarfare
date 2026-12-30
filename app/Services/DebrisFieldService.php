@@ -3,6 +3,7 @@
 namespace OGame\Services;
 
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use OGame\Models\DebrisField;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
@@ -36,12 +37,14 @@ class DebrisFieldService
      * Load an existing debris field or create a new empty one in memory for the given coordinates.
      *
      * @param Coordinate $coordinates
+     * @param bool $lock Reserve it until the end of the transaction, for places where several fleets meet.
      */
-    public function loadOrCreateForCoordinates(Coordinate $coordinates): void
+    public function loadOrCreateForCoordinates(Coordinate $coordinates, bool $lock = false): void
     {
         $debrisField = DebrisField::where('galaxy', $coordinates->galaxy)
             ->where('system', $coordinates->system)
             ->where('planet', $coordinates->position)
+            ->when($lock, fn (Builder $query) => $query->lockForUpdate())
             ->first();
 
         if (!$debrisField) {

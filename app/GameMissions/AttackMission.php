@@ -2,6 +2,7 @@
 
 namespace OGame\GameMissions;
 
+use OGame\Enums\DarkMatterTransactionType;
 use OGame\Enums\FleetMissionStatus;
 use OGame\Enums\FleetSpeedType;
 use OGame\GameMessages\DebrisFieldHarvest;
@@ -19,9 +20,12 @@ use OGame\Models\FleetMission;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
 use OGame\Services\CharacterClassService;
+use OGame\Services\DarkMatterService;
 use OGame\Services\DebrisFieldService;
+use OGame\Services\NPCPlayerService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
+use OGame\Services\PlatformPlanetService;
 use OGame\Services\PlayerService;
 use OGame\Services\WreckFieldService;
 use RuntimeException;
@@ -44,6 +48,10 @@ class AttackMission extends GameMission
         $parentCheck = parent::isMissionPossible($planet, $targetCoordinate, $targetType, $units);
         if (!$parentCheck->possible) {
             return $parentCheck;
+        }
+
+        if ($targetType === PlanetType::Platform) {
+            return $this->platformStatus($planet, $targetCoordinate, isAttack: true);
         }
 
         // Attack mission is only possible for planets and moons.
@@ -94,10 +102,16 @@ class AttackMission extends GameMission
             return;
         }
 
-        if ($mission->planet_id_to === null) {
+        if ($mission->type_to === PlanetType::Platform->value) {
+            $defenderPlanet = $this->reachPlatform($mission);
+            if ($defenderPlanet === null) {
+                return;
+            }
+        } elseif ($mission->planet_id_to === null) {
             throw new RuntimeException('Attack mission has no target planet.');
+        } else {
+            $defenderPlanet = $this->planetServiceFactory->make($mission->planet_id_to, true);
         }
-        $defenderPlanet = $this->planetServiceFactory->make($mission->planet_id_to, true);
         if ($defenderPlanet === null) {
             throw new RuntimeException('Attack mission target planet does not exist.');
         }
@@ -132,6 +146,10 @@ class AttackMission extends GameMission
         }
 
         $battleEngine->setRetreatAfterDefenderRetreat((bool)$mission->retreat_after_defender_retreat);
+        if ($defenderPlanet instanceof PlatformPlanetService) {
+            // Whoever destroys a platform takes everything that fits in their ships.
+            $battleEngine->setLootPercentage(100);
+        }
         $battleResult = $battleEngine->simulateBattle();
 
         // Set the attacker's origin planet ID on the battle result for the battle report.
@@ -221,6 +239,8 @@ class AttackMission extends GameMission
             }
         }
 
+        $influence = $defenderPlanet instanceof PlatformPlanetService ? $this->finishPlatform($defenderPlanet, $battleResult, $attackerPlayer, $mission) : 0;
+
         // Process attacker fleet results (handle multi-fleet ACS battles)
         // Only use this loop for multi-attacker battles (count > 1)
         // Single-attacker battles use the original logic below
@@ -301,7 +321,7 @@ class AttackMission extends GameMission
         // TODO: we could change this debris field append logic to do everything in a single query to
         // prevent race conditions. Check this later when looking into reducing chance of race conditions occurring.
         $debrisFieldService = resolve(DebrisFieldService::class);
-        $debrisFieldService->loadOrCreateForCoordinates($defenderPlanet->getPlanetCoordinates());
+        $debrisFieldService->loadOrCreateForCoordinates($defenderPlanet->getPlanetCoordinates(), $defenderPlanet instanceof PlatformPlanetService);
 
         // Check if attacker has Reaper ships for automatic debris collection (General class only)
         $attackerCollectedDebris = new Resources(0, 0, 0, 0);
@@ -454,15 +474,15 @@ class AttackMission extends GameMission
             ]);
 
             // Send full battle report to defender
-            $reportId = $this->createBattleReport($attackerPlayer, $defenderPlanet, $battleResult, $collectedDebris, $attackerCollectedDebris, $defenderCollectedDebris);
-            $this->messageService->sendBattleReportMessageToPlayer($defenderPlayer, $reportId);
+            $reportId = $this->createBattleReport($attackerPlayer, $defenderPlanet, $battleResult, $collectedDebris, $attackerCollectedDebris, $defenderCollectedDebris, $influence);
+            $this->sendReportToDefender($defenderPlayer, $reportId);
         } else {
             // Normal behavior: send battle report to both attacker and defender
-            $reportId = $this->createBattleReport($attackerPlayer, $defenderPlanet, $battleResult, $collectedDebris, $attackerCollectedDebris, $defenderCollectedDebris);
+            $reportId = $this->createBattleReport($attackerPlayer, $defenderPlanet, $battleResult, $collectedDebris, $attackerCollectedDebris, $defenderCollectedDebris, $influence);
             // Send to attacker.
             $this->messageService->sendBattleReportMessageToPlayer($attackerPlayer, $reportId);
             // Send to defender.
-            $this->messageService->sendBattleReportMessageToPlayer($defenderPlayer, $reportId);
+            $this->sendReportToDefender($defenderPlayer, $reportId);
         }
 
         // Send Reaper auto-collection message to attacker if debris was collected
@@ -553,6 +573,42 @@ class AttackMission extends GameMission
         }
         // End of single-attacker return processing
         // Note: For multi-attacker battles, each fleet is already processed above with its own return mission
+    }
+
+    /**
+     * A platform without defenders sinks. Its Influence goes to whoever destroyed it, if any of
+     * their ships are left to bring it back.
+     *
+     * @return int The Influence that the attacker gets.
+     */
+    private function finishPlatform(PlatformPlanetService $planet, BattleResult $battleResult, PlayerService $attacker, FleetMission $mission): int
+    {
+        // Nobody can recover the ships of the pirates. What is left of them is wreckage for everyone.
+        $battleResult->wreckField = [];
+        if ($battleResult->defenderUnitsResult->getAmount() > 0) {
+            return 0;
+        }
+
+        $battleResult->repairedDefenses = new UnitCollection();
+        $platform = $planet->getPlatform();
+        $platform->update(['units' => [], 'destroyed_at' => $mission->time_arrival, 'destroyed_by' => $attacker->getId()]);
+        if ($platform->influence === 0 || $battleResult->attackerUnitsResult->getAmount() === 0) {
+            return 0;
+        }
+
+        resolve(DarkMatterService::class)->credit($attacker->getUser(), $platform->influence, DarkMatterTransactionType::PLATFORM->value, "Destroyed a level {$platform->level} platform");
+
+        return $platform->influence;
+    }
+
+    /**
+     * The pirates of a platform don't read reports.
+     */
+    private function sendReportToDefender(PlayerService $defender, int $reportId): void
+    {
+        if (!$defender instanceof NPCPlayerService) {
+            $this->messageService->sendBattleReportMessageToPlayer($defender, $reportId);
+        }
     }
 
     /**
@@ -662,9 +718,10 @@ class AttackMission extends GameMission
      * @param Resources $collectedDebris Total debris collected automatically by Reaper ships (attacker + defender).
      * @param Resources $attackerCollectedDebris Debris collected by attacker's Reaper ships.
      * @param Resources $defenderCollectedDebris Debris collected by defender's Reaper ships.
+     * @param int $influence Influence that the attacker found on a platform.
      * @return int
      */
-    private function createBattleReport(PlayerService $attackPlayer, PlanetService $defenderPlanet, BattleResult $battleResult, Resources $collectedDebris, Resources $attackerCollectedDebris, Resources $defenderCollectedDebris): int
+    private function createBattleReport(PlayerService $attackPlayer, PlanetService $defenderPlanet, BattleResult $battleResult, Resources $collectedDebris, Resources $attackerCollectedDebris, Resources $defenderCollectedDebris, int $influence = 0): int
     {
         $defenderPlayer = $defenderPlanet->getPlayer();
         if ($defenderPlayer === null) {
@@ -678,9 +735,12 @@ class AttackMission extends GameMission
         $report->planet_position = $defenderPlanet->getPlanetCoordinates()->position;
         $report->planet_type = $defenderPlanet->getPlanetType()->value;
 
-        $report->planet_user_id = $defenderPlayer->getId();
+        // The pirates have no account.
+        $platform = $defenderPlanet instanceof PlatformPlanetService ? $defenderPlanet->getPlatform() : null;
+        $report->planet_user_id = $platform === null ? $defenderPlayer->getId() : null;
 
         $report->general = [
+            ...($platform === null ? [] : ['platform_level' => $platform->level]),
             'moon_existed' => $battleResult->moonExisted,
             'moon_chance' => $battleResult->moonChance,
             'moon_created' => $battleResult->moonCreated,
@@ -738,6 +798,7 @@ class AttackMission extends GameMission
             'metal' => (int)$battleResult->loot->metal->get(),
             'crystal' => (int)$battleResult->loot->crystal->get(),
             'deuterium' => (int)$battleResult->loot->deuterium->get(),
+            ...($influence === 0 ? [] : ['influence' => $influence]),
         ];
 
         $report->debris = [

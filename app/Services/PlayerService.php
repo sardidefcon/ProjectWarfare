@@ -727,6 +727,12 @@ class PlayerService
                     $missions = $fleetMissionService->getArrivedMissionsByPlanetIds($planetIds);
 
                     foreach ($missions as $mission) {
+                        // Fleets of several players meet at a platform. Always reserve it before
+                        // the fleet, so that two players don't wait for each other.
+                        if ($mission->platform_id !== null && $mission->parent_id === null) {
+                            resolve(PlatformService::class)->lock($mission->platform_id);
+                        }
+
                         // Attempt to acquire a lock on the row for this fleet mission. This is to prevent
                         // race conditions when multiple requests are updating the same fleet mission and
                         // potentially doing double insertions or overwriting each other's changes.
@@ -756,7 +762,7 @@ class PlayerService
             } else {
                 throw new Exception('Could not acquire update fleet mission planet lock.');
             }
-        });
+        }, 3);
     }
 
     /**

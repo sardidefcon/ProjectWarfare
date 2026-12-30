@@ -9,11 +9,12 @@ import { placeName, RELATION_ICONS } from './frame.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
 import { now, RESOURCES, store, t, urls } from './store.js';
-import { $, button, heading, icon, line, link, photo, picture, stepper, timeLeft, toast } from './ui.js';
+import { $, button, heading, icon, line, link, photo, picture, pips, stepper, timeLeft, toast } from './ui.js';
 
 const BASE = 1;
 const DEBRIS = 2;
 const OUTPOST = 3;
+const PLATFORM = 5;
 
 const TRANSPORT = 3;
 const ATTACK = 1;
@@ -46,6 +47,8 @@ const continent = {
     number: region?.galaxy ?? 1,
     chart: null,
     bases: [],
+    /** Platforms of the pirates, and wreckage where there was one. */
+    sites: [],
     received: 0,
     chosen: null,
     lines: LINES,
@@ -137,8 +140,8 @@ const reload = () => region && loadRegion(region.galaxy, region.system);
 const regionsApart = (a, b) => Math.min(Math.abs(a - b), world.regions - Math.abs(a - b));
 
 /** The base of the player on this continent that is nearest to a region. */
-function nearestOwn(number) {
-    return continentOf(continent.number).bases
+function nearestOwn(number, galaxy = continent.number) {
+    return continentOf(galaxy).bases
         .filter(({ region: own }) => own <= world.regions)
         .map(({ name, region: own }) => ({ name, region: own, distance: regionsApart(own, number) }))
         .sort((a, b) => a.distance - b.distance)[0] ?? null;
@@ -146,22 +149,46 @@ function nearestOwn(number) {
 
 const awayText = (distance) => (distance ? t(distance === 1 ? 'region_away' : 'regions_away', { count: distance }) : t('your_region'));
 
-const shownBases = () => continent.bases.filter(({ relation }) => !continent.hidden.has(relation));
+const showsSites = () => !continent.hidden.has('pirate');
+
+/** What the filters leave. Wreckage goes with the platforms, although its level is no longer known. */
+const shownPlaces = () => [
+    ...continent.bases.filter(({ relation }) => !continent.hidden.has(relation)),
+    ...(showsSites() ? continent.sites.filter(({ level }) => !continent.hidden.has(`level-${level}`)) : []),
+];
 
 const basesIn = (number) => continent.bases.filter((base) => base.region === number);
 
-const drawMarks = () => markChart({ bases: shownBases(), nearest: nearestOwn, chosen: continent.chosen });
+const siteIn = (number) => continent.sites.find((site) => site.region === number);
+
+const drawMarks = () => markChart({ bases: shownPlaces(), nearest: nearestOwn, chosen: continent.chosen });
 
 const ownerOf = ({ relation, owner, alliance }) => (relation === 'own' ? t('yours') : `${escape(owner)}${alliance ? ` [${escape(alliance)}]` : ''}`);
+
+const platformName = (level) => t('platform_level', { level });
+
+/** Who has a place of the chart, or how long it will be there. */
+const holderOf = (place) => (place.relation === 'pirate' ? t('leaves_after', { time: timeLeft(place.expiresAt) })
+    : place.relation === 'wreck' ? t('for_anyone') : ownerOf(place));
+
+/** Platforms and wreckage off the coast of a continent, as if they were bases. */
+function sitesFrom(platforms, wreckage) {
+    const standing = platforms.map((platform) => ({ ...platform, relation: 'pirate', name: platformName(platform.level), wreckage: wreckage[platform.region] ?? 0 }));
+    const lost = Object.entries(wreckage).filter(([number]) => !platforms.some((platform) => platform.region === Number(number)))
+        .map(([number, amount]) => ({ relation: 'wreck', name: t('debris'), region: Number(number), location: world.platform, wreckage: amount }));
+
+    return [...standing, ...lost];
+}
 
 /** Asks who lives on the continent. The answer to an old question is of no use. */
 async function loadBases() {
     const { number } = continent;
     continent.received = now();
-    const { bases } = await ask(urls.continent, { continent: number }, { method: 'GET' });
+    const { bases, platforms, wreckage } = await ask(urls.continent, { continent: number }, { method: 'GET' });
     if (number !== continent.number) return;
 
     continent.bases = bases;
+    continent.sites = sitesFrom(platforms, wreckage);
     drawMarks();
     draw();
 }
@@ -173,7 +200,7 @@ async function openContinent(number, focus = null) {
     }
 
     const isNew = continent.number !== number || !continent.chart;
-    if (isNew) Object.assign(continent, { number, chart: null, bases: [], chosen: null, lines: LINES });
+    if (isNew) Object.assign(continent, { number, chart: null, bases: [], sites: [], chosen: null, lines: LINES });
     view.screen = 'continent';
     closeDossier();
     remember();
@@ -228,8 +255,8 @@ const chartHandlers = {
     describe({ bases, region: number }) {
         const own = nearestOwn(number ?? bases[0].region);
         const away = own ? awayText(own.distance) : '';
-        if (bases?.length > 1) return `${t('bases_here', { count: bases.length })}<small>${t('tap_to_enlarge')}</small>`;
-        if (bases) return `${escape(bases[0].name)}<small>${[ownerOf(bases[0]), away].filter(Boolean).join(' · ')}</small>`;
+        if (bases?.length > 1) return `${t({ pirate: 'platforms_here', wreck: 'wrecks_here' }[bases[0].relation] ?? 'bases_here', { count: bases.length })}<small>${t('tap_to_enlarge')}</small>`;
+        if (bases) return `${escape(bases[0].name)}<small>${[holderOf(bases[0]), away].filter(Boolean).join(' · ')}</small>`;
 
         const { length } = basesIn(number);
         return `${t('region_at', { coordinates: `${continent.number}:${number}` })}<small>${[length ? t(length > 1 ? 'bases_here' : 'base_here', { count: length }) : '', away].filter(Boolean).join(' · ')}</small>`;
@@ -252,10 +279,10 @@ const continentSteps = () => `<div class="seg compass">${button('step-continent'
     ${button('dossier', `<b>${t('continent', { number: continent.number })}</b><small>${continentOf(continent.number).climateName}</small>`, { value: `continent:${continent.number}`, style: 'plate where-to' })}
     ${button('step-continent', icon('chevron-right'), { value: 1, style: 'plate', 'aria-label': t('next_continent') })}</div>`;
 
-const FILTERS = { own: 'your_bases', ally: 'allies', neutral: 'others' };
+const FILTERS = { own: 'your_bases', ally: 'allies', neutral: 'others', pirate: 'platforms' };
 
 const filters = () => `<div class="chips" role="group" aria-label="${t('chart_shows')}">${Object.entries(FILTERS).map(([relation, label]) => button('filter',
-    `<i>${icon(RELATION_ICONS[relation])}</i><span>${t(label)}</span><b>${number(continent.bases.filter((base) => base.relation === relation).length)}</b>`, {
+    `<i>${icon(RELATION_ICONS[relation])}</i><span>${t(label)}</span><b>${number([...continent.bases, ...continent.sites].filter((place) => place.relation === relation).length)}</b>`, {
         value: relation, style: `plate chip r-${relation}`, 'aria-pressed': continent.hidden.has(relation) ? 'false' : 'true', 'aria-label': t(label),
     })).join('')}</div>`;
 
@@ -265,26 +292,63 @@ const chartTools = () => `<div class="chart-tools">
     ${button('zoom', icon('plus'), { value: 1.7, style: 'plate sq', 'aria-label': t('enlarge') })}
     ${button('zoom', icon('minus'), { value: 1 / 1.7, style: 'plate sq', 'aria-label': t('reduce') })}</div>`;
 
-function continentLine({ name, region: system, location, distance, ...base }) {
-    const isChosen = continent.chosen?.region === system && continent.chosen.location === location;
+/** What can be won at a platform or salvaged from its remains. */
+const prizes = ({ fuel, influence, wreckage }) => [
+    fuel ? `<span><img src="${picture('fuel')}" alt="${t('fuel')}">${short(fuel)}</span>` : '',
+    influence ? `<span><img src="${picture('influence')}" alt="${t('influence')}">${short(influence)}</span>` : '',
+    wreckage ? `<span class="wreck">${icon('package')}${short(wreckage)}</span>` : '',
+].join('');
 
-    return `<div class="line spot-line r-${base.relation} ${isChosen ? 'busy' : ''}">${button('locate', `<i>${icon(RELATION_ICONS[base.relation])}</i>
-        <span class="tx"><b>${escape(name)}</b><small>${continent.number}:${system}:${location} · ${ownerOf(base)}</small></span>
-        ${base.relation !== 'own' && distance !== null ? `<small class="away">${awayText(distance)}</small>` : ''}`, { value: `${continent.number}:${system}:${location}`, style: 'g' })}</div>`;
+function continentLine({ name, region: system, location, distance, ...place }) {
+    const isChosen = continent.chosen?.region === system && continent.chosen.location === location;
+    const { relation, level } = place;
+
+    return `<div class="line spot-line r-${relation} ${isChosen ? 'busy' : ''}">${button('locate', `<i>${icon(RELATION_ICONS[relation])}</i>
+        <span class="tx"><b>${escape(name)}${level ? pips(level) : ''}</b><small>${continent.number}:${system}:${location} · ${holderOf(place)}</small><span class="rs">${prizes(place)}</span></span>
+        ${relation !== 'own' && distance !== null ? `<small class="away">${awayText(distance)}</small>` : ''}`, { value: `${continent.number}:${system}:${location}`, style: 'g' })}</div>`;
 }
 
-function continentList() {
-    const bases = shownBases().map((base) => ({ ...base, distance: nearestOwn(base.region)?.distance ?? null }));
-    const isByDistance = bases.some(({ distance }) => distance !== null);
-    bases.sort((a, b) => (b.relation === 'own') - (a.relation === 'own') || a.distance - b.distance || a.region - b.region || a.location - b.location);
-    const left = bases.length - continent.lines;
-    const summary = bases.length === 1 ? t('base_here', { count: 1 }) : bases.length ? t(isByDistance ? 'bases_by_distance' : 'bases_by_region', { count: number(bases.length) }) : continent.chart ? t('nothing_shown') : t('chart_opening');
+const LEVELS = [1, 2, 3, 4, 5];
 
-    return `<p class="summary">${summary}</p>${bases.slice(0, continent.lines).map(continentLine).join('')}
+const levels = () => `<div class="levels" role="group" aria-label="${t('platform_levels')}"><span>${t('platform_levels')}</span>${LEVELS.map((level) => button('filter', level, {
+    value: `level-${level}`, style: 'plate sq', 'aria-pressed': continent.hidden.has(`level-${level}`) ? 'false' : 'true', 'aria-label': platformName(level),
+})).join('')}</div>`;
+
+function continentList() {
+    const places = shownPlaces().map((place) => ({ ...place, distance: nearestOwn(place.region)?.distance ?? null }));
+    const isByDistance = places.some(({ distance }) => distance !== null);
+    const isAtSea = ({ relation }) => ['pirate', 'wreck'].includes(relation);
+    places.sort((a, b) => (b.relation === 'own') - (a.relation === 'own') || a.distance - b.distance || isAtSea(b) - isAtSea(a) || a.region - b.region || a.location - b.location);
+    const left = places.length - continent.lines;
+    const summary = places.length === 1 ? t('place_here') : places.length ? t(isByDistance ? 'places_by_distance' : 'places_by_region', { count: number(places.length) }) : continent.chart ? t('nothing_shown') : t('chart_opening');
+
+    return `${showsSites() && continent.sites.length ? levels() : ''}<p class="summary">${summary}</p>${places.slice(0, continent.lines).map(continentLine).join('')}
         ${left > 0 ? button('more-lines', t('show_more', { count: number(left) }), { style: 'plate' }) : ''}`;
 }
 
 const flag = (relation, text) => `<span class="flag"><i>${icon(RELATION_ICONS[relation])}</i>${text}</span>`;
+
+/** The platform of the pirates in the waters of the region, or the wreckage where it was. */
+function offshore() {
+    const { platform, offshore: { src, left, top, width, label } } = region;
+    const { debris } = locationAt(world.platform);
+    const box = `left:${left}%;top:${top}%;width:${width}%`;
+    const place = t('location', { coordinates: coordinates(world.platform) });
+    if (!platform) {
+        return debris ? button('plot', flag('wreck', `${t('debris')} ${short(salvageOf(debris))}`), {
+            value: world.platform, style: 'mark r-wreck', css: `left:${label.left}%;top:${top + width * 2}%`, 'aria-label': `${place}, ${t('debris')}`,
+        }) : '';
+    }
+
+    const { level } = platform;
+
+    return `<img src="${src}" alt="" style="${box};z-index:${Math.round(top)}">
+        <button type="button" class="plot rig" tabindex="-1" aria-hidden="true" data-action="plot" data-value="${world.platform}" style="${box}"></button>
+        ${button('plot', flag('pirate', `<span>${t('pirates')}${pips(level)}</span>${debris ? icon('package') : ''}`), {
+        value: world.platform, style: 'mark tall r-pirate', css: `left:${label.left}%;top:${label.top}%`,
+        'aria-label': `${place}, ${platformName(level)}`,
+    })}`;
+}
 
 function landscape() {
     const { landscape: halves, locations: drawings } = region.map;
@@ -308,7 +372,7 @@ function landscape() {
     const focus = own ? (own.area.left + own.area.width / 2) / 100 : 0.25;
 
     return `<div class="pan" data-focus="${focus}"><div class="scene land" data-ratio="4">
-        <img src="${halves[0]}" alt="" style="left:0;top:0;width:50.02%;height:100%"><img src="${halves[1]}" alt="" style="left:50%;top:0;width:50%;height:100%">${art}${plots}</div></div>`;
+        <img src="${halves[0]}" alt="" style="left:0;top:0;width:50.02%;height:100%"><img src="${halves[1]}" alt="" style="left:50%;top:0;width:50%;height:100%">${art}${plots}${offshore()}</div></div>`;
 }
 
 function row(place) {
@@ -336,7 +400,23 @@ function openSea() {
         <div class="end">${link(missionUrl(world.expedition, BASE, EXPEDITION), icon('send'), { style: 'plate sq', 'aria-label': t('missions.15'), title: t('missions.15') })}</div></div>`;
 }
 
-const regionList = () => `${locations().map(row).join('')}${openSea()}`;
+/** The waters beyond, where there is a platform or what is left of one. */
+function beyond() {
+    const { platform } = region;
+    const { debris } = locationAt(world.platform);
+    if (!platform && !debris) return '';
+
+    const details = platform ? `${t('pirates')} · ${holderOf({ ...platform, relation: 'pirate' })}` : t('for_anyone');
+    const relation = platform ? 'pirate' : 'wreck';
+    const spy = platform ? button('spy', icon('eye'), { value: `${world.platform}:${PLATFORM}`, style: 'plate sq', 'aria-label': `${t('missions.6')}: ${platformName(platform.level)}`, title: t('missions.6'), disabled: !region.availableProbes || !region.canFly }) : '';
+
+    return `<div class="line spot-line r-${relation}">
+        ${button('plot', `<b class="nr">${world.platform}</b><i>${icon(RELATION_ICONS[relation])}</i><span class="tx"><b>${platform ? `${platformName(platform.level)}${pips(platform.level)}` : t('debris')}</b><small>${details}</small>
+        <span class="rs">${prizes({ ...platform, wreckage: debris ? salvageOf(debris) : 0 })}</span></span>`, { value: world.platform, style: 'g' })}
+        <div class="end">${spy}</div></div>`;
+}
+
+const regionList = () => `${locations().map(row).join('')}${openSea()}${beyond()}`;
 
 function continentRow({ number: count, climateName, image, bases, temperature }) {
     return `<div class="line ${bases.length ? 'busy' : ''}">${button('locate', `<img src="${image}" alt=""><b class="q">${count}</b>
@@ -655,6 +735,35 @@ function free(place) {
     };
 }
 
+/** A platform taken by the pirates, or the place where it was. Its garrison has to be spied on. */
+function platformSheet(place) {
+    const { platform } = region;
+    const { position } = place;
+    const at = t('location', { coordinates: coordinates(position) });
+    if (!platform) {
+        return { body: `${heading(t(place.debris ? 'platform_wreck' : 'open_sea'), at)}<p class="t">${t(place.debris ? 'platform_wreck_use' : 'platform_none')}</p>${debrisOf(place)}`, foot: '' };
+    }
+
+    const { level, expiresAt, fuel, influence, maxPoints, tooStrong } = platform;
+    const distance = nearestOwn(region.system, region.galaxy);
+    const spy = button('spy', `${icon('eye')}${t('missions.6')}`, { value: `${position}:${PLATFORM}`, style: 'plate', disabled: !region.availableProbes || !region.canFly });
+    const attack = tooStrong ? button('plot', `${icon('swords')}${t('missions.1')}`, { value: position, style: 'go red', disabled: true })
+        : link(missionUrl(position, PLATFORM, ATTACK), `${icon('swords')}${t('missions.1')}`, { style: 'go red' });
+
+    return {
+        body: `${photo(picture('headers/platform'), t('pirates'))}${heading(`${platformName(level)} ${pips(level)}`, at)}
+            <p class="t">${t('platform_use')}</p>
+            ${line(t('leaves_platform'), timeLeft(expiresAt), { image: picture('time') })}
+            ${distance ? line(t('distance'), awayText(distance.distance)) : ''}
+            ${maxPoints ? line(t('platform_for'), t('up_to_points', { points: number(maxPoints) }), { style: tooStrong ? 'no' : '' }) : ''}
+            <h2>${t('platform_loot')}</h2>${line(t('fuel'), number(fuel), { image: picture('fuel') })}${influence ? line(t('influence'), number(influence), { image: picture('influence') }) : ''}
+            <p class="t">${influence ? `${t('platform_influence_use')} ` : ''}${t('platform_loot_use')}</p>
+            <h2>${t('garrison')}</h2><p class="t">${t('garrison_use')}</p>${line(t('drones_ready'), number(region.availableProbes))}
+            ${debrisOf(place)}`,
+        foot: `${tooStrong ? `<p>${t('platform_too_easy')}</p>` : ''}<div class="two">${spy}${attack}</div>`,
+    };
+}
+
 /** Region picker: the number of the region and the way there. */
 const picker = (continent) => ({
     body: `<h2>${t('region')}</h2>${stepper('region', dossier.input.region ?? region?.system ?? 1, world.regions)}`,
@@ -681,6 +790,7 @@ register({
                 foot: link(missionUrl(position, BASE, EXPEDITION), `${icon('send')}${t('missions.15')}`, { style: 'go' }),
             };
         }
+        if (position === world.platform) return withRegion(platformSheet(place));
         if (!place.base) return withRegion(free(place));
 
         return withRegion(place.relation === 'own' ? own(place) : foreign(place));
@@ -693,11 +803,13 @@ register({
         const place = `${continent.number}:${count}`;
         const near = nearestOwn(count);
         const bases = basesIn(count);
+        const site = siteIn(count);
 
         return {
             body: `${heading(t('region_at', { coordinates: place }), [climateName, t(island ? 'on_island' : 'on_coast'), t('square', { square })].join(', '))}
                 ${near ? line(t('distance'), `${awayText(near.distance)}${near.distance ? ` <small>${t('from_base', { name: escape(near.name) })}</small>` : ''}`) : ''}
                 ${line(t('occupied'), t('occupied_of', { count: bases.length, total: world.locations }))}
+                ${site ? `<h2>${t('off_the_coast')}</h2><div class="orders">${order('locate', `${place}:${site.location}`, RELATION_ICONS[site.relation], site.name, holderOf(site))}</div>` : ''}
                 ${bases.length ? `<h2>${t('who_is_here')}</h2><div class="orders">${bases.map((base) =>
         order('locate', `${place}:${base.location}`, RELATION_ICONS[base.relation], escape(base.name), `${place}:${base.location} · ${ownerOf(base)}`)).join('')}</div>` : `<p class="t">${t('empty_coast')}</p>`}`,
             foot: button('region', `${icon('photo')}${t('show_region')}`, { value: place, style: 'go' }),
@@ -791,5 +903,5 @@ export function start() {
     const position = Number(address.get('position'));
     const wanted = Number(address.get('continent'));
     if (wanted >= 1 && wanted <= world.continents.length) openContinent(wanted);
-    if (region && position >= 1 && position <= world.expedition) openDossier('plot', position);
+    if (region && position >= 1 && position <= world.platform) openDossier('plot', position);
 }

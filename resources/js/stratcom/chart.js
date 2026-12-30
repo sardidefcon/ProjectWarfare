@@ -17,9 +17,19 @@ const MAX_SCALE = 2.4;
 /** Distance between regions on the screen, in pixels, from which each one shows its number. */
 const CLOSE = 27;
 
-const COLORS = { own: '#4f8f3a', ally: '#2f6fb5', neutral: '#77786c', chosen: '#e8992b', dark: '#1d1f19', light: '#f0ecdd', ink: '#23271d', sea: '#17323a' };
-const MARK_ICONS = { own: 'flag', ally: 'shield' };
+const COLORS = { own: '#4f8f3a', ally: '#2f6fb5', neutral: '#77786c', pirate: '#8f2b20', wreck: '#a06a1c', chosen: '#e8992b', dark: '#1d1f19', light: '#f0ecdd', ink: '#23271d', sea: '#17323a' };
+const MARK_ICONS = { own: 'flag', ally: 'shield', pirate: 'rig', wreck: 'package' };
 const MARK_SIZE = 28;
+
+/** What is marked first, and what stands off the coast instead of on it. */
+const MARK_ORDER = ['own', 'ally', 'pirate', 'wreck'];
+const AT_SEA = ['pirate', 'wreck'];
+
+/** Least distances from the coast, in pixels, at which there may be room for a mark at sea. */
+const OFFSHORE = [32, 46, 60];
+
+/** Turns away from the shortest way out to sea, in radians, in case something is in the way. */
+const TURNS = [0, 0.8, -0.8];
 
 const canvas = document.createElement('canvas');
 const context = canvas.getContext('2d');
@@ -229,19 +239,34 @@ const font = (size, weight = 700, style = '') => `${style} ${weight} ${size}px "
 
 const overlaps = (a, b) => a[2] >= b[0] && a[0] <= b[2] && a[3] >= b[1] && a[1] <= b[3];
 
-/** Own and allied bases at the current scale, gathered where they would cover each other. */
+/** Places where the mark of something may stand at the current scale, the best one first. */
+function spotsOf({ region, relation }) {
+    const { x, y, sea } = sheet.points[region - 1];
+    const { scale } = camera;
+    const away = Math.hypot(sea.x - x, sea.y - y);
+    if (!AT_SEA.includes(relation) || away < 1) return [{ x: x * scale, y: y * scale }];
+
+    const course = Math.atan2(sea.y - y, sea.x - x);
+    return OFFSHORE.flatMap((least) => TURNS.map((turn) => {
+        const length = Math.max(away * scale, least);
+        return { x: x * scale + Math.cos(course + turn) * length, y: y * scale + Math.sin(course + turn) * length };
+    }));
+}
+
+/** Everything but the bases of strangers at the current scale, gathered where it would cover each other. */
 function gatherMarks() {
     const key = `${sheet.folder} ${camera.scale.toFixed(3)}`;
     if (key === marksKey) return marks;
 
     marksKey = key;
     marks = [];
-    const bases = shown.bases.filter(({ relation }) => MARK_ICONS[relation]).sort((a, b) => (b.relation === 'own') - (a.relation === 'own'));
+    const bases = shown.bases.filter(({ relation }) => MARK_ICONS[relation])
+        .sort((a, b) => MARK_ORDER.indexOf(a.relation) - MARK_ORDER.indexOf(b.relation) || (b.level ?? 0) - (a.level ?? 0));
     for (const base of bases) {
-        const point = sheet.points[base.region - 1];
-        const x = point.x * camera.scale;
-        const y = point.y * camera.scale;
-        const near = marks.filter((mark) => !mark.isDot && Math.max(Math.abs(mark.x - x), Math.abs(mark.y - y)) < MARK_SIZE + 3);
+        const spots = spotsOf(base);
+        const nearTo = ({ x, y }) => marks.filter((mark) => !mark.isDot && Math.max(Math.abs(mark.x - x), Math.abs(mark.y - y)) < MARK_SIZE + 3);
+        const { x, y } = spots.find((spot) => !nearTo(spot).length) ?? spots[0];
+        const near = nearTo({ x, y });
         const host = near.find(({ relation }) => relation === base.relation);
         if (host) host.bases.push(base);
         else marks.push({ relation: base.relation, x, y, bases: [base], isDot: near.length > 0 });
@@ -263,8 +288,12 @@ function nameMarks() {
         if (mark.isDot || (!isOwn && camera.scale < 0.7)) continue;
 
         const [first, ...others] = mark.bases;
+        const count = mark.bases.length;
         const name = !others.length ? first.name
-            : isOwn ? t('and_more', { name: first.name, count: others.length }) : t('allies_here', { count: mark.bases.length });
+            : isOwn ? t('and_more', { name: first.name, count: others.length })
+                : mark.relation === 'ally' ? t('allies_here', { count }) : null;
+        if (!name) continue;
+
         const width = context.measureText(name).width + 14;
         const isFree = (box) => taken.every((other) => other.mark === mark || !overlaps(box, other.box));
         const right = [mark.x + half, mark.y - half, mark.x + half + width, mark.y + half];
@@ -396,7 +425,9 @@ function drawCompass() {
     context.restore();
 }
 
-/** Way along the coast from the nearest base of the player to the chosen region. */
+const isChosen = ({ region, location }) => region === shown.chosen?.region && location === shown.chosen.location;
+
+/** Way along the coast from the nearest base of the player to the chosen region, or to what is off its coast. */
 function drawRoute(region) {
     const from = shown.nearest(region);
     if (!from?.distance) return;
@@ -417,7 +448,8 @@ function drawRoute(region) {
         const next = stops[index + 2];
         context.quadraticCurveTo(left(stop.x), top(stop.y), left((stop.x + next.x) / 2), top((stop.y + next.y) / 2));
     });
-    context.lineTo(left(at(region).x), top(at(region).y));
+    const offshore = touchable.find(({ relation, bases }) => AT_SEA.includes(relation) && bases.some(isChosen));
+    context.lineTo(offshore?.left ?? left(at(region).x), offshore?.top ?? top(at(region).y));
     context.lineCap = 'round';
     context.lineJoin = 'round';
     context.strokeStyle = '#1d1f19cc';
@@ -442,16 +474,16 @@ function drawRegions(visibleMarks) {
         if (!isVisible(x, y)) return;
 
         const relation = shown.relations.get(region);
-        const isChosen = region === shown.chosen?.region || region === hovered?.region;
-        const color = isChosen ? COLORS.chosen : relation ? COLORS[relation] : COLORS.light;
+        const isMarked = region === shown.chosen?.region || region === hovered?.region;
+        const color = isMarked ? COLORS.chosen : relation ? COLORS[relation] : COLORS.light;
         if (gap >= CLOSE) {
             drawBox(x - 14, y - 10, 28, 20, 3, COLORS.dark);
             drawBox(x - 13, y - 9, 26, 18, 2, color);
-            write(region, x, y + 1, font(14), relation && !isChosen ? '#fff' : COLORS.ink);
+            write(region, x, y + 1, font(14), relation && !isMarked ? '#fff' : COLORS.ink);
             return;
         }
 
-        drawDot(x, y, isChosen ? 6 : relation ? limit(gap / 3, 3, 5) : limit(gap / 5, 1.5, 3.4), color);
+        drawDot(x, y, isMarked ? 6 : relation ? limit(gap / 3, 3, 5) : limit(gap / 5, 1.5, 3.4), color);
         if (region !== 1 && region % every) return;
 
         const labelX = x + point.inland.x * 14;
@@ -459,6 +491,32 @@ function drawRegions(visibleMarks) {
         const isCovered = visibleMarks.some(({ box }) => overlaps(box, [labelX - 12, labelY - 7, labelX + 12, labelY + 7]));
         if (!isCovered) write(region, labelX, labelY, font(14), '#fffbe9', '#1d1f19d0');
     });
+}
+
+/** Joins what is at sea with its region. */
+function drawMooring({ relation, bases, left: x, top: y }) {
+    if (!AT_SEA.includes(relation) || bases.length > 1) return;
+
+    const point = sheet.points[bases[0].region - 1];
+    context.beginPath();
+    context.moveTo(left(point.x), top(point.y));
+    context.lineTo(x, y);
+    context.strokeStyle = '#1d1f1990';
+    context.lineWidth = 1.5;
+    context.stroke();
+}
+
+/** The level of a platform, as five lights at the bottom of its mark. */
+function drawLevel(level, x, y) {
+    const half = MARK_SIZE / 2;
+    context.beginPath();
+    context.roundRect(x - half, y + half - 9, MARK_SIZE, 9, [0, 0, 3, 3]);
+    context.fillStyle = '#14150f';
+    context.fill();
+    for (let light = 0; light < 5; light++) {
+        context.fillStyle = light < level ? '#ffb347' : '#55564b';
+        context.fillRect(x - 11.5 + light * 4.8, y + half - 6.5, 3.8, 4);
+    }
 }
 
 function drawMark({ relation, bases, label, isDot, left: x, top: y }) {
@@ -479,12 +537,14 @@ function drawMark({ relation, bases, label, isDot, left: x, top: y }) {
         write(label.name, start + label.width / 2, y + 1, font(15), COLORS.light);
     }
     drawBox(x - half, y - half, MARK_SIZE, MARK_SIZE, 3, COLORS[relation]);
-    drawGlyph(MARK_ICONS[relation], x, y, 20);
-    const isChosen = bases.some((base) => base.region === shown.chosen?.region && base.location === shown.chosen.location);
-    if (isChosen || hovered?.bases === bases) {
+    const { level } = bases[0];
+    drawGlyph(MARK_ICONS[relation], x, level ? y - 4 : y, level ? 18 : 20);
+    if (level) drawLevel(level, x, y);
+    const isMarked = bases.some(isChosen);
+    if (isMarked || hovered?.bases === bases) {
         context.beginPath();
         context.roundRect(x - half - 3, y - half - 3, MARK_SIZE + 6, MARK_SIZE + 6, 6);
-        context.strokeStyle = isChosen ? '#ffb347' : '#fff';
+        context.strokeStyle = isMarked ? '#ffb347' : '#fff';
         context.lineWidth = 3;
         context.stroke();
     }
@@ -524,6 +584,7 @@ function paint() {
     }).filter((mark) => isVisible(mark.left, mark.top, 160));
 
     if (shown.chosen) drawRoute(shown.chosen.region);
+    touchable.forEach(drawMooring);
     drawRegions(touchable);
     [...touchable].reverse().forEach(drawMark);
 }
@@ -747,13 +808,13 @@ export function showChart(chart, focus) {
 }
 
 /**
- * Marks bases on the chart.
+ * Marks bases on the chart, and what there is off the coast.
  *
  * @param {{bases: Array, nearest: function(number), chosen: ?{region: number, location: ?number}}} what
  */
 export function markChart(what) {
     const relations = new Map();
-    what.bases.forEach(({ region, relation }) => {
+    what.bases.filter(({ relation }) => !AT_SEA.includes(relation)).forEach(({ region, relation }) => {
         const known = relations.get(region);
         if (relation === 'own' || !known || (relation === 'ally' && known === 'neutral')) relations.set(region, relation);
     });

@@ -27,6 +27,7 @@ use OGame\Services\FleetUnionService;
 use OGame\Services\MessageService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
+use OGame\Services\PlatformService;
 use OGame\Services\PlayerService;
 use OGame\Services\RegionMapService;
 use OGame\Services\SettingsService;
@@ -127,6 +128,14 @@ class FleetController extends OGameController
             $targetInhabited = false;
         }
 
+        $platforms = resolve(PlatformService::class);
+        $platform = $planetType === PlanetType::Platform ? $platforms->at($targetCoordinates, $currentPlayer->getId()) : null;
+        if ($platform !== null) {
+            $targetPlanetName = __('t_interface.platforms.name', ['level' => $platform->level]);
+            $targetPlayerName = __('t_interface.platforms.pirates');
+            $targetInhabited = true;
+        }
+
         // Determine enabled/available missions based on the current user, planet and target planet's properties.
         $enabledMissions = [];
         $errors = [];
@@ -224,7 +233,8 @@ class FleetController extends OGameController
             'newAjaxToken' => '91cf2833548771ba423894d1f3dddb3c',
             'orders' => $orders,
             'missions' => $fleetState->missions($currentPlanet, $targetCoordinates, $planetType, $units, $enabledMissions),
-            'relation' => $targetPlanet !== null && !$targetPlanet->isDestroyed() ? $regionMap->relation($targetPlanet, $currentPlayer)->value : null,
+            'platform' => $platform === null ? null : $platforms->describe($platform, $currentPlayer),
+            'relation' => $platform !== null ? 'pirate' : ($targetPlanet !== null && !$targetPlanet->isDestroyed() ? $regionMap->relation($targetPlanet, $currentPlayer)->value : null),
             'trip' => $fleetState->trip($currentPlanet, $targetCoordinates, $units, (int)request()->input('mission') ?: 3, max(0, (int)request()->input('holdingtime'))),
         ]);
     }
@@ -654,6 +664,11 @@ class FleetController extends OGameController
             return response()->json(['error' => __('t_acs.error_mission_not_found')], 404);
         }
 
+        // The first to destroy a platform takes everything, so there is nothing to share.
+        if ($mission->type_to === PlanetType::Platform->value) {
+            return response()->json(['error' => __('Joint attacks on platforms are not possible.')], 400);
+        }
+
         // If the fleet is already in a union, edit mode
         if ($mission->isInUnion()) {
             $unionId = $mission->union_id;
@@ -889,6 +904,7 @@ class FleetController extends OGameController
                 $unit_id = (int)str_replace('am', '', $key);
                 // Create GameObject
                 $unitObject = ObjectService::getUnitObjectById($unit_id);
+                abort_if(in_array($unitObject, ObjectService::getPirateObjects(), true), 422);
                 $units->addUnit($unitObject, (int)$value);
             }
         }
@@ -925,7 +941,7 @@ class FleetController extends OGameController
 
         $maxPositions = $settingsService->positionsPerSystem();
         $isPlanetPosition = $position >= UniverseConstants::MIN_PLANET_POSITION && $position <= $maxPositions;
-        if (!$isPlanetPosition && $position !== $settingsService->expeditionPosition()) {
+        if (!$isPlanetPosition && !in_array($position, [$settingsService->expeditionPosition(), $settingsService->platformPosition()], true)) {
             return __('Invalid position coordinate. Must be between :min and :max.', [
                 'min' => UniverseConstants::MIN_PLANET_POSITION,
                 'max' => $maxPositions,

@@ -491,4 +491,29 @@ After a battle, there is up to a 70 % chance that failed defensive facilities ca
         'title'       => 'Fuel Booster',
         'description' => 'Raises the production of Fuel at a base for some days.',
     ],
+
+    'armed_boat' => [
+        'title' => 'Armed Boat',
+        'description' => 'A fast open boat with a machine gun on the bow and whoever dares to climb in. One alone is not a threat, but they never come alone.',
+    ],
+
+    'trawler_mothership' => [
+        'title' => 'Trawler Mothership',
+        'description' => 'A rusty trawler with guns welded to its deck. It keeps the boats of the Black Tide supplied far from the coast and takes a lot of punishment.',
+    ],
+
+    'rpg_nest' => [
+        'title' => 'RPG Nest',
+        'description' => 'Several grenade launchers tied to a railing and fired at the same time. They rarely hit twice, but they hurt.',
+    ],
+
+    'heavy_machine_gun' => [
+        'title' => 'Heavy Machine Gun',
+        'description' => 'A heavy machine gun on a mount of scrap metal and sandbags. It covers the deck and the ladders of the platform.',
+    ],
+
+    'improvised_launcher' => [
+        'title' => 'Improvised Rocket Launcher',
+        'description' => 'Drill pipes welded to the base of a crane that fire homemade rockets. Nobody knows where they will land, not even their crew. Only the largest platforms have them.',
+    ],
 ];

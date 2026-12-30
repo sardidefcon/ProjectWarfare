@@ -5,6 +5,13 @@
  */
 return [
     'outpost' => 'Puesto avanzado',
+    // Oil platforms taken by the pirates
+    'platforms' => [
+        'pirates' => 'Marea Negra',
+        'platform' => 'Plataforma',
+        'name' => 'Plataforma de nivel :level',
+    ],
+
     'menu' => [
         'sections' => [
             'command' => 'Mando',
@@ -388,6 +395,33 @@ return [
         'reserved_use' => 'Una base viene de camino a esta ubicación.',
         'free_use' => 'Aquí no vive nadie. Un buque de asalto anfibio puede establecer una base nueva.',
         'open_sea_use' => 'Aguas inexploradas. Una expedición puede encontrar recursos, barcos o problemas.',
+        // Platforms taken by the pirates
+        'platform' => 'Plataforma',
+        'platforms' => 'Plataformas',
+        'platform_level' => 'Plataforma de nivel :level',
+        'platform_levels' => 'Nivel',
+        'level_of' => 'Nivel :level de :max',
+        'pirates' => 'Marea Negra',
+        'platforms_here' => ':count plataformas',
+        'wrecks_here' => 'Restos en :count regiones',
+        'leaves_after' => 'se marcha en :time',
+        'for_anyone' => 'para quien llegue primero',
+        'off_the_coast' => 'Frente a la costa',
+        'platform_use' => 'Una plataforma petrolífera en manos de Marea Negra. El primero que la destruya se lleva todo lo que quepa en sus barcos.',
+        'leaves_platform' => 'Se marchan en',
+        'platform_for' => 'Quién puede atacar',
+        'up_to_points' => 'hasta :points puntos',
+        'platform_too_easy' => 'Esta plataforma es para jugadores que empiezan. Solo puedes espiarla.',
+        'platform_loot' => 'Botín',
+        'platform_loot_use' => 'Los restos de la batalla quedan para cualquiera.',
+        'platform_influence_use' => 'La Influencia no ocupa bodega.',
+        'garrison' => 'Guarnición',
+        'garrison_use' => 'Desconocida. Envía drones de reconocimiento para saber quién la defiende.',
+        'drones_ready' => 'Drones en tu base',
+        'platform_wreck' => 'Restos de una plataforma',
+        'platform_wreck_use' => 'La plataforma ya no existe, pero sus restos siguen flotando.',
+        'platform_none' => 'Ahora no hay ninguna plataforma aquí.',
+        'platform_leaves_first' => 'Marea Negra se marcha a las :time, antes de que llegue esta flota. Ve más rápido o no encontrará a nadie.',
         // Chart of a continent
         'continent_tab' => 'Continente',
         'previous_continent' => 'Continente anterior',
@@ -397,9 +431,10 @@ return [
         'chart_shows' => 'Qué muestra la carta',
         'allies' => 'Aliados',
         'others' => 'Otros',
-        'bases_by_distance' => ':count bases, primero las más cercanas a las tuyas',
-        'bases_by_region' => ':count bases, por región',
-        'nothing_shown' => 'No hay bases que mostrar.',
+        'place_here' => '1 lugar',
+        'places_by_distance' => ':count lugares, primero los más cercanos a tus bases',
+        'places_by_region' => ':count lugares, por región',
+        'nothing_shown' => 'No hay nada que mostrar.',
         'show_more' => 'Ver más (quedan :count)',
         'region_away' => 'A :count región',
         'regions_away' => 'A :count regiones',

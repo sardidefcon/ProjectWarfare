@@ -44,6 +44,8 @@ use OGame\GameMessages\MoonDestructionMissionFailed;
 use OGame\GameMessages\MoonDestructionRepelled;
 use OGame\GameMessages\MoonDestructionSuccess;
 use OGame\GameMessages\PlanetRelocationSuccess;
+use OGame\GameMessages\PlatformAbandoned;
+use OGame\GameMessages\PlatformDestroyed;
 use OGame\GameMessages\ReturnOfFleet;
 use OGame\GameMessages\ReturnOfFleetWithResources;
 use OGame\GameMessages\TransportArrived;
@@ -79,6 +81,8 @@ class GameMessageFactory
         'espionage_detected' => DefenderEspionageDetected::class,
         'battle_report' => BattleReport::class,
         'fleet_lost_contact' => FleetLostContact::class,
+        'platform_abandoned' => PlatformAbandoned::class,
+        'platform_destroyed' => PlatformDestroyed::class,
         'debris_field_harvest' => DebrisFieldHarvest::class,
 
         'expedition_battle' => ExpeditionBattle::class,

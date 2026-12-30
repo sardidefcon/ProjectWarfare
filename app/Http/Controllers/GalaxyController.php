@@ -17,6 +17,7 @@ use OGame\Models\Planet\Coordinate;
 use OGame\Services\BuddyService;
 use OGame\Services\CharacterClassService;
 use OGame\Services\ClimateService;
+use OGame\Services\ContinentMapService;
 use OGame\Services\CoordinateDistanceCalculator;
 use OGame\Services\DebrisFieldService;
 use OGame\Services\InterfaceStateService;
@@ -722,6 +723,27 @@ class GalaxyController extends OGameController
             'newAjaxToken' => csrf_token(),
             'success' => true,
             'system' => $this->regionState((int)$request->input('galaxy'), (int)$request->input('system'), $player, $planetServiceFactory, $phalanxService),
+        ]);
+    }
+
+    /**
+     * Bases on the chart of a continent.
+     */
+    public function continent(Request $request, PlayerService $player, ContinentMapService $charts, SettingsService $settings): JsonResponse
+    {
+        if ($player->isInVacationMode()) {
+            return response()->json([
+                'success' => false,
+                'error' => __('t_ingame.galaxy.vacation_error'),
+            ], 403);
+        }
+
+        $continent = min(max($request->integer('continent'), 1), $settings->numberOfGalaxies());
+
+        return response()->json([
+            'success' => true,
+            'continent' => $continent,
+            'bases' => $charts->bases($continent, $player),
         ]);
     }
 

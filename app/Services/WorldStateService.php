@@ -9,7 +9,7 @@ use OGame\Models\Planet\Coordinate;
  */
 class WorldStateService
 {
-    public function __construct(private PlayerService $player, private ClimateService $climates, private SettingsService $settings)
+    public function __construct(private PlayerService $player, private ClimateService $climates, private SettingsService $settings, private ContinentMapService $charts)
     {
     }
 
@@ -42,6 +42,7 @@ class WorldStateService
                 'effects' => $this->climates->summary($climate),
                 'temperature' => [min(array_column($temperatures, 'min')), max(array_column($temperatures, 'max'))],
                 'image' => "/img/bases/{$climate->value}/1/thumb.webp",
+                'chart' => $this->charts->chart($number),
                 // The painting only has room for some continents. In larger worlds they are in the list alone.
                 'place' => $count <= count($places) ? $places[$number - 1] : null,
                 'bases' => $bases[$number] ?? [],

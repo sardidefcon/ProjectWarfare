@@ -29,4 +29,5 @@ export const ICONS = {
     'trash': "<path d='M4 7l16 0' /><path d='M10 11l0 6' /><path d='M14 11l0 6' /><path d='M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12' /><path d='M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3' />",
     'check': "<path d='M5 12l5 5l10 -10' />",
     'lock': "<path d='M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z' /><path d='M8 11v-4a4 4 0 1 1 8 0v4' />",
+    'current-location': "<path d='M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0' /><path d='M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0' /><path d='M12 2l0 2' /><path d='M12 20l0 2' /><path d='M20 12l2 0' /><path d='M2 12l2 0' />",
 };

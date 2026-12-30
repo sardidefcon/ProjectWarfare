@@ -25,10 +25,19 @@ return [
     | percent from the left and top. Worlds with more continents than places
     | show them as a list, without the painting.
     |
+    | Charts are in public/img/continents/<number>/: a relief map (chart.webp,
+    | 4096x3072) and chart.json, on the same scale. It has the coast as polygons
+    | and one row per region, clockwise along the coast so that the last one is
+    | next to the first: x and y of the region, of the sea in front of it, of the
+    | land behind it, and whether it is an island. Worlds with fewer regions use
+    | some of them, spread evenly. Their number has to be a multiple of the climate
+    | pattern, as larger worlds repeat them.
+    |
     */
 
     'world' => [
         'painting' => '/img/interface/world.webp',
+        'charts' => 8,
         'continents' => [[34, 24], [61, 22], [79, 35], [80, 65], [66, 79], [38, 81], [21, 68], [21, 37]],
     ],
 

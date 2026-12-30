@@ -27,6 +27,8 @@ class BaseSceneTest extends IsolatedAccountTestCase
             foreach (range(1, $scenes) as $scene) {
                 $this->assertFileExists(public_path("img/bases/{$climate->value}/{$scene}/thumb.webp"));
 
+                $this->assertFileExists(public_path("img/bases/{$climate->value}/{$scene}/defenses/background.webp"));
+
                 foreach (BaseSceneService::LAYERS as $page => $buildings) {
                     $layers = json_decode((string)file_get_contents(public_path("img/bases/{$climate->value}/{$scene}/{$page}/layers.json")), true)['layers'];
                     $this->assertEqualsCanonicalizing($buildings, array_keys($layers));
@@ -81,6 +83,7 @@ class BaseSceneTest extends IsolatedAccountTestCase
             $scenes = $this->interfaceState($this->get('/overview'))['scenes'];
             $this->assertSame("/img/bases/{$climate->value}/1/resources/background.webp", $scenes['industry']['background']);
             $this->assertSame("/img/bases/{$climate->value}/1/facilities/background.webp", $scenes['harbor']['background']);
+            $this->assertSame("/img/bases/{$climate->value}/1/defenses/background.webp", $scenes['defenses']['background']);
         }
     }
 

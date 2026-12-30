@@ -74,14 +74,14 @@ class BaseSceneService
     }
 
     /**
-     * The defenses have a single painting for now, the same in all climates.
+     * The line of defense, which has no layers: its painting already shows everything.
      *
      * @return array{background: string, layers: array{}, markers: array<string, array<int, int>>}
      */
-    public function defenses(): array
+    public function defenses(PlanetService $planet): array
     {
         return [
-            'background' => '/img/interface/defense.jpg',
+            'background' => $this->directory($planet) . '/defenses/background.webp',
             'layers' => [],
             'markers' => config('base-scene.defenses'),
         ];

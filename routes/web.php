@@ -8,6 +8,7 @@ use OGame\Http\Controllers\Admin\ServerAdministrationController;
 use OGame\Http\Controllers\Admin\ServerSettingsController as AdminServerSettingsController;
 use OGame\Http\Controllers\AllianceController;
 use OGame\Http\Controllers\AllianceDepotController;
+use OGame\Http\Controllers\BasesController;
 use OGame\Http\Controllers\BuddiesController;
 use OGame\Http\Controllers\CharacterClassController;
 use OGame\Http\Controllers\ChatController;
@@ -192,6 +193,7 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/alliance/settings', [AllianceController::class, 'updateSettings'])->name('alliance.settings');
     Route::post('/alliance/circular', [AllianceController::class, 'sendCircular'])->name('alliance.circular');
 
+    Route::get('/bases', [BasesController::class, 'index'])->name('bases.index');
     Route::get('/premium', [PremiumController::class, 'index'])->name('premium.index');
     Route::post('/premium/hire', [PremiumController::class, 'hire'])->name('premium.hire');
     Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');

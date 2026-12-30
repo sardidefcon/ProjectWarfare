@@ -283,7 +283,7 @@ const dossiers = {
 
         return {
             body: `${heading(t('your_bases'), t('bases_count', { count: planets, max: player.maxBases }))}<div class="list">${list}</div>`,
-            foot: button('dossier', t('base_details'), { value: 'details', style: 'plate' }),
+            foot: `${link(urls.bases, t('open_table'), { style: 'plate' })}${button('dossier', t('base_details'), { value: 'details', style: 'plate' })}`,
         };
     },
 

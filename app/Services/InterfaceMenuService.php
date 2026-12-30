@@ -19,6 +19,7 @@ class InterfaceMenuService
     {
         $sections = [
             $this->section('command', [
+                $this->item('bases', route('bases.index'), 'overview-normal'),
                 $this->item('merchant', route('merchant.index'), 'merchant'),
                 $this->item('alliance', route('alliance.index'), 'alliance'),
                 $this->item('ranking', route('highscore.index'), 'overview-normal'),

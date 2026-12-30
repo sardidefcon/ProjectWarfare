@@ -44,7 +44,7 @@ export function shortage(price, object = null) {
     const { perHour, storage, energy } = store.state.resources;
     const available = object?.totalEnergy ? energy.produced : energy.free;
 
-    if (price[3] > available) {
+    if (price[3] > 0 && price[3] > available) {
         return { reason: 'electricity', amount: price[3], wait: Infinity };
     }
 

@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OGame\Services\AccountStateService;
 use OGame\Services\AllianceStateService;
+use OGame\Services\BasesStateService;
 use OGame\Services\ContactStateService;
 use OGame\Services\DepotStateService;
 use OGame\Services\FleetStateService;
@@ -46,6 +47,7 @@ class InterfaceController extends OGameController
         ServerStateService $server,
         HubStateService $hub,
         DepotStateService $depot,
+        BasesStateService $bases,
     ): JsonResponse {
         return response()->json(match ($request->input('page')) {
             'base' => $interface->base(),
@@ -63,6 +65,7 @@ class InterfaceController extends OGameController
             'server' => $server->page(),
             'hub' => $hub->page(),
             'depot' => $depot->page(),
+            'bases' => $bases->page(),
             default => $interface->frame(),
         });
     }

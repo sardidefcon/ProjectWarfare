@@ -17,6 +17,7 @@ return [
             'admin' => 'Server',
             'masquerade' => 'Masquerading as user',
         ],
+        'bases' => 'All bases',
         'officers' => 'Officers',
         'class' => 'Class',
         'merchant' => 'Merchant',
@@ -723,6 +724,18 @@ return [
         'previous_page' => 'Previous page',
         'next_page' => 'Next page',
 
+        // All bases side by side
+        'bases_parts' => ['resources' => 'Resources', 'industry' => 'Industry', 'harbor' => 'Harbor', 'defenses' => 'Defenses', 'fleet' => 'Ships'],
+        'total' => 'Total',
+        'open_table' => 'Compare all bases',
+        'plots_short' => 'Plots',
+        'under_construction' => 'Builders',
+        'in_arsenal' => 'Naval Arsenal',
+        'no_orders' => 'Free',
+        'energy_of' => ':used of :produced',
+        'can_order' => 'can be upgraded now',
+        'table_needs_chief' => 'The Chief of Staff keeps this table: resources, buildings, defenses and ships of all your bases side by side.',
+
         // Class, officers and shop
         'classes' => 'Class',
         'officers' => 'Officers',
@@ -1004,7 +1017,7 @@ return [
         ],
         'everyone' => ['name' => 'Joint Chiefs', 'use' => 'All five officers together, for less.', 'strengths' => [['+1', 'Fleets at sea'], ['+2%', 'Production and electricity'], ['+1', 'Levels of Intelligence']]],
         'officers' => [
-            'commander' => ['name' => 'Chief of Staff', 'use' => 'Keeps orders and bases organized.', 'strengths' => [[':slots', 'Buildings in the queue of each base'], [':slots', 'Researches in the queue'], ['', 'Tells how many cargo ships an order needs']]],
+            'commander' => ['name' => 'Chief of Staff', 'use' => 'Keeps orders and bases organized.', 'strengths' => [[':slots', 'Buildings in the queue of each base'], [':slots', 'Researches in the queue'], ['', 'Table with all your bases side by side'], ['', 'Tells how many cargo ships an order needs']]],
             'admiral' => ['name' => 'Admiral', 'use' => 'Leads more fleets at once.', 'strengths' => [['+2', 'Fleets at sea'], ['+1', 'Expeditions at once'], ['', 'Fleets can escape from forces 3 times bigger']]],
             'engineer' => ['name' => 'Chief Engineer', 'use' => 'Protects defenses and the power grid.', 'strengths' => [['−50%', 'Defenses lost in battle'], ['+10%', 'Electricity production']]],
             'geologist' => ['name' => 'Production Director', 'use' => 'Gets more out of every plant.', 'strengths' => [['+10%', 'Resource production']]],

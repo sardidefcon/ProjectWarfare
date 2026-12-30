@@ -98,6 +98,72 @@ class InterfaceStateService
     }
 
     /**
+     * The figures of a base next to those of the others: resources, plots, buildings and units.
+     *
+     * @return array<string, mixed>
+     * @throws Exception
+     */
+    public function baseReport(PlanetService $planet): array
+    {
+        $queues = $this->queuesState($planet);
+        $blocked = $this->blockedState($planet)['build'];
+
+        $coming = [];
+        foreach ($queues['units'] as $order) {
+            $coming[$order['object']] = ($coming[$order['object']] ?? 0) + $order['amount'];
+        }
+
+        $objects = [];
+        foreach (array_diff_key(self::GROUPS, array_flip(['combat', 'fleet', 'economy', 'command'])) as $machineNames) {
+            foreach ($machineNames as $machineName) {
+                if (!ObjectService::objectValidPlanetType($machineName, $planet) || ($machineName === 'crawler' && $planet->isMoon())) {
+                    continue;
+                }
+
+                $object = ObjectService::getObjectByMachineName($machineName);
+                $objects[$machineName] = match ($object->type) {
+                    GameObjectType::Building, GameObjectType::Station => $this->buildingReport($object, $planet, $queues['build'], $blocked),
+                    default => ['amount' => $planet->getObjectAmount($machineName), 'coming' => $coming[$machineName] ?? 0],
+                };
+            }
+        }
+
+        return [
+            ...$this->baseSummary($planet),
+            'current' => $planet->getPlanetId() === $this->player->planets->current()->getPlanetId(),
+            'resources' => $this->resourcesState($planet),
+            'plots' => ['used' => $planet->getBuildingCount(), 'max' => $planet->getPlanetFieldMax()],
+            'orders' => [
+                'build' => $queues['build'][0] ?? null,
+                'units' => $queues['units'][0] ?? null,
+            ],
+            'objects' => $objects,
+        ];
+    }
+
+    /**
+     * Level of a building, the one it will have after its orders, and whether the next one can be ordered now.
+     *
+     * @param array<int, array<string, mixed>> $queue
+     * @return array{level: int, target: int, can: bool}
+     * @throws Exception
+     */
+    private function buildingReport(GameObject $object, PlanetService $planet, array $queue, string|null $blocked): array
+    {
+        $level = $planet->getObjectLevel($object->machine_name);
+        $next = $this->nextLevel($object, $level, $queue);
+
+        return [
+            'level' => $level,
+            'target' => $next - 1,
+            'can' => $blocked === null
+                && $this->buildingBlockedBy($object, $planet, $queue) === null
+                && ObjectService::objectRequirementsMetWithQueue($object->machine_name, $next, $planet)
+                && $planet->hasResources(ObjectService::getObjectRawPrice($object->machine_name, $next), in_array($object->machine_name, self::USES_TOTAL_ENERGY)),
+        ];
+    }
+
+    /**
      * Everything on the screens of a base: the frame plus its scenes and what can be built.
      *
      * @return array<string, mixed>
@@ -564,7 +630,7 @@ class InterfaceStateService
     {
         return match (true) {
             $object->machine_name === 'research_lab' && $this->player->isResearching() => 'lab_busy',
-            in_array($object->machine_name, ['shipyard', 'nano_factory']) && $this->player->isBuildingShipsOrDefense() => 'yard_busy',
+            in_array($object->machine_name, ['shipyard', 'nano_factory']) && $this->unitQueue->isBuildingShipsOrDefense($planet->getPlanetId()) => 'yard_busy',
             $object->consumesPlanetField && $this->plotsAfterQueue($planet, $queue) >= $planet->getPlanetFieldMax() => 'no_plots',
             default => null,
         };

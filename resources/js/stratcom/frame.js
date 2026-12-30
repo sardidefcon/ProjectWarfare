@@ -104,7 +104,7 @@ export function drawBases() {
             <span class="tx"><b>${escape(base.name)}${base.wreck ? icon('alert-triangle') : ''}</b>${status}<span class="rs">${amounts}</span></span>`, {
             value: base.current ? 'details' : base.id, 'aria-current': base.current ? 'true' : null,
         });
-    }).join('');
+    }).join('') + link(urls.bases, icon('list'), { style: 'all', 'aria-label': t('open_table'), title: t('open_table') });
     element.scrollLeft = scrolled;
 }
 

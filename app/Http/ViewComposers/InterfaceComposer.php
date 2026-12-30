@@ -95,6 +95,7 @@ class InterfaceComposer
             'merchant' => 'merchant.index',
             'scrap' => 'merchant.scrap',
             'ranking' => 'highscore.index',
+            'bases' => 'bases.index',
             'shop' => 'shop.index',
             'officers' => 'premium.index',
             'classes' => 'characterclass.index',

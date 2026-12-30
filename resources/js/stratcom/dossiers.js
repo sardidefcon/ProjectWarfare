@@ -399,7 +399,7 @@ function fleet(operation) {
             ${line(t(holding ? 'leaves_in' : 'arrives_in'), timeLeft(end), { image: picture('time') })}${line(t('at'), clock(end))}${home ? line(t('back_home'), clock(home)) : ''}
             ${line(`${from.coordinates} → ${to.coordinates}`, '')}
             <h2>${t('ships')}</h2>${ships}${load ? `<h2>${t('cargo')}</h2>${load}` : ''}
-            ${hostile ? `<p class="t">${t('risk')}</p>` : ''}`,
+            ${hostile ? `<p class="t">${t(operation.drill ? 'story.drill_fake' : 'risk')}</p>` : ''}`,
         foot: hostile
             ? `${link(evacuationUrl(operation), `${icon('anchor')}${t('move_fleet')}`, { style: 'go' })}${link(urls.defenses, `${icon('shield')}${t('show_defenses')}`, { style: 'plate', 'data-screen': 'defenses' })}`
             : `${recallable ? button('recall', `${icon('arrow-back-up')}${t('recall')}`, { value: id, style: 'go' }) : ''}${link(urls.movement, t('all_fleets'), { style: 'plate' })}`,

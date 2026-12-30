@@ -15,6 +15,8 @@
     <env name="SESSION_DRIVER" value="array"/>
     <env name="QUEUE_DRIVER" value="sync"/>
     <env name="BCRYPT_ROUNDS" value="4"/>
+    <!-- Its rewards would change what other tests count. The tests of the campaign turn it on. -->
+    <env name="STORY_ENABLED" value="false"/>
   </php>
   <source>
     <include>

@@ -17,6 +17,7 @@ import * as hub from './hub.js';
 import * as map from './map.js';
 import * as market from './market.js';
 import * as merchant from './merchant.js';
+import { announce } from './news.js';
 import * as notes from './notes.js';
 import { isSending, send } from './orders.js';
 import * as production from './production.js';
@@ -416,18 +417,9 @@ window.addEventListener('stratcom:refresh', update);
 
 /* ---------- start ---------- */
 
-let { merits } = store.state.player;
-
-/** Missions are done without asking for their reward, so the player has to be told. */
-function announceMerits() {
-    const won = store.state.player.merits - merits;
-    ({ merits } = store.state.player);
-    // The answer to an order goes first.
-    if (won > 0) setTimeout(() => toast(t('merits_won', { merits: `+${number(won)}` })), isSending() ? 3400 : 0);
-}
-
 onChange(() => {
-    announceMerits();
+    // The answer to an order goes first.
+    announce(isSending() ? 3400 : 0);
     screens?.update?.();
     // A redraw would interrupt what the player is typing.
     if (document.activeElement?.matches('#sc-sheet :is(input[type=text], textarea)')) {
@@ -451,6 +443,7 @@ screens?.start?.();
 new ResizeObserver(() => fitScenes($('#sc-view'))).observe($('#sc-view'));
 
 if (flash) toast(flash);
+announce(flash ? 3400 : 0);
 
 if (isBasePage()) {
     // Links from other pages can ask for a dossier, by name or by the id of its object.

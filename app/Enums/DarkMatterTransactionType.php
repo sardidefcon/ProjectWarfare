@@ -17,4 +17,5 @@ enum DarkMatterTransactionType: string
     case SHOP = 'shop';
     case PLATFORM = 'platform';
     case MISSION = 'mission';
+    case STORY = 'story';
 }

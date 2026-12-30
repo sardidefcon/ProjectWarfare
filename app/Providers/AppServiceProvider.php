@@ -16,6 +16,7 @@ use OGame\Services\BoosterService;
 use OGame\Services\DarkMatterService;
 use OGame\Services\OfficerService;
 use OGame\Services\SettingsService;
+use OGame\Services\StoryService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -71,6 +72,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(function ($app): BoosterService {
             return new BoosterService($app->make(OfficerService::class));
         });
+
+        // Many things that happen in the game ask what is already done in the campaign.
+        $this->app->scoped(StoryService::class);
 
         $this->app->singleton(ExceptionHandler::class, Handler::class);
     }

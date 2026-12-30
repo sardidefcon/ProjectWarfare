@@ -661,6 +661,7 @@ export function start() {
             const [id, count] = needed;
             plan.ships[id] = Math.min(count, inPort(id)?.amount ?? 0);
         }
+        if (query.has('all')) port().ships.forEach(({ id, amount }) => { plan.ships[id] = amount; });
         check({ keepMission: Boolean(plan.mission) });
     }
     if (location.search) history.replaceState(null, '', location.pathname);

@@ -168,7 +168,8 @@ class PlatformService
 
     public function maxPoints(PiratePlatform $platform): int|null
     {
-        return config("platforms.levels.{$platform->level}.max_points");
+        // The platform of the campaign is only for its player.
+        return $platform->user_id === null ? config("platforms.levels.{$platform->level}.max_points") : null;
     }
 
     /**

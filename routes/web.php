@@ -239,6 +239,9 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     Route::get('/rewards', [RewardsController::class, 'index'])->name('rewards.index');
     Route::post('/rewards/change', [RewardsController::class, 'change'])->name('rewards.change');
+    Route::post('/rewards/drill', [RewardsController::class, 'drill'])->name('rewards.drill');
+    Route::post('/rewards/officer', [RewardsController::class, 'officer'])->name('rewards.officer');
+    Route::post('/rewards/seen', [RewardsController::class, 'seen'])->name('rewards.seen');
     Route::post('/ajax/planet-move', [PlanetMoveController::class, 'move'])->name('planetMove.move');
     Route::get('/ajax/planet-move/cancel', [PlanetMoveController::class, 'cancel'])->name('planetMove.cancel');
 

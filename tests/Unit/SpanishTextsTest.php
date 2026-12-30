@@ -15,7 +15,7 @@ class SpanishTextsTest extends TestCase
      */
     public function testEveryTextOfTheGameIsTranslated(): void
     {
-        foreach (['t_admin', 't_interface', 't_messages', 't_resources'] as $file) {
+        foreach (['t_admin', 't_interface', 't_messages', 't_resources', 't_story'] as $file) {
             $this->assertSame([], array_keys(array_diff_key($this->texts('en', $file), $this->texts('es', $file))), "Missing in es/{$file}.php");
         }
 

@@ -10,7 +10,7 @@ use OGame\GameMessages\Abstracts\GameMessage;
  */
 class ReportStateService
 {
-    public function __construct(private InterfaceStateService $interface, private MessageService $messages)
+    public function __construct(private InterfaceStateService $interface, private MessageService $messages, private PlayerService $player, private StoryService $story)
     {
     }
 
@@ -31,6 +31,13 @@ class ReportStateService
         if ($reports->isEmpty() && $page > 1) {
             // The last report of the last page may be gone.
             $reports = $this->messages->openFolder($folder, $reports->lastPage());
+        }
+
+        $keys = array_map(fn (GameMessage $message): string => $message->getKey(), $reports->items());
+        foreach (['espionage_report' => 'report', 'battle_report' => 'battle'] as $key => $objective) {
+            if (in_array($key, $keys)) {
+                $this->story->achieve($this->player, $objective);
+            }
         }
 
         return [

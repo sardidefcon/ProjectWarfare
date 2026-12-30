@@ -25,7 +25,7 @@ class MissionService
      */
     private const array FIXED = ['solar_satellite', 'crawler'];
 
-    public function __construct(private DarkMatterService $influence)
+    public function __construct(private DarkMatterService $influence, private StoryService $story)
     {
     }
 
@@ -76,6 +76,8 @@ class MissionService
         if ($actions === [] || $player instanceof NPCPlayerService || $player->isInVacationMode()) {
             return;
         }
+
+        $this->story->record($player, $actions);
 
         $moment ??= (int)Date::now()->timestamp;
         $this->assign($player);

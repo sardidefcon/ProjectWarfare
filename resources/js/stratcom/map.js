@@ -6,6 +6,7 @@ import { aboutRegion, goToRegion, loadChart, markChart, mountChart, showChart, u
 import { closeDossier, dossier, drawDossier, openDossier, register } from './dossiers.js';
 import { duration, escape, number, short } from './format.js';
 import { placeName, RELATION_ICONS } from './frame.js';
+import { seen } from './news.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
 import { now, RESOURCES, store, t, urls } from './store.js';
@@ -191,6 +192,12 @@ async function loadBases() {
     continent.sites = sitesFrom(platforms, wreckage);
     drawMarks();
     draw();
+}
+
+/** The campaign asks the player to compare climates. A world with a single one has nothing to compare. */
+function lookAtClimate(number) {
+    const own = continentOf(Number(store.state.base.coordinates.split(':')[0]))?.climateName;
+    if (continentOf(number).climateName !== own || world.continents.every(({ climateName }) => climateName === own)) seen('climates');
 }
 
 async function openContinent(number, focus = null) {
@@ -820,6 +827,7 @@ register({
         const count = Number(value);
         const { climateName, effects, temperature, image, bases } = continentOf(count);
         const { body, foot } = picker(count);
+        lookAtClimate(count);
 
         return {
             body: `${photo(image, climateName)}${heading(t('continent', { number: count }), climateName)}
@@ -902,6 +910,10 @@ export function start() {
     const address = new URLSearchParams(location.search);
     const position = Number(address.get('position'));
     const wanted = Number(address.get('continent'));
+    if (address.has('world')) {
+        view.screen = 'world';
+        draw();
+    }
     if (wanted >= 1 && wanted <= world.continents.length) openContinent(wanted);
     if (region && position >= 1 && position <= world.platform) openDossier('plot', position);
 }

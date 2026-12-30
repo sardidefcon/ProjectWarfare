@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use OGame\Enums\Officer;
 use OGame\Models\Resources;
 use Tests\IsolatedAccountTestCase;
 
@@ -12,6 +13,16 @@ use Tests\IsolatedAccountTestCase;
  */
 class BuildQueueCancelTest extends IsolatedAccountTestCase
 {
+    /**
+     * The queue only holds more than one order with the Chief of Staff.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->hireOfficers(Officer::Commander);
+    }
+
     /**
      * Verify that when adding more than one of the same building to the build queue, that cancellation
      * of the first building in the queue will cancel all buildings of that type in the queue.

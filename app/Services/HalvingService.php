@@ -31,7 +31,8 @@ class HalvingService
      * HalvingService constructor.
      */
     public function __construct(
-        private DarkMatterTransactionService $transactionService
+        private DarkMatterTransactionService $transactionService,
+        private CharacterClassService $characterClassService,
     ) {
     }
 
@@ -43,9 +44,10 @@ class HalvingService
      *
      * @param int $remainingTimeSeconds Remaining construction time in seconds
      * @param string $queueType 'building', 'research', or 'unit'
+     * @param User|null $user Who pays, as every class has a discount for one type of queue
      * @return int Cost in Dark Matter
      */
-    public function calculateHalvingCost(int $remainingTimeSeconds, string $queueType): int
+    public function calculateHalvingCost(int $remainingTimeSeconds, string $queueType, User|null $user = null): int
     {
         // Convert seconds to minutes
         $remainingTimeMinutes = $remainingTimeSeconds / 60;
@@ -64,7 +66,12 @@ class HalvingService
             default => self::MAX_COST_BUILDING,
         };
 
-        return min($cost, $maxCost);
+        $cost = min($cost, $maxCost);
+        if ($user === null) {
+            return $cost;
+        }
+
+        return (int)ceil(round($cost * $this->characterClassService->getSpeedupDiscount($user, $queueType === 'unit' ? 'shipyard' : $queueType), 2));
     }
 
     /**
@@ -100,10 +107,11 @@ class HalvingService
      * @param int $timeEnd Current time_end value
      * @param int $timeDuration Original construction time in seconds
      * @param string $queueType 'building', 'research', or 'unit'
+     * @param User $user Who pays
      * @return array{remaining_time: int, new_time_end: int, cost: int}
      * @throws Exception If queue item already completed
      */
-    private function calculateNewTimeValues(int $timeEnd, int $timeDuration, string $queueType): array
+    private function calculateNewTimeValues(int $timeEnd, int $timeDuration, string $queueType, User $user): array
     {
         $currentTime = $this->getCurrentTimestamp();
         $remainingTime = $timeEnd - $currentTime;
@@ -113,7 +121,7 @@ class HalvingService
         }
 
         // Calculate cost based on REMAINING time
-        $cost = $this->calculateHalvingCost($remainingTime, $queueType);
+        $cost = $this->calculateHalvingCost($remainingTime, $queueType, $user);
 
         // Calculate time reduction: 50% of ORIGINAL construction time, capped at max reduction
         // Use intdiv for exact 50% (no rounding)
@@ -179,7 +187,8 @@ class HalvingService
             $timeValues = $this->calculateNewTimeValues(
                 (int)$queueItem->time_end,
                 (int)$queueItem->time_duration,
-                'building'
+                'building',
+                $lockedUser
             );
             $cost = $timeValues['cost'];
 
@@ -263,7 +272,7 @@ class HalvingService
                 throw new Exception('Queue item already completed');
             }
 
-            $cost = $this->calculateHalvingCost($remainingTime, 'building');
+            $cost = $this->calculateHalvingCost($remainingTime, 'building', $lockedUser);
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
@@ -347,7 +356,8 @@ class HalvingService
             $timeValues = $this->calculateNewTimeValues(
                 (int)$queueItem->time_end,
                 (int)$queueItem->time_duration,
-                'research'
+                'research',
+                $lockedUser
             );
             $cost = $timeValues['cost'];
 
@@ -447,7 +457,7 @@ class HalvingService
             }
 
             // Calculate cost based on remaining time before halving
-            $cost = $this->calculateHalvingCost($remainingTime, 'unit');
+            $cost = $this->calculateHalvingCost($remainingTime, 'unit', $lockedUser);
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
@@ -566,7 +576,7 @@ class HalvingService
                 throw new Exception('Queue item already completed');
             }
 
-            $cost = $this->calculateHalvingCost($remainingTime, 'unit');
+            $cost = $this->calculateHalvingCost($remainingTime, 'unit', $lockedUser);
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
@@ -616,81 +626,6 @@ class HalvingService
         });
 
         return $result;
-    }
-
-    /**
-     * Get halving cost for a building or unit queue item.
-     *
-     * @param int $queueItemId The queue item ID
-     * @param string $queueType 'building' or 'unit'
-     * @param PlanetService $context Planet service for context
-     * @return int Cost in Dark Matter
-     * @throws Exception If queue item not found
-     */
-    public function getHalvingCostForBuildingOrUnit(int $queueItemId, string $queueType, PlanetService $context): int
-    {
-        $queueItem = match ($queueType) {
-            'building' => BuildingQueue::where('id', $queueItemId)
-                ->where('planet_id', $context->getPlanetId())
-                ->where('processed', 0)
-                ->where('canceled', 0)
-                ->where('building', 1)
-                ->first(),
-            'unit' => UnitQueue::where('id', $queueItemId)
-                ->where('planet_id', $context->getPlanetId())
-                ->where('processed', 0)
-                ->first(),
-            default => throw new Exception('Invalid queue type. Must be building or unit'),
-        };
-
-        if (!$queueItem) {
-            throw new Exception('Queue item not found or already completed');
-        }
-
-        // Calculate remaining time
-        $currentTime = (int)Date::now()->timestamp;
-        $remainingTime = (int)$queueItem->time_end - $currentTime;
-
-        if ($remainingTime <= 0) {
-            throw new Exception('Queue item already completed');
-        }
-
-        return $this->calculateHalvingCost($remainingTime, $queueType);
-    }
-
-    /**
-     * Get halving cost for a research queue item.
-     *
-     * @param int $queueItemId The queue item ID
-     * @param PlayerService $player Player service for context
-     * @return int Cost in Dark Matter
-     * @throws Exception If queue item not found
-     */
-    public function getHalvingCostForResearch(int $queueItemId, PlayerService $player): int
-    {
-        $queueItem = ResearchQueue::query()
-            ->join('planets', 'research_queues.planet_id', '=', 'planets.id')
-            ->where('research_queues.id', $queueItemId)
-            ->where('planets.user_id', $player->getId())
-            ->where('research_queues.processed', 0)
-            ->where('research_queues.canceled', 0)
-            ->where('research_queues.building', 1)
-            ->select('research_queues.*')
-            ->first();
-
-        if (!$queueItem) {
-            throw new Exception('Queue item not found or already completed');
-        }
-
-        // Calculate remaining time
-        $currentTime = (int)Date::now()->timestamp;
-        $remainingTime = (int)$queueItem->time_end - $currentTime;
-
-        if ($remainingTime <= 0) {
-            throw new Exception('Queue item already completed');
-        }
-
-        return $this->calculateHalvingCost($remainingTime, 'research');
     }
 
     /**

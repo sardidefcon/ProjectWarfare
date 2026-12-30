@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Exception;
+use OGame\Enums\Officer;
 use OGame\Models\Resources;
 use OGame\Models\UnitQueue;
 use OGame\Services\ObjectService;
@@ -332,6 +333,8 @@ class UnitQueueTest extends IsolatedAccountTestCase
      */
     public function testUnitQueueShipyardRequirement(): void
     {
+        $this->hireOfficers(Officer::Commander);
+
         // Add required resources to planet
         $this->planetAddResources(new Resources(5000, 5000, 5000, 0));
 
@@ -368,6 +371,8 @@ class UnitQueueTest extends IsolatedAccountTestCase
      */
     public function testUnitQueueResearchRequirement(): void
     {
+        $this->hireOfficers(Officer::Commander);
+
         // Add required resources to planet
         $this->planetAddResources(new Resources(5000, 5000, 5000, 0));
 

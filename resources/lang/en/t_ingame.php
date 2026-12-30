@@ -1587,6 +1587,8 @@ return [
         'dm_regen_period'              => 'Influence regeneration period (seconds):',
         'economy_speed'                => 'Economy speed:',
         'expedition_bonus_slots'       => 'Bonus expedition slots:',
+        'queue_slots'                  => 'Queue for buildings and research:',
+        'queue_slots_chief_of_staff'   => 'Queue with the Chief of Staff:',
         'expedition_multiplier_dm'     => 'Influence reward multiplier:',
         'expedition_multiplier_items'  => 'Item reward multiplier:',
         'expedition_multiplier_res'    => 'Resource reward multiplier:',

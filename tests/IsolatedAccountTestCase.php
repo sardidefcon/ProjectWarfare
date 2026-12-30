@@ -16,6 +16,7 @@ use Tests\Support\FixedStartingPositionService;
 use Tests\Traits\AssertsMessages;
 use Tests\Traits\AssertsPageState;
 use Tests\Traits\CreatesForeignFixtures;
+use Tests\Traits\HiresOfficers;
 use Tests\Traits\ManagesPlanetState;
 use Tests\Traits\SubmitsBuildRequests;
 
@@ -39,6 +40,7 @@ abstract class IsolatedAccountTestCase extends TestCase
     use SubmitsBuildRequests;
     use AssertsMessages;
     use CreatesForeignFixtures;
+    use HiresOfficers;
 
     protected int $currentUserId = 0;
     protected string $currentUsername = '';

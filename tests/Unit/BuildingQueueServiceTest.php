@@ -20,6 +20,9 @@ class BuildingQueueServiceTest extends UnitTestCase
         parent::setUp();
         $this->buildingQueueService = resolve(BuildingQueueService::class);
         DB::beginTransaction();
+
+        // The queue only holds more than one order with the Chief of Staff, unless the server allows it.
+        $this->settingsService->set('queue_slots', 5);
     }
 
     protected function tearDown(): void

@@ -44,6 +44,9 @@ export function duration(total) {
     return `${seconds}s`;
 }
 
+/** Time that an item saves: 30m or 2h */
+export const itemTime = (minutes) => (minutes < 60 ? `${minutes}m` : `${minutes / 60}h`);
+
 /** Local time of day, with the date if it is not today. */
 export function clock(timestamp) {
     const date = new Date(timestamp * 1000);

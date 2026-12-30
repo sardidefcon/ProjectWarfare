@@ -3417,6 +3417,18 @@ body {
             vertical-align: -5px;
         }
 
+        .own {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: #4f8f3a;
+            color: #fff;
+            font-style: normal;
+            font-weight: 700;
+        }
+
         .tile.on {
             box-shadow: 0 0 0 3px var(--sand);
         }
@@ -3431,6 +3443,43 @@ body {
 
         .gold {
             border-top: 3px solid #e0b040;
+        }
+    }
+
+    .roster .ln img {
+        border-radius: 3px;
+        object-fit: cover;
+    }
+
+    .roster s {
+        margin-right: 6px;
+        font-weight: 400;
+        color: var(--ink2);
+    }
+
+    .items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .items:empty {
+        display: none;
+    }
+
+    .items .item {
+        flex: 1 1 30%;
+        width: auto;
+        padding: 4px 8px;
+
+        img {
+            display: inline;
+            width: 40px;
+            height: 26px;
+            margin-right: 6px;
+            border-radius: 2px;
+            object-fit: cover;
+            vertical-align: -7px;
         }
     }
 

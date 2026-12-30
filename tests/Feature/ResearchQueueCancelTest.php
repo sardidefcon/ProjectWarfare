@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Exception;
 use Illuminate\Testing\TestResponse;
+use OGame\Enums\Officer;
 use OGame\Models\Resources;
 use Tests\IsolatedAccountTestCase;
 
@@ -12,6 +13,16 @@ use Tests\IsolatedAccountTestCase;
  */
 class ResearchQueueCancelTest extends IsolatedAccountTestCase
 {
+    /**
+     * The queue only holds more than one order with the Chief of Staff.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->hireOfficers(Officer::Commander);
+    }
+
     protected int $defaultComputerTechnologyLevel = 0;
 
     /**

@@ -68,6 +68,8 @@ class ServerSettingsController extends OGameController
             'dark_matter_regen_period' => (int)$settingsService->get('dark_matter_regen_period', 604800),
             'planet_relocation_cost' => (int)$settingsService->get('planet_relocation_cost', 240000),
             'planet_relocation_duration' => (int)$settingsService->get('planet_relocation_duration', 86400),
+            'queue_slots' => $settingsService->queueSlots(false),
+            'queue_slots_chief_of_staff' => $settingsService->queueSlots(true),
             'bonus_expedition_slots' => $settingsService->bonusExpeditionSlots(),
             'expedition_reward_multiplier_resources' => $settingsService->expeditionRewardMultiplierResources(),
             'expedition_reward_multiplier_ships' => $settingsService->expeditionRewardMultiplierShips(),
@@ -146,6 +148,8 @@ class ServerSettingsController extends OGameController
         $settingsService->set('planet_relocation_cost', request('planet_relocation_cost', 240000));
         $settingsService->set('planet_relocation_duration', request('planet_relocation_duration', 86400));
 
+        $settingsService->set('queue_slots', max(1, (int)request('queue_slots', 1)));
+        $settingsService->set('queue_slots_chief_of_staff', max(1, (int)request('queue_slots_chief_of_staff', 5)));
         $settingsService->set('bonus_expedition_slots', request('bonus_expedition_slots', 0));
         $settingsService->set('expedition_reward_multiplier_resources', request('expedition_reward_multiplier_resources', 1.0));
         $settingsService->set('expedition_reward_multiplier_ships', request('expedition_reward_multiplier_ships', 1.0));

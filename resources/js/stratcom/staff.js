@@ -1,11 +1,11 @@
 /** What a commander spends Influence on: the class, the officers and the shop. */
 
 import { closeDossier, register } from './dossiers.js';
-import { number } from './format.js';
+import { clock, duration, escape, itemTime, number } from './format.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
-import { store, t, urls } from './store.js';
-import { $, button, heading, line, objectImage, picture, toast } from './ui.js';
+import { now, operations, store, t, urls } from './store.js';
+import { $, button, heading, line, objectImage, picture, timeLeft, toast } from './ui.js';
 
 const SCREENS = ['classes', 'officers', 'shop'];
 
@@ -18,7 +18,7 @@ const own = () => classOf(staff().class);
 /** What is open on paper, for each screen. */
 const open = {
     classes: store.state.staff ? (own() ?? staff().classes[0]).id : null,
-    officers: 'commander',
+    officers: new URLSearchParams(location.search).get('open') ?? 'everyone',
     shop: 'kraken:bronze',
 };
 
@@ -73,50 +73,117 @@ function classSignature() {
 
 /* ---------- officers ---------- */
 
-const officerList = () => staff().officers.map(({ key, name, use, strengths: figures }) => row({
-    value: key, image: picture(`staff/${key}`), name, use, figures, style: 'person',
+const officerOf = (key) => staff().officers.find((officer) => officer.key === key) ?? staff().officers[0];
+const isEveryone = (officer) => officer.key === 'everyone';
+const priceOf = (officer, period) => (isEveryone(officer) ? period.everyone : period.price);
+
+const officerList = () => staff().officers.map((officer) => row({
+    value: officer.key,
+    image: picture(`staff/${officer.key}`),
+    name: officer.name,
+    use: officer.use,
+    figures: officer.strengths,
+    mark: officer.until ? timeLeft(officer.until) : '',
+    style: 'person',
 })).join('');
 
+/** Everyone who comes with the whole staff, and until when they are already here. */
+const roster = () => staff().officers.filter((officer) => !isEveryone(officer))
+    .map(({ key, name, until }) => line(name, until ? timeLeft(until) : '–', { image: picture(`staff/${key}`) })).join('');
+
+const savings = () => staff().periods.map(({ key, everyone, separately, discount }) => line(`${t(`periods.${key}`)} <small>(−${discount}%)</small>`,
+    `<s>${number(separately)}</s> ${number(everyone)}`, { image: picture('influence') })).join('');
+
 function officerPaper() {
-    const officer = staff().officers.find(({ key }) => key === open.officers);
+    const officer = officerOf(open.officers);
+    const everyone = isEveryone(officer);
 
     return `<div class="portrait"><img src="${picture(`staff/${officer.key}`)}" alt=""></div>
-        <div><h2>${officer.name}</h2><p class="t">${officer.use}</p><h2>${t('would_get')}</h2>${strengths(officer.strengths)}</div>`;
+        <div class="${everyone ? 'roster' : ''}"><h2>${officer.name}</h2><p class="t">${officer.use}</p>
+            ${officer.until ? line(t('hire_until'), clock(officer.until), { image: picture('time') }) : ''}
+            ${everyone ? `${roster()}<h2>${t('price')}</h2>${savings()}` : ''}
+            <h2>${t(everyone ? 'full_staff_bonus' : 'would_get')}</h2>${strengths(officer.strengths)}</div>`;
+}
+
+function officerSignature() {
+    const officer = officerOf(open.officers);
+    const { influence: owned } = store.state.player;
+    const cheapest = Math.min(...staff().periods.map((period) => priceOf(officer, period)));
+    const note = () => {
+        if (cheapest > owned) return t('missing_influence', { amount: number(cheapest - owned) });
+
+        return officer.until ? t('hire_extends', { name: officer.name, time: duration(officer.until - now()) }) : t('hire_not_working', { name: officer.name });
+    };
+    const orders = staff().periods.map((period) => button('dossier', `${t(`periods.${period.key}`)} ${influence(priceOf(officer, period))}`, {
+        value: `hire:${officer.key}/${period.key}`, style: 'go', disabled: priceOf(officer, period) > owned,
+    })).join('');
+
+    return `<p class="${cheapest > owned ? '' : 'ok'}">${note()}</p><div class="two">${orders}</div>`;
 }
 
 /* ---------- shop ---------- */
 
-const time = (minutes) => (minutes < 60 ? `${minutes}m` : `${minutes / 60}h`);
+const amountOf = (item, quality) => store.state.player.items.find((one) => one.item === item && one.quality === quality)?.amount ?? 0;
 
 const itemList = () => staff().items.map(({ key, name, use, qualities }) => `<section class="goods"><h2>${name}</h2><p>${use}</p>
         <div>${qualities.map((quality) => {
         const value = `${key}:${quality.key}`;
+        const amount = amountOf(key, quality.key);
 
         return `<div class="tile ${quality.key} ${open.shop === value ? 'on' : ''}" data-key="${value}">${button('open', `<img src="${picture(`items/${key}-${quality.key}`)}" alt="">
-            <b class="q">${time(quality.minutes)}</b><span>${t(`qualities.${quality.key}`)}<small>${influence(quality.price)}</small></span>`, {
-            value, 'aria-pressed': open.shop === value ? 'true' : 'false', 'aria-label': `${name}, ${t(`qualities.${quality.key}`)}`,
+            <b class="q">${itemTime(quality.minutes)}</b>${amount ? `<em class="own">×${amount}</em>` : ''}<span>${t(`qualities.${quality.key}`)}<small>${influence(quality.price)}</small></span>`, {
+            value, 'aria-pressed': open.shop === value ? 'true' : 'false', 'aria-label': `${name}, ${t(`qualities.${quality.key}`)}${amount ? `, ${t('owned')}: ${amount}` : ''}`,
         })}</div>`;
     }).join('')}</div></section>`).join('');
 
-function itemPaper() {
+function chosenItem() {
     const [key, qualityKey] = open.shop.split(':');
     const item = staff().items.find((one) => one.key === key);
-    const quality = item.qualities.find((one) => one.key === qualityKey);
+    const orders = operations().filter(({ kind, end }) => kind === item.queue && end);
 
-    return `<div class="portrait"><img src="${picture(`items/${key}-${qualityKey}`)}" alt=""></div>
-        <div><h2>${item.name}, ${t(`qualities.${qualityKey}`)}</h2><p class="t">${item.use}</p>
-            ${line(t('time_saved'), time(quality.minutes))}${line(t('price'), number(quality.price), { image: picture('influence') })}
-            <p class="t">${t('speed_up_now')}</p></div>`;
+    return {
+        item,
+        quality: item.qualities.find((one) => one.key === qualityKey),
+        amount: amountOf(key, qualityKey),
+        order: orders.find(({ active }) => active),
+        // The orders of the arsenal move forward together.
+        end: Math.max(0, ...orders.map(({ end }) => end)),
+    };
+}
+
+function itemPaper() {
+    const { item, quality, amount, order, end } = chosenItem();
+    const isWasted = order && end - now() < quality.minutes * 60;
+
+    return `<div class="portrait"><img src="${picture(`items/${item.key}-${quality.key}`)}" alt=""></div>
+        <div><h2>${item.name}, ${t(`qualities.${quality.key}`)}</h2><p class="t">${item.use}</p>
+            ${line(t('time_saved'), itemTime(quality.minutes), { image: picture('time') })}${line(t('price'), number(quality.price), { image: picture('influence') })}
+            ${line(t('owned'), number(amount))}
+            <h2>${t('item_goes_to')}</h2>${order
+        ? `<div class="ln tall"><img src="${objectImage(order.object)}" alt=""><span>${order.name}${order.base ? `<small>${escape(order.base)}</small>` : ''}</span><b>${timeLeft(end)}</b></div>`
+            + (isWasted ? `<p class="t">${t('item_wastes', { time: duration(end - now()) })}</p>` : '')
+        : `<p class="t">${t(`item_idle.${item.queue}`)}</p>`}</div>`;
+}
+
+function itemSignature() {
+    const { item, quality, amount, order } = chosenItem();
+    const missing = quality.price - store.state.player.influence;
+    const buy = button('buy-item', `${t(amount ? 'buy_again' : 'buy')} ${influence(quality.price)}`, {
+        value: `${item.key}/${quality.key}`, style: amount ? 'plate' : 'go', disabled: missing > 0,
+    });
+    const use = amount ? button('use-item', t('use_item', { time: `−${itemTime(quality.minutes)}` }), {
+        value: `${item.key}/${quality.key}`, style: 'go', disabled: !order || store.state.player.vacation,
+    }) : '';
+
+    return `<p class="${missing > 0 ? '' : 'ok'}">${missing > 0 ? t('missing_influence', { amount: number(missing) }) : t('item_kept')}</p><div class="two">${use}${buy}</div>`;
 }
 
 /* ---------- screen ---------- */
 
-const soon = (text) => `<p class="ok">${text}</p>${button('soon', t('soon'), { style: 'go', disabled: true })}`;
-
 const VIEWS = {
     classes: { list: classList, paper: classPaper, signature: classSignature, image: 'admiral' },
-    officers: { list: officerList, paper: officerPaper, signature: () => soon(t('not_hiring')), image: 'officers' },
-    shop: { list: itemList, paper: itemPaper, signature: () => soon(t('not_selling')), image: 'market' },
+    officers: { list: officerList, paper: officerPaper, signature: officerSignature, image: 'officers' },
+    shop: { list: itemList, paper: itemPaper, signature: itemSignature, image: 'market' },
 };
 
 function markup() {
@@ -155,6 +222,20 @@ export const actions = {
         if (paper.getBoundingClientRect().top > innerHeight * 0.7) paper.scrollIntoView({ behavior: 'smooth', block: 'center' });
     },
 
+    hire(value) {
+        const [officer, period] = value.split('/');
+        send(urls.hire, { officer, period }, () => {
+            closeDossier();
+            draw();
+            toast(t('hired', { name: officerOf(officer).name }));
+        });
+    },
+
+    'buy-item'(value) {
+        const [item, quality] = value.split('/');
+        send(urls.buyItem, { item, quality }, () => toast(t('bought', { name: staff().items.find(({ key }) => key === item).name })));
+    },
+
     'choose-class': (id) => send(urls.chooseClass, { characterClassId: id }, () => {
         closeDossier();
         draw();
@@ -171,6 +252,24 @@ export const actions = {
 const back = () => button('close', t('back'), { style: 'plate' });
 
 register({
+    hire(value) {
+        const [key, periodKey] = value.split('/');
+        const officer = officerOf(key);
+        const period = staff().periods.find((one) => one.key === periodKey);
+        const price = priceOf(officer, period);
+        // Together, whoever already works stays for longer and the others start now.
+        const until = Math.max(now(), officer.until ?? 0) + period.days * 86400;
+
+        return {
+            body: `${heading(t('hire_question', { name: officer.name }), t(`periods.${periodKey}`))}
+                ${line(t('price'), number(price), { image: picture('influence') })}
+                ${isEveryone(officer) ? line(t('you_save'), number(period.separately - price), { style: 'up' }) : ''}
+                ${line(t('hire_until_new'), clock(until), { image: picture('time') })}
+                <h2>${t(isEveryone(officer) ? 'full_staff_bonus' : 'would_get')}</h2>${strengths(officer.strengths)}`,
+            foot: `${button('hire', `${t('hire')} ${influence(price)}`, { value, style: 'go', disabled: price > store.state.player.influence })}${back()}`,
+        };
+    },
+
     'choose-class'(id) {
         const { cost, nextCost } = staff();
         const option = classOf(id);

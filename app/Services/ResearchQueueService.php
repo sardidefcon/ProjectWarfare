@@ -112,10 +112,9 @@ class ResearchQueueService
         $research_queue = $this->retrieveQueue($planet);
 
         // Max amount of research items that can be in the queue at a given time.
-        // TODO: refactor throw exception into a more user-friendly message.
-        if ($research_queue->isQueueFull()) {
+        if ($research_queue->isQueueFull($player->getQueueSlots())) {
             // Max amount of research queue items already exist, throw exception.
-            throw new Exception('Maximum number of items already in queue.');
+            throw new Exception(__('t_interface.ui.blocked.' . ($player->hasCommander() ? 'queue_full' : 'needs_chief')));
         }
 
         $object = ObjectService::getObjectById($research_object_id);

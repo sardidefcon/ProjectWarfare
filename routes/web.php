@@ -193,7 +193,10 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/alliance/circular', [AllianceController::class, 'sendCircular'])->name('alliance.circular');
 
     Route::get('/premium', [PremiumController::class, 'index'])->name('premium.index');
+    Route::post('/premium/hire', [PremiumController::class, 'hire'])->name('premium.hire');
     Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
+    Route::post('/shop/buy', [ShopController::class, 'buy'])->name('shop.buy');
+    Route::post('/shop/use', [ShopController::class, 'spend'])->name('shop.use');
 
     // Character Class
     Route::get('/characterclass', [CharacterClassController::class, 'index'])->name('characterclass.index');

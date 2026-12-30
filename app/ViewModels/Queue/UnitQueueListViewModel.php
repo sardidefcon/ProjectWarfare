@@ -17,9 +17,10 @@ class UnitQueueListViewModel extends QueueListViewModel
      * Check if the queue is full.
      * The unit queue (shipyard/defense) is unlimited, so it's never full.
      *
+     * @param int $slots
      * @return bool
      */
-    public function isQueueFull(): bool
+    public function isQueueFull(int $slots): bool
     {
         return false;
     }

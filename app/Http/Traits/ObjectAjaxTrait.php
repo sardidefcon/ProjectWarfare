@@ -174,7 +174,7 @@ trait ObjectAjaxTrait
 
         // Max amount of buildings that can be in the queue in a given time.
         $build_queue_max = false;
-        if ($build_queue->isQueueFull()) {
+        if ($build_queue->isQueueFull($planet->getPlayer()?->getQueueSlots() ?? 1)) {
             $build_queue_max = true;
         }
 

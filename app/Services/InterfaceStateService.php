@@ -62,6 +62,7 @@ class InterfaceStateService
         private PlanetServiceFactory $planetFactory,
         private SettingsService $settings,
         private AllianceService $alliances,
+        private ItemService $items,
     ) {
     }
 
@@ -114,6 +115,7 @@ class InterfaceStateService
         ] : [];
         $state['objects'] = $this->objectsState($planet, $state['queues']);
         $state['wreck'] = $this->wreckState($planet);
+        $state['cargo'] = $this->player->hasCommander() ? $this->cargoState() : [];
 
         return $state;
     }
@@ -132,6 +134,8 @@ class InterfaceStateService
             'name' => $this->player->getUsername(false),
             'class' => $class?->getName(),
             'influence' => $this->player->getDarkMatter(),
+            'chiefOfStaff' => $this->player->hasCommander(),
+            'items' => $this->itemsState(),
             'vacation' => $this->player->isInVacationMode(),
             'points' => Cache::remember("player-points-{$playerId}", now()->addMinutes(5), fn (): int => (int)(Highscore::where('player_id', $playerId)->first()->general ?? 0)),
             'rank' => $rankIsHidden ? null : Cache::remember("player-rank-{$playerId}", now()->addMinutes(5), fn (): int => $this->highscores->getHighscorePlayerRank($this->player)),
@@ -236,6 +240,41 @@ class InterfaceStateService
     }
 
     /**
+     * Items of the shop that are waiting to be used, the smallest first.
+     *
+     * @return array<int, array{item: string, quality: string, queue: string, name: string, minutes: int, amount: int}>
+     */
+    private function itemsState(): array
+    {
+        $items = [];
+        $owned = $this->items->owned($this->player->getId());
+        foreach (config('staff.items') as $item => $type) {
+            $queue = ['building' => 'build', 'unit' => 'units', 'research' => 'research'][$type];
+            foreach (config('staff.qualities') as $quality => ['minutes' => $minutes]) {
+                if (isset($owned[$item][$quality])) {
+                    $items[] = ['item' => $item, 'quality' => $quality, 'queue' => $queue, 'name' => __("t_resources.{$item}.title"), 'minutes' => $minutes, 'amount' => $owned[$item][$quality]];
+                }
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * What a cargo ship can carry, so that the Chief of Staff can tell how many an order needs.
+     *
+     * @return array<int, array{object: string, name: string, capacity: int}>
+     */
+    private function cargoState(): array
+    {
+        return array_map(function (string $machineName): array {
+            $ship = ObjectService::getShipObjectByMachineName($machineName);
+
+            return ['object' => $machineName, 'name' => $ship->title, 'capacity' => (int)$ship->properties->capacity->calculate($this->player)->totalValue];
+        }, ['small_cargo', 'large_cargo']);
+    }
+
+    /**
      * @return array{build: array<int, array<string, mixed>>, research: array<int, array<string, mixed>>, units: array<int, array<string, mixed>>}
      * @throws Exception
      */
@@ -286,7 +325,7 @@ class InterfaceStateService
             'active' => $active,
             'end' => $active || $type === 'unit' ? $this->endOf($item->time_countdown) : null,
             'duration' => $item->time_total,
-            'influence' => $active ? $this->halving->calculateHalvingCost($type === 'research' ? $item->time_total : $item->time_countdown, $type) : null,
+            'influence' => $active ? $this->halving->calculateHalvingCost($item->time_countdown, $type, $this->player->getUser()) : null,
         ];
     }
 
@@ -418,11 +457,14 @@ class InterfaceStateService
             return ['build' => 'vacation', 'research' => 'vacation', 'units' => 'vacation'];
         }
 
+        $slots = $this->player->getQueueSlots();
+        $full = $this->player->hasCommander() ? 'queue_full' : 'needs_chief';
+
         return [
-            'build' => $this->buildingQueue->retrieveQueue($planet)->isQueueFull() ? 'queue_full' : null,
+            'build' => $this->buildingQueue->retrieveQueue($planet)->isQueueFull($slots) ? $full : null,
             'research' => match (true) {
                 $this->player->isBuildingObject('research_lab') => 'lab_upgrading',
-                $this->researchQueue->retrieveQueue($planet)->isQueueFull() => 'queue_full',
+                $this->researchQueue->retrieveQueue($planet)->isQueueFull($slots) => $full,
                 default => null,
             },
             'units' => $planet->isBuildingObject('shipyard') || $planet->isBuildingObject('nano_factory') ? 'yard_upgrading' : null,

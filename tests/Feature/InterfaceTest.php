@@ -138,9 +138,23 @@ class InterfaceTest extends IsolatedAccountTestCase
         }
 
         $addresses = array_column(array_merge(...array_column($this->interfaceSetup($this->get('/overview'))['menu'], 'items')), 'url');
-        foreach (['merchant.index', 'alliance.index', 'messages.index', 'chat.index', 'buddies.index', 'highscore.index'] as $route) {
+        foreach (['merchant.index', 'alliance.index', 'messages.index', 'chat.index', 'buddies.index', 'highscore.index', 'rewards.index', 'shop.index', 'premium.index'] as $route) {
             $this->assertContains(route($route), $addresses);
         }
+    }
+
+    /**
+     * The top bar shows all officers, and until when the hired ones work.
+     */
+    public function testOfficersInTheTopBar(): void
+    {
+        $this->hireOfficers(Officer::Engineer);
+
+        $officers = array_column($this->interfaceState($this->get('/overview'))['player']['officers'], null, 'key');
+
+        $this->assertCount(5, $officers);
+        $this->assertGreaterThan(now()->timestamp, $officers['engineer']['until']);
+        $this->assertNull($officers['commander']['until']);
     }
 
     private function currentPlanet(): PlanetService

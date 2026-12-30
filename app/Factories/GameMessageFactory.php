@@ -8,6 +8,8 @@ use OGame\GameMessages\AcsDefendArrivalHost;
 use OGame\GameMessages\AcsDefendArrivalSender;
 use OGame\GameMessages\AllianceApplicationReceived;
 use OGame\GameMessages\AllianceBroadcast;
+use OGame\GameMessages\AuctionLost;
+use OGame\GameMessages\AuctionWon;
 use OGame\GameMessages\BattleReport;
 use OGame\GameMessages\BuddyRemoved;
 use OGame\GameMessages\BuddyRequestAccepted;
@@ -118,6 +120,10 @@ class GameMessageFactory
         'moon_destroyed' => MoonDestroyed::class,
         'moon_destruction_mission_failed' => MoonDestructionMissionFailed::class,
         'moon_destruction_repelled' => MoonDestructionRepelled::class,
+
+        // Auction messages
+        'auction_won' => AuctionWon::class,
+        'auction_lost' => AuctionLost::class,
 
         // Wreck field messages
         'wreck_field_repair_completed' => WreckFieldRepairCompleted::class,

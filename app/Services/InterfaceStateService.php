@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 use OGame\Enums\FleetMissionStatus;
+use OGame\Enums\Officer;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\GameObjects\Models\Abstracts\GameObject;
 use OGame\GameObjects\Models\Enums\GameObjectType;
@@ -63,6 +64,7 @@ class InterfaceStateService
         private SettingsService $settings,
         private AllianceService $alliances,
         private ItemService $items,
+        private OfficerService $officers,
     ) {
     }
 
@@ -201,6 +203,11 @@ class InterfaceStateService
             'class' => $class?->getName(),
             'influence' => $this->player->getDarkMatter(),
             'chiefOfStaff' => $this->player->hasCommander(),
+            'officers' => array_map(fn (Officer $officer): array => [
+                'key' => $officer->value,
+                'name' => $officer->getName(),
+                'until' => $this->officers->activeUntil($playerId, $officer),
+            ], Officer::cases()),
             'items' => $this->itemsState(),
             'vacation' => $this->player->isInVacationMode(),
             'points' => Cache::remember("player-points-{$playerId}", now()->addMinutes(5), fn (): int => (int)(Highscore::where('player_id', $playerId)->first()->general ?? 0)),

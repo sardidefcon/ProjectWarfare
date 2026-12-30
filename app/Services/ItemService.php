@@ -37,6 +37,22 @@ class ItemService
     }
 
     /**
+     * Puts an item in the inventory of a player.
+     */
+    public function give(int $userId, string $item, string $quality): void
+    {
+        UserItem::firstOrCreate(['user_id' => $userId, 'item' => $item, 'quality' => $quality], ['amount' => 0])->increment('amount');
+    }
+
+    /**
+     * Name of an item with its quality.
+     */
+    public function name(string $item, string $quality): string
+    {
+        return __("t_resources.{$item}.title") . ', ' . __("t_interface.ui.qualities.{$quality}");
+    }
+
+    /**
      * Pays for an item and puts it in the inventory.
      *
      * @throws Exception
@@ -51,7 +67,7 @@ class ItemService
             }
 
             $this->influence->debit($user, $price, DarkMatterTransactionType::SHOP->value, 'Bought ' . __("t_resources.{$item}.title") . " ({$quality})");
-            UserItem::firstOrCreate(['user_id' => $user->id, 'item' => $item, 'quality' => $quality], ['amount' => 0])->increment('amount');
+            $this->give($user->id, $item, $quality);
         });
 
         $user->refresh();

@@ -32,7 +32,7 @@ const screens = {
     fleet, map, reports, chat, comrades, alliance, merchant, ranking, staff, production, account, search, notes, server, hub, depot, bases,
 }[page] ?? null;
 
-const LIST_KEY = 'stratcom.list';
+const SCENE_KEY = 'stratcom.scene';
 const PANEL_KEY = 'stratcom.panel-hidden';
 
 function draw() {
@@ -135,7 +135,7 @@ const actions = {
             localStorage.setItem(PANEL_KEY, view.panel ? '' : '1');
         } else {
             view.list = !view.list;
-            localStorage.setItem(LIST_KEY, view.list ? '1' : '');
+            localStorage.setItem(SCENE_KEY, view.list ? '' : '1');
         }
         drawBase();
     },
@@ -455,7 +455,7 @@ onChange(() => {
 
 if (isBasePage()) {
     view.screen = $('#sc-base').dataset.screen;
-    view.list = Boolean(localStorage.getItem(LIST_KEY));
+    view.list = !localStorage.getItem(SCENE_KEY);
     view.panel = !localStorage.getItem(PANEL_KEY);
     WIDE.addEventListener('change', drawBase);
 }

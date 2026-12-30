@@ -75,9 +75,9 @@ The Fuel Tanks protect a certain percentage of the daily production of the Refin
     ],
 
     'shipyard' => [
-        'title'            => 'Naval Arsenal',
-        'description'      => 'All ships, support units and defenses are built in the Naval Arsenal.',
-        'description_long' => 'The Naval Arsenal combines dry slipways, weapons workshops and assembly halls. It builds the ships of your fleet as well as the defenses of the base. Every upgrade gives access to more advanced units and shortens production times. An Industrial Complex at the same base speeds up production dramatically.',
+        'title'            => 'Arsenal',
+        'description'      => 'All ships, support units and defenses are built in the Arsenal.',
+        'description_long' => 'The Arsenal combines dry slipways, weapons workshops and assembly halls. It builds the ships of your fleet as well as the defenses of the base. Every upgrade gives access to more advanced units and shortens production times. An Industrial Complex at the same base speeds up production dramatically.',
     ],
 
     'research_lab' => [
@@ -469,7 +469,7 @@ After a battle, there is up to a 70 % chance that failed defensive facilities ca
 
     'detroid' => [
         'title'       => 'Extra Shift',
-        'description' => 'Reduces the construction time of current Naval Arsenal contracts by <b>:duration</b>.',
+        'description' => 'Reduces the construction time of current Arsenal contracts by <b>:duration</b>.',
     ],
 
     'newtron' => [

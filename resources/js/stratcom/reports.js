@@ -1,7 +1,6 @@
 /** The reports: folders with their messages, and every report with its figures in the dossier. */
 
 import { query, refresh } from './api.js';
-import { WIDE } from './base.js';
 import { bar, mapUrl, showChosen } from './contacts.js';
 import { dossier, openDossier, closeDossier, register } from './dossiers.js';
 import { clock, escape, number, short } from './format.js';
@@ -226,19 +225,12 @@ function show(id) {
     draw();
 }
 
-/** Wide screens show the first report next to the list right away. */
-function showFirst() {
-    const [first] = reports().list;
-    if (WIDE.matches && first) show(first.id);
-    else if (dossier.name === 'report') closeDossier();
-}
-
 async function look(folder, page) {
     Object.assign(query, { folder, p: page });
     history.replaceState(null, '', `${urls.reports}?${new URLSearchParams({ folder, ...(page > 1 ? { p: page } : {}) })}`);
     try {
         await refresh();
-        showFirst();
+        if (dossier.name === 'report') closeDossier();
         showChosen('.folder[aria-current]');
     } catch {
         toast(t('offline'));
@@ -280,6 +272,5 @@ export const actions = {
 export function start() {
     const { folder, page } = reports();
     Object.assign(query, { folder, p: page });
-    showFirst();
     showChosen('.folder[aria-current]');
 }

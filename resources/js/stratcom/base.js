@@ -1,4 +1,4 @@
-/** The screens of a base: its three painted zones, the Naval Arsenal and the research. */
+/** The screens of a base: its three painted zones, the Arsenal and the research. */
 
 import { duration, escape, number, short } from './format.js';
 import { BASE_SCENE, drawScreen } from './scene.js';
@@ -13,7 +13,7 @@ const FOCUS = { industry: 0.58, harbor: 0.6, defenses: 0.6 };
 /** From this size on, the command panel and the row of bases are in sight. The styles use the same one. */
 export const WIDE = window.matchMedia('(min-width: 1200px) and (min-height: 620px)');
 
-export const view = { screen: 'industry', list: false, panel: true };
+export const view = { screen: 'industry', list: true, panel: true };
 
 const element = () => $('#sc-base');
 
@@ -109,13 +109,16 @@ const zoneTabs = (name) => `<div class="seg">${ZONES.map((key) => link(urls[key]
     style: 'plate', 'data-screen': key, 'aria-current': key === name ? 'page' : null,
 })).join('')}</div>`;
 
+/** Buildings as rows with their cost in sight. Defenses are units, which fit better in a grid. */
+const list = (name) => (name === 'defenses' ? tiles(name) : `<div class="lines">${objectsIn(name).map(panelRow).join('')}</div>`);
+
 function zone(name) {
     const { scenes, base } = store.state;
     const scene = scenes[name];
 
     if (!scene) {
-        return `<div class="room moon"><div class="hero low" style="--im:url(${base.image})"><div><h1>${escape(base.name)}</h1><p>${base.coordinates}</p></div></div>${tiles(name)}</div>
-            <div class="over">${zoneTabs(name)}</div>`;
+        return `<div class="room moon"><div class="hero low" style="--im:url(${base.image})"><div><h1>${escape(base.name)}</h1><p>${base.coordinates}</p></div></div>${WIDE.matches ? tiles(name) : list(name)}</div>
+            <div class="over ${WIDE.matches ? '' : 'centered'}">${zoneTabs(name)}</div>`;
     }
 
     // Wide screens have room for the panel next to the scene, the others show one or the other.
@@ -132,7 +135,7 @@ function zone(name) {
             style: 'plate sq', 'aria-label': t(view.list ? 'show_scene' : 'show_list'),
         });
 
-    return `${asList ? `<div class="room zone">${tiles(name)}</div>` : painting(name, scene)}<div class="over">${zoneTabs(name)}${toggle}</div>`;
+    return `${asList ? `<div class="room zone">${list(name)}</div>` : painting(name, scene)}<div class="over ${WIDE.matches ? 'column' : 'centered'}">${zoneTabs(name)}${toggle}</div>`;
 }
 
 function painting(name, scene) {

@@ -171,6 +171,10 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/merchant/call', [MerchantController::class, 'callMerchant'])->name('merchant.call');
     Route::post('/merchant/trade', [MerchantController::class, 'executeTrade'])->name('merchant.trade');
     Route::post('/merchant/dismiss', [MerchantController::class, 'dismissMerchant'])->name('merchant.dismiss');
+    Route::get('/merchant/auction', [MerchantController::class, 'auction'])->name('merchant.auction');
+    Route::post('/merchant/auction/bid', [MerchantController::class, 'bid'])->name('merchant.auction.bid');
+    Route::get('/merchant/imports', [MerchantController::class, 'imports'])->name('merchant.imports');
+    Route::post('/merchant/imports/open', [MerchantController::class, 'openContainer'])->name('merchant.imports.open');
     Route::get('/merchant/scrap', [MerchantController::class, 'scrap'])->name('merchant.scrap');
     Route::post('/merchant/scrap/bargain', [MerchantController::class, 'scrapBargain'])->name('merchant.scrap.bargain');
     Route::post('/merchant/scrap/execute', [MerchantController::class, 'scrapExecute'])->name('merchant.scrap.execute');

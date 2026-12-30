@@ -14,7 +14,7 @@ use OGame\Services\PlayerService;
 class ShipyardController extends AbstractUnitsController
 {
     /**
-     * Shows the Naval Arsenal of the current base.
+     * Shows the Arsenal of the current base.
      *
      * @throws Exception
      */

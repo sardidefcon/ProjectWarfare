@@ -1,15 +1,17 @@
-/** What a commander spends Influence on: the class, the officers and the shop. */
+/** The campaign, the shop, which also changes the class, and the officers. */
 
 import { closeDossier, register } from './dossiers.js';
-import { clock, duration, escape, itemTime, number } from './format.js';
+import { clock, duration, escape, itemTime, number, short } from './format.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
 import { now, operations, store, t, urls } from './store.js';
-import { $, button, heading, line, objectImage, picture, timeLeft, toast } from './ui.js';
+import { $, button, heading, icon, line, objectImage, picture, timeLeft, toast } from './ui.js';
 
-const SCREENS = ['classes', 'officers', 'shop'];
+const SCREENS = ['campaign', 'shop', 'officers'];
 
-let screen = $('#sc-base')?.dataset.screen;
+/** The class has its own address, although it is a part of the shop. */
+const startsAtClass = $('#sc-base')?.dataset.screen === 'classes';
+let screen = startsAtClass ? 'shop' : $('#sc-base')?.dataset.screen;
 
 const staff = () => store.state.staff;
 const classOf = (id) => staff().classes.find((option) => option.id === Number(id));
@@ -17,9 +19,9 @@ const own = () => classOf(staff().class);
 
 /** What is open on paper, for each screen. */
 const open = {
-    classes: store.state.staff ? (own() ?? staff().classes[0]).id : null,
     officers: new URLSearchParams(location.search).get('open') ?? 'everyone',
-    shop: 'kraken:bronze',
+    campaign: 'season',
+    shop: startsAtClass && store.state.staff ? `class:${(own() ?? staff().classes[0]).id}` : 'kraken:bronze',
 };
 
 const influence = (amount) => `<img src="${picture('influence')}" alt="${t('influence')}">${number(amount)}`;
@@ -37,7 +39,7 @@ const row = ({ value, image, name, use, figures, mark = '', style = '' }) => but
 /* ---------- class ---------- */
 
 const classList = () => staff().classes.map((option) => row({
-    value: option.id,
+    value: `class:${option.id}`,
     image: picture(`classes/${option.key}`),
     name: option.name,
     use: option.use,
@@ -45,8 +47,10 @@ const classList = () => staff().classes.map((option) => row({
     mark: option.id === staff().class ? t('your_class') : '',
 })).join('');
 
+const chosenClass = () => classOf(open.shop.split(':')[1]);
+
 function classPaper() {
-    const option = classOf(open.classes);
+    const option = chosenClass();
 
     return `<div><h2>${option.name}: ${t('strengths')}</h2>${strengths(option.strengths)}</div>
         <div><h2>${option.ship.name}</h2><div class="photo"><img src="${objectImage(option.ship.object)}" alt=""></div><p class="t">${option.shipUse}</p></div>`;
@@ -54,7 +58,7 @@ function classPaper() {
 
 function classSignature() {
     const { cost, nextCost, fleetsAway } = staff();
-    const option = classOf(open.classes);
+    const option = chosenClass();
     const isOwn = option.id === staff().class;
     const missing = isOwn ? 0 : cost - store.state.player.influence;
     const note = () => {
@@ -178,12 +182,75 @@ function itemSignature() {
     return `<p class="${missing > 0 ? '' : 'ok'}">${missing > 0 ? t('missing_influence', { amount: number(missing) }) : t('item_kept')}</p><div class="two">${use}${buy}</div>`;
 }
 
+/** The items first, and the change of class below them. */
+const shopList = () => `${itemList()}<section class="goods"><h2>${t('classes')}</h2><p>${t('classes_use')}</p></section>${classList()}`;
+
+const isClass = () => open.shop.startsWith('class:');
+
+/* ---------- campaign ---------- */
+
+const REWARD_IMAGES = { portrait: 'avatars/commander', flag: 'headers/alliance', skin: 'headers/fleet1' };
+
+const rewardImage = ({ kind, quality }) => picture(quality ? `items/${kind}-${quality}` : REWARD_IMAGES[kind] ?? kind);
+
+const reward = (value, one, mark = '', style = '') => button('open', `<img src="${rewardImage(one)}" alt=""><span>${one.amount > 1 ? short(one.amount) : one.name}</span>${mark}`, {
+    value, style: `reward ${one.quality ?? ''} ${REWARD_IMAGES[one.kind] || one.quality ? 'full' : ''} ${style}`, 'aria-pressed': open.campaign === value ? 'true' : 'false', 'aria-label': `${one.name}${one.amount > 1 ? `: ${number(one.amount)}` : ''}`,
+});
+
+const tick = () => `<i class="tick">${icon('check')}</i>`;
+
+function campaignList() {
+    const { days, level, points, pointsPerLevel, today, daily, levels, missions } = staff().campaign;
+
+    const calendar = daily.map((one, index) => {
+        const day = index + 1;
+
+        return `<div class="${day === today ? 'now' : ''}"><small>${day === today ? t('today') : t('day_number', { day })}</small>${reward(`day:${day}`, one, day < today ? tick() : '', day < today ? 'done' : '')}</div>`;
+    }).join('');
+
+    const track = levels.map((one, index) => {
+        const step = index + 1;
+        const isDone = step <= level;
+
+        return `<div class="${step === level + 1 ? 'now' : ''} ${isDone ? 'reached' : ''}">${reward(`free:${step}`, one.free, isDone ? tick() : '', isDone ? 'done' : '')}
+            <b class="lv">${step}</b>${reward(`pass:${step}`, one.pass, `<i class="tick lock">${icon('lock')}</i>`, 'pass')}</div>`;
+    }).join('');
+
+    const tasks = Object.entries(missions).map(([period, list]) => `<section><h2>${t(`missions_of.${period}`)}</h2>${Object.entries(list).map(([name, [progress, goal, worth]]) => `
+        <div class="task ${progress >= goal ? 'done' : ''}"><span><b>${t(`mission_names.${name}`)}</b><i style="--p:${Math.min(100, (progress / goal) * 100)}%"></i></span>
+            <small>${progress >= goal ? icon('check') : `${short(progress)} / ${short(goal)}`}</small><em>${t('mission_points', { points: worth })}</em></div>`).join('')}</section>`).join('');
+
+    return `<p class="preview">${icon('alert-triangle')}<span>${t('campaign_preview')}</span></p>
+        <div class="season" style="--im:url(${picture('headers/campaign')})"><h1>${t('season_name')}</h1><p>${t('season_left', { count: days })}</p>
+            <div><b>${t('season_level', { level })}</b><span>${t('season_next', { points: number(points), goal: number(pointsPerLevel), level: level + 1 })}</span></div><i style="--p:${(points / pointsPerLevel) * 100}%"></i></div>
+        <h2>${t('daily_rewards')} <small>${t('daily_use')}</small></h2><div class="days">${calendar}</div>
+        <h2>${t('season_rewards')}</h2><div class="track"><div class="names"><span>${t('track_free')}</span><span>${t('track_pass')}</span></div><div class="steps">${track}</div></div>
+        <div class="tasks">${tasks}</div>`;
+}
+
+function campaignPaper() {
+    const { level, daily, levels } = staff().campaign;
+    const [part, position] = open.campaign === 'season' ? ['free', level + 1] : open.campaign.split(':');
+    const one = part === 'day' ? daily[position - 1] : levels[position - 1][part];
+
+    return `<div class="portrait ${REWARD_IMAGES[one.kind] || one.quality ? '' : 'plain'}"><img src="${rewardImage(one)}" alt=""></div>
+        <div><h2>${one.name}</h2>${one.amount > 1 ? line(t('would_get'), number(one.amount)) : ''}
+            <p class="t">${t(`reward_${part}_use`, { level: position, day: position })}</p></div>`;
+}
+
+const campaignSignature = () => `<p>${t('not_yet')}</p>${button('close', t('claim'), { style: 'go', disabled: true })}`;
+
 /* ---------- screen ---------- */
 
 const VIEWS = {
-    classes: { list: classList, paper: classPaper, signature: classSignature, image: 'admiral' },
+    campaign: { list: campaignList, paper: campaignPaper, signature: campaignSignature, image: 'campaign' },
     officers: { list: officerList, paper: officerPaper, signature: officerSignature, image: 'officers' },
-    shop: { list: itemList, paper: itemPaper, signature: itemSignature, image: 'market' },
+    shop: {
+        list: shopList,
+        paper: () => (isClass() ? classPaper() : itemPaper()),
+        signature: () => (isClass() ? classSignature() : itemSignature()),
+        image: 'market',
+    },
 };
 
 function markup() {
@@ -204,6 +271,11 @@ export function draw() {
     if (drawn === screen) patch(root, markup());
     else drawScreen(root, screen, markup());
     drawn = screen;
+}
+
+/** Leads to the class, which is at the end of the shop. */
+export function start() {
+    if (startsAtClass) $('.sellers [aria-pressed=true]')?.scrollIntoView({ block: 'center' });
 }
 
 export const actions = {

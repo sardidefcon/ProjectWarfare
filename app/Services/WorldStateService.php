@@ -55,6 +55,7 @@ class WorldStateService
             'regions' => $this->settings->systemsPerGalaxy(),
             'locations' => $this->settings->positionsPerSystem(),
             'expedition' => $this->settings->expeditionPosition(),
+            'platform' => $this->settings->platformPosition(),
             'missileTargets' => $this->missileTargets(),
             'relocationCost' => (int)$this->settings->get('planet_relocation_cost', 240000),
         ];

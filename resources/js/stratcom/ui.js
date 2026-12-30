@@ -41,6 +41,9 @@ export const progress = (start, end) => Math.min(100, Math.max(0, ((now() - star
 
 export const photo = (image, caption) => `<div class="photo"><img src="${image}" alt=""><p>${caption}</p></div>`;
 
+/** Level of a platform of the pirates, from one to five. */
+export const pips = (level) => `<span class="pips" role="img" aria-label="${t('level_of', { level, max: 5 })}">${Array.from({ length: 5 }, (_, index) => `<i class="${index < level ? 'on' : ''}"></i>`).join('')}</span>`;
+
 export const heading = (title, subtitle = '') => `<h1>${title}</h1>${subtitle ? `<p class="sub">${subtitle}</p>` : ''}`;
 
 export const amounts = (values) => values

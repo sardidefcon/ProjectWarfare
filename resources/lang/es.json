@@ -120,6 +120,8 @@
     "Outpost": "Puesto avanzado",
     "Outpost Strike": "Ataque a puesto avanzado",
     "Outposts cannot be scanned with the Long-Range Radar.": "El radar de largo alcance no puede explorar puestos avanzados.",
+    "Only players with up to :points points can attack a level :level platform.": "Solo pueden atacar una plataforma de nivel :level los jugadores con :points puntos como máximo.",
+    "Joint attacks on platforms are not possible.": "No se pueden hacer ataques conjuntos a las plataformas.",
     "Pirates": "Piratas",
     "Planet does not have enough resources.": "No hay recursos suficientes en la base.",
     "Planet does not have enough units.": "No hay unidades suficientes en la base.",

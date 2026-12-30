@@ -97,6 +97,10 @@ class ServerSettingsFormService
                     $this->field('expedition_weight_black_hole', 'decimal', $settings->expeditionWeightBlackHole()),
                 ]),
             ],
+            'platforms' => [
+                $this->field('platform_regions', 'number', $settings->platformRegions()),
+                $this->field('platform_days', 'count', $settings->platformDays()),
+            ],
             'world' => [
                 $this->field('number_of_galaxies', 'choice', $settings->numberOfGalaxies(), $this->continents()),
                 $this->field('systems_per_galaxy', 'count', $settings->systemsPerGalaxy()),

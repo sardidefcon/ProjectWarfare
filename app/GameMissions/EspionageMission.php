@@ -23,6 +23,7 @@ use OGame\Models\Resources;
 use OGame\Services\CounterEspionageService;
 use OGame\Services\DebrisFieldService;
 use OGame\Services\PlanetService;
+use OGame\Services\PlatformPlanetService;
 use OGame\Services\PlayerService;
 use RuntimeException;
 use Throwable;
@@ -44,6 +45,12 @@ class EspionageMission extends GameMission
         $parentCheck = parent::isMissionPossible($planet, $targetCoordinate, $targetType, $units);
         if (!$parentCheck->possible) {
             return $parentCheck;
+        }
+
+        if ($targetType === PlanetType::Platform) {
+            return $units->getAmountByMachineName('espionage_probe') === 0
+                ? new MissionPossibleStatus(false)
+                : $this->platformStatus($planet, $targetCoordinate, isAttack: false);
         }
 
         // Espionage mission is only possible for planets and moons.
@@ -92,10 +99,18 @@ class EspionageMission extends GameMission
      */
     protected function processArrival(FleetMission $mission): void
     {
-        if ($mission->planet_id_to === null || $mission->planet_id_from === null) {
+        $isPlatform = $mission->type_to === PlanetType::Platform->value;
+        if (($mission->planet_id_to === null && !$isPlatform) || $mission->planet_id_from === null) {
             throw new RuntimeException('Espionage mission is missing origin or target planet.');
         }
-        $target_planet = $this->planetServiceFactory->make($mission->planet_id_to, true);
+        if ($isPlatform) {
+            $target_planet = $this->reachPlatform($mission);
+            if ($target_planet === null) {
+                return;
+            }
+        } else {
+            $target_planet = $this->planetServiceFactory->make((int)$mission->planet_id_to, true);
+        }
         $origin_planet = $this->planetServiceFactory->make($mission->planet_id_from, true);
         if ($target_planet === null || $origin_planet === null) {
             throw new RuntimeException('Espionage mission origin or target planet does not exist.');
@@ -150,7 +165,7 @@ class EspionageMission extends GameMission
             // prevent race conditions. Check this later when looking into reducing chance of race conditions occurring.
             // (This TODO is copied from AttackMission.php for consistency)
             $debrisFieldService = resolve(DebrisFieldService::class);
-            $debrisFieldService->loadOrCreateForCoordinates($target_planet->getPlanetCoordinates());
+            $debrisFieldService->loadOrCreateForCoordinates($target_planet->getPlanetCoordinates(), $isPlatform);
 
             // Add debris to the field
             $debrisFieldService->appendResources($battleResult->debris);
@@ -159,8 +174,11 @@ class EspionageMission extends GameMission
             $debrisFieldService->save();
 
             // Create battle report for defender
-            $battleReportId = $this->createCounterEspionageBattleReport($originPlayer, $target_planet, $battleResult);
-            $this->messageService->sendBattleReportMessageToPlayer($targetPlayer, $battleReportId);
+            // The pirates of a platform don't read reports
+            if (!$isPlatform) {
+                $battleReportId = $this->createCounterEspionageBattleReport($originPlayer, $target_planet, $battleResult);
+                $this->messageService->sendBattleReportMessageToPlayer($targetPlayer, $battleReportId);
+            }
 
             // Update surviving units based on battle result
             $survivingUnits = $battleResult->attackerUnitsResult;
@@ -181,7 +199,7 @@ class EspionageMission extends GameMission
         // Defender is the owner of the target planet
         $defenderUserId = $targetPlayer->getId();
 
-        if ($defenderUserId) {
+        if ($defenderUserId > 0) {
             // Params expected by t_messages.espionage_detected.*
             $attackerName = $originPlayer->getUsername(false);
 
@@ -464,19 +482,24 @@ class EspionageMission extends GameMission
         $report->planet_position = $targetPlanet->getPlanetCoordinates()->position;
         $report->planet_type = $targetPlanet->getPlanetType()->value;
 
-        $report->planet_user_id = $targetPlayer->getId();
+        // The pirates have no account.
+        $platform = $targetPlanet instanceof PlatformPlanetService ? $targetPlanet->getPlatform() : null;
+        $report->planet_user_id = $platform === null ? $targetPlayer->getId() : null;
 
         $report->player_info = [
+            ...($platform === null ? [] : ['platform_level' => (string)$platform->level]),
             'player_id' => (string)$targetPlayer->getId(),
             'player_name' => $targetPlayer->getUsername(false),
         ];
 
         // Resources
+        $resources = $targetPlanet->getResources();
         $report->resources = [
-            'metal' => (int)$targetPlanet->metal()->get(),
-            'crystal' => (int)$targetPlanet->crystal()->get(),
-            'deuterium' => (int)$targetPlanet->deuterium()->get(),
-            'energy' => (int)$targetPlanet->energy()->get()
+            'metal' => (int)$resources->metal->get(),
+            'crystal' => (int)$resources->crystal->get(),
+            'deuterium' => (int)$resources->deuterium->get(),
+            'energy' => (int)$resources->energy->get(),
+            ...($platform === null ? [] : ['influence' => $platform->influence]),
         ];
 
         // Debris field (if any).

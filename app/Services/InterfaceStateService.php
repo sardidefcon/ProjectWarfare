@@ -11,8 +11,10 @@ use OGame\Factories\PlanetServiceFactory;
 use OGame\GameObjects\Models\Abstracts\GameObject;
 use OGame\GameObjects\Models\Enums\GameObjectType;
 use OGame\GameObjects\Models\UnitObject;
+use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
 use OGame\Models\Highscore;
+use OGame\Models\PiratePlatform;
 use OGame\Models\Resources;
 use OGame\ViewModels\Queue\BuildingQueueViewModel;
 use OGame\ViewModels\Queue\ResearchQueueViewModel;
@@ -443,7 +445,7 @@ class InterfaceStateService
                 'cargo' => $isOwn ? $this->amounts($this->fleetMissions->getResources($mission)) : null,
                 'recallable' => $isOwn && !$isReturning && $mission->mission_type !== 10 && !$isTransfer && (!$isHolding || $mission->mission_type === 5),
                 'joint' => $mission->union_id,
-                'canInvite' => $isOwn && !$isReturning && in_array($mission->mission_type, [1, 2]) && $this->settings->allianceCombatSystemOn(),
+                'canInvite' => $isOwn && !$isReturning && in_array($mission->mission_type, [1, 2]) && $mission->type_to !== PlanetType::Platform->value && $this->settings->allianceCombatSystemOn(),
             ];
         }
 
@@ -462,11 +464,18 @@ class InterfaceStateService
         $planet = $planetId !== null ? $this->planetFactory->make($planetId) : null;
 
         return [
-            'name' => $planet?->getPlanetName(),
+            'name' => $mission->{"type_{$side}"} === PlanetType::Platform->value ? $this->platformName($mission) : $planet?->getPlanetName(),
             'coordinates' => $planet?->getPlanetCoordinates()->asString()
                 ?? implode(':', [$mission->{"galaxy_{$side}"}, $mission->{"system_{$side}"}, $mission->{"position_{$side}"}]),
             'type' => $mission->{"type_{$side}"},
         ];
+    }
+
+    private function platformName(FleetMission $mission): string
+    {
+        $level = PiratePlatform::whereKey($mission->platform_id)->value('level');
+
+        return $level === null ? __('t_interface.platforms.platform') : __('t_interface.platforms.name', ['level' => $level]);
     }
 
     /**

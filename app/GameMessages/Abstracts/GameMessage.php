@@ -166,11 +166,12 @@ abstract class GameMessage
     /**
      * How the interface refers to a place. A base that no longer exists has no name.
      *
+     * @param int|string|null $platformLevel Level of the pirate platform, if it is one.
      * @return array{name: string|null, coordinates: string, type: int}
      */
-    protected function place(int $galaxy, int $system, int $position, int $type): array
+    protected function place(int $galaxy, int $system, int $position, int $type, int|string|null $platformLevel = null): array
     {
-        $name = Planet::where(['galaxy' => $galaxy, 'system' => $system, 'planet' => $position, 'planet_type' => $type])->value('name');
+        $name = $platformLevel !== null ? __('t_interface.platforms.name', ['level' => $platformLevel]) : Planet::where(['galaxy' => $galaxy, 'system' => $system, 'planet' => $position, 'planet_type' => $type])->value('name');
 
         return ['name' => $name, 'coordinates' => "{$galaxy}:{$system}:{$position}", 'type' => $type];
     }

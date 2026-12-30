@@ -7,6 +7,13 @@
 return [
     'outpost' => 'Outpost',
 
+    // Oil platforms taken by the pirates
+    'platforms' => [
+        'pirates' => 'Black Tide',
+        'platform' => 'Platform',
+        'name' => 'Platform, level :level',
+    ],
+
     'menu' => [
         'sections' => [
             'command' => 'Command',
@@ -423,6 +430,33 @@ return [
         'free_use' => 'Nobody lives here. An Amphibious Assault Ship can establish a new base.',
         'open_sea_use' => 'Uncharted waters. An expedition can find resources, ships or trouble.',
         // Chart of a continent
+        // Platforms taken by the pirates
+        'platform' => 'Platform',
+        'platforms' => 'Platforms',
+        'platform_level' => 'Platform, level :level',
+        'platform_levels' => 'Level',
+        'level_of' => 'Level :level of :max',
+        'pirates' => 'Black Tide',
+        'platforms_here' => ':count platforms',
+        'wrecks_here' => 'Wreckage in :count regions',
+        'leaves_after' => 'leaves in :time',
+        'for_anyone' => 'whoever gets there first',
+        'off_the_coast' => 'Off the coast',
+        'platform_use' => 'An oil platform in the hands of the Black Tide. The first to destroy it takes everything that fits in their ships.',
+        'leaves_platform' => 'They leave in',
+        'platform_for' => 'Who can attack',
+        'up_to_points' => 'up to :points points',
+        'platform_too_easy' => 'This platform is for players who are starting. You can only spy on it.',
+        'platform_loot' => 'Loot',
+        'platform_loot_use' => 'The wreckage of the battle stays for anyone.',
+        'platform_influence_use' => 'Influence does not take up cargo space.',
+        'garrison' => 'Garrison',
+        'garrison_use' => 'Unknown. Send Recon Drones to find out who defends it.',
+        'drones_ready' => 'Drones in your base',
+        'platform_wreck' => 'Remains of a platform',
+        'platform_wreck_use' => 'The platform is gone, but its wreckage is still floating.',
+        'platform_none' => 'There is no platform here now.',
+        'platform_leaves_first' => 'The Black Tide leaves at :time, before this fleet arrives. Speed up or it will find nobody.',
         'continent_tab' => 'Continent',
         'previous_continent' => 'Previous continent',
         'next_continent' => 'Next continent',
@@ -431,9 +465,10 @@ return [
         'chart_shows' => 'What the chart shows',
         'allies' => 'Allies',
         'others' => 'Others',
-        'bases_by_distance' => ':count bases, nearest to yours first',
-        'bases_by_region' => ':count bases, by region',
-        'nothing_shown' => 'No bases to show.',
+        'place_here' => '1 place',
+        'places_by_distance' => ':count places, nearest to your bases first',
+        'places_by_region' => ':count places, by region',
+        'nothing_shown' => 'Nothing to show.',
         'show_more' => 'Show more (:count left)',
         'region_away' => ':count region away',
         'regions_away' => ':count regions away',

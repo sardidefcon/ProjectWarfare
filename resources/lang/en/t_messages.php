@@ -138,6 +138,19 @@ Materials: :metal Components: :crystal Fuel: :deuterium',
     ],
 
     // ------------------------
+    'platform_destroyed' => [
+        'from' => 'Fleet Command',
+        'subject' => 'Platform destroyed',
+        'body' => 'Your fleet reached :coordinates and found the platform in flames, sinking. There was nothing left to fight. The fleet returns without incident.',
+        'wreckage' => 'There is still wreckage in the water, in case you want to send Salvage Ships.',
+    ],
+    'platform_abandoned' => [
+        'from' => 'Fleet Command',
+        'subject' => 'Platform abandoned',
+        'body' => 'Your fleet reached :coordinates, but the Black Tide was already gone. The fleet returns without incident.',
+    ],
+
+    // ------------------------
     'debris_field_harvest' => [
         'from' => 'Fleet',
         'subject' => 'Salvage report from the wreckage at :coordinates',

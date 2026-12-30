@@ -74,6 +74,7 @@ class FleetStateService
                 'continents' => $this->settings->numberOfGalaxies(),
                 'regions' => $this->settings->systemsPerGalaxy(),
                 'locations' => $this->settings->positionsPerSystem(),
+                'platform' => $this->settings->platformPosition(),
             ],
         ];
     }

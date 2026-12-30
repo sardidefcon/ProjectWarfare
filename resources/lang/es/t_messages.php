@@ -77,6 +77,17 @@ return [
         'subject' => 'Se ha perdido el contacto con la flota atacante. :coordinates',
         'body' => '(Es decir, fue destruida en la primera ronda.)',
     ],
+    'platform_destroyed' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Plataforma destruida',
+        'body' => 'Tu flota ha llegado a las coordenadas :coordinates y ha encontrado la plataforma en llamas, hundiéndose. No quedaba nada que combatir. La flota regresa sin novedad.',
+        'wreckage' => 'Aún quedan restos en el agua, por si quieres enviar Buques de salvamento.',
+    ],
+    'platform_abandoned' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Plataforma abandonada',
+        'body' => 'Tu flota ha llegado a las coordenadas :coordinates, pero Marea Negra ya se había marchado. La flota regresa sin novedad.',
+    ],
     'debris_field_harvest' => [
         'from' => 'Flota',
         'subject' => 'Informe de salvamento de los restos en :coordinates',

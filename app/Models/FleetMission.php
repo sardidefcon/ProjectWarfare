@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $system_to
  * @property int|null $position_to
  * @property int $mission_type
+ * @property int|null $platform_id
  * @property int|null $union_id
  * @property int|null $union_slot
  * @property int $time_departure

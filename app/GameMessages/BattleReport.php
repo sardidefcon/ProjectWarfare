@@ -71,10 +71,11 @@ class BattleReport extends GameMessage
             'winner' => $this->winner($last),
             'attacker' => $this->attacker($last),
             'defender' => $this->side($report->defender ?? [], $last['defender_ships'] ?? null, [
-                'name' => User::find($report->planet_user_id)->username ?? __('Unknown'),
+                'name' => isset($general['platform_level']) ? __('t_interface.platforms.pirates') : User::find($report->planet_user_id)->username ?? __('Unknown'),
                 'place' => $this->battlefield(),
             ]),
             'loot' => $this->amounts($report->loot ?? []),
+            'influence' => (int)($report->loot['influence'] ?? 0),
             'lootPercentage' => (int)($report->loot['percentage'] ?? 0),
             'debris' => $debris,
             'debrisLeft' => $left,
@@ -100,7 +101,7 @@ class BattleReport extends GameMessage
     {
         $report = $this->report();
 
-        return $this->place((int)$report->planet_galaxy, (int)$report->planet_system, (int)$report->planet_position, (int)$report->planet_type);
+        return $this->place((int)$report->planet_galaxy, (int)$report->planet_system, (int)$report->planet_position, (int)$report->planet_type, $report->general['platform_level'] ?? null);
     }
 
     /**

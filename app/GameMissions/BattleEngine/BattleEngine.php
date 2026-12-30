@@ -14,6 +14,7 @@ use OGame\GameMissions\BattleEngine\Services\LootService;
 use OGame\GameMissions\BattleEngine\Services\TacticalRetreatService;
 use OGame\GameObjects\Models\Enums\GameObjectType;
 use OGame\GameObjects\Models\Units\UnitCollection;
+use OGame\Models\Enums\PlanetType;
 use OGame\Models\Resources;
 use OGame\Services\CharacterClassService;
 use OGame\Services\ObjectService;
@@ -73,6 +74,16 @@ abstract class BattleEngine
     public function setRetreatAfterDefenderRetreat(bool $retreatAfterDefenderRetreat): self
     {
         $this->retreatAfterDefenderRetreat = $retreatAfterDefenderRetreat;
+
+        return $this;
+    }
+
+    /**
+     * Set which part of the resources of the defender the attackers can take, in percent.
+     */
+    public function setLootPercentage(int $percentage): self
+    {
+        $this->lootPercentage = $percentage;
 
         return $this;
     }
@@ -287,8 +298,8 @@ abstract class BattleEngine
         // If defender is a moon, moonExisted should be true (the moon itself exists).
         $result->moonExisted = $this->defenderPlanet->isMoon() || $this->defenderPlanet->hasMoon();
 
-        // Calculate moon percentage if a moon does not exist yet.
-        if ($result->moonExisted) {
+        // Calculate moon percentage if a moon does not exist yet. Only planets can get one.
+        if ($result->moonExisted || $this->defenderPlanet->getPlanetType() === PlanetType::Platform) {
             $result->moonChance = 0;
             $result->moonCreated = false;
         } else {

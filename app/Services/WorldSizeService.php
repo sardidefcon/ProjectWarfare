@@ -25,7 +25,8 @@ class WorldSizeService
     }
 
     /**
-     * Moves expedition debris and the expeditions under way to the new expedition position.
+     * Moves what is at sea to its new position: the expeditions, the pirate platforms after them,
+     * their debris and the fleets under way.
      *
      * @param int $from
      * @param int $to
@@ -38,9 +39,12 @@ class WorldSizeService
         }
 
         DB::transaction(function () use ($from, $to) {
-            DB::table('debris_fields')->where('planet', $from)->update(['planet' => $to]);
-            foreach (['position_from', 'position_to'] as $column) {
-                DB::table('fleet_missions')->where('processed', 0)->where($column, $from)->update([$column => $to]);
+            // The one that moves away first leaves its place to the other.
+            foreach ($to > $from ? [1, 0] : [0, 1] as $offset) {
+                DB::table('debris_fields')->where('planet', $from + $offset)->update(['planet' => $to + $offset]);
+                foreach (['position_from', 'position_to'] as $column) {
+                    DB::table('fleet_missions')->where('processed', 0)->where($column, $from + $offset)->update([$column => $to + $offset]);
+                }
             }
         });
     }

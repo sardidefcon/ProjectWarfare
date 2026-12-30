@@ -25,4 +25,9 @@ enum PlanetType: int
      * Represents expeditions.
      */
     case DeepSpace = 4;
+
+    /**
+     * Represents an oil platform taken by the pirates of the Black Tide.
+     */
+    case Platform = 5;
 }

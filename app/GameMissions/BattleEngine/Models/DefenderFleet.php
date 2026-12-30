@@ -6,7 +6,6 @@ use OGame\Factories\PlayerServiceFactory;
 use OGame\GameObjects\Models\Units\UnitCollection;
 use OGame\Models\FleetMission;
 use OGame\Services\FleetMissionService;
-use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
 use RuntimeException;
@@ -87,19 +86,10 @@ class DefenderFleet
     private static function getDefenseUnitsForCombat(PlanetService $planet): UnitCollection
     {
         $units = new UnitCollection();
-        $objects = ObjectService::getDefenseObjects();
-        foreach ($objects as $object) {
+        foreach ($planet->getDefenseUnits()->units as $unit) {
             // Skip missiles - they should not participate in combat
-            if (in_array($object->machine_name, [
-                'interplanetary_missile',
-                'anti_ballistic_missile',
-            ])) {
-                continue;
-            }
-
-            $amount = $planet->getObjectAmount($object->machine_name);
-            if ($amount > 0) {
-                $units->addUnit($object, $amount);
+            if (!in_array($unit->unitObject->machine_name, ['interplanetary_missile', 'anti_ballistic_missile'], true)) {
+                $units->addUnit($unit->unitObject, $unit->amount);
             }
         }
 

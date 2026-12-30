@@ -338,4 +338,24 @@ return [
         'title' => 'Impulso de combustible',
         'description' => 'Aumenta la producción de Combustible de una base durante unos días.',
     ],
+    'armed_boat' => [
+        'title' => 'Lancha armada',
+        'description' => 'Una lancha rápida con una ametralladora en la proa y quien se atreva a subir. Una sola no es una amenaza, pero nunca vienen solas.',
+    ],
+    'trawler_mothership' => [
+        'title' => 'Pesquero nodriza',
+        'description' => 'Un pesquero oxidado con cañones soldados a la cubierta. Abastece a las lanchas de Marea Negra lejos de la costa y aguanta mucho castigo.',
+    ],
+    'rpg_nest' => [
+        'title' => 'Nido de RPG',
+        'description' => 'Varios lanzagranadas atados a una barandilla que disparan a la vez. Rara vez aciertan dos veces, pero hacen daño.',
+    ],
+    'heavy_machine_gun' => [
+        'title' => 'Ametralladora pesada',
+        'description' => 'Una ametralladora pesada sobre un soporte de chatarra y sacos de arena. Cubre la cubierta y las escaleras de la plataforma.',
+    ],
+    'improvised_launcher' => [
+        'title' => 'Lanzacohetes casero',
+        'description' => 'Tubos de perforación soldados a la base de una grúa que disparan cohetes hechos a mano. Nadie sabe dónde caerán, ni siquiera quienes los lanzan. Solo los tienen las plataformas más grandes.',
+    ],
 ];

@@ -6,8 +6,11 @@ use Exception;
 use Illuminate\Support\Facades\Date;
 use OGame\Enums\FleetMissionStatus;
 use OGame\Enums\FleetSpeedType;
+use OGame\Facades\AppUtil;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\Factories\PlayerServiceFactory;
+use OGame\GameMessages\PlatformAbandoned;
+use OGame\GameMessages\PlatformDestroyed;
 use OGame\GameMessages\ReturnOfFleet;
 use OGame\GameMessages\ReturnOfFleetWithResources;
 use OGame\GameMissions\AcsDefendMission;
@@ -21,10 +24,13 @@ use OGame\Models\FleetMission;
 use OGame\Models\FleetUnion;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
+use OGame\Services\DebrisFieldService;
 use OGame\Services\FleetMissionService;
 use OGame\Services\FleetUnionService;
 use OGame\Services\MessageService;
 use OGame\Services\PlanetService;
+use OGame\Services\PlatformPlanetService;
+use OGame\Services\PlatformService;
 use OGame\Services\PlayerService;
 use OGame\Services\SettingsService;
 
@@ -361,6 +367,8 @@ abstract class GameMission
             if ($targetPlanet !== null) {
                 $mission->planet_id_to = $targetPlanet->getPlanetId();
             }
+        } elseif ($targetType === PlanetType::Platform) {
+            $mission->platform_id = resolve(PlatformService::class)->at($targetCoordinate, $player->getId())?->id;
         }
 
         $mission->galaxy_to = $targetCoordinate->galaxy;
@@ -403,8 +411,8 @@ abstract class GameMission
         if (empty($mission->parent_id)) {
             // Target planet was relocated — return fleet (or cancel if no return trip).
             // Only applies to mission types that normally target an existing planet/moon.
-            // Colonize (7), recycle (8), and expedition (15) legitimately have null planet_id_to.
-            if ($mission->planet_id_to === null && !in_array($mission->mission_type, [7, 8, 15], true)) {
+            // Colonize (7), recycle (8), expedition (15) and missions to platforms legitimately have null planet_id_to.
+            if ($mission->planet_id_to === null && $mission->type_to !== PlanetType::Platform->value && !in_array($mission->mission_type, [7, 8, 15], true)) {
                 $mission->processed = 1;
                 $mission->save();
                 if (static::$hasReturnMission) {
@@ -557,6 +565,7 @@ abstract class GameMission
         // Set the type_from and type_to to the opposite of the parent mission.
         $mission->type_from = $parentMission->type_to;
         $mission->type_to = $parentMission->type_from;
+        $mission->platform_id = $parentMission->platform_id;
 
         // Set planet_id_from if the return mission is coming from a planet or moon.
         // If planet_id_to is not set on the parent mission, it can mean that the target planet was colonized or the mission was canceled.
@@ -609,9 +618,10 @@ abstract class GameMission
         $mission->save();
 
         // Check if the created mission arrival time is in the past.
-        // If the mission is in the past, process it immediately.
+        // If the mission is in the past, process it immediately. Fleets that come back from a platform wait
+        // for their player, because another one may be dealing with them, who has not reserved their base.
         $currentTime = (int)Date::now()->timestamp;
-        if ($mission->time_arrival < $currentTime) {
+        if ($mission->time_arrival < $currentTime && $parentMission->type_to !== PlanetType::Platform->value) {
             $this->process($mission);
         }
     }
@@ -661,6 +671,72 @@ abstract class GameMission
 
             $this->messageService->sendSystemMessageToPlayer($targetPlayer, ReturnOfFleet::class, $params);
         }
+    }
+
+    /**
+     * Checks if a fleet can go to a platform of the pirates.
+     */
+    protected function platformStatus(PlanetService $planet, Coordinate $coordinate, bool $isAttack): MissionPossibleStatus
+    {
+        $player = $planet->getPlayer();
+        $platforms = resolve(PlatformService::class);
+        $platform = $player === null ? null : $platforms->at($coordinate, $player->getId());
+        if ($player === null || $platform === null) {
+            return new MissionPossibleStatus(false);
+        }
+
+        if ($isAttack && $platforms->isTooStrong($player, $platform)) {
+            return new MissionPossibleStatus(false, __('Only players with up to :points points can attack a level :level platform.', [
+                'points' => AppUtil::formatNumber($platforms->maxPoints($platform) ?? 0),
+                'level' => $platform->level,
+            ]));
+        }
+
+        return new MissionPossibleStatus(true);
+    }
+
+    /**
+     * The platform that a fleet finds when it arrives. If the pirates are no longer there, the
+     * player is told, the fleet goes back and there is nothing else to do.
+     */
+    protected function reachPlatform(FleetMission $mission): PlatformPlanetService|null
+    {
+        $platforms = resolve(PlatformService::class);
+        $platform = $mission->platform_id === null ? null : $platforms->lock($mission->platform_id);
+
+        // While this fleet waited for the platform, someone else may have dealt with it.
+        if (FleetMission::whereKey($mission->id)->lockForUpdate()->value('processed')) {
+            return null;
+        }
+
+        // The first to arrive is the first to fight, even if their player is not connected.
+        if ($platform !== null) {
+            foreach ($platforms->arrivedBefore($mission) as $earlier) {
+                $this->fleetMissionService->updateMission($earlier);
+            }
+            $platform = $platforms->lock($platform->id);
+        }
+
+        if ($platform !== null && $platform->standsAt($mission->time_arrival)) {
+            return $platforms->asPlanet($platform);
+        }
+
+        $coordinate = new Coordinate((int)$mission->galaxy_to, (int)$mission->system_to, (int)$mission->position_to);
+        $params = ['coordinates' => "[coordinates]{$coordinate->asString()}[/coordinates]"];
+        $owner = $this->playerServiceFactory->make($mission->user_id);
+        if ($platform !== null && $platform->isDestroyedAt($mission->time_arrival)) {
+            $debris = resolve(DebrisFieldService::class);
+            $params['wreckage'] = $debris->loadForCoordinates($coordinate) && $debris->getResources()->any();
+            $this->messageService->sendSystemMessageToPlayer($owner, PlatformDestroyed::class, $params);
+        } else {
+            $this->messageService->sendSystemMessageToPlayer($owner, PlatformAbandoned::class, $params);
+        }
+
+        $mission->processed = 1;
+        $mission->save();
+        $this->startReturn($mission, $this->fleetMissionService->getResources($mission), $this->fleetMissionService->getFleetUnits($mission));
+
+        return null;
     }
 
     /**

@@ -56,6 +56,26 @@ class RegionMapService
     }
 
     /**
+     * The platform of the pirates, off the coast. The coordinates of its label are those of the flags.
+     *
+     * @return array{src: string, left: float, top: float, width: float, label: array{left: float, top: float}}
+     */
+    public function platform(Climate $climate): array
+    {
+        $name = (string)config("region.climates.{$climate->value}");
+        $scene = config("region.scenes.{$name}");
+        ['x' => $x, 'y' => $y, 'width' => $width, 'label' => $label] = $scene['platform'];
+
+        return [
+            'src' => asset("img/regions/{$name}/platform.webp"),
+            'left' => $this->percent($x, $scene['width']),
+            'top' => $this->percent($y, $scene['height']),
+            'width' => $this->percent($width, $scene['width']),
+            'label' => ['left' => $this->percent($x + $label[0], $scene['width']), 'top' => $this->percent($y + $label[1], $scene['height'])],
+        ];
+    }
+
+    /**
      * Stage of a location, from the share of building plots in use.
      */
     public function stage(PlanetService|null $base): BaseStage

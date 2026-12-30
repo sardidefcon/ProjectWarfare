@@ -73,7 +73,7 @@ return [
     | Plots are in order of location; locations without a plot only appear in the
     | list below the map. 'airfield' moves the airfield of that plot, 'label' is
     | where the flag and name of a base stand, and 'free_label' where the marker
-    | of a free plot does. 'area' is the part of a plot that can be clicked.
+    | of a free plot does. 'platform' is the one taken by pirates. 'area' is the part of a plot that can be clicked.
     |
     */
 
@@ -83,6 +83,7 @@ return [
             'height' => 1024,
             'area' => ['x' => 0, 'y' => 63, 'width' => 473, 'height' => 237],
             'free_label' => [228, 190],
+            'platform' => ['x' => 1232, 'y' => 573, 'width' => 301, 'label' => [165, 20]],
             'plots' => [
                 ['x' => 15, 'y' => 575, 'complete' => 'complete-cape'],
                 ['x' => 415, 'y' => 265, 'complete' => 'complete-bay', 'airfield' => [-20, 0]],

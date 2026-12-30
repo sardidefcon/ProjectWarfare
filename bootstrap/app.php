@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use OGame\Http\Middleware\Admin;
+use OGame\Http\Middleware\AnswerOrders;
 use OGame\Http\Middleware\CheckBanned;
 use OGame\Http\Middleware\CheckFirstLogin;
 use OGame\Http\Middleware\GlobalGame;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'globalgame' => GlobalGame::class,
             'locale' => Locale::class,
             'admin' => Admin::class,
+            'answers' => AnswerOrders::class,
             'firstlogin' => CheckFirstLogin::class,
             'banned' => CheckBanned::class,
         ]);

@@ -1,7 +1,0 @@
-/*
- * Styles of the pages that still have their old design. They live in a layer of their own so
- * that they can never override the styles of the frame around them (stratcom.css).
- */
-@layer legacy, frame-reset;
-
-@import "ingame.css" layer(legacy);

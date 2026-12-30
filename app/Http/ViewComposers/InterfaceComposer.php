@@ -24,11 +24,6 @@ class InterfaceComposer
      */
     public function compose(View $view): void
     {
-        // Pages with the old design pass this on from their own layout to the frame.
-        if (isset($view->getData()['interface'])) {
-            return;
-        }
-
         $view->with([
             'state' => $view->getData()['state'] ?? $this->interface->frame(),
             'interface' => [

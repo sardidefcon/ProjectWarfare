@@ -102,8 +102,6 @@ return [
         'per_hour' => '+:amount/h',
         'close' => 'Cerrar',
         'cancel' => 'Cancelar',
-        'enlarge' => 'Ampliar',
-        'reduce' => 'Ajustar a la pantalla',
         'operations' => 'Operaciones',
         'nothing_running' => 'Nada en curso',
         'teams_free' => ':count equipos libres',

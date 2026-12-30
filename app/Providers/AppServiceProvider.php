@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         Vite::useScriptTagAttributes(['type' => false]);
 
         // Prepares the frame that surrounds every ingame page.
-        view()->composer(['ingame.layouts.frame', 'ingame.layouts.main'], InterfaceComposer::class);
+        view()->composer('ingame.layouts.frame', InterfaceComposer::class);
 
         // Register model observers
         User::observe(UserObserver::class);

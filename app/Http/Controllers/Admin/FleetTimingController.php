@@ -2,64 +2,25 @@
 
 namespace OGame\Http\Controllers\Admin;
 
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\View\View;
-use OGame\Factories\GameMissionFactory;
 use OGame\Http\Controllers\OGameController;
 use OGame\Models\FleetMission;
-use OGame\Models\User;
-use OGame\Services\PlayerService;
+use OGame\Services\AdminStateService;
 
 class FleetTimingController extends OGameController
 {
-    private const PER_PAGE_OPTIONS = [50, 100, 200, 500];
-    private const PER_PAGE_DEFAULT = 50;
-
     /**
-     * Shows the fleet timing control panel.
+     * Shows the fleets on their way, of all players or of one.
+     *
+     * @throws Exception
      */
-    public function index(PlayerService $playerService, Request $request): View
+    public function index(AdminStateService $state, Request $request): View
     {
-        $request->validate([
-            'user_id'  => 'sometimes|nullable|integer|min:1',
-            'per_page' => 'sometimes|nullable|integer|in:50,100,200,500',
-        ]);
-
-        $perPage = (int) $request->input('per_page', self::PER_PAGE_DEFAULT);
-
-        $query = FleetMission::where('processed', 0)
-            ->where('canceled', 0)
-            ->orderBy('time_arrival');
-
-        if ($request->filled('user_id')) {
-            $query->where('user_id', (int) $request->input('user_id'));
-        }
-
-        $missions = $query->paginate($perPage)->withQueryString();
-
-        $userIds = $missions->pluck('user_id')->unique();
-        $users   = User::whereIn('id', $userIds)->pluck('username', 'id');
-
-        // Only users that have at least one active mission (any, ignoring current filter)
-        $activeUserIds = FleetMission::where('processed', 0)
-            ->where('canceled', 0)
-            ->pluck('user_id')
-            ->unique();
-        $allUsers = User::whereIn('id', $activeUserIds)->orderBy('username')->pluck('username', 'id');
-
-        return view('ingame.admin.fleettiming', [
-            'missions'          => $missions,
-            'users'             => $users,
-            'allUsers'          => $allUsers,
-            'missionTypeLabels' => collect(GameMissionFactory::getAllMissions())
-                ->mapWithKeys(fn ($mission, $id) => [$id => $mission::getName()]),
-            'filterUserId'      => $request->input('user_id'),
-            'perPage'           => $perPage,
-            'perPageOptions'    => self::PER_PAGE_OPTIONS,
-            'now'               => Date::now()->timestamp,
-        ]);
+        return view('ingame.base')->with(['page' => 'admin', 'screen' => 'fleets', 'state' => $state->page('fleets', $request->integer('user_id'), $request->integer('p', 1))]);
     }
 
     /**
@@ -81,7 +42,7 @@ class FleetTimingController extends OGameController
         $mission->time_holding = 0;
         $mission->save();
 
-        return redirect()->back()->with('success', "Mission #{$mission->id} → arrival set to now.");
+        return redirect()->back()->with('success', __('t_admin.done.arrived', ['id' => $mission->id]));
     }
 
     /**
@@ -102,9 +63,7 @@ class FleetTimingController extends OGameController
         $now   = (int) Date::now()->timestamp - 1;
         $count = $query->update(['time_arrival' => $now, 'time_holding' => 0]);
 
-        $scope = $request->filled('user_id') ? "for user #{$request->input('user_id')}" : 'globally';
-
-        return redirect()->back()->with('success', "{$count} mission(s) fast-forwarded {$scope}.");
+        return redirect()->back()->with('success', trans_choice('t_admin.done.all_arrived', $count));
     }
 
     /**
@@ -115,7 +74,7 @@ class FleetTimingController extends OGameController
         $validated = $request->validate([
             'mission_id' => 'required|integer|min:1',
             'minutes'    => 'required|integer|min:1|max:10000',
-        ]);
+        ], [], __('t_admin.fields'));
 
         /** @var FleetMission $mission */
         $mission = FleetMission::where('id', $validated['mission_id'])
@@ -133,6 +92,6 @@ class FleetTimingController extends OGameController
         }
         $mission->save();
 
-        return redirect()->back()->with('success', "Mission #{$mission->id} → arrival reduced by {$validated['minutes']} min.");
+        return redirect()->back()->with('success', __('t_admin.done.hurried', ['id' => $mission->id, 'minutes' => $validated['minutes']]));
     }
 }

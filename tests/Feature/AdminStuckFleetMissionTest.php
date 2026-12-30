@@ -65,13 +65,11 @@ class AdminStuckFleetMissionTest extends IsolatedAccountTestCase
         $victim = $this->createTrackedSecondaryUser();
         $returnMission = $this->createBrokenReturnMission($victim['user_id'], $victim['homeworld_id']);
 
-        $response = $this->get(route('admin.server-administration.index'));
+        $stuck = $this->interfaceState($this->get(route('admin.server-administration.index')))['admin']['stuck'];
+        $mission = array_column($stuck, null, 'id')[$returnMission->id];
 
-        $response->assertStatus(200);
-        $response->assertSee('Stuck Fleet Missions');
-        $response->assertSee((string) $returnMission->id);
-        $response->assertSee('Broken return target');
-        $response->assertSee('Recover to Main Base');
+        $this->assertSame('broken_return', $mission['status']);
+        $this->assertFalse($mission['canProcess']);
     }
 
     public function testAdminCanRecoverBrokenReturnMissionToVictimHomeworld(): void

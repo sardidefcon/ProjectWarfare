@@ -112,8 +112,6 @@ return [
         'per_hour' => '+:amount/h',
         'close' => 'Close',
         'cancel' => 'Cancel',
-        'enlarge' => 'Enlarge',
-        'reduce' => 'Fit to screen',
 
         // Operations
         'operations' => 'Operations',

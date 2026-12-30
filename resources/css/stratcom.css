@@ -5100,38 +5100,6 @@ body {
 
 }
 
-/* Pages that still have their old design */
-#sc-legacy {
-    position: absolute;
-    inset: 0;
-    overflow: auto;
-    padding: 18px 0 130px;
-    background: #24261f url(/img/interface/steel.jpg) 0 0/512px;
-}
-
-#sc-legacy #pageContent {
-    position: relative;
-    width: 670px;
-    margin: 0 auto;
-    padding: 0;
-    background: none;
-    zoom: var(--fit, 1);
-}
-
-#sc-zoom {
-    position: absolute;
-    z-index: 2;
-    right: calc(10px + var(--sr));
-    bottom: 84px;
-}
-
-#sc-legacy #middle {
-    float: none;
-    width: 670px;
-    margin: 0;
-    padding: 0;
-}
-
 /* An open dossier leaves the operations in view */
 @media (min-width: 760px) {
     #sc-app:has(#sc-sheet:not([hidden])) #sc-ops {
@@ -6615,6 +6583,415 @@ body {
             small {
                 font-size: 14px;
             }
+        }
+    }
+}
+
+/* Administration: its pages on top, the parts of each one on the left and what is changed on paper */
+.sc {
+    .fleet.admin {
+        grid-template-columns: 330px minmax(0, 1fr);
+    }
+
+    .admin .bar .seg .plate {
+        padding: 0 22px;
+    }
+
+    .admin .sellers {
+        gap: 5px;
+    }
+
+    .admin .seller.entry {
+        min-height: 54px;
+    }
+
+    .admin .paper {
+        min-width: 0;
+    }
+
+    .admin .paper .doc {
+        display: block;
+        padding-bottom: 24px;
+    }
+
+    .admin .sign {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+
+        &[hidden] {
+            display: none;
+        }
+
+        > p {
+            flex: 1;
+        }
+
+        :is(.go, .plate) {
+            width: auto;
+            min-width: 170px;
+            padding: 0 22px;
+        }
+
+        :is(.two, .save) {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .plate {
+            min-height: 52px;
+        }
+    }
+
+    .fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+        gap: 0 20px;
+        max-width: 1100px;
+        align-items: start;
+    }
+
+    .fields.few {
+        max-width: 270px;
+    }
+
+    .fields.at {
+        grid-template-columns: repeat(3, minmax(0, 150px));
+        gap: 0 12px;
+    }
+
+    .fields .check {
+        margin-top: 12px;
+        padding-top: 20px;
+        align-items: flex-start;
+
+        b,
+        small {
+            display: block;
+        }
+
+        small {
+            font-size: 15px;
+            color: var(--ink2);
+        }
+    }
+
+    .field select,
+    .paper input:is([type="date"], [type="time"]) {
+        width: 100%;
+        height: 44px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 4px;
+        background: #f7f5ec;
+        color: var(--ink);
+        color-scheme: light;
+        box-shadow: inset 0 0 0 1px #23271d4d;
+        font: inherit;
+        font-size: 18px;
+    }
+
+    .admin .doc textarea {
+        width: 100%;
+        height: calc(100% - 130px);
+        min-height: 300px;
+        margin-top: 8px;
+        line-height: 1.45;
+        resize: vertical;
+    }
+
+    .format,
+    .choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+    }
+
+    .format .plate {
+        min-width: 48px;
+        padding: 0 12px;
+    }
+
+    .admin .paper .doc .plate {
+        padding: 0 14px;
+    }
+
+    .admin .choices .plate {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        min-width: 190px;
+        justify-content: center;
+    }
+
+    /* One entry of a list with its orders */
+    .case {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 14px;
+        min-height: 58px;
+        padding: 6px 0;
+        border-bottom: 1px solid #23271d33;
+
+        .tx {
+            flex: 1 1 240px;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .tx b,
+        .tx small {
+            display: block;
+            line-height: 1.2;
+        }
+
+        small {
+            font-size: 15px;
+            color: var(--ink2);
+        }
+
+        .no {
+            color: #a5291b;
+        }
+
+        time {
+            font-weight: 700;
+            font-size: 18px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .do {
+            display: flex;
+            gap: 6px;
+        }
+
+        .do .plate {
+            flex: none;
+        }
+    }
+
+    .case.more {
+        justify-content: flex-end;
+        min-height: 0;
+    }
+
+    .case:has(+ .case.more) {
+        border-bottom: 0;
+    }
+
+    .flagged {
+        margin-left: 6px;
+        padding: 1px 7px;
+        border-radius: 3px;
+        background: #4f5a3a;
+        color: #fff;
+        font-style: normal;
+        font-size: 14px;
+    }
+
+    .case .flagged.no {
+        background: var(--bad);
+        color: #fff;
+    }
+
+    .admin .doc section h2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .admin .ln small {
+        display: block;
+    }
+
+    .admin .ln b img {
+        display: inline;
+        width: 22px;
+        height: 22px;
+        vertical-align: -5px;
+    }
+
+    .admin summary {
+        min-height: 44px;
+        padding-top: 10px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .turn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 14px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .change {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        padding: 0;
+        border-radius: 4px;
+        background: #1b1d17;
+        color: var(--light);
+        box-shadow: 0 2px 6px #0006;
+        text-align: start;
+
+        img {
+            width: 100%;
+            aspect-ratio: 16/10;
+            object-fit: cover;
+        }
+
+        b {
+            display: block;
+            overflow: hidden;
+            padding: 4px 8px 6px;
+            font-size: 16px;
+            line-height: 1.1;
+            overflow-wrap: break-word;
+        }
+
+        em {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            min-width: 28px;
+            padding: 0 7px;
+            border-radius: 3px;
+            background: #14160fd9;
+            font-style: normal;
+            font-weight: 700;
+            text-align: center;
+        }
+    }
+
+    .change:hover {
+        box-shadow: 0 0 0 2px var(--go);
+    }
+}
+
+@media (max-width: 1000px) {
+    .sc {
+        .fleet.admin {
+            grid-template-columns: 240px minmax(0, 1fr);
+        }
+
+        .admin .seller.entry :is(b, small) {
+            white-space: normal;
+            line-height: 1.15;
+        }
+    }
+}
+
+/* Phones: the pages and their parts become rows to swipe */
+@media (max-width: 759px) {
+    .sc {
+        .admin .bar {
+            padding-inline: 0;
+        }
+
+        .admin .bar .seg {
+            max-width: none;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .admin .yard {
+            padding: 8px 0;
+        }
+
+        .admin .sellers {
+            display: flex;
+            gap: 6px;
+            padding: 2px 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .admin .seller.entry {
+            flex: none;
+            max-width: 230px;
+            min-height: 52px;
+            padding: 4px 12px;
+        }
+
+        .admin .seller.entry .tx b {
+            font-size: 18px;
+        }
+
+        .admin .seller.entry :is(b, small) {
+            white-space: nowrap;
+        }
+
+        .admin .doc textarea {
+            height: 46vh;
+        }
+
+        .admin .sign {
+            :is(.go, .plate) {
+                flex: 1;
+                min-width: 0;
+                padding: 0 8px;
+            }
+
+            > p:empty {
+                display: none;
+            }
+
+            > p:not(:empty) {
+                flex: 1 0 100%;
+            }
+
+            :is(.two, .save) {
+                flex: 1;
+            }
+
+            .two :is(.go, .plate) {
+                flex: 1 0 40%;
+                min-height: 46px;
+                font-size: 17px;
+            }
+        }
+
+        .admin .choices .plate {
+            flex: 1 0 45%;
+            min-width: 0;
+        }
+
+        .admin .bar .seg .plate {
+            padding: 0;
+        }
+
+        .case .do {
+            flex: 1 0 100%;
+            justify-content: flex-end;
+        }
+
+        .fields .check {
+            padding-top: 6px;
+        }
+
+        .grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .change b {
+            font-size: 14px;
         }
     }
 }

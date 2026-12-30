@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OGame\Services\AccountStateService;
+use OGame\Services\AdminStateService;
 use OGame\Services\AllianceStateService;
 use OGame\Services\BasesStateService;
 use OGame\Services\ContactStateService;
@@ -50,6 +51,7 @@ class InterfaceController extends OGameController
         HubStateService $hub,
         DepotStateService $depot,
         BasesStateService $bases,
+        AdminStateService $admin,
     ): JsonResponse {
         return response()->json(match ($request->input('page')) {
             'base' => $interface->base(),
@@ -69,7 +71,22 @@ class InterfaceController extends OGameController
             'hub' => $hub->page(),
             'depot' => $depot->page(),
             'bases' => $bases->page(),
+            'admin' => $this->administration($request, $admin),
             default => $interface->frame(),
         });
+    }
+
+    /**
+     * Only for those who may open its pages.
+     *
+     * @return array<string, mixed>
+     * @throws Exception
+     */
+    private function administration(Request $request, AdminStateService $admin): array
+    {
+        $screen = $request->string('screen')->value();
+        abort_unless($request->user()?->hasRole('admin') === true && isset(AdminStateService::SCREENS[$screen]), 403);
+
+        return $admin->page($screen, $request->integer('user_id'), $request->integer('p', 1));
     }
 }

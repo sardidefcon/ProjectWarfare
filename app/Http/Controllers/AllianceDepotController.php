@@ -3,182 +3,31 @@
 namespace OGame\Http\Controllers;
 
 use Exception;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use OGame\Factories\PlanetServiceFactory;
+use Illuminate\View\View;
 use OGame\Models\FleetMission;
 use OGame\Models\Resources;
 use OGame\Services\AllianceDepotService;
 use OGame\Services\AllianceService;
 use OGame\Services\BuddyService;
-use OGame\Services\ObjectService;
+use OGame\Services\DepotStateService;
 use OGame\Services\PlayerService;
 
 class AllianceDepotController extends OGameController
 {
-    public function __construct(
-        private AllianceDepotService $allianceDepotService,
-        private PlanetServiceFactory $planetServiceFactory
-    ) {
+    public function __construct(private AllianceDepotService $allianceDepotService)
+    {
     }
 
     /**
-     * Get the Alliance Depot dialog content (overlay view).
+     * Shows the Allied Supply Depot of the current base.
      *
-     * @param Request $request
-     * @param PlayerService $player
-     * @return View
      * @throws Exception
      */
-    public function index(Request $request, PlayerService $player): View
+    public function index(DepotStateService $state): View
     {
-        $current_planet = $player->planets->current();
-
-        // Validate current planet is a planet (not moon)
-        if (!$current_planet->isPlanet()) {
-            return view('ingame.alliancedepot.error', [
-                'error' => __('Alliance Depot can only be used on planets.'),
-            ]);
-        }
-
-        // Check if Alliance Depot exists
-        $alliance_depot_level = $current_planet->getObjectLevel('alliance_depot');
-        if ($alliance_depot_level < 1) {
-            return view('ingame.alliancedepot.error', [
-                'error' => __('No Alliance Depot built on this planet.'),
-            ]);
-        }
-
-        // Get all ACS Defend fleets currently holding at this planet using the service
-        $holdingFleetsData = $this->allianceDepotService->getHoldingFleetsWithReturnMissions($current_planet->getPlanetId());
-
-        // Format the data for the view
-        $holding_fleets = [];
-        foreach ($holdingFleetsData as $fleetData) {
-            $outboundMission = $fleetData['outbound_mission'];
-            $returnMission = $fleetData['return_mission'];
-
-            // Get fleet composition
-            $ships = $this->getFleetShips($outboundMission);
-
-            // Get sender player name
-            $senderPlayer = new PlayerService($outboundMission->user_id);
-            $senderPlayerName = strip_tags($senderPlayer->getUsername());
-
-            // Get sender planet coordinates
-            $senderPlanetService = $this->planetServiceFactory->make($outboundMission->planet_id_from, true);
-            $senderCoordinates = $senderPlanetService ? $senderPlanetService->getPlanetCoordinates()->asString() : 'Unknown';
-
-            // Get destination planet info
-            $destinationPlanetService = $this->planetServiceFactory->make($outboundMission->planet_id_to, true);
-            $destinationName = $destinationPlanetService ? $destinationPlanetService->getPlanetName() : 'Unknown';
-
-            // Return time is time_arrival (when hold expires/return departs)
-            $returnTime = $outboundMission->time_arrival;
-
-            $holding_fleets[] = [
-                'id' => $outboundMission->id,
-                'sender_planet_id' => $outboundMission->planet_id_from,
-                'sender_player_name' => $senderPlayerName,
-                'sender_coordinates' => $senderCoordinates,
-                'destination_name' => $destinationName,
-                'destination_type' => $outboundMission->type_to,
-                'arrival_time' => $returnTime,
-                'return_time' => $returnTime,
-                'hold_duration' => $returnTime - (int)time(),
-                'can_extend' => $fleetData['can_extend'],
-                'ships' => $ships,
-            ];
-        }
-
-        // Also get fleets holding at the accompanying moon (if it exists)
-        if ($current_planet->hasMoon()) {
-            $moon = $current_planet->moon();
-            $moonHoldingFleetsData = $this->allianceDepotService->getHoldingFleetsWithReturnMissions($moon->getPlanetId());
-
-            foreach ($moonHoldingFleetsData as $fleetData) {
-                $outboundMission = $fleetData['outbound_mission'];
-                $returnMission = $fleetData['return_mission'];
-
-                // Get fleet composition
-                $ships = $this->getFleetShips($outboundMission);
-
-                // Get sender player name
-                $senderPlayer = new PlayerService($outboundMission->user_id);
-                $senderPlayerName = strip_tags($senderPlayer->getUsername());
-
-                // Get sender planet coordinates
-                $senderPlanetService = $this->planetServiceFactory->make($outboundMission->planet_id_from, true);
-                $senderCoordinates = $senderPlanetService ? $senderPlanetService->getPlanetCoordinates()->asString() : 'Unknown';
-
-                // Get destination planet info
-                $destinationPlanetService = $this->planetServiceFactory->make($outboundMission->planet_id_to, true);
-                $destinationName = $destinationPlanetService ? $destinationPlanetService->getPlanetName() : 'Unknown';
-
-                // Return time is time_arrival (when hold expires/return departs)
-                $returnTime = $outboundMission->time_arrival;
-
-                $holding_fleets[] = [
-                    'id' => $outboundMission->id,
-                    'sender_planet_id' => $outboundMission->planet_id_from,
-                    'sender_player_name' => $senderPlayerName,
-                    'sender_coordinates' => $senderCoordinates,
-                    'destination_name' => $destinationName,
-                    'destination_type' => $outboundMission->type_to,
-                    'arrival_time' => $returnTime,
-                    'return_time' => $returnTime,
-                    'hold_duration' => $returnTime - (int)time(),
-                    'can_extend' => $fleetData['can_extend'],
-                    'ships' => $ships,
-                ];
-            }
-        }
-
-        // Calculate deuterium cost per hour for each fleet
-        foreach ($holding_fleets as &$fleet) {
-            $outboundMission = FleetMission::find($fleet['id']);
-            if ($outboundMission instanceof FleetMission) {
-                $fleet['deut_cost_per_hour'] = $this->allianceDepotService->calculateSupplyRocketCost($outboundMission, 1);
-            }
-        }
-
-        // Render the dialog view
-        return view('ingame.alliancedepot.dialog', [
-            'current_planet' => $current_planet,
-            'alliance_depot_level' => $alliance_depot_level,
-            'holding_fleets' => $holding_fleets,
-        ]);
-    }
-
-    /**
-     * Get ship composition from a fleet mission.
-     *
-     * @param FleetMission $mission
-     * @return array<string, array<string, mixed>>
-     */
-    private function getFleetShips(FleetMission $mission): array
-    {
-        $ships = [];
-        $shipTypes = [
-            'small_cargo', 'large_cargo', 'light_fighter', 'heavy_fighter',
-            'cruiser', 'battle_ship', 'battlecruiser', 'bomber', 'destroyer',
-            'deathstar', 'colony_ship', 'recycler', 'espionage_probe'
-        ];
-
-        foreach ($shipTypes as $shipType) {
-            $amount = (int)$mission->$shipType;
-            if ($amount > 0) {
-                $shipObject = ObjectService::getObjectByMachineName($shipType);
-                $ships[$shipType] = [
-                    'machine_name' => $shipType,
-                    'title' => $shipObject->title,
-                    'amount' => $amount,
-                ];
-            }
-        }
-
-        return $ships;
+        return view('ingame.base')->with(['page' => 'depot', 'screen' => 'depot', 'state' => $state->page()]);
     }
 
     /**
@@ -215,7 +64,7 @@ class AllianceDepotController extends OGameController
         $extensionHours = (int)$request->input('extension_hours', 1);
 
         // Validate extension hours (1-32 hours)
-        if ($extensionHours < 1 || $extensionHours > 32) {
+        if ($extensionHours < 1 || $extensionHours > AllianceDepotService::MAX_HOURS) {
             return response()->json([
                 'success' => false,
                 'error' => __('Extension hours must be between 1 and 32.'),
@@ -231,8 +80,9 @@ class AllianceDepotController extends OGameController
             ]);
         }
 
-        // Validate that the fleet is holding at this planet
-        if ($outboundMission->planet_id_to !== $current_planet->getPlanetId()) {
+        // Validate that the fleet is holding at this planet or its moon
+        $isAtMoon = $current_planet->hasMoon() && $outboundMission->planet_id_to === $current_planet->moon()->getPlanetId();
+        if ($outboundMission->planet_id_to !== $current_planet->getPlanetId() && !$isAtMoon) {
             return response()->json([
                 'success' => false,
                 'error' => __('This fleet is not holding at your planet.'),

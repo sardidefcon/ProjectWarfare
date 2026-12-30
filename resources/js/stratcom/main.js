@@ -7,9 +7,11 @@ import { drawBase, highlight, view, WIDE, ZONES } from './base.js';
 import * as chat from './chat.js';
 import * as comrades from './comrades.js';
 import { closeDossier, dossier, drawDossier, openDossier, stamp } from './dossiers.js';
+import * as depot from './depot.js';
 import { countdown, number } from './format.js';
 import { drawBases, drawDock, drawOperations, drawStock, drawTop } from './frame.js';
 import * as fleet from './fleet.js';
+import * as hub from './hub.js';
 import * as map from './map.js';
 import * as merchant from './merchant.js';
 import * as notes from './notes.js';
@@ -26,7 +28,7 @@ import { $, $$, button, icon, progress, toast } from './ui.js';
 
 /** The module of the screen, if it is not the base. */
 const screens = {
-    fleet, map, reports, chat, comrades, alliance, merchant, ranking, staff, production, account, search, notes, server,
+    fleet, map, reports, chat, comrades, alliance, merchant, ranking, staff, production, account, search, notes, server, hub, depot,
 }[page] ?? null;
 
 const LIST_KEY = 'stratcom.list';
@@ -210,6 +212,13 @@ const forms = {
         send(urls.rename, { newPlanetName: form.elements.name.value }, () => {
             openDossier('details');
             toast(t('renamed'));
+        });
+    },
+    abandon(form) {
+        send(urls.abandon, { id: form.elements.id.value, password: form.elements.password.value }, () => {
+            closeDossier();
+            draw();
+            toast(t('abandoned'));
         });
     },
     ...screens?.forms,

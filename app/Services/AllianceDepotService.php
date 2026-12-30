@@ -8,6 +8,11 @@ use OGame\Models\FleetMission;
 class AllianceDepotService
 {
     /**
+     * The most hours that one delivery adds.
+     */
+    public const int MAX_HOURS = 32;
+
+    /**
      * Deuterium consumption per ship type per hour (in deuterium).
      *
      * @var array<string, int|float>
@@ -124,7 +129,7 @@ class AllianceDepotService
             return false;
         }
 
-        if ($extensionHours < 1 || $extensionHours > 32) {
+        if ($extensionHours < 1 || $extensionHours > self::MAX_HOURS) {
             return false;
         }
 

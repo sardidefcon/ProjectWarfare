@@ -44,7 +44,7 @@ class DestroyedPlanetTest extends IsolatedAccountTestCase
             'password' => 'password',
         ]);
         $response->assertStatus(200);
-        $this->assertStringContainsString('Base has been abandoned successfully!', (string) $response->getContent());
+        $response->assertJsonPath('success', true);
 
         $row = Planet::find($planetId);
         $this->assertNotNull($row, 'Abandoned planet row should still exist');

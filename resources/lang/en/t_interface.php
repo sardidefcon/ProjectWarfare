@@ -51,12 +51,6 @@ return [
         'ignored' => 'This player does not want messages from you.',
     ],
 
-    'tools' => [
-        'abandon' => 'Abandon or rename',
-        'jump-gate' => 'Rapid Deployment Hub',
-        'alliance-depot' => 'Allied Supply Depot',
-    ],
-
     'effects' => [
         'metal' => 'Materials per hour',
         'crystal' => 'Components per hour',
@@ -758,6 +752,49 @@ return [
         'speed_up_now' => 'Until then, you can pay Influence to speed up any order in progress. Tap the order to see its price.',
         'qualities' => ['bronze' => 'Bronze', 'silver' => 'Silver', 'gold' => 'Gold'],
 
+        // Abandoning a base
+        'abandon_question' => 'Abandon :name?',
+        'abandon_use' => 'Everything at this base is lost for good: buildings, ships, defenses and resources.',
+        'abandon_outpost' => 'Its Strategic Outpost is lost as well.',
+        'abandon_only' => 'This is your only base, so you cannot abandon it.',
+        'abandon_password' => 'Write your password to sign it',
+        'abandoned' => 'Base abandoned',
+
+        // Rapid Deployment Hub
+        'hub' => 'Rapid Deployment Hub',
+        'hub_use' => 'Ships arrive at once and use no Fuel. Resources stay behind.',
+        'hub_none' => 'There is no Rapid Deployment Hub here. It is built at a Strategic Outpost.',
+        'hub_targets' => 'To the hub of',
+        'hub_alone' => 'You have no other hub. Build one at another Strategic Outpost.',
+        'hub_ready' => 'Ready',
+        'hub_ready_in' => 'Ready in :time',
+        'hub_usual' => 'Usual destination',
+        'hub_make_usual' => 'Make it the usual destination',
+        'hub_ships' => 'Ships that leave',
+        'hub_rest' => 'Both hubs rest for',
+        'hub_resting' => 'This hub is getting ready for the next deployment.',
+        'hub_target_resting' => 'The other hub is not ready yet.',
+        'hub_choose' => 'Choose the ships that leave.',
+        'hub_summary' => ':count ships to :name',
+        'hub_move' => 'Move :count ships',
+        'hub_moved' => 'The ships have arrived',
+
+        // Allied Supply Depot
+        'depot' => 'Allied Supply Depot',
+        'depot_use' => 'Send Fuel to the allied fleets that defend this base, so that they stay longer.',
+        'depot_none' => 'There is no Allied Supply Depot at this base.',
+        'depot_empty' => 'No allied fleet is defending this base.',
+        'depot_from' => 'From :place',
+        'depot_at' => 'defending :place',
+        'depot_more' => 'More time here',
+        'depot_hours' => ':count h',
+        'depot_per_hour' => 'Fuel per hour',
+        'depot_until' => 'Would leave at',
+        'depot_cannot' => 'This fleet came for less than an hour and cannot be supplied.',
+        'depot_summary' => ':amount Fuel for :count h',
+        'depot_send' => 'Send supplies',
+        'depot_sent' => 'Supplies delivered',
+
         // Production
         'production' => 'Production',
         'units_there' => ':count units',
@@ -881,6 +918,12 @@ return [
         'wrong_password' => 'That is not your current password.',
         'different_passwords' => 'The new passwords are not the same.',
         'no_note' => 'This note does not exist anymore.',
+    ],
+
+    'abandon' => [
+        'other_base' => 'You are at another base now. Open this order again.',
+        'last_base' => 'You cannot abandon your only base.',
+        'fleets_away' => 'Fleets of this base are still at sea.',
     ],
 
     // Each strength is a figure and what it changes.

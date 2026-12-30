@@ -40,6 +40,8 @@ class Http200Test extends IsolatedAccountTestCase
             '/search',
             '/notes',
             '/server',
+            '/hub',
+            '/depot',
             '/server?show=rules',
             '/server?show=legal',
         ];

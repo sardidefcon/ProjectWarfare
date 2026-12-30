@@ -368,8 +368,8 @@ class JumpGateTest extends MoonTestCase
         ]);
 
         // Should get error response
-        $response->assertStatus(500);
-        $response->assertSee('fleet mission is being processed');
+        $response->assertOk()->assertJsonPath('success', false);
+        $this->assertStringContainsString('fleet mission is being processed', $response->json('message'));
     }
 
     /**
@@ -400,26 +400,32 @@ class JumpGateTest extends MoonTestCase
     }
 
     /**
-     * Test Jump Gate dialog does not expose crawlers as transferable ships.
+     * The page of the hub knows the ships that can leave and the other hubs, also while they rest.
      */
-    public function testJumpGateDialogExcludesCrawlers(): void
+    public function testPage(): void
     {
+        $this->assertNull($this->interfaceState($this->get('/hub?cp=' . $this->planetService->getPlanetId())->assertOk())['hub']);
+
         $this->moonService->addUnit('crawler', 10, true);
-        $this->moonService->reloadPlanet();
         $this->switchToMoon();
 
-        $response = $this->get('/ajax/jumpgate');
+        $hub = $this->interfaceState($this->get('/hub')->assertOk())['hub'];
+        $ships = array_column($hub['ships'], 'amount', 'object');
+        $this->assertSame(10, $ships['small_cargo']);
+        $this->assertArrayNotHasKey('crawler', $ships);
+        $this->assertSame([['id' => $this->secondMoonService->getPlanetId(), 'wait' => 0, 'rest' => 3600]], $hub['targets']);
+        $this->assertNull($hub['usual']);
 
-        $response->assertStatus(200);
-        $response->assertViewHas('available_ships', function (array $availableShips): bool {
-            foreach ($availableShips as $ship) {
-                if (($ship['machine_name'] ?? null) === 'crawler') {
-                    return false;
-                }
-            }
+        $target = ['targetMoonId' => $this->secondMoonService->getPlanetId()];
+        $this->postJson('/ajax/jumpgate/set-default-target', $target)->assertOk()->assertJsonPath('success', true);
+        $this->postJson('/ajax/jumpgate/execute', $target)->assertOk()->assertJsonPath('success', false);
+        $this->postJson('/ajax/jumpgate/execute', [...$target, 'ship_202' => 4])->assertOk()->assertJsonPath('success', true);
 
-            return true;
-        });
+        $hub = $this->getJson('/ajax/interface?page=hub')->assertOk()->json('hub');
+        $this->assertSame(6, array_column($hub['ships'], 'amount', 'object')['small_cargo']);
+        $this->assertSame($target['targetMoonId'], $hub['usual']);
+        $this->assertGreaterThan(3500, $hub['wait']);
+        $this->assertGreaterThan(3500, $hub['targets'][0]['wait']);
     }
 
     /**

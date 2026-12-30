@@ -2,102 +2,85 @@
 
 namespace Tests\Feature;
 
-use Exception;
+use Illuminate\Support\Facades\Date;
 use OGame\Factories\PlanetServiceFactory;
+use OGame\Models\BuddyRequest;
+use OGame\Models\FleetMission;
+use OGame\Models\Resources;
+use OGame\Models\User;
 use Tests\IsolatedAccountTestCase;
 
 /**
- * Test that Alliance Depot functionality works as expected.
+ * The page of the Allied Supply Depot.
  */
 class AllianceDepotTest extends IsolatedAccountTestCase
 {
     /**
-     * Test that Alliance Depot dialog can be accessed when building is built.
-     *
-     * @return void
-     * @throws Exception
+     * Without the building there is nothing to show, and outposts never have one.
      */
-    public function testAllianceDepotDialogAccessible(): void
+    public function testNoDepot(): void
     {
-        // Build Alliance Depot on the planet
+        $this->assertNull($this->depot());
+
         $this->planetSetObjectLevel('alliance_depot', 1);
+        $this->assertSame(['level' => 1, 'maxHours' => 32, 'fleets' => []], $this->depot());
 
-        // Access the Alliance Depot dialog
-        $response = $this->get('/ajax/alliance-depot');
-
-        // Assert that the response is successful
-        $response->assertStatus(200);
-
-        // Assert that the dialog contains expected content
-        $response->assertSee('supplydepotlayer');
-        $response->assertSee('Capacity');
+        $moon = resolve(PlanetServiceFactory::class)->createMoonForPlanet($this->planetService, 2000000, 20);
+        $this->get('/overview?cp=' . $moon->getPlanetId())->assertOk();
+        $this->assertNull($this->depot());
     }
 
     /**
-     * Test that Alliance Depot dialog shows error when building is not built.
-     *
-     * @return void
-     * @throws Exception
+     * Allied fleets at the base and at its outpost are shown with what they use.
      */
-    public function testAllianceDepotDialogNotAccessibleWithoutBuilding(): void
+    public function testFleets(): void
     {
-        // Ensure Alliance Depot is not built (level 0)
-        $this->planetSetObjectLevel('alliance_depot', 0);
-
-        // Try to access the Alliance Depot dialog
-        $response = $this->get('/ajax/alliance-depot');
-
-        // Assert that the response is successful but shows error
-        $response->assertStatus(200);
-
-        // Assert that the dialog contains error message
-        $response->assertSee('No Allied Supply Depot built on this base');
-    }
-
-    /**
-     * Test that Alliance Depot dialog shows "no fleets" message when no fleets are holding.
-     *
-     * @return void
-     * @throws Exception
-     */
-    public function testAllianceDepotDialogShowsNoFleets(): void
-    {
-        // Build Alliance Depot on the planet
         $this->planetSetObjectLevel('alliance_depot', 1);
+        $moon = resolve(PlanetServiceFactory::class)->createMoonForPlanet($this->planetService, 2000000, 20);
+        $ally = User::factory()->create();
+        $here = $this->hold($ally->id, $this->planetService->getPlanetId(), ['cruiser' => 2, 'espionage_probe' => 3]);
+        $above = $this->hold($ally->id, $moon->getPlanetId(), ['battle_ship' => 1]);
 
-        // Access the Alliance Depot dialog
-        $response = $this->get('/ajax/alliance-depot');
+        $fleets = $this->depot()['fleets'] ?? [];
+        $this->assertSame([$here, $above], array_column($fleets, 'id'));
+        $this->assertSame($ally->username, $fleets[0]['commander']);
+        $this->assertSame(['cruiser' => 2, 'espionage_probe' => 3], array_column($fleets[0]['ships'], 'amount', 'object'));
+        $this->assertSame(603, $fleets[0]['fuelInTenHours']);
+        $this->assertTrue($fleets[1]['canExtend']);
 
-        // Assert that the response is successful
-        $response->assertStatus(200);
+        // Supplies reach the outpost as well, but only for comrades.
+        $this->planetAddResources(new Resources(0, 0, 1000, 0));
+        $order = ['fleet_mission_id' => $above, 'extension_hours' => 2];
+        $this->postJson('/ajax/alliance-depot/send-supply-rocket', $order)->assertOk()->assertJsonPath('success', false);
 
-        // Assert that the dialog shows "no fleets" message
-        $response->assertSee('There are no holding fleets!');
+        $request = new BuddyRequest();
+        $request->forceFill(['sender_user_id' => $ally->id, 'receiver_user_id' => $this->currentUserId, 'status' => BuddyRequest::STATUS_ACCEPTED])->save();
+        $this->postJson('/ajax/alliance-depot/send-supply-rocket', $order)->assertOk()->assertJsonPath('success', true)->assertJsonPath('deuterium_cost', 120);
+        $this->assertSame($fleets[1]['leaves'] + 7200, $this->depot()['fleets'][1]['leaves'] ?? null);
     }
 
     /**
-     * Test that Alliance Depot is not accessible on moons.
-     *
-     * @return void
-     * @throws Exception
+     * @param array<string, int> $ships
      */
-    public function testAllianceDepotNotAccessibleOnMoon(): void
+    private function hold(int $userId, int $baseId, array $ships): int
     {
-        // Create a moon for the current planet
-        $planetServiceFactory = resolve(PlanetServiceFactory::class);
-        $moon = $planetServiceFactory->createMoonForPlanet($this->planetService, 2000000, 20);
+        $now = (int)Date::now()->timestamp;
+        $mission = new FleetMission();
+        $mission->forceFill([
+            'user_id' => $userId, 'mission_type' => 5, 'planet_id_from' => $this->secondPlanetService?->getPlanetId(), 'planet_id_to' => $baseId,
+            'galaxy_to' => 1, 'system_to' => 1, 'position_to' => 1, 'type_to' => 1, 'type_from' => 1,
+            'time_departure' => $now - 7200, 'time_holding' => 7200, 'time_arrival' => $now + 3600,
+            ...$ships,
+        ])->save();
 
-        // Switch to the moon
-        $response = $this->get('/overview?cp=' . $moon->getPlanetId());
-        $response->assertStatus(200);
+        return $mission->id;
+    }
 
-        // Try to access the Alliance Depot dialog
-        $response = $this->get('/ajax/alliance-depot');
-
-        // Assert that the response is successful but shows error
-        $response->assertStatus(200);
-
-        // Assert that the dialog contains error message
-        $response->assertSee('Allied Supply Depot can only be used on bases');
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function depot(): array|null
+    {
+        return $this->interfaceState($this->get('/depot')->assertOk())['depot'];
     }
 }

@@ -867,7 +867,7 @@ class PlanetMoveTest extends IsolatedAccountTestCase
         ]);
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     /**

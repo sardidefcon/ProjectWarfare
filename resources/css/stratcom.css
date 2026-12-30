@@ -3764,6 +3764,35 @@ body {
     }
 }
 
+/* Hubs and depots: the choice is on paper, next to what it is for */
+.sc {
+    .hub .places {
+        margin-bottom: 10px;
+    }
+
+    .hub .place[disabled] {
+        opacity: .55;
+    }
+
+    .depot .crew {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        width: 100%;
+        font-weight: 700;
+
+        img {
+            display: inline;
+            width: 44px;
+            height: 30px;
+            margin-right: 5px;
+            border-radius: 2px;
+            object-fit: cover;
+            vertical-align: middle;
+        }
+    }
+}
+
 /* Ranking: the table of members with fewer columns */
 .sc {
     .desk.ranks {
@@ -4096,12 +4125,6 @@ body {
     width: 670px;
     margin: 0;
     padding: 0;
-}
-
-#sc-legacy #toolPage h1 {
-    margin-bottom: 12px;
-    font: 400 32px/1 "Saira Stencil One", Impact, sans-serif;
-    color: var(--light);
 }
 
 /* An open dossier leaves the operations in view */

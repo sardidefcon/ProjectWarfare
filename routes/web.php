@@ -39,7 +39,6 @@ use OGame\Http\Controllers\ServerSettingsController;
 use OGame\Http\Controllers\ShipyardController;
 use OGame\Http\Controllers\ShopController;
 use OGame\Http\Controllers\TechtreeController;
-use OGame\Http\Controllers\ToolController;
 
 /*
 |--------------------------------------------------------------------------
@@ -71,7 +70,6 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     // Interface
     Route::get('/ajax/interface', [InterfaceController::class, 'state'])->name('interface.state');
-    Route::get('/tools/{tool}', [ToolController::class, 'show'])->name('tool.show');
 
     // Resources
     Route::get('/resources', [ResourcesController::class, 'index'])->name('resources.index');
@@ -155,12 +153,12 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/ajax/phalanx/scan', [PhalanxController::class, 'scan'])->name('phalanx.scan');
 
     // Jump Gate
-    Route::get('/ajax/jumpgate', [JumpGateController::class, 'index'])->name('jumpgate.index');
+    Route::get('/hub', [JumpGateController::class, 'index'])->name('jumpgate.index');
     Route::post('/ajax/jumpgate/execute', [JumpGateController::class, 'executeJump'])->name('jumpgate.execute');
     Route::post('/ajax/jumpgate/set-default-target', [JumpGateController::class, 'setDefaultTarget'])->name('jumpgate.setdefaulttarget');
 
     // Alliance Depot
-    Route::get('/ajax/alliance-depot', [AllianceDepotController::class, 'index'])->name('alliance-depot.index');
+    Route::get('/depot', [AllianceDepotController::class, 'index'])->name('alliance-depot.index');
     Route::post('/ajax/alliance-depot/send-supply-rocket', [AllianceDepotController::class, 'sendSupplyRocket'])->name('alliance-depot.send-supply-rocket');
 
     // Messages
@@ -239,9 +237,7 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/notes', [NotesController::class, 'save'])->name('notes.save');
     Route::post('/notes/delete', [NotesController::class, 'delete'])->name('notes.delete');
 
-    Route::get('/overlay/planet-abandon', [PlanetAbandonController::class, 'overlay'])->name('planetabandon.overlay');
     Route::post('ajax/planet-abandon/rename', [PlanetAbandonController::class, 'rename'])->name('planetabandon.rename');
-    Route::post('ajax/planet-abandon/abandon-confirm', [PlanetAbandonController::class, 'abandonConfirm'])->name('planetabandon.abandon.confirm');
     Route::post('ajax/planet-abandon/abandon', [PlanetAbandonController::class, 'abandon'])->name('planetabandon.abandon');
 
     Route::get('/overlay/payment', [PaymentController::class, 'overlay'])->name('payment.overlay');

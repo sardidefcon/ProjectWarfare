@@ -156,10 +156,12 @@ class InterfaceComposer
             'completeRepairs' => 'facilities.completerepairs',
             'scuttle' => 'facilities.burnwreckfield',
             'destroyMissiles' => 'facilities.destroy-rockets',
-        ]) + [
-            'abandon' => route('tool.show', ['tool' => 'abandon']),
-            'jumpGate' => route('tool.show', ['tool' => 'jump-gate']),
-            'allianceDepot' => route('tool.show', ['tool' => 'alliance-depot']),
-        ];
+            'abandon' => 'planetabandon.abandon',
+            'hub' => 'jumpgate.index',
+            'moveShips' => 'jumpgate.execute',
+            'usualHub' => 'jumpgate.setdefaulttarget',
+            'depot' => 'alliance-depot.index',
+            'supply' => 'alliance-depot.send-supply-rocket',
+        ]);
     }
 }

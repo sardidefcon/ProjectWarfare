@@ -21,14 +21,18 @@ class PlanetAbandonTest extends IsolatedAccountTestCase
         $this->assertNotNull($this->secondPlanetService);
         $abandonedPlanetId = $this->secondPlanetService->getPlanetId();
 
-        // Switch to second planet then abandon it.
+        // The order needs the password, and is only for the base it was signed for.
         $this->get('/overview?cp=' . $abandonedPlanetId);
+        $this->postJson('/ajax/planet-abandon/abandon', ['password' => 'wrong'])->assertOk()->assertJsonPath('success', false);
+        $this->postJson('/ajax/planet-abandon/abandon', ['id' => $this->planetService->getPlanetId(), 'password' => 'password'])
+            ->assertOk()->assertJsonPath('success', false);
+
         $response = $this->post('/ajax/planet-abandon/abandon', [
             '_token' => csrf_token(),
             'password' => 'password',
         ]);
         $response->assertStatus(200);
-        $this->assertStringContainsString('Base has been abandoned successfully!', (string)$response->getContent());
+        $response->assertJsonPath('success', true);
 
         // Soft-delete: row remains with destroyed flag.
         $abandonedRow = \OGame\Models\Planet::find($abandonedPlanetId);
@@ -61,7 +65,7 @@ class PlanetAbandonTest extends IsolatedAccountTestCase
                         'password' => 'password',
                     ]);
                     $response->assertStatus(200);
-                    $this->assertStringContainsString('Base has been abandoned successfully!', (string)$response->getContent());
+                    $response->assertJsonPath('success', true);
                 }
             }
         }
@@ -79,6 +83,6 @@ class PlanetAbandonTest extends IsolatedAccountTestCase
 
         // Assert that response is HTTP 200 but contains error message.
         $response->assertStatus(200);
-        $this->assertStringContainsString('Cannot abandon only remaining base', (string)$response->getContent());
+        $response->assertJson(['success' => false, 'message' => __('t_interface.abandon.last_base')]);
     }
 }

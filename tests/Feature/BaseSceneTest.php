@@ -27,8 +27,6 @@ class BaseSceneTest extends IsolatedAccountTestCase
             foreach (range(1, $scenes) as $scene) {
                 $this->assertFileExists(public_path("img/bases/{$climate->value}/{$scene}/thumb.webp"));
 
-                $this->assertFileExists(public_path("img/bases/{$climate->value}/{$scene}/defenses/background.webp"));
-
                 foreach (BaseSceneService::LAYERS as $page => $buildings) {
                     $layers = json_decode((string)file_get_contents(public_path("img/bases/{$climate->value}/{$scene}/{$page}/layers.json")), true)['layers'];
                     $this->assertEqualsCanonicalizing($buildings, array_keys($layers));
@@ -70,6 +68,23 @@ class BaseSceneTest extends IsolatedAccountTestCase
         $this->assertNotContains('shipyard', array_column($scenes['industry']['layers'], 'object'));
         $this->assertContains("{$directory}/facilities/shipyard.webp", array_column($scenes['harbor']['layers'], 'image'));
         $this->assertNotContains('metal_mine', array_column($scenes['harbor']['layers'], 'object'));
+    }
+
+    /**
+     * Each kind of defense appears with its first unit, and leaves when none are left.
+     */
+    public function testDefensesAppearOnceBuilt(): void
+    {
+        $defenses = fn (): array => array_column($this->interfaceState($this->get('/overview'))['scenes']['defenses']['layers'], 'object');
+        $this->assertSame([], $defenses());
+
+        $this->planetAddUnit('rocket_launcher', 5);
+        $this->planetAddUnit('gauss_cannon', 1);
+        $this->assertSame(['gauss_cannon', 'rocket_launcher'], $defenses());
+
+        $this->planetService->reloadPlanet();
+        $this->planetService->removeUnit('gauss_cannon', 1);
+        $this->assertSame(['rocket_launcher'], $defenses());
     }
 
     /**

@@ -6,12 +6,12 @@ use OGame\Enums\Climate;
 
 /**
  * Artwork of a base: a background for its climate with one transparent layer on top for each
- * building that has been constructed.
+ * building that has been constructed and each kind of defense that is there.
  */
 class BaseSceneService
 {
     /**
-     * Buildings with their own layer per page, from back to front.
+     * Buildings and defenses with their own layer per page, from back to front.
      */
     public const array LAYERS = [
         'resources' => [
@@ -34,6 +34,17 @@ class BaseSceneService
             'space_dock',
             'terraformer',
         ],
+        'defenses' => [
+            'large_shield_dome',
+            'gauss_cannon',
+            'anti_ballistic_missile',
+            'small_shield_dome',
+            'plasma_turret',
+            'ion_cannon',
+            'light_laser',
+            'heavy_laser',
+            'rocket_launcher',
+        ],
     ];
 
     /**
@@ -46,7 +57,7 @@ class BaseSceneService
 
     /**
      * Everything needed to draw a page of the given base: the background, a layer for each
-     * constructed building and the place where each building can be selected.
+     * constructed object and the place where each object can be selected.
      *
      * Boxes are [x, y, width, height] in the pixels of the background. Those of the layers start
      * at their top left corner, those of the markers are centered.
@@ -60,9 +71,10 @@ class BaseSceneService
         $boxes = json_decode((string)file_get_contents(public_path("{$directory}/layers.json")), true)['layers'];
 
         $layers = [];
-        foreach (self::LAYERS[$page] as $building) {
-            if ($planet->getObjectLevel($building) > 0) {
-                $layers[] = ['object' => $building, 'image' => "{$directory}/{$building}.webp", 'box' => $boxes[$building]];
+        foreach (self::LAYERS[$page] as $object) {
+            $amount = $page === 'defenses' ? $planet->getObjectAmount($object) : $planet->getObjectLevel($object);
+            if ($amount > 0) {
+                $layers[] = ['object' => $object, 'image' => "{$directory}/{$object}.webp", 'box' => $boxes[$object]];
             }
         }
 
@@ -70,20 +82,6 @@ class BaseSceneService
             'background' => "{$directory}/background.webp",
             'layers' => $layers,
             'markers' => config("base-scene.{$page}"),
-        ];
-    }
-
-    /**
-     * The line of defense, which has no layers: its painting already shows everything.
-     *
-     * @return array{background: string, layers: array{}, markers: array<string, array<int, int>>}
-     */
-    public function defenses(PlanetService $planet): array
-    {
-        return [
-            'background' => $this->directory($planet) . '/defenses/background.webp',
-            'layers' => [],
-            'markers' => config('base-scene.defenses'),
         ];
     }
 

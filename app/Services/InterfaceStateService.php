@@ -179,7 +179,7 @@ class InterfaceStateService
         $state['scenes'] = $planet->isPlanet() ? [
             'industry' => $this->scenes->scene($planet, 'resources'),
             'harbor' => $this->scenes->scene($planet, 'facilities'),
-            'defenses' => $this->scenes->defenses($planet),
+            'defenses' => $this->scenes->scene($planet, 'defenses'),
         ] : [];
         $state['objects'] = $this->objectsState($planet, $state['queues']);
         $state['wreck'] = $this->wreckState($planet);

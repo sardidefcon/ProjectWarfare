@@ -6995,3 +6995,221 @@ body {
         }
     }
 }
+
+/* Chart of a continent */
+.sc {
+    .chart {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: #6a959f;
+
+        > p {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        canvas.on {
+            cursor: pointer;
+        }
+
+        canvas.drag {
+            cursor: grabbing;
+        }
+
+        canvas:focus-visible {
+            outline-offset: -4px;
+        }
+    }
+
+    .panel + .chart {
+        left: var(--panel);
+    }
+
+    .chart-tip {
+        position: absolute;
+        z-index: 1;
+        max-width: 280px;
+        padding: 5px 9px;
+        border-radius: 3px;
+        background: #1d1f19f2;
+        box-shadow: 0 2px 6px #000a;
+        font-size: 16px;
+        line-height: 1.2;
+        pointer-events: none;
+
+        small {
+            display: block;
+            color: var(--sand);
+            font-size: 14px;
+        }
+    }
+
+    .chart-tools {
+        position: absolute;
+        z-index: 2;
+        right: calc(14px + var(--sr));
+        bottom: 112px;
+        display: grid;
+        gap: 8px;
+
+        .plate {
+            width: 44px;
+            padding: 0;
+            box-shadow: 0 0 0 1px #0d0e0a, inset 0 1px 0 #ffffff21, 0 3px 8px #0007;
+        }
+    }
+
+    .chips {
+        display: flex;
+        gap: 6px;
+        flex: 1 0 100%;
+    }
+
+    .chip {
+        flex: 1 0 auto;
+        gap: 6px;
+        padding: 0 8px 0 6px;
+        background: #1b1d17;
+        color: #a5a38f;
+
+        i {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 3px;
+            background: #3b3d34;
+        }
+
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        b {
+            font-weight: 500;
+            color: var(--dim);
+        }
+    }
+
+    .chip[aria-pressed="true"] {
+        background: #1b1d17;
+        color: var(--light);
+        font-weight: 500;
+        box-shadow: 0 0 0 1px #0d0e0a, inset 0 0 0 2px #d8c59288;
+
+        i {
+            background: var(--c);
+            color: #fff;
+        }
+    }
+
+    .cap.wrap {
+        flex-wrap: wrap;
+
+        .compass {
+            flex: 1 0 100%;
+        }
+
+        .chip span {
+            display: none;
+        }
+    }
+
+    .map-over:has(.chips) {
+        flex-wrap: wrap;
+
+        .chips {
+            order: 3;
+            flex: 0 1 auto;
+        }
+
+        .compass {
+            order: 2;
+        }
+    }
+
+    .room.map.with-filters {
+        padding-top: 122px;
+    }
+
+    .summary {
+        padding: 2px 2px 4px;
+        color: var(--dim);
+        font-size: 15px;
+    }
+
+    .spot-line .away {
+        flex: none;
+        max-width: 84px;
+        margin-right: 6px;
+        color: var(--sand);
+        text-align: end;
+        white-space: normal;
+    }
+}
+
+/* The chart stays in view and at hand while a dossier is open */
+#sc-app:has(.chart) #sc-scrim.on {
+    display: none;
+}
+
+@media (min-width: 760px) {
+    #sc-app:has(#sc-sheet:not([hidden])) .chart-tools {
+        right: calc(432px + var(--sr));
+    }
+}
+
+@media (max-width: 759px) {
+    #sc-app:has(.chart) #sc-sheet {
+        max-height: 60%;
+    }
+
+    .sc {
+        .map-over:has(.chips) .compass {
+            flex: 1 0 180px;
+            order: 3;
+        }
+
+        .map-over .compass .where-to {
+            flex-direction: column;
+            gap: 0;
+            padding: 0;
+            line-height: 1.15;
+        }
+
+        .map-over .chip {
+            width: 44px;
+            padding: 0;
+            justify-content: center;
+
+            span, b {
+                display: none;
+            }
+        }
+
+        .room.map.with-filters {
+            padding-top: 116px;
+        }
+    }
+}
+
+@media (max-height: 619px) {
+    .sc .chart-tools {
+        bottom: 76px;
+        grid-auto-flow: column;
+    }
+}

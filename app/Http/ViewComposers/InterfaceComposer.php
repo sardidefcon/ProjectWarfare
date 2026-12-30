@@ -129,6 +129,7 @@ class InterfaceComposer
             'jointAttack' => 'fleet.union.create',
             'formations' => 'fleet.templates.store',
             'region' => 'galaxy.ajax',
+            'continent' => 'galaxy.continent',
             'fireMissiles' => 'galaxy.missile-attack',
             'radar' => 'phalanx.scan',
             'relocate' => 'planetMove.move',

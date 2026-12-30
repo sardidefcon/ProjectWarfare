@@ -1,12 +1,13 @@
-/** The map: the world with its continents, and each region as a landscape with its bases. */
+/** The map: the world, the chart of each continent, and each region as a landscape with its bases. */
 
 import { ask } from './api.js';
 import { WIDE } from './base.js';
+import { aboutRegion, goToRegion, loadChart, markChart, mountChart, showChart, uncover, zoom } from './chart.js';
 import { closeDossier, dossier, drawDossier, openDossier, register } from './dossiers.js';
 import { duration, escape, number, short } from './format.js';
 import { placeName, RELATION_ICONS } from './frame.js';
 import { send } from './orders.js';
-import { drawScreen } from './scene.js';
+import { drawScreen, patch } from './scene.js';
 import { now, RESOURCES, store, t, urls } from './store.js';
 import { $, button, heading, icon, line, link, photo, picture, stepper, timeLeft, toast } from './ui.js';
 
@@ -24,10 +25,14 @@ const SALVAGE = 8;
 const OUTPOST_STRIKE = 9;
 const EXPEDITION = 15;
 
-/** Seconds until the region is asked for again. */
+/** Seconds until the region or the bases of a continent are asked for again. */
 const REGION_LASTS = 60;
 
 const LIST_KEY = 'stratcom.map-list';
+const FILTER_KEY = 'stratcom.map-hidden';
+
+/** Lines of the list of a continent, which can have thousands of bases. */
+const LINES = 60;
 
 const { world } = store.state;
 let { region } = store.state;
@@ -35,6 +40,17 @@ let regionReceived = now();
 let baseId = store.state.base.id;
 
 const view = { screen: region ? 'region' : 'world', list: Boolean(localStorage.getItem(LIST_KEY)) };
+
+/** The continent on the chart. What is chosen is a region, or a base if it has a location. */
+const continent = {
+    number: region?.galaxy ?? 1,
+    chart: null,
+    bases: [],
+    received: 0,
+    chosen: null,
+    lines: LINES,
+    hidden: new Set((localStorage.getItem(FILTER_KEY) ?? '').split(' ').filter(Boolean)),
+};
 
 /* ---------- region ---------- */
 
@@ -89,34 +105,184 @@ function statusOf({ isOnVacation, isLongInactive, isInactive, isNewbie, isStrong
 }
 
 async function loadRegion(galaxy, system) {
-    const continent = ((galaxy - 1 + world.continents.length) % world.continents.length) + 1;
+    const number = ((galaxy - 1 + world.continents.length) % world.continents.length) + 1;
     const regionNumber = ((system - 1 + world.regions) % world.regions) + 1;
 
     try {
-        const { system: answer } = await ask(urls.region, { galaxy: continent, system: regionNumber });
+        const { system: answer } = await ask(urls.region, { galaxy: number, system: regionNumber });
         const moved = answer.galaxy !== region?.galaxy || answer.system !== region?.system;
         region = answer;
         regionReceived = now();
         if (moved && dossier.name) closeDossier();
-        history.replaceState(null, '', `${urls.map}?galaxy=${continent}&system=${regionNumber}`);
+        remember();
         draw();
         if (dossier.name) drawDossier();
+        return true;
     } catch (error) {
         toast(error.message);
+        return false;
     }
+}
+
+/** Keeps the place in the address, so that the page opens there again. */
+function remember() {
+    const place = view.screen === 'continent' ? { continent: continent.number } : region ? { galaxy: region.galaxy, system: region.system } : {};
+    history.replaceState(null, '', `${urls.map}?${new URLSearchParams(place)}`);
 }
 
 const reload = () => region && loadRegion(region.galaxy, region.system);
 
+/* ---------- continent ---------- */
+
+const regionsApart = (a, b) => Math.min(Math.abs(a - b), world.regions - Math.abs(a - b));
+
+/** The base of the player on this continent that is nearest to a region. */
+function nearestOwn(number) {
+    return continentOf(continent.number).bases
+        .filter(({ region: own }) => own <= world.regions)
+        .map(({ name, region: own }) => ({ name, region: own, distance: regionsApart(own, number) }))
+        .sort((a, b) => a.distance - b.distance)[0] ?? null;
+}
+
+const awayText = (distance) => (distance ? t(distance === 1 ? 'region_away' : 'regions_away', { count: distance }) : t('your_region'));
+
+const shownBases = () => continent.bases.filter(({ relation }) => !continent.hidden.has(relation));
+
+const basesIn = (number) => continent.bases.filter((base) => base.region === number);
+
+const drawMarks = () => markChart({ bases: shownBases(), nearest: nearestOwn, chosen: continent.chosen });
+
+const ownerOf = ({ relation, owner, alliance }) => (relation === 'own' ? t('yours') : `${escape(owner)}${alliance ? ` [${escape(alliance)}]` : ''}`);
+
+/** Asks who lives on the continent. The answer to an old question is of no use. */
+async function loadBases() {
+    const { number } = continent;
+    continent.received = now();
+    const { bases } = await ask(urls.continent, { continent: number }, { method: 'GET' });
+    if (number !== continent.number) return;
+
+    continent.bases = bases;
+    drawMarks();
+    draw();
+}
+
+async function openContinent(number, focus = null) {
+    if (!region) {
+        toast(t('map_vacation'));
+        return;
+    }
+
+    const isNew = continent.number !== number || !continent.chart;
+    if (isNew) Object.assign(continent, { number, chart: null, bases: [], chosen: null, lines: LINES });
+    view.screen = 'continent';
+    closeDossier();
+    remember();
+    draw();
+
+    try {
+        const reading = loadChart(continentOf(number).chart, world.regions);
+        await (isNew || now() - continent.received > REGION_LASTS ? Promise.all([loadBases(), reading]) : reading);
+        const chart = await reading;
+        if (continent.number !== number) return;
+
+        continent.chart = chart;
+        draw();
+        showChart(chart, focus ?? continentOf(number).bases[0]?.region);
+        drawMarks();
+    } catch (error) {
+        toast(error.message || t('offline'));
+    }
+}
+
+/** While a base is on its way from the server, it is chosen but its dossier is not open yet. */
+let isChoosing = false;
+
+/** Goes to a region on the chart. With a location, its base opens with everything that can be done there. */
+async function choose(number, location = null) {
+    if (!continent.chart) return;
+
+    continent.chosen = { region: number, location };
+    drawMarks();
+    isChoosing = true;
+    const isKnown = !location || await loadRegion(continent.number, number);
+    isChoosing = false;
+    if (!isKnown) return;
+    if (view.screen !== 'continent' || continent.chosen?.region !== number || continent.chosen.location !== location) return;
+
+    if (view.list && !WIDE.matches) view.list = false;
+    if (location) openDossier('plot', location);
+    else openDossier('shore', number);
+    draw();
+    drawMarks();
+    goToRegion(number, { near: true });
+}
+
+const chartHandlers = {
+    base: (base) => choose(base.region, base.location),
+    region: (number) => choose(number),
+    nothing() {
+        if (dossier.name) closeDossier();
+        draw();
+    },
+    /** What the mouse is over. */
+    describe({ bases, region: number }) {
+        const own = nearestOwn(number ?? bases[0].region);
+        const away = own ? awayText(own.distance) : '';
+        if (bases?.length > 1) return `${t('bases_here', { count: bases.length })}<small>${t('tap_to_enlarge')}</small>`;
+        if (bases) return `${escape(bases[0].name)}<small>${[ownerOf(bases[0]), away].filter(Boolean).join(' · ')}</small>`;
+
+        const { length } = basesIn(number);
+        return `${t('region_at', { coordinates: `${continent.number}:${number}` })}<small>${[length ? t(length > 1 ? 'bases_here' : 'base_here', { count: length }) : '', away].filter(Boolean).join(' · ')}</small>`;
+    },
+};
+
 /* ---------- screens ---------- */
 
-const tabs = () => `<div class="seg">${['world', 'region'].map((name) => button('screen', t(name), {
+const TABS = { world: 'world', continent: 'continent_tab', region: 'region' };
+
+const tabs = () => `<div class="seg">${Object.entries(TABS).map(([name, label]) => button('screen', t(label), {
     value: name, style: 'plate', 'aria-pressed': view.screen === name ? 'true' : 'false',
 })).join('')}</div>`;
 
 const compass = () => `<div class="seg compass">${button('step-region', icon('chevron-left'), { value: -1, style: 'plate', 'aria-label': t('previous_region') })}
     ${button('dossier', `<b>${region.galaxy}:${region.system}</b><small>${continentOf(region.galaxy).climateName}</small>`, { value: 'goto', style: 'plate where-to', 'aria-label': t('go_to_region') })}
     ${button('step-region', icon('chevron-right'), { value: 1, style: 'plate', 'aria-label': t('next_region') })}</div>`;
+
+const continentSteps = () => `<div class="seg compass">${button('step-continent', icon('chevron-left'), { value: -1, style: 'plate', 'aria-label': t('previous_continent') })}
+    ${button('dossier', `<b>${t('continent', { number: continent.number })}</b><small>${continentOf(continent.number).climateName}</small>`, { value: `continent:${continent.number}`, style: 'plate where-to' })}
+    ${button('step-continent', icon('chevron-right'), { value: 1, style: 'plate', 'aria-label': t('next_continent') })}</div>`;
+
+const FILTERS = { own: 'your_bases', ally: 'allies', neutral: 'others' };
+
+const filters = () => `<div class="chips" role="group" aria-label="${t('chart_shows')}">${Object.entries(FILTERS).map(([relation, label]) => button('filter',
+    `<i>${icon(RELATION_ICONS[relation])}</i><span>${t(label)}</span><b>${number(continent.bases.filter((base) => base.relation === relation).length)}</b>`, {
+        value: relation, style: `plate chip r-${relation}`, 'aria-pressed': continent.hidden.has(relation) ? 'false' : 'true', 'aria-label': t(label),
+    })).join('')}</div>`;
+
+const chartTools = () => `<div class="chart-tools">
+    ${button('dossier', icon('search'), { value: 'goto', style: 'plate sq', 'aria-label': t('go_to_region'), title: t('go_to_region') })}
+    ${continentOf(continent.number).bases.length ? button('own-base', icon('current-location'), { style: 'plate sq', 'aria-label': t('to_my_base'), title: t('to_my_base') }) : ''}
+    ${button('zoom', icon('plus'), { value: 1.7, style: 'plate sq', 'aria-label': t('enlarge') })}
+    ${button('zoom', icon('minus'), { value: 1 / 1.7, style: 'plate sq', 'aria-label': t('reduce') })}</div>`;
+
+function continentLine({ name, region: system, location, distance, ...base }) {
+    const isChosen = continent.chosen?.region === system && continent.chosen.location === location;
+
+    return `<div class="line spot-line r-${base.relation} ${isChosen ? 'busy' : ''}">${button('locate', `<i>${icon(RELATION_ICONS[base.relation])}</i>
+        <span class="tx"><b>${escape(name)}</b><small>${continent.number}:${system}:${location} · ${ownerOf(base)}</small></span>
+        ${base.relation !== 'own' && distance !== null ? `<small class="away">${awayText(distance)}</small>` : ''}`, { value: `${continent.number}:${system}:${location}`, style: 'g' })}</div>`;
+}
+
+function continentList() {
+    const bases = shownBases().map((base) => ({ ...base, distance: nearestOwn(base.region)?.distance ?? null }));
+    const isByDistance = bases.some(({ distance }) => distance !== null);
+    bases.sort((a, b) => (b.relation === 'own') - (a.relation === 'own') || a.distance - b.distance || a.region - b.region || a.location - b.location);
+    const left = bases.length - continent.lines;
+    const summary = bases.length === 1 ? t('base_here', { count: 1 }) : bases.length ? t(isByDistance ? 'bases_by_distance' : 'bases_by_region', { count: number(bases.length) }) : continent.chart ? t('nothing_shown') : t('chart_opening');
+
+    return `<p class="summary">${summary}</p>${bases.slice(0, continent.lines).map(continentLine).join('')}
+        ${left > 0 ? button('more-lines', t('show_more', { count: number(left) }), { style: 'plate' }) : ''}`;
+}
 
 const flag = (relation, text) => `<span class="flag"><i>${icon(RELATION_ICONS[relation])}</i>${text}</span>`;
 
@@ -173,32 +339,36 @@ function openSea() {
 const regionList = () => `${locations().map(row).join('')}${openSea()}`;
 
 function continentRow({ number: count, climateName, image, bases, temperature }) {
-    return `<div class="line ${bases.length ? 'busy' : ''}">${button('dossier', `<img src="${image}" alt=""><b class="q">${count}</b>
+    return `<div class="line ${bases.length ? 'busy' : ''}">${button('locate', `<img src="${image}" alt=""><b class="q">${count}</b>
         <span class="tx"><b>${t('continent', { number: count })}</b><small>${climateName}, ${temperature[0]} – ${temperature[1]} °C</small>
-        <span class="rs">${bases.map(({ name }) => `<span>${icon('flag')}${escape(name)}</span>`).join('')}</span></span>`, { value: `continent:${count}`, style: 'g' })}</div>`;
+        <span class="rs">${bases.map(({ name }) => `<span>${icon('flag')}${escape(name)}</span>`).join('')}</span></span>`, { value: count, style: 'g' })}</div>`;
 }
 
 const worldList = () => world.continents.map(continentRow).join('');
 
 function globe() {
-    const marks = world.continents.map(({ number: count, climateName, place: [left, top], bases }) => button('dossier', flag(bases.length ? 'own' : 'climate',
+    const marks = world.continents.map(({ number: count, climateName, place: [left, top], bases }) => button('locate', flag(bases.length ? 'own' : 'climate',
         `<span>${t('continent', { number: count })}<small>${bases.length ? t(bases.length > 1 ? 'bases_here' : 'base_here', { count: bases.length }) : climateName}</small></span>`), {
-        value: `continent:${count}`, style: `mark tall ${bases.length ? 'r-own' : 'r-climate'}`, css: `left:${left}%;top:${top}%`,
+        value: count, style: `mark tall ${bases.length ? 'r-own' : 'r-climate'}`, css: `left:${left}%;top:${top}%`,
     })).join('');
 
     return `<div class="pan" data-focus="${continentOf(region?.galaxy ?? 1).place[0] / 100}"><div class="scene" data-ratio="1.7778">
         <img src="${world.painting}" alt="" style="inset:0;width:100%;height:100%">${marks}</div></div>`;
 }
 
+/** The canvas of the chart goes in here. */
+const chartFrame = () => `<div class="chart"><p>${t('chart_opening')}</p></div>${chartTools()}`;
+
 function markup() {
     const isWorld = view.screen === 'world' || !region;
-    const list = isWorld ? worldList : regionList;
-    const painting = isWorld ? (world.painting ? globe : null) : landscape;
-    const nav = isWorld ? '' : compass();
+    const isContinent = !isWorld && view.screen === 'continent';
+    const list = isWorld ? worldList : isContinent ? continentList : regionList;
+    const painting = isWorld ? (world.painting ? globe : null) : isContinent ? chartFrame : landscape;
+    const nav = isWorld ? '' : isContinent ? `${continentSteps()}${filters()}` : compass();
     const notice = region ? '' : `<p class="nothing">${t('map_vacation')}</p>`;
 
     if (WIDE.matches && painting) {
-        return `<section class="panel" aria-label="${t('list')}"><div class="cap">${tabs()}</div><div class="cap">${nav}${notice}</div><div class="lines">${list()}</div></section>${painting()}`;
+        return `<section class="panel" aria-label="${t('list')}"><div class="cap">${tabs()}</div><div class="cap ${isContinent ? 'wrap' : ''}">${nav}${notice}</div><div class="lines">${list()}</div></section>${painting()}`;
     }
 
     const asList = view.list || !painting;
@@ -206,14 +376,45 @@ function markup() {
         style: 'plate sq', 'aria-label': t(view.list ? 'show_scene' : 'show_list'),
     }) : '';
 
-    return `${asList ? `<div class="room zone map"><div class="stack">${notice}${list()}</div></div>` : painting()}
+    return `${asList ? `<div class="room zone map ${isContinent ? 'with-filters' : ''}"><div class="stack">${notice}${list()}</div></div>` : painting()}
         <div class="over map-over">${tabs()}${nav}${toggle}</div>`;
 }
 
 export function draw() {
-    const key = [view.screen, view.list, WIDE.matches, view.screen === 'region' && region ? `${region.galaxy}:${region.system}` : ''].join();
+    const place = view.screen === 'region' && region ? `${region.galaxy}:${region.system}` : view.screen === 'continent' ? continent.number : '';
+    const key = [view.screen, view.list, WIDE.matches, place].join();
+    const root = $('#sc-base');
 
-    drawScreen($('#sc-base'), key, markup());
+    if (view.screen !== 'continent' || !region) {
+        drawScreen(root, key, markup());
+        return;
+    }
+
+    if (!dossier.name && continent.chosen && !isChoosing) {
+        continent.chosen = null;
+        drawMarks();
+        uncover();
+    }
+
+    // The chart stays in its place while the lists around it change.
+    const chart = $('.chart', root);
+    if (chart?.dataset.for !== key) {
+        drawScreen(root, key, markup());
+        const frame = $('.chart', root);
+        if (frame) {
+            frame.dataset.for = key;
+            if (continent.chart) mountChart(frame, chartHandlers);
+        }
+        return;
+    }
+
+    const fresh = document.createElement('div');
+    fresh.innerHTML = markup();
+    ['.panel', '.map-over', '.chart-tools'].forEach((part) => {
+        const [old, current] = [$(part, root), $(part, fresh)];
+        if (old && current) patch(old, current.innerHTML);
+    });
+    if (continent.chart && !$('canvas', chart)) mountChart(chart, chartHandlers);
 }
 
 /* ---------- what the player does ---------- */
@@ -222,12 +423,25 @@ const positionOf = (value) => value.split(':').map(Number);
 
 export const actions = {
     screen(name) {
-        if (name === 'region' && !region) {
+        if (name !== 'world' && !region) {
             toast(t('map_vacation'));
+            return;
+        }
+        if (name === view.screen) return;
+
+        const { chosen, number } = continent;
+        if (name === 'continent') {
+            if (view.screen !== 'region') openContinent(number);
+            else openContinent(region.galaxy, region.system).then(() => goToRegion(region.system));
+            return;
+        }
+        if (name === 'region' && view.screen === 'continent' && chosen) {
+            actions.region(`${number}:${chosen.region}`);
             return;
         }
         view.screen = name;
         closeDossier();
+        remember();
         draw();
     },
 
@@ -242,6 +456,38 @@ export const actions = {
         const system = region.system + Number(step);
         const jump = system < 1 ? -1 : system > world.regions ? 1 : 0;
         loadRegion(region.galaxy + jump, system);
+    },
+
+    'step-continent': (step) => openContinent(((continent.number - 1 + Number(step) + world.continents.length) % world.continents.length) + 1),
+
+    /** From the world to a continent, or from anywhere to a region or a base on its chart. */
+    async locate(value) {
+        const [number, system, location] = positionOf(value);
+        const isElsewhere = view.screen !== 'continent' || continent.number !== number;
+        if (!system && !WIDE.matches) view.list = false;
+        if (isElsewhere) await openContinent(number, system);
+        if (system) await choose(system, location ?? null);
+    },
+
+    'own-base'() {
+        const { bases } = continentOf(continent.number);
+        const { region: number, location } = bases.find(({ region: own, location: at }) => `${continent.number}:${own}:${at}` === store.state.base.coordinates) ?? bases[0];
+        choose(number, location);
+    },
+
+    zoom: (factor) => zoom(Number(factor)),
+
+    filter(relation) {
+        if (!continent.hidden.delete(relation)) continent.hidden.add(relation);
+        localStorage.setItem(FILTER_KEY, [...continent.hidden].join(' '));
+        continent.lines = LINES;
+        drawMarks();
+        draw();
+    },
+
+    'more-lines'() {
+        continent.lines += LINES * 2;
+        draw();
     },
 
     plot: (position) => openDossier('plot', Number(position)),
@@ -266,7 +512,9 @@ export const actions = {
 
     'chosen-region'(galaxy) {
         const input = $('#sc-sheet input[data-input=region]');
-        actions.region(`${dossier.input.continent ?? galaxy}:${Math.min(world.regions, Math.max(1, Number(input.value) || 1))}`);
+        const place = `${dossier.input.continent ?? galaxy}:${Math.min(world.regions, Math.max(1, Number(input.value) || 1))}`;
+        if (view.screen === 'continent') actions.locate(place);
+        else actions.region(place);
     },
 
     spy(value) {
@@ -413,8 +661,13 @@ const picker = (continent) => ({
     foot: button('chosen-region', `${icon('map-pin')}${t('show_region')}`, { value: continent, style: 'go' }),
 });
 
-const ownBases = (continent) => continentOf(continent).bases.map(({ name, region: system, location }) =>
-    order('region', `${continent}:${system}:${location}`, 'flag', escape(name), `${continent}:${system}:${location}`)).join('');
+const ownBases = (count) => continentOf(count).bases.map(({ name, region: system, location }) =>
+    order(view.screen === 'continent' ? 'locate' : 'region', `${count}:${system}:${location}`, 'flag', escape(name), `${count}:${system}:${location}`)).join('');
+
+/** On the chart, a base also leads to the landscape of its region. */
+const withRegion = (sheet) => (view.screen === 'continent' ? {
+    ...sheet, body: `${sheet.body}<div class="orders">${order('region', `${region.galaxy}:${region.system}`, 'photo', t('show_region'), `${region.galaxy}:${region.system}`)}</div>`,
+} : sheet);
 
 register({
     plot(position) {
@@ -428,9 +681,27 @@ register({
                 foot: link(missionUrl(position, BASE, EXPEDITION), `${icon('send')}${t('missions.15')}`, { style: 'go' }),
             };
         }
-        if (!place.base) return free(place);
+        if (!place.base) return withRegion(free(place));
 
-        return place.relation === 'own' ? own(place) : foreign(place);
+        return withRegion(place.relation === 'own' ? own(place) : foreign(place));
+    },
+
+    /** A region of the chart: how far it is and who lives there. */
+    shore(count) {
+        const { climateName } = continentOf(continent.number);
+        const { square, island } = aboutRegion(count);
+        const place = `${continent.number}:${count}`;
+        const near = nearestOwn(count);
+        const bases = basesIn(count);
+
+        return {
+            body: `${heading(t('region_at', { coordinates: place }), [climateName, t(island ? 'on_island' : 'on_coast'), t('square', { square })].join(', '))}
+                ${near ? line(t('distance'), `${awayText(near.distance)}${near.distance ? ` <small>${t('from_base', { name: escape(near.name) })}</small>` : ''}`) : ''}
+                ${line(t('occupied'), t('occupied_of', { count: bases.length, total: world.locations }))}
+                ${bases.length ? `<h2>${t('who_is_here')}</h2><div class="orders">${bases.map((base) =>
+        order('locate', `${place}:${base.location}`, RELATION_ICONS[base.relation], escape(base.name), `${place}:${base.location} · ${ownerOf(base)}`)).join('')}</div>` : `<p class="t">${t('empty_coast')}</p>`}`,
+            foot: button('region', `${icon('photo')}${t('show_region')}`, { value: place, style: 'go' }),
+        };
     },
 
     continent(value) {
@@ -511,10 +782,14 @@ export function update() {
         baseId = store.state.base.id;
         reload();
     }
+    if (view.screen === 'continent' && now() - continent.received > REGION_LASTS) loadBases().catch(() => {});
 }
 
 export function start() {
     WIDE.addEventListener('change', draw);
-    const position = Number(new URLSearchParams(location.search).get('position'));
+    const address = new URLSearchParams(location.search);
+    const position = Number(address.get('position'));
+    const wanted = Number(address.get('continent'));
+    if (wanted >= 1 && wanted <= world.continents.length) openContinent(wanted);
     if (region && position >= 1 && position <= world.expedition) openDossier('plot', position);
 }

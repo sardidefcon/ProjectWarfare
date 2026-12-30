@@ -1,0 +1,63 @@
+<?php
+
+namespace OGame\Services;
+
+use Illuminate\Support\Facades\DB;
+use OGame\Enums\BaseRelation;
+use OGame\Models\BuddyRequest;
+use OGame\Models\Enums\PlanetType;
+
+/**
+ * Bases on the chart of a continent. It can have thousands of them, so they are read in one
+ * query, with only what the chart shows.
+ */
+class ContinentMapService
+{
+    public function __construct(private BuddyService $buddyService, private SettingsService $settings)
+    {
+    }
+
+    /**
+     * Folder with the painting of a continent and the course of its coast. Larger worlds repeat
+     * the shapes, whose climates follow the same pattern as the continents.
+     */
+    public function chart(int $continent): string
+    {
+        return '/img/continents/' . (($continent - 1) % (int)config('region.world.charts') + 1);
+    }
+
+    /**
+     * @return array<int, array{region: int, location: int, name: string, owner: string, alliance: string|null, relation: string}>
+     */
+    public function bases(int $continent, PlayerService $viewer): array
+    {
+        $alliance = $viewer->getUser()->alliance_id;
+        $buddies = $this->buddyService->getBuddies($viewer->getId())
+            ->map(fn (BuddyRequest $request): int => $request->sender_user_id === $viewer->getId() ? $request->receiver_user_id : $request->sender_user_id)
+            ->flip();
+
+        return DB::table('planets')
+            ->join('users', 'users.id', '=', 'planets.user_id')
+            ->leftJoin('alliances', 'alliances.id', '=', 'users.alliance_id')
+            ->where('planets.galaxy', $continent)
+            ->where('planets.system', '<=', $this->settings->systemsPerGalaxy())
+            ->where('planets.planet_type', PlanetType::Planet->value)
+            ->where('planets.destroyed', 0)
+            ->orderBy('planets.system')
+            ->orderBy('planets.planet')
+            ->get(['planets.system', 'planets.planet', 'planets.name', 'planets.user_id', 'users.username', 'users.alliance_id', 'alliances.alliance_tag'])
+            ->map(fn (object $base): array => [
+                'region' => (int)$base->system,
+                'location' => (int)$base->planet,
+                'name' => $base->name,
+                'owner' => $base->username,
+                'alliance' => $base->alliance_tag,
+                'relation' => (match (true) {
+                    (int)$base->user_id === $viewer->getId() => BaseRelation::Own,
+                    ($alliance !== null && $base->alliance_id === $alliance) || $buddies->has($base->user_id) => BaseRelation::Ally,
+                    default => BaseRelation::Neutral,
+                })->value,
+            ])
+            ->all();
+    }
+}

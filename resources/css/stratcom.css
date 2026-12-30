@@ -3995,7 +3995,7 @@ body {
         }
     }
 
-    .flag {
+    .priority {
         flex: none;
         width: 6px;
         height: 40px;
@@ -4003,11 +4003,11 @@ body {
         background: #6d7062;
     }
 
-    .flag.p1 {
+    .priority.p1 {
         background: var(--bad);
     }
 
-    .flag.p2 {
+    .priority.p2 {
         background: var(--sand);
     }
 

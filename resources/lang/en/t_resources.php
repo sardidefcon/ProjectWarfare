@@ -379,7 +379,7 @@ Armed with Strategic Weapons, it can destroy entire fleets and defenses, and is 
     'reaper' => [
         'title'            => 'Command Cruiser',
         'description'      => 'The Command Cruiser is a powerful warship specialized in aggressive raids and the recovery of wreckage.',
-        'description_long' => 'The Command Cruiser is the flagship of the Admiral class. It leads the attack with heavy weapons and thick armor, and its reinforced holds allow it to recover part of the wreckage directly after a battle.',
+        'description_long' => 'The Command Cruiser is the flagship of the Commodore class. It leads the attack with heavy weapons and thick armor, and its reinforced holds allow it to recover part of the wreckage directly after a battle.',
     ],
 
     // ---- Defense ----

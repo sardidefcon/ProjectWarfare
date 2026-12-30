@@ -15,7 +15,7 @@ enum CharacterClass: int
     {
         return match($this) {
             self::COLLECTOR => 'Industrialist',
-            self::GENERAL => 'Admiral',
+            self::GENERAL => 'Commodore',
             self::DISCOVERER => 'Navigator',
         };
     }

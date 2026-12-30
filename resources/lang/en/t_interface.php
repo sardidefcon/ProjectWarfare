@@ -388,7 +388,7 @@ return [
         'escape_use' => 'When your fleet in port leaves before a battle it cannot win',
         'escape_never' => 'The fleet always fights.',
         'escape_at' => 'It leaves if the enemy is :ratio times stronger.',
-        'needs_admiral' => 'Needs the Fleet Commander.',
+        'needs_admiral' => 'Needs the Admiral.',
         'escape_fuel' => 'Fuel it would use now',
         'saved' => 'Saved',
         'no_fleets' => 'No fleets at sea.',
@@ -976,7 +976,7 @@ return [
         ],
         'officers' => [
             'commander' => ['name' => 'Chief of Staff', 'use' => 'Keeps orders and bases organized.', 'strengths' => [['+40', 'Favorites'], ['', 'Queue for buildings'], ['', 'Cargo needed at a glance']]],
-            'admiral' => ['name' => 'Fleet Commander', 'use' => 'Leads more fleets at once.', 'strengths' => [['+2', 'Fleets at sea'], ['+1', 'Expeditions at once'], ['', 'Fleets escape more often']]],
+            'admiral' => ['name' => 'Admiral', 'use' => 'Leads more fleets at once.', 'strengths' => [['+2', 'Fleets at sea'], ['+1', 'Expeditions at once'], ['', 'Fleets escape more often']]],
             'engineer' => ['name' => 'Chief Engineer', 'use' => 'Protects defenses and the power grid.', 'strengths' => [['−50%', 'Defenses lost in battle'], ['+10%', 'Electricity production']]],
             'geologist' => ['name' => 'Production Director', 'use' => 'Gets more out of every plant.', 'strengths' => [['+10%', 'Resource production']]],
             'technocrat' => ['name' => 'Science Advisor', 'use' => 'Speeds up research and intelligence.', 'strengths' => [['+2', 'Levels of Intelligence'], ['−25%', 'Research time']]],

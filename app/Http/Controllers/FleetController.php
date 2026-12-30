@@ -1108,7 +1108,7 @@ class FleetController extends OGameController
         if ($ratio === 3 && !$player->hasAdmiral()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Fleet Commander is required for the 3:1 tactical retreat setting.',
+                'message' => 'An Admiral is required for the 3:1 tactical retreat setting.',
             ], 422);
         }
 

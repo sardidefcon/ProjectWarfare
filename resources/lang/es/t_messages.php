@@ -233,14 +233,14 @@ return [
         ],
     ],
     'buddy_request_received' => [
-        'from' => 'Compañeros',
-        'subject' => 'Solicitud de compañero',
-        'body' => ':sender_name te ha pedido que seáis compañeros.',
+        'from' => 'Camaradas',
+        'subject' => 'Solicitud de camarada',
+        'body' => ':sender_name te ha pedido que seáis camaradas.',
     ],
     'buddy_request_accepted' => [
-        'from' => 'Compañeros',
-        'subject' => 'Solicitud de compañero aceptada',
-        'body' => ':accepter_name ya es tu compañero.',
+        'from' => 'Camaradas',
+        'subject' => 'Solicitud de camarada aceptada',
+        'body' => ':accepter_name ya es tu camarada.',
     ],
     'auction_won' => [
         'from' => 'Casa de subastas',
@@ -253,9 +253,9 @@ return [
         'body' => 'Alguien pujó más que tú por este objeto: :item. Tus recursos están de vuelta en las bases que los pagaron.',
     ],
     'buddy_removed' => [
-        'from' => 'Compañeros',
-        'subject' => 'Un compañero te ha dejado',
-        'body' => ':remover_name ya no es tu compañero.',
+        'from' => 'Camaradas',
+        'subject' => 'Un camarada te ha dejado',
+        'body' => ':remover_name ya no es tu camarada.',
     ],
     'missile_attack_report' => [
         'from' => 'Mando de la Flota',

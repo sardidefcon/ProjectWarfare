@@ -75,9 +75,9 @@ return [
         'description_long' => 'El complejo industrial une líneas de producción automatizadas, prensas pesadas y su propia red logística. Es carísimo, pero nada tiene un efecto comparable: cada mejora reduce mucho el tiempo necesario para edificios, barcos y defensas.',
     ],
     'terraformer' => [
-        'title' => 'Terreno ganado al mar',
-        'description' => 'El terreno ganado al mar aumenta la superficie útil de una base.',
-        'description_long' => "Toda base acaba quedándose sin espacio. Dragas y estaciones de bombeo trasladan arena y roca del fondo marino para crear suelo firme en la costa, lo que exige enormes cantidades de Electricidad.\n\nCada nivel crea 5 parcelas y ocupa una de ellas. Cada 2 niveles recibes 1 parcela adicional.\n\nUna vez construido, no se puede demoler.",
+        'title' => 'Ganar terreno',
+        'description' => 'Ganar terreno al mar aumenta la superficie útil de una base.',
+        'description_long' => "Toda base acaba quedándose sin espacio. Dragas y estaciones de bombeo trasladan arena y roca del fondo marino para crear suelo firme en la costa, lo que exige enormes cantidades de Electricidad.\n\nCada nivel crea 5 parcelas y ocupa una de ellas. Cada 2 niveles recibes 1 parcela adicional.\n\nUna vez hecho, no se puede demoler.",
     ],
     'space_dock' => [
         'title' => 'Dique seco',

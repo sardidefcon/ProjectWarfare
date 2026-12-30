@@ -1,6 +1,7 @@
 /** Entry point of the interface: draws it, reacts to the player and keeps it up to date. */
 
 import * as account from './account.js';
+import * as admin from './admin.js';
 import * as alliance from './alliance.js';
 import { onChange, refresh } from './api.js';
 import { drawBase, highlight, view, WIDE, ZONES } from './base.js';
@@ -30,7 +31,7 @@ import { $, $$, button, icon, progress, toast } from './ui.js';
 
 /** The module of the screen, if it is not the base. */
 const screens = {
-    fleet, map, reports, chat, comrades, alliance, market, merchant, ranking, staff, production, account, search, notes, server, hub, depot, bases,
+    fleet, map, reports, chat, comrades, alliance, market, merchant, ranking, staff, production, account, search, notes, server, hub, depot, bases, admin,
 }[page] ?? null;
 
 const SCENE_KEY = 'stratcom.scene';
@@ -138,11 +139,6 @@ const actions = {
             localStorage.setItem(SCENE_KEY, view.list ? '' : '1');
         }
         drawBase();
-    },
-
-    zoom() {
-        enlarged = !enlarged;
-        fitOldPage();
     },
 
     build: (machineName) => send(urls.build, { technologyId: objectId(machineName), mode: 1 }, approve(store.state.objects[machineName].name)),
@@ -418,27 +414,6 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('stratcom:refresh', update);
 
-/* ---------- pages with the old design ---------- */
-
-const OLD_PAGE_WIDTH = 690;
-let enlarged = false;
-
-/**
- * They have a fixed width: narrow screens shrink them to fit, wide ones make them easier to read.
- * When they had to shrink, a button switches to their real size.
- */
-function fitOldPage() {
-    const page = $('#sc-legacy');
-    if (!page) return;
-
-    const fit = Math.min(1.25, $('#sc-view').clientWidth / OLD_PAGE_WIDTH);
-    page.style.setProperty('--fit', enlarged ? Math.max(1, fit) : fit);
-
-    const zoom = $('#sc-zoom');
-    zoom.hidden = fit >= 1;
-    zoom.innerHTML = button('zoom', icon(enlarged ? 'minus' : 'search'), { style: 'plate sq', 'aria-label': t(enlarged ? 'reduce' : 'enlarge') });
-}
-
 /* ---------- start ---------- */
 
 onChange(() => {
@@ -462,10 +437,7 @@ if (isBasePage()) {
 draw();
 screens?.start?.();
 
-new ResizeObserver(() => {
-    fitScenes($('#sc-view'));
-    fitOldPage();
-}).observe($('#sc-view'));
+new ResizeObserver(() => fitScenes($('#sc-view'))).observe($('#sc-view'));
 
 if (flash) toast(flash);
 

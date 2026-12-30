@@ -318,34 +318,6 @@ class FacilitiesController extends AbstractBuildingsController
     }
 
     /**
-     * Show the destroy rockets overlay.
-     *
-     * @param PlayerService $player
-     * @return View
-     */
-    public function destroyRocketsOverlay(PlayerService $player): View
-    {
-        $planetService = $player->planets->current();
-
-        // Get current missile counts
-        $ipm_count = $planetService->getObjectAmount('interplanetary_missile');
-        $abm_count = $planetService->getObjectAmount('anti_ballistic_missile');
-
-        // Get missile silo level and calculate capacity
-        $silo_level = $planetService->getObjectLevel('missile_silo');
-        $max_ipm_capacity = $silo_level * 5;  // 5 IPM per level
-        $max_abm_capacity = $silo_level * 10; // 10 ABM per level
-
-        return view('ingame.facilities.destroyrockets', [
-            'ipm_count' => $ipm_count,
-            'abm_count' => $abm_count,
-            'silo_level' => $silo_level,
-            'max_ipm_capacity' => $max_ipm_capacity,
-            'max_abm_capacity' => $max_abm_capacity,
-        ]);
-    }
-
-    /**
      * Destroy missiles (IPM/ABM) from the missile silo.
      *
      * @param Request $request

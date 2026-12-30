@@ -2,12 +2,11 @@
 
 namespace Tests\Feature;
 
-use DOMDocument;
-use DOMElement;
-use DOMXPath;
 use OGame\Enums\Climate;
 use OGame\Enums\ClimateEffect;
+use OGame\Services\AdminStateService;
 use OGame\Services\ClimateService;
+use OGame\Services\ObjectService;
 use OGame\Services\SettingsService;
 use Tests\IsolatedAccountTestCase;
 
@@ -96,27 +95,69 @@ class AdminTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Current values of the settings form, as a browser would submit them.
+     * Current values of the settings form, as the interface would send them.
      *
      * @return array<string, string>
      */
     private function settingsForm(): array
     {
-        $values = [];
-        $document = new DOMDocument();
-        @$document->loadHTML((string)$this->get('/admin/server-settings')->getContent());
-        $xpath = new DOMXPath($document);
-        foreach ($xpath->query('//input[@type="text" and @name]') ?: [] as $input) {
-            if ($input instanceof DOMElement) {
-                $values[$input->getAttribute('name')] = $input->getAttribute('value');
-            }
-        }
-        foreach ($xpath->query('//select[@name]/option[@selected]') ?: [] as $option) {
-            if ($option instanceof DOMElement && $option->parentNode instanceof DOMElement) {
-                $values[$option->parentNode->getAttribute('name')] = $option->getAttribute('value');
-            }
-        }
+        $fields = array_merge(...array_values($this->interfaceState($this->get('/admin/server-settings'))['admin']['sections']));
 
-        return $values;
+        return array_map(strval(...), array_column($fields, 'value', 'name'));
+    }
+
+    /**
+     * What is saved shows up again, and what is not sent keeps its value.
+     */
+    public function testAdminCanChangeSettings(): void
+    {
+        $this->artisan('ogamex:admin:assign-role', ['username' => $this->currentUsername]);
+        $settings = resolve(SettingsService::class);
+        $speed = $settings->researchSpeed();
+
+        $this->postJson('/admin/server-settings', ['universe_name' => 'North Sea', 'alliance_combat_system_on' => '0', 'hamill_probability' => '500'])
+            ->assertOk()->assertJson(['success' => true, 'message' => 'Saved.']);
+
+        $this->assertSame('North Sea', $settings->universeName());
+        $this->assertSame(0, $settings->allianceCombatSystemOn());
+        $this->assertSame(500, $settings->hamillManoeuvreChance());
+        $this->assertSame($speed, $settings->researchSpeed());
+        $this->assertSame('500', $this->settingsForm()['hamill_probability']);
+
+        $this->postJson('/admin/server-settings', ['economy_speed' => '0', 'battle_engine' => 'other'])->assertJsonValidationErrors(['economy_speed', 'battle_engine']);
+    }
+
+    /**
+     * Every page of the administration describes itself, and each of them is only for administrators.
+     */
+    public function testStateIsOnlyForAdmins(): void
+    {
+        $this->artisan('ogamex:admin:remove-role', ['username' => $this->currentUsername]);
+        $this->getJson('/ajax/interface?page=admin&screen=server')->assertForbidden();
+
+        $this->artisan('ogamex:admin:assign-role', ['username' => $this->currentUsername]);
+        auth()->user()?->unsetRelation('roles');
+        foreach (AdminStateService::SCREENS as $screen => $route) {
+            $this->assertSame($screen, $this->interfaceState($this->get(route($route)))['admin']['screen']);
+            $this->getJson("/ajax/interface?page=admin&screen={$screen}")->assertOk()->assertJsonPath('admin.screen', $screen);
+        }
+        $this->getJson('/ajax/interface?page=admin&screen=other')->assertForbidden();
+    }
+
+    /**
+     * Shortcuts change the current base, and orders say what went wrong.
+     */
+    public function testShortcutsChangeTheBase(): void
+    {
+        $this->artisan('ogamex:admin:assign-role', ['username' => $this->currentUsername]);
+        $unit = ObjectService::getUnitObjectByMachineName('light_fighter');
+        $amountOf = fn (): int => array_column($this->interfaceState($this->get('/admin/developer-shortcuts'))['admin']['units'], 'amount', 'object')['light_fighter'];
+        $before = $amountOf();
+
+        $this->postJson('/admin/developer-shortcuts', ["unit_{$unit->id}" => 1, 'amount_of_units' => '7'])->assertJson(['success' => true]);
+        $this->assertSame($before + 7, $amountOf());
+
+        $this->postJson('/admin/developer-shortcuts/impersonate', ['username' => 'Nobody at all'])
+            ->assertJson(['success' => false, 'message' => 'There is no player with that name.']);
     }
 }

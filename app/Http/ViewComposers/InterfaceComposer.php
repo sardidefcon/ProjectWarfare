@@ -56,7 +56,7 @@ class InterfaceComposer
             $this->request->routeIs('fleet.*') => 'fleet',
             $this->request->routeIs('messages.*', 'chat.*', 'buddies.*') => 'reports',
             $this->request->routeIs('alliance.*') => 'alliance',
-            $this->request->routeIs('merchant.*') => 'merchant',
+            $this->request->routeIs('market.*', 'merchant.*', 'shop.*', 'premium.*', 'characterclass.*', 'rewards.*') => 'market',
             default => null,
         };
     }
@@ -92,7 +92,7 @@ class InterfaceComposer
             'fleet' => 'fleet.index',
             'reports' => 'messages.index',
             'alliance' => 'alliance.index',
-            'merchant' => 'merchant.index',
+            'market' => 'market.index',
             'exchange' => 'merchant.index',
             'auction' => 'merchant.auction',
             'imports' => 'merchant.imports',
@@ -109,6 +109,7 @@ class InterfaceComposer
             'state' => 'interface.state',
             'hire' => 'premium.hire',
             'buyItem' => 'shop.buy',
+            'buySupplies' => 'shop.supplies',
             'useItem' => 'shop.use',
             'build' => 'resources.addbuildrequest.post',
             'demolish' => 'resources.downgrade',

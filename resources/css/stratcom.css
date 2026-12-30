@@ -301,6 +301,29 @@ body {
         visibility: hidden;
     }
 
+    .res .inf {
+        position: relative;
+        padding-right: 26px;
+    }
+
+    /* The way to get more of it */
+    .res .inf em {
+        position: absolute;
+        top: 50%;
+        right: 5px;
+        translate: 0 -50%;
+        width: 17px;
+        height: 17px;
+        border-radius: 3px;
+        background: var(--go);
+        color: #201505;
+        font-size: 18px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 15px;
+        text-align: center;
+    }
+
     .res .full b,
     .res .low b {
         color: #ff9d7d;
@@ -2219,7 +2242,7 @@ body {
 
 /* The fleet screen needs the room. It shows by itself what is at sea and any attack.
    Searching and reading need it as well. */
-#sc-app:has(.fleet, .search, .server) #sc-ops {
+#sc-app:has(.fleet, .search, .server, .hall) #sc-ops {
     display: none;
 }
 
@@ -3402,9 +3425,19 @@ body {
     }
 
     .goods {
-        h2 + p {
-            margin: -2px 0 8px;
+        h3 {
+            margin: 0;
+            font-size: 18px;
+            line-height: 1.15;
+        }
+
+        h3 + p {
+            margin: 0 0 6px;
             color: var(--dim);
+        }
+
+        h3 + div {
+            margin-top: 6px;
         }
 
         > div {
@@ -3469,6 +3502,56 @@ body {
         }
     }
 
+    /* The parts of the shop, one after the other */
+    .parts {
+        position: sticky;
+        top: -12px;
+        z-index: 2;
+        display: flex;
+        gap: 6px;
+        margin: -12px -14px 0;
+        padding: 8px 14px;
+        background: #2a2c25;
+        box-shadow: 0 2px 5px #0006;
+
+        .plate {
+            flex: 1;
+            min-width: 0;
+            padding-inline: 4px;
+        }
+    }
+
+    .part {
+        display: grid;
+        gap: 12px;
+
+        > h2 {
+            margin: 12px 0 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ffffff1f;
+            font-size: 24px;
+
+            small {
+                margin-left: 8px;
+                font-size: 17px;
+                font-weight: 500;
+                color: var(--dim);
+            }
+        }
+
+        .packs > div {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .packs .tile > button > img {
+            aspect-ratio: 4/3;
+        }
+
+        .none {
+            filter: grayscale(.8) brightness(.75);
+        }
+    }
+
     .roster .ln img {
         border-radius: 3px;
         object-fit: cover;
@@ -3516,7 +3599,7 @@ body {
     }
 }
 
-/* The four merchants, always on top with what is going on at each one */
+/* The bar of the market: all its rooms, always on top with what is going on at each one */
 .sc {
     .fleet.market {
         grid-template-rows: auto minmax(0, 1fr);
@@ -3524,48 +3607,53 @@ body {
 
     .stalls {
         grid-column: 1/-1;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-        padding: 10px calc(14px + var(--sr)) 10px calc(14px + var(--sl));
+        display: flex;
+        gap: 6px;
+        min-width: 0;
+        padding: 8px calc(14px + var(--sr)) 8px calc(14px + var(--sl));
         border-bottom: 1px solid #0d0e0a;
         background: #20221c;
+        overflow-x: auto;
+        scrollbar-width: none;
 
-        button {
+        > * {
+            flex: 1 0 128px;
             display: flex;
             align-items: end;
-            height: 112px;
+            height: 88px;
             padding: 0;
             border-radius: 4px;
-            background: linear-gradient(0deg, #14160f 4%, #14160f99 34%, #14160f00 70%), var(--im) center/cover;
+            background: linear-gradient(0deg, #14160f 6%, #14160fb0 44%, #14160f1a 85%), var(--im) center/cover;
             box-shadow: 0 0 0 1px #0d0e0a, 0 2px 6px #0006;
             text-align: start;
             filter: saturate(.75) brightness(.85);
         }
 
-        button:hover {
+        > :hover {
             filter: none;
         }
 
-        button[aria-pressed="true"] {
+        > [aria-pressed="true"] {
             filter: none;
             box-shadow: 0 0 0 3px var(--sand);
         }
 
-        button > span {
+        > * > span {
             width: 100%;
-            padding: 6px 12px 8px;
+            padding: 4px 9px 6px;
             text-shadow: 0 1px 3px #000;
         }
 
         b {
             display: block;
-            font-size: 22px;
+            font-size: 20px;
             line-height: 1.05;
         }
 
         small {
-            font-size: 16px;
+            display: block;
+            font-size: 15px;
+            line-height: 1.05;
             color: var(--sand);
         }
     }
@@ -5722,25 +5810,23 @@ body {
             position: sticky;
             top: 0;
             z-index: 3;
-            gap: 6px;
-            padding: 8px 10px;
+            padding: 7px 10px;
 
-            button {
-                height: 84px;
+            > * {
+                flex-basis: 118px;
+                height: 68px;
             }
 
-            button > span {
-                padding: 4px 6px 5px;
+            > * > span {
+                padding: 3px 7px 4px;
             }
 
             b {
-                font-size: 16px;
+                font-size: 17px;
             }
 
             small {
-                display: block;
                 font-size: 14px;
-                line-height: 1.05;
             }
         }
 
@@ -6092,12 +6178,12 @@ body {
         .stalls {
             padding-block: 5px;
 
-            button {
+            > * {
                 height: 46px;
                 background: linear-gradient(#14160fa6, #14160fa6), var(--im) center/cover;
             }
 
-            button > span {
+            > * > span {
                 padding: 2px 8px 3px;
             }
 
@@ -6233,5 +6319,301 @@ body {
     * {
         animation: none !important;
         transition: none !important;
+    }
+}
+
+/* The hall of the market: the rooms of a painted building lead to its screens */
+.sc {
+    .hall {
+        container-type: size;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        height: 100%;
+        background: #191b15;
+    }
+
+    .building {
+        position: relative;
+        flex: none;
+        width: min(100cqw - 296px, 100cqh * 16 / 9 - 20px);
+        aspect-ratio: 16/9;
+        border-radius: 4px;
+        background: var(--im) center/cover;
+        box-shadow: 0 0 0 1px #0d0e0a, 0 4px 20px #000a;
+    }
+
+    .annex {
+        display: grid;
+        gap: 14px;
+        width: 260px;
+        height: min(100cqh - 20px, (100cqw - 296px) * 9 / 16);
+    }
+
+    .door {
+        position: relative;
+        display: flex;
+        align-items: end;
+        border-radius: 4px;
+        color: var(--light);
+        text-decoration: none;
+
+        > span {
+            position: relative;
+            z-index: 1;
+            max-width: 100%;
+            padding: 7px 14px 9px;
+            text-shadow: 0 1px 3px #000;
+        }
+
+        b {
+            display: block;
+            font-size: 25px;
+            line-height: 1.05;
+        }
+
+        small {
+            display: block;
+            font-size: 18px;
+            line-height: 1.1;
+            color: var(--sand);
+        }
+
+        > em {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 1;
+            padding: 2px 9px;
+            border-radius: 3px;
+            background: #4f8f3a;
+            font-style: normal;
+            font-weight: 700;
+        }
+    }
+
+    .annex .door {
+        background: linear-gradient(0deg, #14160f 4%, #14160f99 30%, #14160f00 60%), var(--im) center/cover;
+        box-shadow: 0 0 0 1px #0d0e0a, 0 4px 14px #0008;
+    }
+
+    .lotitem {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        width: 22%;
+        aspect-ratio: 1;
+        border: 2px solid var(--sand);
+        border-radius: 3px;
+        object-fit: cover;
+        box-shadow: 0 2px 8px #000a;
+    }
+
+    .building .door {
+        position: absolute;
+
+        > span {
+            border-radius: 0 4px 0 4px;
+            background: linear-gradient(90deg, #14160ff0 60%, #14160fb0);
+        }
+    }
+
+    .building .exchange { inset: 11.4% 61% 51.6% 3%; }
+    .building .auction { inset: 11.4% 2.4% 51.6% 61%; }
+    .building .scrap { inset: 53% 61% 2.6% 3.2%; }
+    .building .imports { inset: 53% 2.4% 2.6% 61%; }
+    .building .shop { inset: 67.4% 40.2% 2.3% 40.2%; }
+
+    .door:hover,
+    .door:focus-visible {
+        outline: 3px solid var(--sand);
+        outline-offset: -1px;
+        filter: brightness(1.08);
+    }
+}
+
+/* Tablet held upright: the building over the campaign and the officers */
+@media (min-width: 760px) and (max-aspect-ratio: 1/1) {
+    .sc {
+        .hall {
+            flex-direction: column;
+        }
+
+        .building {
+            width: calc(100cqw - 24px);
+        }
+
+        .annex {
+            grid-template-columns: 1fr 1fr;
+            width: calc(100cqw - 24px);
+            height: min(300px, 100cqh - 56cqw - 40px);
+        }
+    }
+}
+
+/* Phones have room for it only under the number */
+@media (max-width: 759px) {
+    .sc {
+        .res .inf {
+            padding-right: 0;
+        }
+
+        .res .inf em {
+            top: auto;
+            right: 3px;
+            bottom: 3px;
+            translate: none;
+        }
+    }
+}
+
+/* Phone held upright: every room is a picture of its own */
+@media (max-width: 759px) {
+    .sc {
+        .hall {
+            container-type: normal;
+            display: block;
+            height: auto;
+            min-height: 100%;
+            padding: 10px;
+        }
+
+        .building,
+        .annex {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: auto;
+            height: auto;
+            aspect-ratio: auto;
+            box-shadow: none;
+        }
+
+        .annex {
+            margin-top: 8px;
+        }
+
+        .hall .building {
+            background: none;
+        }
+
+        .building .door {
+            position: relative;
+            inset: auto;
+
+            > span {
+                background: none;
+            }
+        }
+
+        .door,
+        .annex .door {
+            min-height: 132px;
+            background: linear-gradient(0deg, #14160f 4%, #14160fa6 32%, #14160f00 66%), var(--im) center/cover;
+            box-shadow: 0 0 0 1px #0d0e0a, 0 2px 8px #0008;
+
+            > span {
+                padding: 5px 10px 7px;
+            }
+
+            b {
+                font-size: 21px;
+            }
+
+            small {
+                font-size: 16px;
+            }
+        }
+
+        .building .shop {
+            grid-column: 1/-1;
+            order: -1;
+            min-height: 168px;
+            background-position: center, center 42%;
+        }
+
+        .lotitem {
+            top: 8px;
+            right: 8px;
+            bottom: auto;
+            width: 48px;
+        }
+
+        .door > em {
+            right: auto;
+            left: 8px;
+        }
+
+        .parts {
+            top: 82px;
+            margin: -10px -10px 0;
+            padding: 6px 8px;
+            gap: 4px;
+
+            .plate {
+                font-size: 15px;
+            }
+        }
+
+        .part {
+            > h2 {
+                font-size: 22px;
+
+                small {
+                    display: block;
+                    margin: 0;
+                    font-size: 16px;
+                }
+            }
+
+            .packs > div {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .goods .tile > button > span,
+            .goods .tile small {
+                font-size: 15px;
+            }
+
+            .goods .tile small img {
+                width: 17px;
+                height: 17px;
+                margin-right: 2px;
+            }
+        }
+    }
+}
+
+/* Phone held sideways: less room for the signs */
+@media (max-height: 500px) and (min-width: 560px) {
+    .sc {
+        .building {
+            width: min(100cqw - 186px, 100cqh * 16 / 9 - 12px);
+        }
+
+        .annex {
+            width: 160px;
+            gap: 8px;
+            height: min(100cqh - 8px, (100cqw - 186px) * 9 / 16);
+        }
+
+        .hall {
+            gap: 8px;
+        }
+
+        .door {
+            > span {
+                padding: 3px 8px 4px;
+            }
+
+            b {
+                font-size: 17px;
+            }
+
+            small {
+                font-size: 14px;
+            }
+        }
     }
 }

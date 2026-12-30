@@ -1,14 +1,14 @@
 /** The merchants: the exchange, the auction house, the importer and the dealer who buys ships and defenses for scrap. */
 
 import { closeDossier, openDossier, register } from './dossiers.js';
-import { escape, itemTime, number, short } from './format.js';
+import { effect, escape, number, short } from './format.js';
+import { marketBar, showInBar } from './market.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
 import { RESOURCES, stock, store, t, urls } from './store.js';
 import { $, button, heading, icon, line, link, objectImage, picture, timeLeft, toast } from './ui.js';
 
 const SCREENS = ['exchange', 'auction', 'imports', 'scrap'];
-const IMAGES = { exchange: 'merchant', auction: 'auction', imports: 'imports', scrap: 'shipyard' };
 
 let screen = $('#sc-base')?.dataset.screen;
 
@@ -146,6 +146,8 @@ function paymentForm() {
 }
 
 const itemPicture = ({ item, quality }) => picture(`items/${item}-${quality}`);
+/** What an item does, with the days that a booster lasts. */
+const worthOf = (item) => effect(item) + (item.days ? `, ${t('days', { days: item.days })}` : '');
 const itemName = ({ name, quality }) => `${name}, ${t(`qualities.${quality}`)}`;
 
 /** An item on display, with what is known about it. */
@@ -160,7 +162,7 @@ function auctionHall() {
     const rule = (name, values) => `<li>${t(`auction_rule_${name}`, values)}</li>`;
     const state = auction.leading ? `<em class="good">${t('you_lead')}</em>` : auction.mine ? `<em class="bad">${t('you_are_behind')}</em>` : '';
 
-    return `${showcase(picture('headers/auction'), auction, `<h1>${itemName(auction)}</h1><p>${auction.use} <b>−${itemTime(auction.minutes)}</b></p>`, state)}
+    return `${showcase(picture('headers/auction'), auction, `<h1>${itemName(auction)}</h1><p>${auction.use} <b>${worthOf(auction)}</b></p>`, state)}
         <div class="facts"><div><small>${t('ends_in')}</small><b>${timeLeft(auction.endsAt)}</b></div>
             <div><small>${t('highest_bid')}</small><b>${auction.highest ? number(auction.highest) : '–'}</b><small>${auction.leader ? escape(auction.leader) : t('no_bids')}</small></div>
             <div><small>${t('your_bid')}</small><b>${auction.mine ? number(auction.mine) : '–'}</b></div></div>
@@ -189,7 +191,7 @@ function auctionSignature() {
 function importYard() {
     const { opened, price, nextAt, items } = merchant().imports;
     const rows = opened
-        ? `<h1>${itemName(opened)}</h1><p>${opened.use} <b>−${itemTime(opened.minutes)}</b></p>`
+        ? `<h1>${itemName(opened)}</h1><p>${opened.use} <b>${worthOf(opened)}</b></p>`
         : `<h1>${t('container')}</h1>`;
 
     return `${showcase(picture('headers/imports'), opened, rows, opened ? `<em class="good">${t('container_was')}</em>` : '')}
@@ -205,7 +207,7 @@ function importForm() {
             <p class="t">${t('container_any')}.</p></div>`;
     }
 
-    return `<div><h2>${itemName(opened)}</h2><div class="photo"><img src="${itemPicture(opened)}" alt=""></div><p class="t">${opened.use} −${itemTime(opened.minutes)}</p></div>
+    return `<div><h2>${itemName(opened)}</h2><div class="photo"><img src="${itemPicture(opened)}" alt=""></div><p class="t">${opened.use} ${worthOf(opened)}</p></div>
         <div>${line(t('container_next'), timeLeft(nextAt), { image: picture('time') })}</div>`;
 }
 
@@ -303,22 +305,10 @@ const VIEWS = {
     scrap: { yard: scrapYard, paper: scrapForm, signature: scrapSignature },
 };
 
-/** What is going on at each merchant, to know it without going there. */
-const NEWS = {
-    exchange: () => (here() < 0 ? t('stalls.away') : t('stalls.here', { resource: t(RESOURCES[here()]) })),
-    auction: () => timeLeft(merchant().auction.endsAt),
-    imports: () => t(merchant().imports.opened ? 'stalls.opened' : 'stalls.container'),
-    scrap: () => t('stalls.offer', { percent: merchant().scrap.percentage }),
-};
-
-const stalls = () => `<nav class="stalls">${SCREENS.map((name) => button('screen', `<span><b>${t(name)}</b><small>${NEWS[name]()}</small></span>`, {
-    value: name, css: `--im:url(${picture(`headers/${IMAGES[name]}`)})`, 'aria-pressed': screen === name ? 'true' : 'false', 'data-key': `stall-${name}`,
-})).join('')}</nav>`;
-
 function markup() {
     const { yard, paper, signature } = VIEWS[screen];
 
-    return `<div class="fleet trade market ${screen}">${stalls()}<div class="yard"><p class="use">${t(`${screen}_use`)}</p>${yard()}</div>
+    return `<div class="fleet trade market ${screen}">${marketBar(screen, SCREENS)}<div class="yard"><p class="use">${t(`${screen}_use`)}</p>${yard()}</div>
         <section class="paper" aria-label="${t('order')}"><div class="doc">${paper()}</div><div class="sign">${signature()}</div></section></div>`;
 }
 
@@ -329,7 +319,10 @@ export function draw() {
     const key = [screen, store.state.base.id].join();
 
     if (drawn === key) patch(root, markup());
-    else drawScreen(root, key, markup());
+    else {
+        drawScreen(root, key, markup());
+        showInBar(root);
+    }
     drawn = key;
 }
 

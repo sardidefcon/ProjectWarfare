@@ -13,11 +13,11 @@ use OGame\Models\User;
 use OGame\Models\UserItem;
 
 /**
- * Items of the shop, which shorten what is in progress.
+ * Items of the shop, which shorten what is in progress or raise the production of a base.
  */
 class ItemService
 {
-    public function __construct(private DarkMatterService $influence)
+    public function __construct(private DarkMatterService $influence, private BoosterService $boosters)
     {
     }
 
@@ -34,6 +34,21 @@ class ItemService
         }
 
         return $owned;
+    }
+
+    /**
+     * What an item does and costs.
+     *
+     * @return array{price: int, minutes?: int, percent?: int, days?: int}
+     */
+    public function figures(string $item, string $quality): array
+    {
+        return config(($this->isBooster($item) ? 'staff.boosters.' : 'staff.qualities.') . $quality);
+    }
+
+    public function isBooster(string $item): bool
+    {
+        return str_ends_with($item, '_booster');
     }
 
     /**
@@ -59,7 +74,7 @@ class ItemService
      */
     public function buy(User $user, string $item, string $quality): void
     {
-        $price = config("staff.qualities.{$quality}.price");
+        $price = $this->figures($item, $quality)['price'];
 
         DB::transaction(function () use ($user, $item, $quality, $price): void {
             if (User::where('id', $user->id)->lockForUpdate()->value('dark_matter') < $price) {
@@ -74,7 +89,7 @@ class ItemService
     }
 
     /**
-     * Spends an item on what is in progress at the current base, or on the research of the player.
+     * Spends an item on the current base, or on the research of the player.
      *
      * @throws Exception
      */
@@ -84,14 +99,20 @@ class ItemService
             throw new Exception(__('t_interface.ui.blocked.vacation'));
         }
 
-        $seconds = config("staff.qualities.{$quality}.minutes") * 60;
-
-        DB::transaction(function () use ($player, $item, $quality, $seconds): void {
+        DB::transaction(function () use ($player, $item, $quality): void {
             $stock = UserItem::where(['user_id' => $player->getId(), 'item' => $item, 'quality' => $quality])->lockForUpdate()->first();
             if ($stock === null || $stock->amount < 1) {
                 throw new Exception(__('t_interface.staff.no_item'));
             }
 
+            if ($this->isBooster($item)) {
+                $this->boosters->start($player->planets->current(), config("staff.items.{$item}"), $quality);
+                $stock->decrement('amount');
+
+                return;
+            }
+
+            $seconds = config("staff.qualities.{$quality}.minutes") * 60;
             $planetId = $player->planets->current()->getPlanetId();
             $isShortened = match (config("staff.items.{$item}")) {
                 'building' => $this->shortenBuilding($planetId, $seconds),

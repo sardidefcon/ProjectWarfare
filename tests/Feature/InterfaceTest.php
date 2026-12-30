@@ -133,12 +133,12 @@ class InterfaceTest extends IsolatedAccountTestCase
      */
     public function testNavigation(): void
     {
-        foreach (['/research' => 'base', '/galaxy' => 'map', '/fleet' => 'fleet', '/merchant' => 'merchant', '/messages' => 'reports', '/chat' => 'reports', '/buddies' => 'reports', '/alliance' => 'alliance'] as $path => $tab) {
+        foreach (['/research' => 'base', '/galaxy' => 'map', '/fleet' => 'fleet', '/market' => 'market', '/merchant' => 'market', '/shop' => 'market', '/premium' => 'market', '/messages' => 'reports', '/chat' => 'reports', '/buddies' => 'reports', '/alliance' => 'alliance'] as $path => $tab) {
             $this->get($path)->assertStatus(200)->assertSee('data-tab="' . $tab . '"', false);
         }
 
         $addresses = array_column(array_merge(...array_column($this->interfaceSetup($this->get('/overview'))['menu'], 'items')), 'url');
-        foreach (['merchant.index', 'alliance.index', 'messages.index', 'chat.index', 'buddies.index', 'highscore.index', 'rewards.index', 'shop.index', 'premium.index'] as $route) {
+        foreach (['market.index', 'alliance.index', 'messages.index', 'chat.index', 'buddies.index', 'highscore.index', 'rewards.index', 'shop.index', 'premium.index'] as $route) {
             $this->assertContains(route($route), $addresses);
         }
     }

@@ -27,8 +27,8 @@ const attributes = (values) => Object.entries(values)
 export const button = (action, content, { value = '', style = '', css = null, ...rest } = {}) =>
     `<button type="button" class="${style}" data-action="${action}" data-value="${escape(value)}" ${attributes({ style: css, ...rest })}>${content}</button>`;
 
-export const link = (url, content, { style = '', ...rest } = {}) =>
-    `<a href="${escape(url)}" class="${style}" ${attributes(rest)}>${content}</a>`;
+export const link = (url, content, { style = '', css = null, ...rest } = {}) =>
+    `<a href="${escape(url)}" class="${style}" ${attributes({ style: css, ...rest })}>${content}</a>`;
 
 /** Line of a dossier: optional picture, label and value. */
 export const line = (label, value, { image = null, style = '' } = {}) =>

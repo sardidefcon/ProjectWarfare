@@ -315,17 +315,18 @@ class InterfaceStateService
     /**
      * Items of the shop that are waiting to be used, the smallest first.
      *
-     * @return array<int, array{item: string, quality: string, queue: string, name: string, minutes: int, amount: int}>
+     * @return array<int, array{item: string, quality: string, queue: string|null, name: string, minutes: int|null, amount: int}>
      */
     private function itemsState(): array
     {
         $items = [];
         $owned = $this->items->owned($this->player->getId());
         foreach (config('staff.items') as $item => $type) {
-            $queue = ['building' => 'build', 'unit' => 'units', 'research' => 'research'][$type];
-            foreach (config('staff.qualities') as $quality => ['minutes' => $minutes]) {
+            // Only what shortens an order belongs to a queue.
+            $queue = ['building' => 'build', 'unit' => 'units', 'research' => 'research'][$type] ?? null;
+            foreach (['bronze', 'silver', 'gold'] as $quality) {
                 if (isset($owned[$item][$quality])) {
-                    $items[] = ['item' => $item, 'quality' => $quality, 'queue' => $queue, 'name' => __("t_resources.{$item}.title"), 'minutes' => $minutes, 'amount' => $owned[$item][$quality]];
+                    $items[] = ['item' => $item, 'quality' => $quality, 'queue' => $queue, 'name' => __("t_resources.{$item}.title"), 'minutes' => $this->items->figures($item, $quality)['minutes'] ?? null, 'amount' => $owned[$item][$quality]];
                 }
             }
         }

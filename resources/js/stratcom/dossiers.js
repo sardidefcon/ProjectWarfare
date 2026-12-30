@@ -363,10 +363,10 @@ const dossiers = {
 export const register = (more) => Object.assign(dossiers, more);
 
 const influence = () => ({
-    body: `${photo(picture('headers/officers'), t('influence'))}
+    body: `${photo(picture('items/influence-2'), t('influence'))}
         ${heading(t('influence'), t('influence_owned', { amount: number(store.state.player.influence) }))}
         <p class="t">${t('influence_use')}</p>`,
-    foot: buttonPair([link(urls.officers, t('open_officers'), { style: 'plate' }), link(urls.shop, t('open_shop'), { style: 'plate' })]),
+    foot: link(`${urls.shop}?go=packs`, t('get_influence'), { style: 'go' }) + buttonPair([link(urls.officers, t('open_officers'), { style: 'plate' }), link(urls.shop, t('open_shop'), { style: 'plate' })]),
 });
 
 function electricity(energy, objects) {

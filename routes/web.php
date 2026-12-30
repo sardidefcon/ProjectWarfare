@@ -21,6 +21,7 @@ use OGame\Http\Controllers\HighscoreController;
 use OGame\Http\Controllers\InterfaceController;
 use OGame\Http\Controllers\JumpGateController;
 use OGame\Http\Controllers\LanguageController;
+use OGame\Http\Controllers\MarketController;
 use OGame\Http\Controllers\MerchantController;
 use OGame\Http\Controllers\MessagesController;
 use OGame\Http\Controllers\NotesController;
@@ -167,6 +168,7 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/messages/delete', [MessagesController::class, 'delete'])->name('messages.delete');
 
     // Misc
+    Route::get('/market', [MarketController::class, 'index'])->name('market.index');
     Route::get('/merchant', [MerchantController::class, 'index'])->name('merchant.index');
     Route::post('/merchant/call', [MerchantController::class, 'callMerchant'])->name('merchant.call');
     Route::post('/merchant/trade', [MerchantController::class, 'executeTrade'])->name('merchant.trade');
@@ -202,6 +204,7 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/premium/hire', [PremiumController::class, 'hire'])->name('premium.hire');
     Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/shop/buy', [ShopController::class, 'buy'])->name('shop.buy');
+    Route::post('/shop/supplies', [ShopController::class, 'supplies'])->name('shop.supplies');
     Route::post('/shop/use', [ShopController::class, 'spend'])->name('shop.use');
 
     // Character Class

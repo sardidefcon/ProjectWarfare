@@ -23,6 +23,9 @@ class StaffStateService
         private OfficerService $officers,
         private SettingsService $settings,
         private ItemService $items,
+        private BoosterService $boosters,
+        private SupplyService $supplies,
+        private MarketStateService $market,
     ) {
     }
 
@@ -33,9 +36,13 @@ class StaffStateService
     public function page(): array
     {
         $user = $this->player->getUser();
+        $planet = $this->player->planets->current();
+        // The end of an auction can bring resources back, so it comes before the frame.
+        $market = $this->market->summary();
 
         return [
             ...$this->interface->frame(),
+            'market' => $market,
             'staff' => [
                 'class' => $this->classes->getCharacterClass($user)?->value,
                 'cost' => $this->classes->getChangeCost($user),
@@ -47,6 +54,8 @@ class StaffStateService
                 'periods' => $this->periods(),
                 'campaign' => $this->campaign(),
                 'items' => array_map(fn (int|string $item): array => $this->item((string)$item), array_keys(config('staff.items'))),
+                'supplies' => array_map(fn (string $resource): array => ['resource' => $resource, 'offers' => $this->supplies->offers($planet, $resource)], ['metal', 'crystal', 'deuterium']),
+                'packs' => config('staff.packs'),
             ],
         ];
     }
@@ -146,12 +155,16 @@ class StaffStateService
      */
     private function item(string $item): array
     {
+        $effect = config("staff.items.{$item}");
+        $isBooster = $this->items->isBooster($item);
+
         return [
             'key' => $item,
             'name' => __("t_resources.{$item}.title"),
             'use' => __("t_interface.staff.items.{$item}"),
-            'queue' => self::QUEUES[config("staff.items.{$item}")],
-            'qualities' => array_map(fn (int|string $quality): array => ['key' => $quality, ...config("staff.qualities.{$quality}")], array_keys(config('staff.qualities'))),
+            'queue' => self::QUEUES[$effect] ?? null,
+            'active' => $isBooster ? $this->boosters->active($this->player->planets->current()->getPlanetId(), $effect) : null,
+            'qualities' => array_map(fn (int|string $quality): array => ['key' => $quality, ...$this->items->figures($item, (string)$quality)], array_keys(config('staff.qualities'))),
         ];
     }
 }

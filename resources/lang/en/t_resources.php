@@ -476,4 +476,19 @@ After a battle, there is up to a 70 % chance that failed defensive facilities ca
         'title'       => 'Research Grant',
         'description' => 'Reduces research time for all research that is currently in progress by <b>:duration</b>.',
     ],
+
+    'metal_booster' => [
+        'title'       => 'Materials Booster',
+        'description' => 'Raises the production of Materials at a base for some days.',
+    ],
+
+    'crystal_booster' => [
+        'title'       => 'Components Booster',
+        'description' => 'Raises the production of Components at a base for some days.',
+    ],
+
+    'deuterium_booster' => [
+        'title'       => 'Fuel Booster',
+        'description' => 'Raises the production of Fuel at a base for some days.',
+    ],
 ];

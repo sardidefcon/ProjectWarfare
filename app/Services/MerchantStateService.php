@@ -15,7 +15,7 @@ class MerchantStateService
      */
     private const array RESOURCES = ['metal', 'crystal', 'deuterium'];
 
-    public function __construct(private PlayerService $player, private InterfaceStateService $interface, private AuctionService $auctions, private ImportService $imports)
+    public function __construct(private PlayerService $player, private InterfaceStateService $interface, private AuctionService $auctions, private ImportService $imports, private ItemService $items, private MarketStateService $market)
     {
     }
 
@@ -30,6 +30,7 @@ class MerchantStateService
 
         return [
             ...$this->interface->frame(),
+            'market' => $this->market->summary(),
             'merchant' => [
                 'cost' => MerchantService::DARK_MATTER_COST,
                 'offers' => array_map($this->offer(...), self::RESOURCES),
@@ -107,7 +108,7 @@ class MerchantStateService
     }
 
     /**
-     * @return array{item: string, quality: string, name: string, use: string, minutes: int}
+     * @return array{item: string, quality: string, name: string, use: string, price: int, minutes?: int, percent?: int, days?: int}
      */
     private function item(string $item, string $quality): array
     {
@@ -116,7 +117,7 @@ class MerchantStateService
             'quality' => $quality,
             'name' => __("t_resources.{$item}.title"),
             'use' => __("t_interface.staff.items.{$item}"),
-            'minutes' => config("staff.qualities.{$quality}.minutes"),
+            ...$this->items->figures($item, $quality),
         ];
     }
 

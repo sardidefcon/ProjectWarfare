@@ -1429,12 +1429,18 @@ class PlanetService
      */
     public function updateResourcesUntil(int $until_time, bool $save_planet = true): void
     {
-        // An officer whose contract ended in the meantime only helped until that moment.
+        // An officer or a booster that ended in the meantime only helped until that moment.
         $officers = resolve(OfficerService::class);
         $player = $this->getPlayer();
         $last_update = (int)$this->planet->time_last_update;
         if ($player !== null && $last_update > 0) {
-            foreach ($officers->endingsBetween($player->getId(), $last_update, $until_time) as $ending) {
+            $endings = array_unique([
+                ...$officers->endingsBetween($player->getId(), $last_update, $until_time),
+                ...resolve(BoosterService::class)->endingsBetween($this->getPlanetId(), $last_update, $until_time),
+            ]);
+            sort($endings);
+
+            foreach ($endings as $ending) {
                 $this->accrueResourcesUntil($ending, $save_planet);
                 $officers->at($ending, fn () => $this->updateResourceProductionStats($save_planet));
             }

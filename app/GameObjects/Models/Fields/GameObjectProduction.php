@@ -8,6 +8,7 @@ use OGame\Models\{
     ProductionIndex,
 };
 use OGame\Services\{
+    BoosterService,
     CharacterClassService,
     PlanetService,
     PlayerService,
@@ -549,8 +550,14 @@ class GameObjectProduction
      */
     private function calculateItems(ProductionIndex $productionIndex): void
     {
-        // TODO: when items are added into the game
-        //   - do items affect officer bonuses? or any other bonuses?
+        $boosters = resolve(BoosterService::class);
+
+        foreach (['metal', 'crystal', 'deuterium'] as $resource) {
+            $produced = $productionIndex->mine->{$resource}->get() + $productionIndex->climate->{$resource}->get();
+            if ($productionIndex->mine->{$resource}->get() > 0) {
+                $productionIndex->items->{$resource}->set(floor($produced * $boosters->percent($this->planetService->getPlanetId(), $resource) / 100));
+            }
+        }
     }
 
     /**

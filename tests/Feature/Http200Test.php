@@ -26,6 +26,7 @@ class Http200Test extends IsolatedAccountTestCase
             '/defense',
             '/fleet',
             '/galaxy',
+            '/market',
             '/merchant',
             '/messages',
             '/alliance',

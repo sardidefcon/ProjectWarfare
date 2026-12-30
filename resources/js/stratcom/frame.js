@@ -11,7 +11,7 @@ const TABS = [
     { name: 'research', screen: 'research' },
     { name: 'map' },
     { name: 'fleet' },
-    { name: 'merchant', wide: true },
+    { name: 'market' },
     { name: 'reports', wide: true, count: 'messages' },
     { name: 'alliance', wide: true, count: 'applications' },
 ];
@@ -57,7 +57,7 @@ export function drawTop() {
         value: 3, style: energy.free < 0 ? 'low' : '',
     });
 
-    const influence = button('resource', `<img src="${picture('influence')}" alt="${t('influence')}"><b>${short(player.influence)}</b><small>${t('influence')}</small><i></i>`, {
+    const influence = button('resource', `<img src="${picture('influence')}" alt="${t('influence')}"><b>${short(player.influence)}</b><small>${t('influence')}</small><i></i><em aria-hidden="true">+</em>`, {
         value: 4, style: 'inf',
     });
 

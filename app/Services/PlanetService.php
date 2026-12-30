@@ -1222,6 +1222,11 @@ class PlanetService
             $time_seconds = (int)($time_seconds * $timeMultiplier);
         }
 
+        // The Science Advisor takes another 25% off.
+        if ($this->player->hasTechnocrat()) {
+            $time_seconds = (int)($time_seconds * 0.75);
+        }
+
         // Minimum time is always 1 second for all objects/units.
         if ($time_seconds < 1) {
             $time_seconds = 1;
@@ -1423,6 +1428,29 @@ class PlanetService
      * @return void
      */
     public function updateResourcesUntil(int $until_time, bool $save_planet = true): void
+    {
+        // An officer whose contract ended in the meantime only helped until that moment.
+        $officers = resolve(OfficerService::class);
+        $player = $this->getPlayer();
+        $last_update = (int)$this->planet->time_last_update;
+        if ($player !== null && $last_update > 0) {
+            foreach ($officers->endingsBetween($player->getId(), $last_update, $until_time) as $ending) {
+                $this->accrueResourcesUntil($ending, $save_planet);
+                $officers->at($ending, fn () => $this->updateResourceProductionStats($save_planet));
+            }
+        }
+
+        $this->accrueResourcesUntil($until_time, $save_planet);
+    }
+
+    /**
+     * Adds what the base produced until a moment, with its current production.
+     *
+     * @param int $until_time
+     * @param bool $save_planet
+     * @return void
+     */
+    private function accrueResourcesUntil(int $until_time, bool $save_planet): void
     {
         $time_last_update = $this->planet->time_last_update;
 
@@ -1740,7 +1768,7 @@ class PlanetService
                 }
 
                 // Update production/storage stats for subsequent resource calculations
-                $this->updateResourceProductionStats(false);
+                resolve(OfficerService::class)->at($item->time_end, fn () => $this->updateResourceProductionStats(false));
                 $this->updateResourceStorageStats(false);
 
                 // Start next item in queue (if any)

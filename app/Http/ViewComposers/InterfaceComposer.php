@@ -102,6 +102,9 @@ class InterfaceComposer
             'server' => 'server.index',
             // Orders
             'state' => 'interface.state',
+            'hire' => 'premium.hire',
+            'buyItem' => 'shop.buy',
+            'useItem' => 'shop.use',
             'build' => 'resources.addbuildrequest.post',
             'demolish' => 'resources.downgrade',
             'cancelBuilding' => 'resources.cancelbuildrequest',

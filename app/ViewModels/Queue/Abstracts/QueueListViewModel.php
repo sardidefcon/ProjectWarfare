@@ -28,15 +28,13 @@ class QueueListViewModel
     }
 
     /**
-     * Get amount of items in the queue.
+     * Check if the queue is full.
      *
+     * @param int $slots How many items fit in the queue, with the one in progress.
      * @return bool
      */
-    public function isQueueFull(): bool
+    public function isQueueFull(int $slots): bool
     {
-        // Max items is 1 currently building + 4 in queue = 5.
-        // TODO: refactor into global/constant setting configurable by admin.
-        $maxItemsInQueue = 5;
-        return count($this->queue) >= $maxItemsInQueue;
+        return count($this->queue) >= $slots;
     }
 }

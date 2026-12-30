@@ -4,32 +4,24 @@ namespace OGame\Services;
 
 use Exception;
 use OGame\Enums\CharacterClass;
+use OGame\Enums\Officer;
 
 /**
  * Describes to the interface what a commander spends Influence on: the class, the officers and the shop.
  */
 class StaffStateService
 {
-    private const array OFFICERS = ['commander', 'admiral', 'engineer', 'geologist', 'technocrat'];
-
     /**
-     * What each kind of item shortens.
+     * Name that the interface uses for what an item shortens.
      */
-    private const array ITEMS = ['kraken', 'detroid', 'newtron'];
-
-    /**
-     * Minutes and price of every quality of an item.
-     */
-    private const array QUALITIES = [
-        'bronze' => ['minutes' => 30, 'price' => 700],
-        'silver' => ['minutes' => 120, 'price' => 2500],
-        'gold' => ['minutes' => 360, 'price' => 7000],
-    ];
+    private const array QUEUES = ['building' => 'build', 'unit' => 'units', 'research' => 'research'];
 
     public function __construct(
         private PlayerService $player,
         private InterfaceStateService $interface,
         private CharacterClassService $classes,
+        private OfficerService $officers,
+        private SettingsService $settings,
     ) {
     }
 
@@ -50,8 +42,9 @@ class StaffStateService
                 'nextCost' => CharacterClass::COLLECTOR->getChangeCost(),
                 'fleetsAway' => $this->classes->hasActiveFleetMissions($user),
                 'classes' => array_map($this->characterClass(...), CharacterClass::cases()),
-                'officers' => array_map(fn (string $officer): array => ['key' => $officer, ...__("t_interface.staff.officers.{$officer}")], self::OFFICERS),
-                'items' => array_map($this->item(...), self::ITEMS),
+                'officers' => [$this->everyone(), ...array_map($this->officer(...), Officer::cases())],
+                'periods' => $this->periods(),
+                'items' => array_map(fn (int|string $item): array => $this->item((string)$item), array_keys(config('staff.items'))),
             ],
         ];
     }
@@ -75,13 +68,57 @@ class StaffStateService
     /**
      * @return array<string, mixed>
      */
+    private function officer(Officer $officer): array
+    {
+        return [
+            'key' => $officer->value,
+            ...__("t_interface.staff.officers.{$officer->value}", ['slots' => $this->settings->queueSlots(true)]),
+            'until' => $this->officers->activeUntil($this->player->getId(), $officer),
+        ];
+    }
+
+    /**
+     * All officers together, who bring something more while everyone works.
+     *
+     * @return array<string, mixed>
+     */
+    private function everyone(): array
+    {
+        $endings = array_map(fn (Officer $officer): int|null => $this->officers->activeUntil($this->player->getId(), $officer), Officer::cases());
+
+        return [
+            'key' => 'everyone',
+            ...__('t_interface.staff.everyone'),
+            'until' => in_array(null, $endings, true) ? null : min($endings),
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function periods(): array
+    {
+        return array_map(fn (int|string $period): array => [
+            'key' => $period,
+            'days' => config("staff.periods.{$period}.days"),
+            'price' => $this->officers->price((string)$period, false),
+            'everyone' => $this->officers->price((string)$period, true),
+            'separately' => $this->officers->price((string)$period, false) * count(Officer::cases()),
+            'discount' => config("staff.periods.{$period}.discount"),
+        ], array_keys(config('staff.periods')));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     private function item(string $item): array
     {
         return [
             'key' => $item,
             'name' => __("t_resources.{$item}.title"),
             'use' => __("t_interface.staff.items.{$item}"),
-            'qualities' => array_map(fn (string $quality): array => ['key' => $quality, ...self::QUALITIES[$quality]], array_keys(self::QUALITIES)),
+            'queue' => self::QUEUES[config("staff.items.{$item}")],
+            'qualities' => array_map(fn (int|string $quality): array => ['key' => $quality, ...config("staff.qualities.{$quality}")], array_keys(config('staff.qualities'))),
         ];
     }
 }

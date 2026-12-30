@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use OGame\Enums\Officer;
 use OGame\Models\Planet;
 use OGame\Models\Resources;
 use OGame\Services\ObjectService;
@@ -305,6 +306,8 @@ class PlanetFieldRestrictionTest extends IsolatedAccountTestCase
      */
     public function testBuildingsShowAsUnavailableWhenQueueWouldExceedFieldLimit(): void
     {
+        $this->hireOfficers(Officer::Commander);
+
         // Set the planet to have 5 fields total
         $planetModel = Planet::where('id', $this->planetService->getPlanetId())->first();
         if ($planetModel === null) {

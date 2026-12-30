@@ -6,7 +6,7 @@
 
 import { menuSections, describe, evacuationUrl, operationList, placeName } from './frame.js';
 import { canOrder, objectsIn, orderFor } from './base.js';
-import { clock, duration, escape, number, short } from './format.js';
+import { clock, duration, escape, itemTime, number, short } from './format.js';
 import { patch } from './scene.js';
 import { affordable, isBasePage, now, operations, RESOURCES, shortage, stock, store, t, urls } from './store.js';
 import { $, amounts, button, heading, icon, line, link, objectImage, photo, picture, stepper, timeLeft } from './ui.js';
@@ -20,6 +20,15 @@ const objectUrl = (machineName) => `${urls.industry}?open=${machineName}`;
 const objectButton = (machineName, content, style = 'go') => (isBasePage()
     ? button('object', content, { value: machineName, style })
     : link(objectUrl(machineName), content, { style }));
+
+/** How many ships it takes to bring what is missing, which the Chief of Staff works out. */
+function cargoNeeded(price, count = 1) {
+    const missing = RESOURCES.reduce((total, name, index) => total + Math.max(0, Math.ceil(price[index] * count - stock(index))), 0);
+    const ships = store.state.cargo ?? [];
+    if (!missing || !ships.length) return '';
+
+    return `<h2>${t('cargo_needed')}</h2>${ships.map(({ object, name, capacity }) => line(name, `×${number(Math.ceil(missing / capacity))}`, { image: objectImage(object) })).join('')}`;
+}
 
 function bill(price, object, count = 1) {
     const { energy } = store.state.resources;
@@ -68,6 +77,9 @@ const requirements = (list) => (list.length ? `<h2>${t('requirements')}</h2>${li
         <img src="${objectImage(object)}" alt=""><span>${button('object', name, { value: object, style: 'txt' })}</span>
         <b class="${current < level ? 'no' : 'up'}">${current} / ${level}</b></div>`).join('')}` : '');
 
+/** Way to the officer who allows to queue orders, when that is what is missing. */
+const chiefLink = (object) => (object.blocked === 'needs_chief' ? link(`${urls.officers}?open=commander`, t('meet_chief'), { style: 'plate' }) : '');
+
 const buttonPair = (buttons) => {
     const shown = buttons.filter(Boolean);
     return shown.length > 1 ? `<div class="two">${shown.join('')}</div>` : shown.join('');
@@ -100,7 +112,7 @@ function building(machineName, object) {
         ${order?.end ? line(t('ready_in'), timeLeft(order.end), { image: picture('time') }) : ''}${wreck.body}
         ${object.effects.length ? `<h2>${t('brings', { level: object.target })}</h2>${effects(object.effects)}` : ''}
         <h2>${t('cost_of', { level: object.target })}</h2>${bill(object.price, object)}
-        ${line(t('building_time'), duration(object.time), { image: picture('time') })}
+        ${line(t('building_time'), duration(object.time), { image: picture('time') })}${cargoNeeded(object.price)}
         ${object.ready ? '' : requirements(object.requires)}
         <p class="t">${object.description}</p>`;
 
@@ -108,6 +120,7 @@ function building(machineName, object) {
         ${problem ? `<p>${problem}</p>` : queues.build.length ? `<p class="ok">${t('after_queue')}</p>` : ''}
         ${button('build', `${icon('chevrons-up')}${object.target > 1 ? t('upgrade_to', { level: object.target }) : t('build')}`, { value: machineName, style: 'go', disabled: Boolean(problem) })}
         ${buttonPair([
+        chiefLink(object),
         object.level ? buildingLinks(machineName) : '',
         object.downgrade ? button('dossier', t('demolish', { level: object.downgrade.level }), { value: `demolish:${machineName}`, style: 'plate' }) : '',
     ])}`;
@@ -126,10 +139,10 @@ function research(machineName, object) {
             ${order?.end ? line(t('ready_in'), timeLeft(order.end), { image: picture('time') }) : ''}
             <p class="t">${object.description}</p>
             <h2>${t('cost_of', { level: object.target })}</h2>${bill(object.price, object)}
-            ${line(t('research_time'), duration(object.time), { image: picture('time') })}
+            ${line(t('research_time'), duration(object.time), { image: picture('time') })}${cargoNeeded(object.price)}
             ${object.ready ? '' : requirements(object.requires)}`,
         foot: `${problem ? `<p>${problem}</p>` : queues.research.length ? `<p class="ok">${t('after_queue')}</p>` : ''}
-            ${button('study', t('research_level', { level: object.target }), { value: machineName, style: 'go', disabled: Boolean(problem) })}`,
+            ${button('study', t('research_level', { level: object.target }), { value: machineName, style: 'go', disabled: Boolean(problem) })}${chiefLink(object)}`,
     };
 }
 
@@ -145,7 +158,7 @@ function unit(machineName, object) {
         ${effects(object.effects)}
         <h2>${t('strength')}</h2>${object.stats.map(({ label, value }) => line(label, number(value))).join('')}
         <h2>${count > 1 ? t('cost_many', { count: number(count) }) : t('cost_one')}</h2>${bill(object.price, object, Math.max(1, count))}
-        ${line(t('building_time'), duration(object.time * Math.max(1, count)), { image: picture('time') })}
+        ${line(t('building_time'), duration(object.time * Math.max(1, count)), { image: picture('time') })}${cargoNeeded(object.price, Math.max(1, count))}
         ${object.ready ? '' : requirements(object.requires)}
         ${strong ? `<h2>${t('strong_against')}</h2>${strong}` : ''}
         <p class="t">${object.description}</p>`;
@@ -393,6 +406,12 @@ function fleet(operation) {
     };
 }
 
+/** Items of the shop that would shorten an order in progress. */
+const itemButtons = (kind) => store.state.player.items.filter(({ queue }) => queue === kind)
+    .map(({ item, quality, name, minutes, amount }) => button('use-item', `<img src="${picture(`items/${item}-${quality}`)}" alt="">${t('use_item', { time: `−${itemTime(minutes)}` })} <small>×${amount}</small>`, {
+        value: `${item}/${quality}`, style: 'plate item', 'aria-label': `${t('use_now')}: ${name}, ${itemTime(minutes)}`,
+    }));
+
 function queueItem(operation) {
     const { title, subtitle, image } = describe(operation);
     const { kind, end, influence, halved, active, key } = operation;
@@ -405,6 +424,7 @@ function queueItem(operation) {
             ${kind === 'units' && active ? line(t('next_unit'), timeLeft(operation.nextUnit)) : ''}
             ${kind === 'units' ? `<p class="t">${t('no_cancel')}</p>` : ''}`,
         foot: `${active && influence ? button('speed-up', t(canFinish ? 'complete' : 'halve', { amount: price }), { value: key, style: 'go' }) : ''}
+            ${active && end ? `<div class="items">${itemButtons(kind).join('')}</div>` : ''}
             ${kind === 'units' ? '' : button('cancel-order', `${icon('x')}${t('cancel_order')}`, { value: key, style: 'plate' })}`,
     };
 }

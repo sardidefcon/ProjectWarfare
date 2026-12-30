@@ -181,6 +181,12 @@ const actions = {
         send(urls[QUEUES[kind][halved ? 'complete' : 'halve']], { queue_item_id: id }, approve(name));
     },
 
+    'use-item'(value) {
+        const [item, quality] = value.split('/');
+        const { name } = store.state.player.items.find((one) => one.item === item && one.quality === quality);
+        send(urls.useItem, { item, quality }, () => (dossier.name ? stamp(t('approved')) : toast(t('item_used', { name }))));
+    },
+
     recall(id) {
         closeDossier();
         send(urls.recall, { fleet_mission_id: id }, () => toast(t('recalled')));

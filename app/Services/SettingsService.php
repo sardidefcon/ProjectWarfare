@@ -564,6 +564,18 @@ class SettingsService
     }
 
     /**
+     * Returns how many buildings or researches fit in a queue, with the one in progress.
+     * As in the original game, only the Chief of Staff allows to queue more than one.
+     *
+     * @param bool $hasChiefOfStaff
+     * @return int
+     */
+    public function queueSlots(bool $hasChiefOfStaff): int
+    {
+        return max(1, (int)($hasChiefOfStaff ? $this->get('queue_slots_chief_of_staff', 5) : $this->get('queue_slots', 1)));
+    }
+
+    /**
      * Returns the bonus expedition slots setting.
      *
      * @return int

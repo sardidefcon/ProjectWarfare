@@ -56,6 +56,18 @@
                                 </div>
                             </div>
                             <div class="fieldwrapper">
+                                <label class="styled textBeefy">{{ __('t_ingame.admin.queue_slots') }}</label>
+                                <div class="thefield">
+                                    <input type="text" pattern="[0-9]*" class="textInput w50 textCenter textBeefy" value="{{ $queue_slots }}" size="2" maxlength="2" name="queue_slots">
+                                </div>
+                            </div>
+                            <div class="fieldwrapper">
+                                <label class="styled textBeefy">{{ __('t_ingame.admin.queue_slots_chief_of_staff') }}</label>
+                                <div class="thefield">
+                                    <input type="text" pattern="[0-9]*" class="textInput w50 textCenter textBeefy" value="{{ $queue_slots_chief_of_staff }}" size="2" maxlength="2" name="queue_slots_chief_of_staff">
+                                </div>
+                            </div>
+                            <div class="fieldwrapper">
                                 <label class="styled textBeefy">{{ __('t_ingame.admin.fleet_speed_war') }}</label>
                                 <div class="thefield">
                                     <input type="text" pattern="[0-9]*" class="textInput w50 textCenter textBeefy" value="{{ $fleet_speed_war }}" size="2" maxlength="9" name="fleet_speed_war">

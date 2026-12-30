@@ -12,6 +12,8 @@ use OGame\Factories\PlayerServiceFactory;
 use OGame\Http\ViewComposers\InterfaceComposer;
 use OGame\Models\User;
 use OGame\Observers\UserObserver;
+use OGame\Services\DarkMatterService;
+use OGame\Services\OfficerService;
 use OGame\Services\SettingsService;
 
 class AppServiceProvider extends ServiceProvider
@@ -58,6 +60,11 @@ class AppServiceProvider extends ServiceProvider
                 $app->make(SettingsService::class),
                 $app->make(PlayerServiceFactory::class)
             );
+        });
+
+        // Everyone has to see the same contracts, as they are asked for in every calculation.
+        $this->app->scoped(function ($app): OfficerService {
+            return new OfficerService($app->make(DarkMatterService::class));
         });
 
         $this->app->singleton(ExceptionHandler::class, Handler::class);

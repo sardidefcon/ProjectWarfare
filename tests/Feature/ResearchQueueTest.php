@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use OGame\Enums\Officer;
 use OGame\Models\ResearchQueue;
 use OGame\Models\Resources;
 use OGame\Services\ObjectService;
@@ -24,6 +25,9 @@ class ResearchQueueTest extends IsolatedAccountTestCase
         $this->userPlanetAmount = 4;
 
         parent::setUp();
+
+        // The queue only holds more than one research with the Chief of Staff.
+        $this->hireOfficers(Officer::Commander);
     }
 
     /**

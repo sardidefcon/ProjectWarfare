@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Exception;
+use OGame\Enums\Officer;
 use OGame\Models\BuildingQueue;
 use OGame\Models\Resources;
 use OGame\Services\ObjectService;
@@ -14,6 +15,16 @@ use Tests\IsolatedAccountTestCase;
  */
 class BuildQueueTest extends IsolatedAccountTestCase
 {
+    /**
+     * The queue only holds more than one order with the Chief of Staff.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->hireOfficers(Officer::Commander);
+    }
+
     /**
      * Verify that building a metal mine works as expected.
      * @throws Exception

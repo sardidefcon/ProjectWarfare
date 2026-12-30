@@ -5,13 +5,13 @@ namespace Tests\Unit;
 use Exception;
 use Illuminate\Support\Facades\Date;
 use OGame\Enums\DarkMatterTransactionType;
+use OGame\Enums\Officer;
 use OGame\Models\BuildingQueue;
 use OGame\Models\DarkMatterTransaction;
 use OGame\Models\Resources;
 use OGame\Models\UnitQueue;
 use OGame\Models\User;
 use OGame\Services\BuildingQueueService;
-use OGame\Services\DarkMatterTransactionService;
 use OGame\Services\HalvingService;
 use OGame\Services\ObjectService;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -25,8 +25,7 @@ class HalvingServiceTest extends IsolatedAccountTestCase
     {
         parent::setUp();
 
-        $transactionService = app(DarkMatterTransactionService::class);
-        $this->halvingService = new HalvingService($transactionService);
+        $this->halvingService = resolve(HalvingService::class);
     }
 
     /**
@@ -516,6 +515,8 @@ class HalvingServiceTest extends IsolatedAccountTestCase
      */
     public function testOperationIsolation(): void
     {
+        $this->hireOfficers(Officer::Commander);
+
         // Set up user with sufficient Dark Matter
         $user = $this->findCurrentUser();
         $user->dark_matter = 100000;

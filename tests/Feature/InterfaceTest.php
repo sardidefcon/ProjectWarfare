@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use OGame\Enums\Officer;
 use OGame\Models\Resources;
 use OGame\Models\User;
 use OGame\Services\ObjectService;
@@ -62,6 +63,7 @@ class InterfaceTest extends IsolatedAccountTestCase
      */
     public function testResearchQueueOrder(): void
     {
+        $this->hireOfficers(Officer::Commander);
         $this->planetAddResources(new Resources(0, 10000, 10000, 0));
         $this->planetSetObjectLevel('research_lab', 1);
         for ($i = 0; $i < 3; $i++) {

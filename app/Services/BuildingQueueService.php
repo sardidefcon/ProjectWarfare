@@ -68,13 +68,17 @@ class BuildingQueueService
      */
     public function add(PlanetService $planet, int $building_id): void
     {
+        $player = $planet->getPlayer();
+        if ($player === null) {
+            throw new Exception('Planet has no owner.');
+        }
+
         $build_queue = $this->retrieveQueue($planet);
 
         // Max amount of buildings that can be in the queue in a given time.
-        // TODO: refactor throw exception into a more user-friendly message.
-        if ($build_queue->isQueueFull()) {
+        if ($build_queue->isQueueFull($player->getQueueSlots())) {
             // Max amount of build queue items already exist, throw exception.
-            throw new Exception('Maximum number of items already in queue.');
+            throw new Exception(__('t_interface.ui.blocked.' . ($player->hasCommander() ? 'queue_full' : 'needs_chief')));
         }
 
         // Check if user satisfies requirements to build this object.
@@ -163,8 +167,8 @@ class BuildingQueueService
         $build_queue = $this->retrieveQueue($planet);
 
         // Max amount of buildings that can be in the queue in a given time.
-        if ($build_queue->isQueueFull()) {
-            throw new Exception('Maximum number of items already in queue.');
+        if ($build_queue->isQueueFull($player->getQueueSlots())) {
+            throw new Exception(__('t_interface.ui.blocked.' . ($player->hasCommander() ? 'queue_full' : 'needs_chief')));
         }
 
         // Get the building object

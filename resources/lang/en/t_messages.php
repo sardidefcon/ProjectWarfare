@@ -359,6 +359,16 @@ Materials: :metal Components: :crystal Fuel: :deuterium',
 
     // ------------------------
     // Buddy Removed
+    'auction_won' => [
+        'from' => 'Auction house',
+        'subject' => 'You won the auction',
+        'body' => 'Your bid was the highest. The item is in your inventory: :item.',
+    ],
+    'auction_lost' => [
+        'from' => 'Auction house',
+        'subject' => 'Another commander won the auction',
+        'body' => 'Someone bid more than you for this item: :item. Your resources are back at the bases that paid them.',
+    ],
     'buddy_removed' => [
         'from' => 'Buddies',
         'subject' => 'A comrade left you',
@@ -431,7 +441,7 @@ NOTE: The total strength of all participants compared to the total strength of d
     ],
 
     // Building upgrade messages
-    'Shipyard is being upgraded.' => 'Naval Arsenal is being upgraded.',
+    'Shipyard is being upgraded.' => 'Arsenal is being upgraded.',
     'Nanite Factory is being upgraded.' => 'Industrial Complex is being upgraded.',
 
     // ------------------------

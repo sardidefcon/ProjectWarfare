@@ -22,6 +22,10 @@ class StaffStateService
         private CharacterClassService $classes,
         private OfficerService $officers,
         private SettingsService $settings,
+        private ItemService $items,
+        private BoosterService $boosters,
+        private SupplyService $supplies,
+        private MarketStateService $market,
     ) {
     }
 
@@ -32,9 +36,13 @@ class StaffStateService
     public function page(): array
     {
         $user = $this->player->getUser();
+        $planet = $this->player->planets->current();
+        // The end of an auction can bring resources back, so it comes before the frame.
+        $market = $this->market->summary();
 
         return [
             ...$this->interface->frame(),
+            'market' => $market,
             'staff' => [
                 'class' => $this->classes->getCharacterClass($user)?->value,
                 'cost' => $this->classes->getChangeCost($user),
@@ -44,7 +52,10 @@ class StaffStateService
                 'classes' => array_map($this->characterClass(...), CharacterClass::cases()),
                 'officers' => [$this->everyone(), ...array_map($this->officer(...), Officer::cases())],
                 'periods' => $this->periods(),
+                'campaign' => $this->campaign(),
                 'items' => array_map(fn (int|string $item): array => $this->item((string)$item), array_keys(config('staff.items'))),
+                'supplies' => array_map(fn (string $resource): array => ['resource' => $resource, 'offers' => $this->supplies->offers($planet, $resource)], ['metal', 'crystal', 'deuterium']),
+                'packs' => config('staff.packs'),
             ],
         ];
     }
@@ -94,6 +105,37 @@ class StaffStateService
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    private function campaign(): array
+    {
+        $campaign = config('campaign');
+
+        return [
+            ...$campaign,
+            'daily' => array_map($this->reward(...), $campaign['daily']),
+            'levels' => array_map(fn (array $level): array => array_map($this->reward(...), $level), $campaign['levels']),
+        ];
+    }
+
+    /**
+     * @param array{0: string, 1: int|string} $reward
+     * @return array{kind: string, name: string, amount: int, quality: string|null}
+     */
+    private function reward(array $reward): array
+    {
+        [$kind, $amount] = $reward;
+        $isItem = is_string($amount);
+
+        return [
+            'kind' => $kind,
+            'name' => $isItem ? $this->items->name($kind, $amount) : __("t_interface.staff.rewards.{$kind}"),
+            'amount' => $isItem ? 1 : $amount,
+            'quality' => $isItem ? $amount : null,
+        ];
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     private function periods(): array
@@ -113,12 +155,16 @@ class StaffStateService
      */
     private function item(string $item): array
     {
+        $effect = config("staff.items.{$item}");
+        $isBooster = $this->items->isBooster($item);
+
         return [
             'key' => $item,
             'name' => __("t_resources.{$item}.title"),
             'use' => __("t_interface.staff.items.{$item}"),
-            'queue' => self::QUEUES[config("staff.items.{$item}")],
-            'qualities' => array_map(fn (int|string $quality): array => ['key' => $quality, ...config("staff.qualities.{$quality}")], array_keys(config('staff.qualities'))),
+            'queue' => self::QUEUES[$effect] ?? null,
+            'active' => $isBooster ? $this->boosters->active($this->player->planets->current()->getPlanetId(), $effect) : null,
+            'qualities' => array_map(fn (int|string $quality): array => ['key' => $quality, ...$this->items->figures($item, (string)$quality)], array_keys(config('staff.qualities'))),
         ];
     }
 }

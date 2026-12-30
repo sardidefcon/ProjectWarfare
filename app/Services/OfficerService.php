@@ -33,12 +33,20 @@ class OfficerService
     }
 
     /**
+     * Point in time that is being calculated.
+     */
+    public function moment(): int
+    {
+        return $this->moment ?? (int)Date::now()->timestamp;
+    }
+
+    /**
      * Whether an officer works for a player.
      */
     public function isActive(int $userId, Officer $officer): bool
     {
         $contract = $this->contracts($userId)[$officer->value] ?? null;
-        $moment = $this->moment ?? (int)Date::now()->timestamp;
+        $moment = $this->moment();
 
         return $contract !== null && $contract['from'] <= $moment && $contract['until'] > $moment;
     }

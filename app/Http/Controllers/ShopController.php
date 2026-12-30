@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use OGame\Services\ItemService;
 use OGame\Services\PlayerService;
 use OGame\Services\StaffStateService;
+use OGame\Services\SupplyService;
 
 class ShopController extends OGameController
 {
@@ -50,6 +51,25 @@ class ShopController extends OGameController
 
         try {
             $items->spend($player, $item, $quality);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+        }
+
+        return response()->json(['status' => 'success']);
+    }
+
+    /**
+     * Buys resources, which arrive at the current base at once.
+     */
+    public function supplies(Request $request, PlayerService $player, SupplyService $supplies): JsonResponse
+    {
+        $request->validate([
+            'resource' => ['required', Rule::in(['metal', 'crystal', 'deuterium'])],
+            'size' => ['required', Rule::in(config('staff.supplies.sizes'))],
+        ]);
+
+        try {
+            $supplies->deliver($player, $request->string('resource')->value(), $request->integer('size'));
         } catch (Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
         }

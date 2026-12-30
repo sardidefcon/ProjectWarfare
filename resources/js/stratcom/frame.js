@@ -1,6 +1,6 @@
 /** What surrounds every page: top bar, operations and navigation. */
 
-import { countdown, escape, number, short } from './format.js';
+import { countdown, duration, escape, number, short } from './format.js';
 import { menu, now, operations, RESOURCES, stock, store, t, urls } from './store.js';
 import { $, button, icon, link, objectImage, picture, progress, timeLeft } from './ui.js';
 
@@ -11,7 +11,7 @@ const TABS = [
     { name: 'research', screen: 'research' },
     { name: 'map' },
     { name: 'fleet' },
-    { name: 'merchant', wide: true },
+    { name: 'market' },
     { name: 'reports', wide: true, count: 'messages' },
     { name: 'alliance', wide: true, count: 'applications' },
 ];
@@ -26,6 +26,20 @@ export const MISSION_IMAGES = {
 export const RELATION_ICONS = { own: 'flag', ally: 'shield', neutral: 'user', free: 'plus', climate: 'map-pin' };
 
 export const placeName = ({ name, coordinates }) => (name ? escape(name) : t('location', { coordinates }));
+
+/** The five officers and how long they stay. A single frame of gold surrounds them while all of them work. */
+function staffBar() {
+    const { officers } = store.state.player;
+    const people = officers.map(({ key, name, until }) => {
+        const left = until ? duration(until - now()) : t('not_hired');
+
+        return link(`${urls.officers}?open=${key}`, `<img src="${picture(`staff/${key}`)}" alt="">${until ? `<small>${left}</small>` : ''}`, {
+            style: until ? '' : 'away', title: `${name}: ${left}`, 'aria-label': `${name}: ${left}`,
+        });
+    }).join('');
+
+    return `<div class="crew ${officers.every(({ until }) => until) ? 'full' : ''}">${people}</div>`;
+}
 
 export function drawTop() {
     const { base, bases, resources, player, underAttack, counts } = store.state;
@@ -43,7 +57,7 @@ export function drawTop() {
         value: 3, style: energy.free < 0 ? 'low' : '',
     });
 
-    const influence = button('resource', `<img src="${picture('influence')}" alt="${t('influence')}"><b>${short(player.influence)}</b><small>${t('influence')}</small><i></i>`, {
+    const influence = button('resource', `<img src="${picture('influence')}" alt="${t('influence')}"><b>${short(player.influence)}</b><small>${t('influence')}</small><i></i><em aria-hidden="true">+</em>`, {
         value: 4, style: 'inf',
     });
 
@@ -64,7 +78,8 @@ export function drawTop() {
         <div class="res">${stores}${electricity}${influence}</div>
         <div class="me">
             ${link(urls.reports, `<img src="${picture('reports')}" alt="${t('reports')}">${badge(counts.messages)}`, { style: 'mail' })}
-            ${button('menu', `<img src="${picture('headers/commander')}" alt="${t('menu')}">${badge(waiting)}`, { style: 'av' })}
+            ${staffBar()}
+            ${button('menu', `<img src="${picture('avatars/commander')}" alt="${t('menu')}">${badge(waiting)}`, { style: 'av' })}
         </div>`;
 
     drawStock();
@@ -104,7 +119,7 @@ export function drawBases() {
             <span class="tx"><b>${escape(base.name)}${base.wreck ? icon('alert-triangle') : ''}</b>${status}<span class="rs">${amounts}</span></span>`, {
             value: base.current ? 'details' : base.id, 'aria-current': base.current ? 'true' : null,
         });
-    }).join('');
+    }).join('') + link(urls.bases, icon('list'), { style: 'all', 'aria-label': t('open_table'), title: t('open_table') });
     element.scrollLeft = scrolled;
 }
 
@@ -114,9 +129,7 @@ export function drawDock(screen) {
     const current = tab === 'base' && TABS.some(({ name }) => name === screen) ? screen : tab;
 
     const tabs = TABS.map(({ name, screen: target, wide, count }) => {
-        const label = name === 'arsenal' ? `<span class="long">${t(name)}</span><span class="short">${t('arsenal_short')}</span>` : t(name);
-
-        return link(urls[target ?? name], `<img src="${picture(name)}" alt="">${label}${count && counts[count] ? `<em>${counts[count]}</em>` : ''}`, {
+        return link(urls[target ?? name], `<img src="${picture(name)}" alt="">${t(name)}${count && counts[count] ? `<em>${counts[count]}</em>` : ''}`, {
             style: wide ? 'wide' : '', 'aria-current': name === current ? 'page' : null, 'data-screen': target,
         });
     }).join('');

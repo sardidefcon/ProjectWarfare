@@ -7,11 +7,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OGame\Services\AccountStateService;
 use OGame\Services\AllianceStateService;
+use OGame\Services\BasesStateService;
 use OGame\Services\ContactStateService;
 use OGame\Services\DepotStateService;
 use OGame\Services\FleetStateService;
 use OGame\Services\HubStateService;
 use OGame\Services\InterfaceStateService;
+use OGame\Services\MarketStateService;
 use OGame\Services\MerchantStateService;
 use OGame\Services\NoteService;
 use OGame\Services\ProductionStateService;
@@ -37,6 +39,7 @@ class InterfaceController extends OGameController
         ReportStateService $reports,
         ContactStateService $contacts,
         AllianceStateService $alliances,
+        MarketStateService $market,
         MerchantStateService $merchant,
         RankingStateService $ranking,
         StaffStateService $staff,
@@ -46,6 +49,7 @@ class InterfaceController extends OGameController
         ServerStateService $server,
         HubStateService $hub,
         DepotStateService $depot,
+        BasesStateService $bases,
     ): JsonResponse {
         return response()->json(match ($request->input('page')) {
             'base' => $interface->base(),
@@ -54,6 +58,7 @@ class InterfaceController extends OGameController
             'chat' => $contacts->conversations($request->integer('playerId'), $request->integer('allianceId')),
             'comrades' => $contacts->comradesPage(),
             'alliance' => $alliances->page($request->integer('alliance_id')),
+            'market' => $market->page(),
             'merchant' => $merchant->page(),
             'ranking' => $ranking->page($request->integer('category') === 2, $request->integer('type'), $request->integer('p'), $request->integer('searchRelId')),
             'staff' => $staff->page(),
@@ -63,6 +68,7 @@ class InterfaceController extends OGameController
             'server' => $server->page(),
             'hub' => $hub->page(),
             'depot' => $depot->page(),
+            'bases' => $bases->page(),
             default => $interface->frame(),
         });
     }

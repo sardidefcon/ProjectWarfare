@@ -20,7 +20,7 @@ let draft = copy(store.state.notes?.[0]);
 const isChanged = () => ['subject', 'text', 'priority'].some((name) => draft[name] !== copy(noteOf(draft.id))[name]);
 
 function row({ id, subject, text, priority, time }) {
-    return button('note', `<i class="flag p${priority}" title="${t(`priorities.${priority}`)}"></i><span class="tx"><b>${escape(subject)}</b><small>${escape(text.split('\n')[0]) || '–'}</small></span><time>${clock(time)}</time>`, {
+    return button('note', `<i class="priority p${priority}" title="${t(`priorities.${priority}`)}"></i><span class="tx"><b>${escape(subject)}</b><small>${escape(text.split('\n')[0]) || '–'}</small></span><time>${clock(time)}</time>`, {
         value: id, style: 'seller entry', 'aria-pressed': id === draft.id ? 'true' : 'false', 'data-key': `note-${id}`,
     });
 }

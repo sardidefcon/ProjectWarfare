@@ -8,7 +8,7 @@ return [
         'description_long' => 'The Dry Dock offers the possibility to repair ships destroyed in battle which left a damaged fleet behind. The repair time takes a maximum of 12 hours, but it takes at least 30 minutes until the ships can be put back into service.
 
 Since the Dry Dock floats off the coast, it does not require a building plot.',
-        'requirements' => 'Requires Naval Arsenal level 2',
+        'requirements' => 'Requires Arsenal level 2',
         'field_consumption' => 'Does not consume building plots (floats off the coast)',
 
         // Space Dock Interface

@@ -4,6 +4,7 @@ import * as account from './account.js';
 import * as alliance from './alliance.js';
 import { onChange, refresh } from './api.js';
 import { drawBase, highlight, view, WIDE, ZONES } from './base.js';
+import * as bases from './bases.js';
 import * as chat from './chat.js';
 import * as comrades from './comrades.js';
 import { closeDossier, dossier, drawDossier, openDossier, stamp } from './dossiers.js';
@@ -13,6 +14,7 @@ import { drawBases, drawDock, drawOperations, drawStock, drawTop } from './frame
 import * as fleet from './fleet.js';
 import * as hub from './hub.js';
 import * as map from './map.js';
+import * as market from './market.js';
 import * as merchant from './merchant.js';
 import * as notes from './notes.js';
 import { isSending, send } from './orders.js';
@@ -28,11 +30,10 @@ import { $, $$, button, icon, progress, toast } from './ui.js';
 
 /** The module of the screen, if it is not the base. */
 const screens = {
-    fleet, map, reports, chat, comrades, alliance, merchant, ranking, staff, production, account, search, notes, server, hub, depot,
+    fleet, map, reports, chat, comrades, alliance, market, merchant, ranking, staff, production, account, search, notes, server, hub, depot, bases,
 }[page] ?? null;
 
-const LIST_KEY = 'stratcom.list';
-const PANEL_KEY = 'stratcom.panel-hidden';
+const SCENE_KEY = 'stratcom.scene';
 
 function draw() {
     drawTop();
@@ -130,11 +131,11 @@ const actions = {
 
     'toggle-list'() {
         if (WIDE.matches) {
+            // Only for this visit: the panel is always open at first.
             view.panel = !view.panel;
-            localStorage.setItem(PANEL_KEY, view.panel ? '' : '1');
         } else {
             view.list = !view.list;
-            localStorage.setItem(LIST_KEY, view.list ? '1' : '');
+            localStorage.setItem(SCENE_KEY, view.list ? '' : '1');
         }
         drawBase();
     },
@@ -454,8 +455,8 @@ onChange(() => {
 
 if (isBasePage()) {
     view.screen = $('#sc-base').dataset.screen;
-    view.list = Boolean(localStorage.getItem(LIST_KEY));
-    view.panel = !localStorage.getItem(PANEL_KEY);
+    view.list = !localStorage.getItem(SCENE_KEY);
+    view.panel = true;
     WIDE.addEventListener('change', drawBase);
 }
 draw();

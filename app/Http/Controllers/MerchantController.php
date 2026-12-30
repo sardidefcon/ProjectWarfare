@@ -8,7 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use OGame\GameObjects\Models\UnitObject;
 use OGame\Models\Resources;
+use OGame\Services\AuctionService;
 use OGame\Services\DarkMatterService;
+use OGame\Services\ImportService;
 use OGame\Services\MerchantService;
 use OGame\Services\MerchantStateService;
 use OGame\Services\ObjectService;
@@ -34,6 +36,69 @@ class MerchantController extends OGameController
     public function scrap(MerchantStateService $state): View
     {
         return $this->show($state, 'scrap');
+    }
+
+    /**
+     * Shows the auction house.
+     *
+     * @throws Exception
+     */
+    public function auction(MerchantStateService $state): View
+    {
+        return $this->show($state, 'auction');
+    }
+
+    /**
+     * Shows the container of the day.
+     *
+     * @throws Exception
+     */
+    public function imports(MerchantStateService $state): View
+    {
+        return $this->show($state, 'imports');
+    }
+
+    /**
+     * Bids resources of the current base for the item of the auction.
+     */
+    public function bid(Request $request, PlayerService $player, AuctionService $auctions): JsonResponse
+    {
+        $request->validate(['auction' => 'required|integer']);
+        $payment = $this->payment($request);
+
+        try {
+            $auctions->bid($player, $request->integer('auction'), $payment);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+        }
+
+        return response()->json(['status' => 'success']);
+    }
+
+    /**
+     * Pays for the container of the day and opens it.
+     */
+    public function openContainer(Request $request, PlayerService $player, ImportService $imports): JsonResponse
+    {
+        $payment = $this->payment($request);
+
+        try {
+            $import = $imports->open($player, $payment);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+        }
+
+        return response()->json(['status' => 'success', 'item' => $import->item, 'quality' => $import->quality]);
+    }
+
+    /**
+     * Resources that the player pays with.
+     */
+    private function payment(Request $request): Resources
+    {
+        $request->validate(array_fill_keys(['metal', 'crystal', 'deuterium'], 'integer|min:0|max:1000000000000'));
+
+        return new Resources($request->integer('metal'), $request->integer('crystal'), $request->integer('deuterium'));
     }
 
     /**

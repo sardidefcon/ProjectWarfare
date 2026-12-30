@@ -225,7 +225,7 @@ class BuildingQueueService
 
         // Check if Shipyard is being downgraded while ships/defense are being built
         if ($building->machine_name === 'shipyard' && $player->isBuildingShipsOrDefense()) {
-            throw new Exception('Cannot downgrade Naval Arsenal while ships or defense are being built.');
+            throw new Exception('Cannot downgrade Arsenal while ships or defense are being built.');
         }
 
         // Cannot downgrade if level_after_queue is already 0

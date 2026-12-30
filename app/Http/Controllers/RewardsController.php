@@ -2,17 +2,19 @@
 
 namespace OGame\Http\Controllers;
 
+use Exception;
 use Illuminate\View\View;
+use OGame\Services\StaffStateService;
 
 class RewardsController extends OGameController
 {
     /**
-     * Shows the rewards index page
+     * Shows the campaign: the season pass, its missions and the daily rewards.
      *
-     * @return View
+     * @throws Exception
      */
-    public function index(): View
+    public function index(StaffStateService $state): View
     {
-        return view('ingame.rewards.index');
+        return view('ingame.base')->with(['page' => 'staff', 'screen' => 'campaign', 'state' => $state->page()]);
     }
 }

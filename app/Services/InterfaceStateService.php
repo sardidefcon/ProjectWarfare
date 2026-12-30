@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 use OGame\Enums\FleetMissionStatus;
+use OGame\Enums\Officer;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\GameObjects\Models\Abstracts\GameObject;
 use OGame\GameObjects\Models\Enums\GameObjectType;
@@ -63,6 +64,7 @@ class InterfaceStateService
         private SettingsService $settings,
         private AllianceService $alliances,
         private ItemService $items,
+        private OfficerService $officers,
     ) {
     }
 
@@ -94,6 +96,72 @@ class InterfaceStateService
             'fleets' => $this->fleetsState(),
             'fleetSlots' => ['used' => $this->player->getFleetSlotsInUse(), 'max' => $this->player->getFleetSlotsMax()],
             'underAttack' => $this->fleetMissions->currentPlayerUnderAttack(),
+        ];
+    }
+
+    /**
+     * The figures of a base next to those of the others: resources, plots, buildings and units.
+     *
+     * @return array<string, mixed>
+     * @throws Exception
+     */
+    public function baseReport(PlanetService $planet): array
+    {
+        $queues = $this->queuesState($planet);
+        $blocked = $this->blockedState($planet)['build'];
+
+        $coming = [];
+        foreach ($queues['units'] as $order) {
+            $coming[$order['object']] = ($coming[$order['object']] ?? 0) + $order['amount'];
+        }
+
+        $objects = [];
+        foreach (array_diff_key(self::GROUPS, array_flip(['combat', 'fleet', 'economy', 'command'])) as $machineNames) {
+            foreach ($machineNames as $machineName) {
+                if (!ObjectService::objectValidPlanetType($machineName, $planet) || ($machineName === 'crawler' && $planet->isMoon())) {
+                    continue;
+                }
+
+                $object = ObjectService::getObjectByMachineName($machineName);
+                $objects[$machineName] = match ($object->type) {
+                    GameObjectType::Building, GameObjectType::Station => $this->buildingReport($object, $planet, $queues['build'], $blocked),
+                    default => ['amount' => $planet->getObjectAmount($machineName), 'coming' => $coming[$machineName] ?? 0],
+                };
+            }
+        }
+
+        return [
+            ...$this->baseSummary($planet),
+            'current' => $planet->getPlanetId() === $this->player->planets->current()->getPlanetId(),
+            'resources' => $this->resourcesState($planet),
+            'plots' => ['used' => $planet->getBuildingCount(), 'max' => $planet->getPlanetFieldMax()],
+            'orders' => [
+                'build' => $queues['build'][0] ?? null,
+                'units' => $queues['units'][0] ?? null,
+            ],
+            'objects' => $objects,
+        ];
+    }
+
+    /**
+     * Level of a building, the one it will have after its orders, and whether the next one can be ordered now.
+     *
+     * @param array<int, array<string, mixed>> $queue
+     * @return array{level: int, target: int, can: bool}
+     * @throws Exception
+     */
+    private function buildingReport(GameObject $object, PlanetService $planet, array $queue, string|null $blocked): array
+    {
+        $level = $planet->getObjectLevel($object->machine_name);
+        $next = $this->nextLevel($object, $level, $queue);
+
+        return [
+            'level' => $level,
+            'target' => $next - 1,
+            'can' => $blocked === null
+                && $this->buildingBlockedBy($object, $planet, $queue) === null
+                && ObjectService::objectRequirementsMetWithQueue($object->machine_name, $next, $planet)
+                && $planet->hasResources(ObjectService::getObjectRawPrice($object->machine_name, $next), in_array($object->machine_name, self::USES_TOTAL_ENERGY)),
         ];
     }
 
@@ -135,6 +203,11 @@ class InterfaceStateService
             'class' => $class?->getName(),
             'influence' => $this->player->getDarkMatter(),
             'chiefOfStaff' => $this->player->hasCommander(),
+            'officers' => array_map(fn (Officer $officer): array => [
+                'key' => $officer->value,
+                'name' => $officer->getName(),
+                'until' => $this->officers->activeUntil($playerId, $officer),
+            ], Officer::cases()),
             'items' => $this->itemsState(),
             'vacation' => $this->player->isInVacationMode(),
             'points' => Cache::remember("player-points-{$playerId}", now()->addMinutes(5), fn (): int => (int)(Highscore::where('player_id', $playerId)->first()->general ?? 0)),
@@ -242,17 +315,18 @@ class InterfaceStateService
     /**
      * Items of the shop that are waiting to be used, the smallest first.
      *
-     * @return array<int, array{item: string, quality: string, queue: string, name: string, minutes: int, amount: int}>
+     * @return array<int, array{item: string, quality: string, queue: string|null, name: string, minutes: int|null, amount: int}>
      */
     private function itemsState(): array
     {
         $items = [];
         $owned = $this->items->owned($this->player->getId());
         foreach (config('staff.items') as $item => $type) {
-            $queue = ['building' => 'build', 'unit' => 'units', 'research' => 'research'][$type];
-            foreach (config('staff.qualities') as $quality => ['minutes' => $minutes]) {
+            // Only what shortens an order belongs to a queue.
+            $queue = ['building' => 'build', 'unit' => 'units', 'research' => 'research'][$type] ?? null;
+            foreach (['bronze', 'silver', 'gold'] as $quality) {
                 if (isset($owned[$item][$quality])) {
-                    $items[] = ['item' => $item, 'quality' => $quality, 'queue' => $queue, 'name' => __("t_resources.{$item}.title"), 'minutes' => $minutes, 'amount' => $owned[$item][$quality]];
+                    $items[] = ['item' => $item, 'quality' => $quality, 'queue' => $queue, 'name' => __("t_resources.{$item}.title"), 'minutes' => $this->items->figures($item, $quality)['minutes'] ?? null, 'amount' => $owned[$item][$quality]];
                 }
             }
         }
@@ -564,7 +638,7 @@ class InterfaceStateService
     {
         return match (true) {
             $object->machine_name === 'research_lab' && $this->player->isResearching() => 'lab_busy',
-            in_array($object->machine_name, ['shipyard', 'nano_factory']) && $this->player->isBuildingShipsOrDefense() => 'yard_busy',
+            in_array($object->machine_name, ['shipyard', 'nano_factory']) && $this->unitQueue->isBuildingShipsOrDefense($planet->getPlanetId()) => 'yard_busy',
             $object->consumesPlanetField && $this->plotsAfterQueue($planet, $queue) >= $planet->getPlanetFieldMax() => 'no_plots',
             default => null,
         };

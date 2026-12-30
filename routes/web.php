@@ -8,6 +8,7 @@ use OGame\Http\Controllers\Admin\ServerAdministrationController;
 use OGame\Http\Controllers\Admin\ServerSettingsController as AdminServerSettingsController;
 use OGame\Http\Controllers\AllianceController;
 use OGame\Http\Controllers\AllianceDepotController;
+use OGame\Http\Controllers\BasesController;
 use OGame\Http\Controllers\BuddiesController;
 use OGame\Http\Controllers\CharacterClassController;
 use OGame\Http\Controllers\ChatController;
@@ -20,6 +21,7 @@ use OGame\Http\Controllers\HighscoreController;
 use OGame\Http\Controllers\InterfaceController;
 use OGame\Http\Controllers\JumpGateController;
 use OGame\Http\Controllers\LanguageController;
+use OGame\Http\Controllers\MarketController;
 use OGame\Http\Controllers\MerchantController;
 use OGame\Http\Controllers\MessagesController;
 use OGame\Http\Controllers\NotesController;
@@ -166,10 +168,15 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/messages/delete', [MessagesController::class, 'delete'])->name('messages.delete');
 
     // Misc
+    Route::get('/market', [MarketController::class, 'index'])->name('market.index');
     Route::get('/merchant', [MerchantController::class, 'index'])->name('merchant.index');
     Route::post('/merchant/call', [MerchantController::class, 'callMerchant'])->name('merchant.call');
     Route::post('/merchant/trade', [MerchantController::class, 'executeTrade'])->name('merchant.trade');
     Route::post('/merchant/dismiss', [MerchantController::class, 'dismissMerchant'])->name('merchant.dismiss');
+    Route::get('/merchant/auction', [MerchantController::class, 'auction'])->name('merchant.auction');
+    Route::post('/merchant/auction/bid', [MerchantController::class, 'bid'])->name('merchant.auction.bid');
+    Route::get('/merchant/imports', [MerchantController::class, 'imports'])->name('merchant.imports');
+    Route::post('/merchant/imports/open', [MerchantController::class, 'openContainer'])->name('merchant.imports.open');
     Route::get('/merchant/scrap', [MerchantController::class, 'scrap'])->name('merchant.scrap');
     Route::post('/merchant/scrap/bargain', [MerchantController::class, 'scrapBargain'])->name('merchant.scrap.bargain');
     Route::post('/merchant/scrap/execute', [MerchantController::class, 'scrapExecute'])->name('merchant.scrap.execute');
@@ -192,10 +199,12 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/alliance/settings', [AllianceController::class, 'updateSettings'])->name('alliance.settings');
     Route::post('/alliance/circular', [AllianceController::class, 'sendCircular'])->name('alliance.circular');
 
+    Route::get('/bases', [BasesController::class, 'index'])->name('bases.index');
     Route::get('/premium', [PremiumController::class, 'index'])->name('premium.index');
     Route::post('/premium/hire', [PremiumController::class, 'hire'])->name('premium.hire');
     Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
     Route::post('/shop/buy', [ShopController::class, 'buy'])->name('shop.buy');
+    Route::post('/shop/supplies', [ShopController::class, 'supplies'])->name('shop.supplies');
     Route::post('/shop/use', [ShopController::class, 'spend'])->name('shop.use');
 
     // Character Class

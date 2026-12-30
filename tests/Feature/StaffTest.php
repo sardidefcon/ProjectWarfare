@@ -32,7 +32,7 @@ class StaffTest extends IsolatedAccountTestCase
      */
     public function testScreens(): void
     {
-        foreach (['/characterclass' => 'classes', '/premium' => 'officers', '/shop' => 'shop'] as $path => $screen) {
+        foreach (['/rewards' => 'campaign', '/characterclass' => 'classes', '/premium' => 'officers', '/shop' => 'shop'] as $path => $screen) {
             $response = $this->get($path)->assertStatus(200)->assertSee('data-screen="' . $screen . '"', false);
             $staff = $this->interfaceState($response)['staff'];
 
@@ -52,6 +52,26 @@ class StaffTest extends IsolatedAccountTestCase
             foreach ($images as $image) {
                 $this->assertFileExists(public_path("img/interface/{$image}.webp"));
             }
+        }
+    }
+
+    /**
+     * Test that the example of a campaign has a name and an image for every reward and mission.
+     */
+    public function testCampaignPreview(): void
+    {
+        $campaign = $this->staff()['campaign'];
+
+        $this->assertCount(7, $campaign['daily']);
+        $rewards = [...$campaign['daily'], ...array_merge(...array_map(array_values(...), $campaign['levels']))];
+        foreach ($rewards as $reward) {
+            $this->assertStringNotContainsString('t_', $reward['name']);
+            if ($reward['quality'] !== null) {
+                $this->assertFileExists(public_path("img/interface/items/{$reward['kind']}-{$reward['quality']}.webp"));
+            }
+        }
+        foreach (array_merge(...array_values($campaign['missions'])) as $mission => $numbers) {
+            $this->assertNotSame("t_interface.ui.mission_names.{$mission}", __("t_interface.ui.mission_names.{$mission}"));
         }
     }
 

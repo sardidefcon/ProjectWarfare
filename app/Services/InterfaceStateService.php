@@ -16,6 +16,7 @@ use OGame\Models\FleetMission;
 use OGame\Models\Highscore;
 use OGame\Models\PiratePlatform;
 use OGame\Models\Resources;
+use OGame\Models\User;
 use OGame\ViewModels\Queue\BuildingQueueViewModel;
 use OGame\ViewModels\Queue\ResearchQueueViewModel;
 use OGame\ViewModels\Queue\UnitQueueViewModel;
@@ -204,6 +205,7 @@ class InterfaceStateService
             'name' => $this->player->getUsername(false),
             'class' => $class?->getName(),
             'influence' => $this->player->getDarkMatter(),
+            'merits' => (int)User::whereKey($playerId)->value('merits'),
             'chiefOfStaff' => $this->player->hasCommander(),
             'officers' => array_map(fn (Officer $officer): array => [
                 'key' => $officer->value,

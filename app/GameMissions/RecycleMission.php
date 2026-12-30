@@ -147,6 +147,8 @@ class RecycleMission extends GameMission
             'harvested_deuterium' => $resourcesHarvested->deuterium->get(),
         ]);
 
+        $this->countForMissions($mission, $originPlayer, ['recycle' => $resourcesHarvested->any() ? 1 : 0]);
+
         // Mark the arrival mission as processed
         $mission->processed = 1;
         $mission->save();

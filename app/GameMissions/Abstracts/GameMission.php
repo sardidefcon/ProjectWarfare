@@ -15,6 +15,7 @@ use OGame\GameMessages\ReturnOfFleet;
 use OGame\GameMessages\ReturnOfFleetWithResources;
 use OGame\GameMissions\AcsDefendMission;
 use OGame\GameMissions\BattleEngine\Models\AttackerFleet;
+use OGame\GameMissions\BattleEngine\Models\BattleResult;
 use OGame\GameMissions\BattleEngine\Models\DefenderFleet;
 use OGame\GameMissions\ExpeditionMission;
 use OGame\GameMissions\Models\MissionPossibleStatus;
@@ -28,6 +29,7 @@ use OGame\Services\DebrisFieldService;
 use OGame\Services\FleetMissionService;
 use OGame\Services\FleetUnionService;
 use OGame\Services\MessageService;
+use OGame\Services\MissionService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlatformPlanetService;
 use OGame\Services\PlatformService;
@@ -737,6 +739,39 @@ abstract class GameMission
         $this->startReturn($mission, $this->fleetMissionService->getResources($mission), $this->fleetMissionService->getFleetUnits($mission));
 
         return null;
+    }
+
+    /**
+     * Counts what a fleet has done for the missions of its player, at the time when it did it.
+     *
+     * @param array<string, int> $actions Amounts by kind of mission.
+     */
+    protected function countForMissions(FleetMission $mission, PlayerService $player, array $actions): void
+    {
+        // The end of a joint defense already includes its stay.
+        $stay = $mission->mission_type === 5 ? 0 : (int)$mission->time_holding;
+
+        resolve(MissionService::class)->record($player, $actions, $mission->time_arrival + $stay);
+    }
+
+    /**
+     * Counts a battle for whoever has won it. A base without defenders is no battle.
+     */
+    protected function countVictory(FleetMission $mission, BattleResult $battleResult, PlayerService $defender): void
+    {
+        if ($battleResult->defenderUnitsStart->getAmount() === 0) {
+            return;
+        }
+
+        $attackersLeft = $battleResult->attackerUnitsResult->getAmount();
+        $defendersLeft = $battleResult->defenderUnitsResult->getAmount();
+        if ($attackersLeft === 0 && $defendersLeft > 0) {
+            $this->countForMissions($mission, $defender, ['win' => 1]);
+        } elseif ($attackersLeft > 0 && $defendersLeft === 0) {
+            foreach (array_unique(array_column($battleResult->attackerFleetResults, 'playerId')) as $playerId) {
+                $this->countForMissions($mission, $this->playerServiceFactory->make($playerId), ['win' => 1]);
+            }
+        }
     }
 
     /**

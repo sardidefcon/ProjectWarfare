@@ -381,6 +381,8 @@ class ResearchQueueService
             $queue_item->deuterium = $price->deuterium->get();
             $queue_item->save();
 
+            resolve(MissionService::class)->record($player, ['research' => 1], $time_start);
+
             // If the calculated end time is lower than the current time,
             // we force that the planet is updated again which will grant
             // the research immediately without having to wait for a refresh.

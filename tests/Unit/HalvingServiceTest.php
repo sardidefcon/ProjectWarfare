@@ -25,6 +25,9 @@ class HalvingServiceTest extends IsolatedAccountTestCase
     {
         parent::setUp();
 
+        // Only what each test is about gives or takes Influence.
+        config(['missions.week.influence' => 0]);
+
         $this->halvingService = resolve(HalvingService::class);
     }
 

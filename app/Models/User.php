@@ -45,6 +45,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read Alliance|null $alliance
  * @property-read Highscore|null $highscore
  * @property int $dark_matter
+ * @property int $merits What missions give, kept for the season pass.
  * @property int $tactical_retreat_ratio
  * @property Carbon|null $dark_matter_last_regen
  * @property bool $vacation_mode

@@ -24,6 +24,7 @@ class AuctionService
         private ItemService $items,
         private MarketService $market,
         private MessageService $messages,
+        private MissionService $missions,
         private PlanetServiceFactory $planets,
         private PlayerServiceFactory $players,
     ) {
@@ -128,6 +129,8 @@ class AuctionService
             ]);
             $auction->update(['ends_at' => max($auction->ends_at, $now + config('market.auction.overtime'))]);
         });
+
+        $this->missions->record($player, ['bid' => 1]);
     }
 
     private function open(): Auction|null

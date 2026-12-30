@@ -9,6 +9,7 @@ use OGame\Factories\PlanetServiceFactory;
 use OGame\Services\BuildingQueueService;
 use OGame\Services\DarkMatterService;
 use OGame\Services\FleetMissionService;
+use OGame\Services\MissionService;
 use OGame\Services\PlanetMoveService;
 use OGame\Services\PlayerService;
 use OGame\Services\ResearchQueueService;
@@ -59,6 +60,9 @@ class GlobalGame
 
             // Update all fleet missions of player that are associated with any of the player's planets.
             $player->updateFleetMissions();
+
+            // Hand out missions and count the visit of today.
+            resolve(MissionService::class)->greet($player);
 
             // Process any due planet moves.
             $planetMoveService = resolve(PlanetMoveService::class);

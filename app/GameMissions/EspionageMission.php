@@ -227,6 +227,8 @@ class EspionageMission extends GameMission
             $reportId,
         );
 
+        $this->countForMissions($mission, $originPlayer, ['spy' => 1]);
+
         // Mark the arrival mission as processed
         $mission->processed = 1;
         $mission->save();

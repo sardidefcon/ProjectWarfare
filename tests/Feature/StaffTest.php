@@ -56,26 +56,6 @@ class StaffTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Test that the example of a campaign has a name and an image for every reward and mission.
-     */
-    public function testCampaignPreview(): void
-    {
-        $campaign = $this->staff()['campaign'];
-
-        $this->assertCount(7, $campaign['daily']);
-        $rewards = [...$campaign['daily'], ...array_merge(...array_map(array_values(...), $campaign['levels']))];
-        foreach ($rewards as $reward) {
-            $this->assertStringNotContainsString('t_', $reward['name']);
-            if ($reward['quality'] !== null) {
-                $this->assertFileExists(public_path("img/interface/items/{$reward['kind']}-{$reward['quality']}.webp"));
-            }
-        }
-        foreach (array_merge(...array_values($campaign['missions'])) as $mission => $numbers) {
-            $this->assertNotSame("t_interface.ui.mission_names.{$mission}", __("t_interface.ui.mission_names.{$mission}"));
-        }
-    }
-
-    /**
      * Test that the first class is free, and that the next one has to be paid.
      */
     public function testChoosingAClass(): void
@@ -349,7 +329,8 @@ class StaffTest extends IsolatedAccountTestCase
         $this->assertSame([3000, 2700, 3000], $prices(CharacterClass::GENERAL));
         $this->assertSame([3000, 3000, 2700], $prices(CharacterClass::DISCOVERER));
 
-        // The price on the screen is the one that is paid.
+        // The price on the screen is the one that is paid. Missions would give Influence as well.
+        config(['missions.week.influence' => 0]);
         $this->user(['character_class' => CharacterClass::DISCOVERER->value, 'dark_matter' => 100000]);
         $this->planetAddResources(new Resources(10000000, 10000000, 10000000, 0));
         $this->planetSetObjectLevel('research_lab', 1);

@@ -240,6 +240,11 @@ class UnitQueueService
 
         // Save the new queue item which will automatically start it.
         $queue->save();
+
+        $player = $planet->getPlayer();
+        if ($player !== null) {
+            resolve(MissionService::class)->recordUnits($player, ObjectService::getUnitObjectById($object_id), $requested_build_amount, (int)$total_price->sum());
+        }
     }
 
     /**

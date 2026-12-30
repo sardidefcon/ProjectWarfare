@@ -38,13 +38,13 @@ class MissileAttackReport extends GameMessage
         $params = $this->message->params ?? [];
         $sent = (int)($params['missiles_sent'] ?? 0);
         $intercepted = (int)($params['missiles_intercepted'] ?? 0);
-        $origin = $this->base((int)($params['origin_planet_id'] ?? 0), $params['origin_planet_name'] ?? 'Unknown', $params['origin_planet_coords'] ?? '');
-        $target = $this->base((int)($params['target_planet_id'] ?? 0), $params['target_planet_name'] ?? 'Unknown', $params['target_coords'] ?? '');
+        $origin = $this->base((int)($params['origin_planet_id'] ?? 0), $params['origin_planet_name'] ?? __('Unknown'), $params['origin_planet_coords'] ?? '');
+        $target = $this->base((int)($params['target_planet_id'] ?? 0), $params['target_planet_name'] ?? __('Unknown'), $params['target_coords'] ?? '');
 
         return implode("\n", [
-            "{$sent} " . ($sent === 1 ? 'missile' : 'missiles') . " from your base {$origin} hit the base {$target}!",
+            __($sent === 1 ? 't_messages.missiles.sent_one' : 't_messages.missiles.sent', ['count' => $sent, 'from' => $origin, 'to' => $target]),
             '',
-            ...($intercepted > 0 ? ["Missiles intercepted: {$intercepted}", ''] : []),
+            ...($intercepted > 0 ? [__('t_messages.missiles.intercepted', ['count' => $intercepted]), ''] : []),
             ...$this->defensesHit(),
         ]);
     }

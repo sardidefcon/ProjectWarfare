@@ -5315,8 +5315,9 @@ body {
             gap: 0;
         }
 
+        /* Longer names get more room. */
         .tabs > * {
-            flex: 1;
+            flex: 1 0 auto;
             width: auto;
             font-size: 14px;
             padding-bottom: 6px;
@@ -5324,7 +5325,7 @@ body {
 
         .tabs img {
             height: 46px;
-            width: 100%;
+            width: 44px;
             margin: -12px 0 3px;
         }
 

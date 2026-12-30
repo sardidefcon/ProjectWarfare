@@ -73,7 +73,7 @@ abstract class GameMission
 
     public static function getName(): string
     {
-        return static::$name;
+        return __(static::$name);
     }
 
     public static function hasReturnMission(): bool
@@ -224,7 +224,7 @@ abstract class GameMission
             }
 
             $unitNames = implode(', ', $unitNames);
-            throw new Exception('Not enough units on the base to send the fleet. Units required: ' . $unitNames);
+            throw new Exception(__('Not enough units on the base to send the fleet. Units required: :units', ['units' => $unitNames]));
         }
 
         $player = $planet->getPlayer();

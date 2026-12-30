@@ -91,7 +91,7 @@ class DarkMatterService
 
             // Check balance
             if ($user->dark_matter < $amount) {
-                throw new Exception("Insufficient Influence. Required: {$amount}, Available: {$user->dark_matter}");
+                throw new Exception(__('Insufficient Influence. Required: :cost, Available: :available', ['cost' => $amount, 'available' => $user->dark_matter]));
             }
 
             // Update balance

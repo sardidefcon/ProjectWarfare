@@ -9,15 +9,21 @@ const split = (seconds) => ({
     seconds: seconds % 60,
 });
 
-export const number = (value) => Math.round(value).toLocaleString('en-US');
+/** Numbers and dates follow the language of the page. */
+const spanish = document.documentElement.lang === 'es';
+
+export const number = (value) => Math.round(value).toLocaleString(spanish ? 'es' : 'en-US', { useGrouping: 'always' });
+
+const decimals = (value, digits) => (spanish ? value.toFixed(digits).replace('.', ',') : value.toFixed(digits));
 
 /** 12,345,678 becomes 12.3M */
 export function short(value) {
     const amount = Math.floor(Math.abs(value));
     const sign = value < 0 ? '-' : '';
 
-    if (amount >= 1e9) return `${sign}${(amount / 1e9).toFixed(1)}B`;
-    if (amount >= 1e6) return `${sign}${(amount / 1e6).toFixed(amount >= 1e7 ? 1 : 2)}M`;
+    // Spanish has no short word for a thousand millions.
+    if (amount >= 1e9) return spanish ? `${sign}${number(amount / 1e6)}M` : `${sign}${(amount / 1e9).toFixed(1)}B`;
+    if (amount >= 1e6) return `${sign}${decimals(amount / 1e6, amount >= 1e7 ? 1 : 2)}M`;
     if (amount >= 1e4) return `${sign}${Math.floor(amount / 1e3)}K`;
 
     return sign + number(amount);
@@ -53,11 +59,11 @@ export const itemTime = (minutes) => (minutes < 60 ? `${minutes}m` : `${minutes 
 /** Local time of day, with the date if it is not today. */
 export function clock(timestamp) {
     const date = new Date(timestamp * 1000);
-    const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const time = date.toLocaleTimeString(spanish ? 'es' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
 
     return date.toDateString() === new Date().toDateString()
         ? time
-        : `${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${time}`;
+        : `${date.toLocaleDateString(spanish ? 'es' : 'en-GB', { day: 'numeric', month: 'short' })}, ${time}`;
 }
 
 /** Names come from players, so everything that is not our own markup goes through here. */

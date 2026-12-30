@@ -14,9 +14,9 @@ enum CharacterClass: int
     public function getName(): string
     {
         return match($this) {
-            self::COLLECTOR => 'Industrialist',
-            self::GENERAL => 'Commodore',
-            self::DISCOVERER => 'Navigator',
+            self::COLLECTOR => __('Industrialist'),
+            self::GENERAL => __('Commodore'),
+            self::DISCOVERER => __('Navigator'),
         };
     }
 

@@ -2,6 +2,7 @@
 
 namespace OGame\GameMessages\Abstracts;
 
+use Illuminate\Support\Facades\Lang;
 use OGame\Facades\AppUtil;
 use OGame\Models\Message;
 use OGame\Models\Planet;
@@ -194,8 +195,11 @@ abstract class GameMessage
         $data = $this->message->params['defenses_data'] ?? [];
         $defenses = is_array($data) ? $data : (json_decode($data, true) ?? []);
 
-        return ['Defenses hit:', ...($defenses === [] ? ['None'] : array_map(
-            fn (array $defense): string => "{$defense['name']}: {$defense['destroyed']} destroyed, {$defense['after']} left",
+        return [__('t_messages.missiles.defenses'), ...($defenses === [] ? [__('t_interface.ui.none')] : array_map(
+            fn (array $defense): string => __('t_messages.missiles.defense', [
+                ...$defense,
+                'name' => isset($defense['object']) ? ObjectService::getObjectByMachineName($defense['object'])->title : $defense['name'],
+            ]),
             array_values($defenses),
         ))];
     }
@@ -275,6 +279,10 @@ abstract class GameMessage
     {
         // Certain reserved params such as resources should be formatted with number_format.
         foreach ($params as $key => $value) {
+            // Objects are kept by machine name, so that each player reads them in their language.
+            if (in_array($key, ['ship_name', 'item'], true) && Lang::has("t_resources.{$value}.title")) {
+                $params[$key] = __("t_resources.{$value}.title") . (isset($params['quality']) ? ', ' . __("t_interface.ui.qualities.{$params['quality']}") : '');
+            }
             if (in_array($key, [
                 'metal',
                 'crystal',
@@ -300,9 +308,9 @@ abstract class GameMessage
     protected function replacePlaceholders(string $text): string
     {
         return preg_replace_callback_array([
-            '/\[player\](\d+)\[\/player\]/' => fn (array $match): string => User::find((int)$match[1])->username ?? 'Unknown Player',
+            '/\[player\](\d+)\[\/player\]/' => fn (array $match): string => User::find((int)$match[1])->username ?? __('Unknown'),
             '/\[planet\](\d+)\[\/planet\]/' => fn (array $match): string => $this->planetName((int)$match[1]),
-            '/\[(coordinates|debrisfield)\](\d+:\d+:\d+)\[\/\1\]/' => fn (array $match): string => ($match[1] === 'debrisfield' ? 'Wreckage ' : '') . "[{$match[2]}]",
+            '/\[(coordinates|debrisfield)\](\d+:\d+:\d+)\[\/\1\]/' => fn (array $match): string => ($match[1] === 'debrisfield' ? __('t_interface.ui.debris') . ' ' : '') . "[{$match[2]}]",
         ], $text) ?? '';
     }
 
@@ -318,6 +326,6 @@ abstract class GameMessage
     {
         $planet = Planet::find($planetId);
 
-        return $planet === null ? 'Unknown Base' : "{$planet->name} [{$planet->galaxy}:{$planet->system}:{$planet->planet}]";
+        return $planet === null ? __('Unknown Base') : "{$planet->name} [{$planet->galaxy}:{$planet->system}:{$planet->planet}]";
     }
 }

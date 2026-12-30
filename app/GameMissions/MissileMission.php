@@ -206,6 +206,7 @@ class MissileMission extends GameMission
                 if ($amount > 0) {
                     $defensesBeforeAttack[$defense->machine_name] = [
                         'name' => $defense->title,
+                        'object' => $defense->machine_name,
                         'before' => $amount,
                     ];
                 }

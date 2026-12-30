@@ -194,7 +194,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception(__('Insufficient Influence. Required: :cost, Available: :available', ['cost' => $cost, 'available' => $lockedUser->dark_matter]));
             }
 
             // Debit Dark Matter
@@ -276,7 +276,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception(__('Insufficient Influence. Required: :cost, Available: :available', ['cost' => $cost, 'available' => $lockedUser->dark_matter]));
             }
 
             // Debit Dark Matter
@@ -363,7 +363,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception(__('Insufficient Influence. Required: :cost, Available: :available', ['cost' => $cost, 'available' => $lockedUser->dark_matter]));
             }
 
             // Debit Dark Matter
@@ -461,7 +461,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception(__('Insufficient Influence. Required: :cost, Available: :available', ['cost' => $cost, 'available' => $lockedUser->dark_matter]));
             }
 
             // Debit Dark Matter
@@ -580,7 +580,7 @@ class HalvingService
 
             // Check balance
             if ($lockedUser->dark_matter < $cost) {
-                throw new Exception("Insufficient Influence. Required: {$cost}, Available: {$lockedUser->dark_matter}");
+                throw new Exception(__('Insufficient Influence. Required: :cost, Available: :available', ['cost' => $cost, 'available' => $lockedUser->dark_matter]));
             }
 
             // Debit Dark Matter

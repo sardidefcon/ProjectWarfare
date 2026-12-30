@@ -491,6 +491,18 @@ NOTE: The total strength of all participants compared to the total strength of d
     ],
 
     // ------------------------
+    // Missile strikes
+    'missiles' => [
+        'sent' => ':count missiles from your base :from hit the base :to!',
+        'sent_one' => '1 missile from your base :from hit the base :to!',
+        'received' => 'Your base :base has been attacked by ballistic missiles from :player!',
+        'incoming' => 'Incoming missiles: :count',
+        'intercepted' => 'Missiles intercepted: :count',
+        'defenses' => 'Defenses hit:',
+        'defense' => ':name: :destroyed destroyed, :after left',
+    ],
+
+    // ------------------------
     // Wreck field repair completed
     'wreck_field_repair_completed' => [
         'from' => 'System Message',

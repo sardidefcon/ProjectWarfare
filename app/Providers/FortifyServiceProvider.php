@@ -61,10 +61,10 @@ class FortifyServiceProvider extends ServiceProvider
                 $ban   = $user->currentBan();
                 $until = $ban?->banned_until
                     ? $ban->banned_until->format('Y-m-d H:i') . ' UTC'
-                    : 'permanently';
+                    : __('permanently');
 
                 throw ValidationException::withMessages([
-                    'email' => ["Your account has been banned: {$ban?->reason}. Expires: {$until}."],
+                    'email' => [__('Your account has been banned: :reason. Expires: :until.', ['reason' => $ban?->reason, 'until' => $until])],
                 ]);
             }
 

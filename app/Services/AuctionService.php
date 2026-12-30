@@ -171,12 +171,11 @@ class AuctionService
                 $this->refund($bid);
             }
 
-            $item = $this->items->name($auction->item, $auction->quality);
             foreach (array_keys($standings) as $userId) {
                 $this->messages->sendSystemMessageToPlayer(
                     $this->players->make($userId),
                     $userId === $winner ? AuctionWon::class : AuctionLost::class,
-                    ['item' => $item],
+                    ['item' => $auction->item, 'quality' => $auction->quality],
                 );
             }
         });

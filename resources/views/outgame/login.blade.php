@@ -79,6 +79,11 @@
         <a data-dialog href="{{ route('contact.ajax') }}">{{ __('t_external.footer.contact') }}</a>
         <a data-dialog href="{{ route('rules.ajax') }}">{{ __('t_external.footer.rules') }}</a>
     </nav>
+    <nav aria-label="{{ __('t_interface.menu.sections.language') }}">
+        @foreach (config('app.languages') as $language => $label)
+            <a href="{{ route('language.switch', ['lang' => $language]) }}" lang="{{ $language }}" @if (app()->getLocale() === $language) aria-current="true" @endif>{{ $label }}</a>
+        @endforeach
+    </nav>
     <p>{{ __('t_external.footer.copyright') }} {{ \OGame\Facades\GitInfoUtil::getAppVersion() }}</p>
 </footer>
 

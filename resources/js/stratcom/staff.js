@@ -1,12 +1,13 @@
-/** The campaign, the shop, which also changes the class, and the officers. */
+/** The campaign with its missions, the shop, which also changes the class, and the officers. */
 
 import { closeDossier, register } from './dossiers.js';
 import { clock, duration, effect, escape, itemTime, number, short } from './format.js';
 import { marketBar, showInBar } from './market.js';
+import * as missions from './missions.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
 import { now, operations, RESOURCES, stock, store, t, urls } from './store.js';
-import { $, button, heading, icon, line, objectImage, picture, timeLeft, toast } from './ui.js';
+import { $, button, heading, line, objectImage, picture, timeLeft, toast } from './ui.js';
 
 const SCREENS = ['shop', 'campaign', 'officers'];
 
@@ -23,7 +24,7 @@ const query = new URLSearchParams(location.search);
 /** What is open on paper, for each screen. */
 const open = {
     officers: query.get('open') ?? 'everyone',
-    campaign: 'season',
+    campaign: null,
     shop: startsAtClass && store.state.staff ? `class:${(own() ?? staff().classes[0]).id}` : query.get('go') === 'packs' && store.state.staff ? `pack:${staff().packs[0]}` : 'metal_booster:bronze',
 };
 
@@ -308,63 +309,14 @@ const PAPERS = {
 
 const kindOf = (value) => (PAPERS[value.split(':')[0]] ? value.split(':')[0] : 'item');
 
-/* ---------- campaign ---------- */
-
-const REWARD_IMAGES = { portrait: 'avatars/commander', flag: 'headers/alliance', skin: 'headers/fleet1' };
-
-const rewardImage = ({ kind, quality }) => picture(quality ? `items/${kind}-${quality}` : REWARD_IMAGES[kind] ?? kind);
-
-const reward = (value, one, mark = '', style = '') => button('open', `<img src="${rewardImage(one)}" alt=""><span>${one.amount > 1 ? short(one.amount) : one.name}</span>${mark}`, {
-    value, style: `reward ${one.quality ?? ''} ${REWARD_IMAGES[one.kind] || one.quality ? 'full' : ''} ${style}`, 'aria-pressed': open.campaign === value ? 'true' : 'false', 'aria-label': `${one.name}${one.amount > 1 ? `: ${number(one.amount)}` : ''}`,
-});
-
-const tick = () => `<i class="tick">${icon('check')}</i>`;
-
-function campaignList() {
-    const { days, level, points, pointsPerLevel, today, daily, levels, missions } = staff().campaign;
-
-    const calendar = daily.map((one, index) => {
-        const day = index + 1;
-
-        return `<div class="${day === today ? 'now' : ''}"><small>${day === today ? t('today') : t('day_number', { day })}</small>${reward(`day:${day}`, one, day < today ? tick() : '', day < today ? 'done' : '')}</div>`;
-    }).join('');
-
-    const track = levels.map((one, index) => {
-        const step = index + 1;
-        const isDone = step <= level;
-
-        return `<div class="${step === level + 1 ? 'now' : ''} ${isDone ? 'reached' : ''}">${reward(`free:${step}`, one.free, isDone ? tick() : '', isDone ? 'done' : '')}
-            <b class="lv">${step}</b>${reward(`pass:${step}`, one.pass, `<i class="tick lock">${icon('lock')}</i>`, 'pass')}</div>`;
-    }).join('');
-
-    const tasks = Object.entries(missions).map(([period, list]) => `<section><h2>${t(`missions_of.${period}`)}</h2>${Object.entries(list).map(([name, [progress, goal, worth]]) => `
-        <div class="task ${progress >= goal ? 'done' : ''}"><span><b>${t(`mission_names.${name}`)}</b><i style="--p:${Math.min(100, (progress / goal) * 100)}%"></i></span>
-            <small>${progress >= goal ? icon('check') : `${short(progress)} / ${short(goal)}`}</small><em>${t('mission_points', { points: worth })}</em></div>`).join('')}</section>`).join('');
-
-    return `<p class="preview">${icon('alert-triangle')}<span>${t('campaign_preview')}</span></p>
-        <div class="season" style="--im:url(${picture('headers/campaign')})"><h1>${t('season_name')}</h1><p>${t('season_left', { count: days })}</p>
-            <div><b>${t('season_level', { level })}</b><span>${t('season_next', { points: number(points), goal: number(pointsPerLevel), level: level + 1 })}</span></div><i style="--p:${(points / pointsPerLevel) * 100}%"></i></div>
-        <h2>${t('daily_rewards')} <small>${t('daily_use')}</small></h2><div class="days">${calendar}</div>
-        <h2>${t('season_rewards')}</h2><div class="track"><div class="names"><span>${t('track_free')}</span><span>${t('track_pass')}</span></div><div class="steps">${track}</div></div>
-        <div class="tasks">${tasks}</div>`;
-}
-
-function campaignPaper() {
-    const { level, daily, levels } = staff().campaign;
-    const [part, position] = open.campaign === 'season' ? ['free', level + 1] : open.campaign.split(':');
-    const one = part === 'day' ? daily[position - 1] : levels[position - 1][part];
-
-    return `<div class="portrait ${REWARD_IMAGES[one.kind] || one.quality ? '' : 'plain'}"><img src="${rewardImage(one)}" alt=""></div>
-        <div><h2>${one.name}</h2>${one.amount > 1 ? line(t('would_get'), number(one.amount)) : ''}
-            <p class="t">${t(`reward_${part}_use`, { level: position, day: position })}</p></div>`;
-}
-
-const campaignSignature = () => `<p>${t('not_yet')}</p>${button('close', t('claim'), { style: 'go', disabled: true })}`;
-
 /* ---------- screen ---------- */
 
 const VIEWS = {
-    campaign: { list: campaignList, paper: campaignPaper, signature: campaignSignature },
+    campaign: {
+        list: () => missions.list(open.campaign),
+        paper: () => missions.paper(open.campaign),
+        signature: () => missions.signature(open.campaign),
+    },
     officers: { list: officerList, paper: officerPaper, signature: officerSignature },
     shop: {
         list: shopList,
@@ -402,6 +354,8 @@ export function start() {
 }
 
 export const actions = {
+    ...missions.actions((id) => { open.campaign = id; }),
+
     screen(name) {
         screen = name;
         closeDossier();

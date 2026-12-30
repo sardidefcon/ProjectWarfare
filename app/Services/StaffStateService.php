@@ -7,7 +7,8 @@ use OGame\Enums\CharacterClass;
 use OGame\Enums\Officer;
 
 /**
- * Describes to the interface what a commander spends Influence on: the class, the officers and the shop.
+ * Describes to the interface what a commander spends Influence on: the class, the officers and the shop,
+ * and the missions that share the screen with them.
  */
 class StaffStateService
 {
@@ -26,6 +27,7 @@ class StaffStateService
         private BoosterService $boosters,
         private SupplyService $supplies,
         private MarketStateService $market,
+        private MissionStateService $missions,
     ) {
     }
 
@@ -52,7 +54,7 @@ class StaffStateService
                 'classes' => array_map($this->characterClass(...), CharacterClass::cases()),
                 'officers' => [$this->everyone(), ...array_map($this->officer(...), Officer::cases())],
                 'periods' => $this->periods(),
-                'campaign' => $this->campaign(),
+                'missions' => $this->missions->page(),
                 'items' => array_map(fn (int|string $item): array => $this->item((string)$item), array_keys(config('staff.items'))),
                 'supplies' => array_map(fn (string $resource): array => ['resource' => $resource, 'offers' => $this->supplies->offers($planet, $resource)], ['metal', 'crystal', 'deuterium']),
                 'packs' => config('staff.packs'),
@@ -101,37 +103,6 @@ class StaffStateService
             'key' => 'everyone',
             ...__('t_interface.staff.everyone'),
             'until' => in_array(null, $endings, true) ? null : min($endings),
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function campaign(): array
-    {
-        $campaign = config('campaign');
-
-        return [
-            ...$campaign,
-            'daily' => array_map($this->reward(...), $campaign['daily']),
-            'levels' => array_map(fn (array $level): array => array_map($this->reward(...), $level), $campaign['levels']),
-        ];
-    }
-
-    /**
-     * @param array{0: string, 1: int|string} $reward
-     * @return array{kind: string, name: string, amount: int, quality: string|null}
-     */
-    private function reward(array $reward): array
-    {
-        [$kind, $amount] = $reward;
-        $isItem = is_string($amount);
-
-        return [
-            'kind' => $kind,
-            'name' => $isItem ? $this->items->name($kind, $amount) : __("t_interface.staff.rewards.{$kind}"),
-            'amount' => $isItem ? 1 : $amount,
-            'quality' => $isItem ? $amount : null,
         ];
     }
 

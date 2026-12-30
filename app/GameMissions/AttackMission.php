@@ -151,6 +151,7 @@ class AttackMission extends GameMission
             $battleEngine->setLootPercentage(100);
         }
         $battleResult = $battleEngine->simulateBattle();
+        $this->countVictory($mission, $battleResult, $defenderPlayer);
 
         // Set the attacker's origin planet ID on the battle result for the battle report.
         if ($mission->planet_id_from === null) {

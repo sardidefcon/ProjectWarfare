@@ -148,6 +148,7 @@ class InterfaceComposer
             'openContainer' => 'merchant.imports.open',
             'bargain' => 'merchant.scrap.bargain',
             'sellScrap' => 'merchant.scrap.execute',
+            'changeMission' => 'rewards.change',
             'chooseClass' => 'characterclass.select',
             'leaveClass' => 'characterclass.deselect',
             'setOutput' => 'resources.output',

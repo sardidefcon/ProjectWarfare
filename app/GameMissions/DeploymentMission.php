@@ -103,6 +103,8 @@ class DeploymentMission extends GameMission
             ]);
         }
 
+        $this->countForMissions($mission, $targetPlayer, ['deploy' => 1]);
+
         // Mark the arrival mission as processed
         $mission->processed = 1;
         $mission->save();

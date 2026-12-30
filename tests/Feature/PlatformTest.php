@@ -43,6 +43,8 @@ class PlatformTest extends IsolatedAccountTestCase
         $this->platforms = resolve(PlatformService::class);
         $this->settings = resolve(SettingsService::class);
         // Only the platforms that each test puts on the map.
+        // Only what each test is about gives or takes Influence.
+        config(['missions.week.influence' => 0]);
         $this->settings->set('platform_regions', 0);
         $this->settings->set('fleet_speed_war', 1);
         $this->settings->set('battle_engine', 'rust');

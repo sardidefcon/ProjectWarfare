@@ -208,6 +208,8 @@ class ExpeditionMission extends GameMission
                 break;
         }
 
+        $this->countForMissions($mission, $this->playerServiceFactory->make($mission->user_id), ['expedition' => 1]);
+
         // Mark the arrival mission as processed
         $mission->processed = 1;
         $mission->save();
@@ -816,6 +818,8 @@ class ExpeditionMission extends GameMission
             $message_variation_id = ExpeditionBattleAliens::getRandomMessageVariationId();
             $this->messageService->sendSystemMessageToPlayer($player, ExpeditionBattleAliens::class, ['message_variation_id' => $message_variation_id]);
         }
+
+        $this->countVictory($mission, $battleResult, $npcPlayer);
 
         // CRITICAL: Return surviving units (not added to original)
         return [$survivingUnits, $loot];

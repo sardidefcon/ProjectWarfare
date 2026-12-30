@@ -101,6 +101,9 @@ class TransportMission extends GameMission
             ]);
         }
 
+        $cargo = (int)($mission->metal + $mission->crystal + $mission->deuterium);
+        $this->countForMissions($mission, $originPlayer, ['transport' => min(1, $cargo), 'transport_amount' => $cargo]);
+
         // Mark the arrival mission as processed
         $mission->processed = 1;
         $mission->save();

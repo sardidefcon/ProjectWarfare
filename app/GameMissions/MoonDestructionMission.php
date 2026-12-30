@@ -201,6 +201,8 @@ class MoonDestructionMission extends GameMission
         $debrisFieldService->appendResources($battleResult->debris);
         $debrisFieldService->save();
 
+        $this->countVictory($mission, $battleResult, $targetMoonPlayer);
+
         // Create battle report
         $reportId = $this->createBattleReport($attackerPlayer, $targetMoon, $battleResult);
 

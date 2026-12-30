@@ -416,7 +416,18 @@ window.addEventListener('stratcom:refresh', update);
 
 /* ---------- start ---------- */
 
+let { merits } = store.state.player;
+
+/** Missions are done without asking for their reward, so the player has to be told. */
+function announceMerits() {
+    const won = store.state.player.merits - merits;
+    ({ merits } = store.state.player);
+    // The answer to an order goes first.
+    if (won > 0) setTimeout(() => toast(t('merits_won', { merits: `+${number(won)}` })), isSending() ? 3400 : 0);
+}
+
 onChange(() => {
+    announceMerits();
     screens?.update?.();
     // A redraw would interrupt what the player is typing.
     if (document.activeElement?.matches('#sc-sheet :is(input[type=text], textarea)')) {

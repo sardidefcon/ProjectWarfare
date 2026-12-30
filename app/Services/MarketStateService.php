@@ -13,6 +13,7 @@ class MarketStateService
         private ImportService $imports,
         private ItemService $items,
         private InterfaceStateService $interface,
+        private MissionStateService $missions,
     ) {
     }
 
@@ -28,7 +29,7 @@ class MarketStateService
     }
 
     /**
-     * @return array{buys: string|null, auction: array{item: string, quality: string, name: string, endsAt: int, leading: bool}, opened: bool, scrap: int}
+     * @return array{buys: string|null, auction: array{item: string, quality: string, name: string, endsAt: int, leading: bool}, opened: bool, scrap: int, missions: array{done: int, total: int}}
      */
     public function summary(): array
     {
@@ -46,6 +47,7 @@ class MarketStateService
             ],
             'opened' => $this->imports->today($this->player->getId()) !== null,
             'scrap' => MerchantService::getScrapOffer($this->player->planets->current()->getPlanetId())['offer_percentage'],
+            'missions' => $this->missions->today(),
         ];
     }
 }

@@ -25,7 +25,7 @@ const NEWS = {
 
         return count ? t('hall.shop_items', { count }) : t('hall.shop');
     },
-    campaign: () => t('hall.campaign'),
+    campaign: () => t('hall.campaign', store.state.market.missions),
     officers: () => t('hall.officers', { count: store.state.player.officers.filter(({ until }) => until).length }),
 };
 

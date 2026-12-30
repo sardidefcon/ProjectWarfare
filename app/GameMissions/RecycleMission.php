@@ -136,7 +136,7 @@ class RecycleMission extends GameMission
             'from' => '[planet]' . $mission->planet_id_from . '[/planet]',
             'to' => '[debrisfield]' . $targetCoordinate->asString(). '[/debrisfield]',
             'coordinates' => '[coordinates]' . $targetCoordinate->asString() . '[/coordinates]',
-            'ship_name' => $harvesterShip->title,
+            'ship_name' => $harvesterShip->machine_name,
             'ship_amount' => $harvesterCount,
             'storage_capacity' => $total_cargo_capacity,
             'metal' => $resourcesToHarvest->metal->get(),

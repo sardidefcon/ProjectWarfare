@@ -4,6 +4,7 @@ namespace OGame\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OGame\Facades\AppUtil;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\Models\Planet\Coordinate;
 use OGame\Services\BuildingQueueService;
@@ -58,7 +59,7 @@ class PlanetMoveController extends OGameController
         // Validate the player can afford the relocation cost (check only, don't deduct yet).
         $cost = (int) $settingsService->get('planet_relocation_cost', 240000);
         if (!$darkMatterService->canAfford($user, $cost)) {
-            return response()->json(['error' => 'Insufficient Influence. You need ' . number_format($cost) . ' Influence.']);
+            return response()->json(['error' => __('Insufficient Influence. You need :cost Influence.', ['cost' => AppUtil::formatNumber($cost)])]);
         }
 
         // Validate no active building queue on the current planet.

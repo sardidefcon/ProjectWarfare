@@ -3,7 +3,7 @@
 namespace Tests\Unit;
 
 use OGame\Facades\AppUtil;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class NumberFormatTest extends TestCase
 {
@@ -78,5 +78,16 @@ class NumberFormatTest extends TestCase
 
         // Test null
         $this->assertEquals(0, AppUtil::parseResourceValue(null));
+    }
+
+    /**
+     * Spanish separates thousands with a point.
+     */
+    public function testFormatNumberInSpanish(): void
+    {
+        app()->setLocale('es');
+
+        $this->assertEquals('12.345', AppUtil::formatNumber(12345));
+        $this->assertEquals('12.345', AppUtil::formatNumberLong(12345));
     }
 }

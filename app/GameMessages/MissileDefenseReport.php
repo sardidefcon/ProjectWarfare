@@ -33,16 +33,16 @@ class MissileDefenseReport extends GameMessage
     public function getBody(): string
     {
         $params = $this->message->params ?? [];
-        $attacker = $params['attacker_name'] ?? 'Unknown';
+        $attacker = $params['attacker_name'] ?? __('Unknown');
         $incoming = (int)($params['missiles_incoming'] ?? 0);
         $intercepted = (int)($params['missiles_intercepted'] ?? 0);
-        $base = $this->base((int)($params['planet_id'] ?? 0), $params['planet_name'] ?? 'Unknown', $params['planet_coords'] ?? '');
+        $base = $this->base((int)($params['planet_id'] ?? 0), $params['planet_name'] ?? __('Unknown'), $params['planet_coords'] ?? '');
 
         return implode("\n", [
-            "Your base {$base} has been attacked by ballistic missiles from {$attacker}!",
+            __('t_messages.missiles.received', ['base' => $base, 'player' => $attacker]),
             '',
-            "Incoming missiles: {$incoming}",
-            ...($intercepted > 0 ? ["Missiles intercepted: {$intercepted}"] : []),
+            __('t_messages.missiles.incoming', ['count' => $incoming]),
+            ...($intercepted > 0 ? [__('t_messages.missiles.intercepted', ['count' => $intercepted])] : []),
             '',
             ...$this->defensesHit(),
         ]);

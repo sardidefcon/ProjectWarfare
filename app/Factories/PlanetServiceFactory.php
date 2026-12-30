@@ -400,7 +400,7 @@ class PlanetServiceFactory
     {
         $planet = new Planet();
         $planet->user_id = $player->getId();
-        $planet->name = $planet_name;
+        $planet->name = __($planet_name, [], $player->getUser()->lang);
         $planet->galaxy = $new_position->galaxy;
         $planet->system = $new_position->system;
         $planet->planet = $new_position->position;

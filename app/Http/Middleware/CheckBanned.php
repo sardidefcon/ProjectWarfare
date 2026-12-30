@@ -24,9 +24,9 @@ class CheckBanned
             $ban   = $user->currentBan();
             $until = $ban?->banned_until
                 ? $ban->banned_until->format('Y-m-d H:i') . ' UTC'
-                : 'permanently';
+                : __('permanently');
 
-            $message = "Your account has been banned: {$ban?->reason}. Expires: {$until}.";
+            $message = __('Your account has been banned: :reason. Expires: :until.', ['reason' => $ban?->reason, 'until' => $until]);
 
             Auth::logout();
             $request->session()->flash('ban_message', $message);

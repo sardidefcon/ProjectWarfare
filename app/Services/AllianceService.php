@@ -63,7 +63,7 @@ class AllianceService
             if (now()->isBefore($cooldownEnd)) {
                 $remainingHours = now()->diffInHours($cooldownEnd);
                 $remainingDays = ceil($remainingHours / 24);
-                throw new Exception("You must wait {$remainingDays} more day(s) before you can create or join an alliance.");
+                throw new Exception(__('You must wait :days more day(s) before you can create or join an alliance.', ['days' => $remainingDays]));
             }
         }
 
@@ -187,7 +187,7 @@ class AllianceService
             if (now()->isBefore($cooldownEnd)) {
                 $remainingHours = now()->diffInHours($cooldownEnd);
                 $remainingDays = ceil($remainingHours / 24);
-                throw new Exception("You must wait {$remainingDays} more day(s) before you can create or join an alliance.");
+                throw new Exception(__('You must wait :days more day(s) before you can create or join an alliance.', ['days' => $remainingDays]));
             }
         }
 

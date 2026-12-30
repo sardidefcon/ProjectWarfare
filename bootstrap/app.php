@@ -9,6 +9,7 @@ use OGame\Http\Middleware\CheckFirstLogin;
 use OGame\Http\Middleware\GlobalGame;
 use OGame\Http\Middleware\Locale;
 use OGame\Http\Middleware\ServerTiming;
+use OGame\Http\Middleware\TranslateAnswers;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -27,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // $request->hasSession() return false and breaking session-based locale reading.
         // Appending still guarantees the locale is set before any route-specific middleware
         // (auth, globalgame, firstlogin) runs.
-        $middleware->web(append: [Locale::class]);
+        $middleware->web(append: [Locale::class, TranslateAnswers::class]);
         $middleware->alias([
             'globalgame' => GlobalGame::class,
             'locale' => Locale::class,

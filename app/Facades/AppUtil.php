@@ -13,6 +13,14 @@ class AppUtil extends Facade
     }
 
     /**
+     * 12,345 in English and 12.345 in Spanish.
+     */
+    private static function thousandsSeparator(): string
+    {
+        return app()->getLocale() === 'es' ? '.' : ',';
+    }
+
+    /**
      * Format a number without rounding it down. Show the full number.
      *
      * @param int|float $number
@@ -21,7 +29,7 @@ class AppUtil extends Facade
     public static function formatNumber(int|float $number): string
     {
         // If number is less than 1,000, just return it with no formatting
-        return number_format($number, 0, ',', ',');
+        return number_format($number, 0, '', self::thousandsSeparator());
     }
 
     /**
@@ -47,7 +55,7 @@ class AppUtil extends Facade
             return number_format($thousands, $decimalPlaces, ',', '') . 'K';
         } else {
             // If number is less than 1,000, just return it with no formatting
-            return number_format($number, 0, ',', ',');
+            return number_format($number, 0, '', self::thousandsSeparator());
         }
     }
 
@@ -78,12 +86,12 @@ class AppUtil extends Facade
             return $formattedNumber . 'Mn';
         } elseif ($number >= 1000) {
             // If number is 1,000 or higher but less than 1,000,000, format with commas as thousands separator
-            return number_format((int) $number, 0, '.', ',');
+            return number_format((int) $number, 0, '', self::thousandsSeparator());
         } else {
             // If number is less than 1,000, just return it with no formatting.
             // Use (int) cast (truncation) to match the JS Math.floor behavior in the resource ticker,
             // preventing float residuals (e.g. 0.7) from rounding up to 1 in the tooltip.
-            return number_format((int) $number, 0, '.', ',');
+            return number_format((int) $number, 0, '', self::thousandsSeparator());
         }
     }
 

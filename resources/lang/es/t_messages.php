@@ -1,0 +1,336 @@
+<?php
+
+/*
+ * Spanish texts. What is missing here is shown in English.
+ */
+return [
+    'welcome_message' => [
+        'from' => config('app.name'),
+        'subject' => '¡Te damos la bienvenida a '.config('app.name').'!',
+        'body' => "¡Saludos, comandante :player!\n\nEnhorabuena por el comienzo de tu ilustre carrera. Te acompañaré en tus primeros pasos.\n\nEmpieza en tu base: la pestaña Industria reúne los edificios que producen recursos. Construye primero un Parque solar para dar Electricidad a tus plantas, y después amplía la Mina y la Planta electrónica.\n\nLa pestaña Puerto tiene la Fábrica, el Arsenal y el Laboratorio, donde empiezan tu flota y tus investigaciones. El mapa te enseña a tus vecinos, y en Mercado puedes comerciar.\n\nPor lo demás, echa un vistazo por tu cuenta. Seguro que pronto te sentirás como en casa.\n\n¡Buena suerte!\n\nEste mensaje se borrará en 7 días.",
+    ],
+    'return_of_fleet_with_resources' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Regreso de una flota',
+        'body' => "Tu flota vuelve de :from a :to y ha entregado su carga:\n\nMateriales: :metal\nComponentes: :crystal\nCombustible: :deuterium",
+    ],
+    'return_of_fleet' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Regreso de una flota',
+        'body' => "Tu flota vuelve de :from a :to.\n\nLa flota no trae carga.",
+    ],
+    'fleet_deployment_with_resources' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Regreso de una flota',
+        'body' => "Una de tus flotas de :from ha llegado a :to y ha entregado su carga:\n\nMateriales: :metal\nComponentes: :crystal\nCombustible: :deuterium",
+    ],
+    'fleet_deployment' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Regreso de una flota',
+        'body' => 'Una de tus flotas de :from ha llegado a :to. La flota no trae carga.',
+    ],
+    'transport_arrived' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Llegada a una base',
+        'body' => "Tu flota de :from llega a :to y entrega su carga:\nMateriales: :metal Componentes: :crystal Combustible: :deuterium",
+    ],
+    'transport_received' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Llega una flota',
+        'body' => "Una flota de :from ha llegado a tu base :to y ha entregado su carga:\nMateriales: :metal Componentes: :crystal Combustible: :deuterium",
+    ],
+    'acs_defend_arrival_host' => [
+        'from' => 'Vigilancia Marítima',
+        'subject' => 'Una flota se detiene',
+        'body' => 'Una flota ha llegado a :to.',
+    ],
+    'acs_defend_arrival_sender' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Una flota se detiene',
+        'body' => 'Una flota ha llegado a :to.',
+    ],
+    'colony_established' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Informe de base nueva',
+        'body' => 'La flota ha llegado a las coordenadas asignadas :coordinates, ha establecido allí una base nueva y empieza a desarrollarla de inmediato.',
+    ],
+    'colony_establish_fail_astrophysics' => [
+        'from' => 'Fuerza de Desembarco',
+        'subject' => 'Informe de base nueva',
+        'body' => 'La flota ha llegado a las coordenadas asignadas :coordinates y confirma que la ubicación sirve para una base nueva. Poco después de empezar las obras, los equipos se dan cuenta de que sus conocimientos de Operaciones expedicionarias no bastan para establecerla.',
+    ],
+    'espionage_report' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Informe de reconocimiento de :planet',
+    ],
+    'espionage_detected' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Informe de reconocimiento de la base :planet',
+        'body' => "Se ha avistado cerca de tu base una flota extranjera de :planet (:attacker_name)\n:defender\nProbabilidad de contraespionaje: :chance%",
+    ],
+    'battle_report' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Informe de combate :planet',
+    ],
+    'fleet_lost_contact' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Se ha perdido el contacto con la flota atacante. :coordinates',
+        'body' => '(Es decir, fue destruida en la primera ronda.)',
+    ],
+    'debris_field_harvest' => [
+        'from' => 'Flota',
+        'subject' => 'Informe de salvamento de los restos en :coordinates',
+        'body' => 'Tus barcos (:ship_name, :ship_amount) tienen una capacidad total de :storage_capacity. En :to hay a la deriva :metal de Materiales, :crystal de Componentes y :deuterium de Combustible. Has recuperado :harvested_metal de Materiales, :harvested_crystal de Componentes y :harvested_deuterium de Combustible.',
+    ],
+    'expedition_resources_captured' => 'Obtenido: :resource_amount de :resource_type.',
+    'expedition_dark_matter_captured' => '(:dark_matter_amount de Influencia)',
+    'expedition_units_captured' => 'Estos barcos se han unido a la flota:',
+    'expedition_unexplored_statement' => 'Anotación en el diario del oficial de comunicaciones: parece que nadie había explorado antes estas aguas.',
+    'expedition_failed' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Un fallo en los ordenadores centrales del buque insignia nos obligó a cancelar la expedición. La flota vuelve a casa con las manos vacías.',
+            '2' => 'Una fuerte corriente atrapó a la expedición, que tardó en liberarse. Se gastó mucho Combustible y la flota tuvo que volver sin resultados.',
+            '3' => 'Una carta náutica errónea desvió mucho a la expedición y casi la lleva contra un arrecife. La flota recuperó el rumbo, pero la vuelta durará más de lo previsto.',
+            '4' => 'Un fallo en el reactor del buque insignia estuvo a punto de destruir toda la expedición. Los ingenieros evitaron lo peor, pero las reparaciones duraron tanto que hubo que volver sin alcanzar el objetivo.',
+            '5' => 'Un brote de fiebre se extendió entre las tripulaciones en pocos días. Cuando todos se recuperaron, quedaba muy poco Combustible para continuar, y se canceló la misión.',
+            '6' => 'El nuevo sistema de navegación aún tiene sus fallos. Envió la expedición en dirección contraria y gastó casi todo el Combustible. La flota vuelve despacio y algo decepcionada.',
+            '7' => 'Tu expedición ha comprobado lo vacío que puede estar el océano. Ni una isla, ni un barco, ni una señal que hiciera interesante el viaje.',
+            '8' => 'Unas perturbaciones magnéticas confundieron los instrumentos, y los vigías avisaron de barcos que no existían. La expedición no ha traído nada.',
+            '9' => 'Tu expedición hizo unas fotos preciosas de la aurora boreal. No ha servido de nada más, pero hay muchas opciones de ganar el concurso de fotografía de la revista de la flota del próximo mes.',
+            '10' => 'Tu expedición siguió durante un tiempo unas señales extrañas y encontró una vieja boya científica que llevaba décadas a la deriva. Se ha recuperado, y varios museos ya han mostrado interés.',
+            '11' => 'Pese a unas primeras imágenes de radar muy prometedoras, por desgracia hemos vuelto con las manos vacías.',
+            '12' => 'Aparte de unas simpáticas aves marinas que se posaron en cubierta, esta expedición no trae nada emocionante del viaje.',
+            '13' => 'El buque insignia chocó en la niebla con un carguero sin luces. El carguero se hundió y los daños del buque insignia fueron considerables. La flota emprenderá la vuelta cuando terminen las reparaciones más urgentes.',
+            '14' => 'Nuestra expedición encontró un asentamiento abandonado hace mucho en una isla remota. Al desembarcar, la tripulación contrajo una infección peligrosa. Tuvimos que cancelar la misión para tratar a los enfermos y volvemos con las manos vacías.',
+            '15' => 'Un virus informático atacó el sistema de navegación poco después de salir de puerto e hizo que la expedición navegara en círculos. Huelga decir que no ha tenido mucho éxito.',
+        ],
+    ],
+    'expedition_gain_resources' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'En una isla aislada encontramos unos yacimientos de fácil acceso y los explotamos con éxito.',
+            '2' => 'Tu expedición descubrió un pequeño atolón del que se pudieron obtener algunos recursos.',
+            '3' => 'Tu expedición encontró un viejo convoy de cargueros, lleno pero abandonado. Se pudo recuperar parte de los recursos.',
+            '4' => 'Tu expedición informa del hallazgo de un naufragio gigantesco. Su equipo no tenía arreglo, pero se desmontó y dejó recursos útiles.',
+            '5' => 'En una isla diminuta tu expedición encontró un enorme almacén olvidado. La tripulación en tierra trabaja para cargarlo todo a bordo.',
+            '6' => 'Las aguas de un archipiélago desconocido guardaban incontables recursos. ¡Los barcos de la expedición vuelven con las bodegas llenas!',
+            '7' => 'Tu expedición dio con unos naufragios de una antigua batalla. Se pudieron recuperar y reciclar algunas piezas.',
+            '8' => 'Encontramos un pequeño convoy civil que necesitaba con urgencia comida y medicinas. A cambio recibimos muchos recursos útiles.',
+            '9' => 'La expedición encontró un puerto industrial abandonado y muy contaminado. Con ayuda de drones recuperamos todos los recursos posibles.',
+        ],
+    ],
+    'expedition_gain_dark_matter' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'La expedición siguió unas señales extrañas y rescató a la tripulación de un buque científico averiado. Su gobierno te lo agradece con algo de Influencia.',
+            '2' => 'La expedición hizo contactos útiles y ganó algo de Influencia.',
+            '3' => 'Conocimos al excéntrico dueño de un pequeño yate, que nos ofreció Influencia a cambio de ayuda con unos cálculos sencillos.',
+            '4' => 'Registramos un barco abandonado y encontramos en la bodega una caja de documentos sellados. ¡Valen algo de Influencia!',
+            '5' => 'Nuestra expedición medió en una disputa entre dos estados insulares. Ambos quedaron tan agradecidos que prometieron su apoyo, lo que nos da algo de Influencia.',
+            '6' => 'Nuestra expedición abordó un barco fantasma. No hay rastro de lo que le pasó a la tripulación, pero su correo diplomático vale un poco de Influencia.',
+            '7' => 'Nuestra expedición realizó un rescate único en plena tormenta. El mundo entero lo estaba viendo, y ganamos Influencia.',
+            '8' => 'Nuestra expedición localizó una plataforma petrolífera oxidada y abandonada. La plataforma no servía para nada, pero los registros de la sala de control valen algo de Influencia.',
+            '9' => 'Nuestra expedición informa de un éxito espectacular: reunió a varias flotas rivales en un ejercicio conjunto. Aprovechamos el momento para ganar toda la Influencia posible.',
+            '10' => 'A bordo de tu buque insignia se firmó un sorprendente acuerdo de paz. ¡Eso te da mucha Influencia!',
+        ],
+    ],
+    'expedition_gain_ships' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Nuestra expedición encontró una base casi destruida por una serie de guerras. En el puerto aún flotan varios barcos, y los técnicos intentan reparar algunos. Quizá averigüemos también qué pasó aquí.',
+            '2' => 'Encontramos un escondite de piratas desierto. Hay unos barcos viejos en el muelle. Nuestros técnicos están viendo si alguno aún sirve.',
+            '3' => 'Tu expedición dio con el astillero de una base abandonada hace mucho. En sus diques descubrieron barcos que se podían salvar. Los técnicos intentan que algunos vuelvan a navegar.',
+            '4' => '¡Encontramos los restos de una expedición anterior! Nuestros técnicos intentarán poner en marcha algunos de los barcos.',
+            '5' => 'Nuestra expedición encontró un viejo astillero automatizado. Algunos barcos están a medio construir, y nuestros técnicos intentan arrancar los generadores.',
+            '6' => 'Encontramos los restos de una armada. Los técnicos fueron directos a los barcos casi intactos e intentan ponerlos en marcha.',
+            '7' => 'Encontramos la base naval abandonada de un estado que ya no existe. Técnicos y tripulantes bajaron a tierra en busca de barcos que aún se puedan usar.',
+            '8' => 'Encontramos un enorme cementerio de barcos. Los técnicos de la expedición lograron poner algunos en marcha.',
+        ],
+    ],
+    'expedition_gain_item' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Una flota que huía dejó atrás un objeto para distraernos y poder escapar.',
+        ],
+    ],
+    'expedition_failed_and_speedup' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Tu expedición no ha visto nada raro en la zona explorada. Pero la flota tuvo viento de popa y corrientes favorables, y vuelve a casa algo antes.',
+            '2' => '¡El nuevo y atrevido comandante tomó un estrecho que no estaba en las cartas para acortar la vuelta! La expedición en sí no trajo nada nuevo.',
+            '3' => 'Una mejora inesperada en el rendimiento de los motores adelantó la vuelta de la expedición. Los primeros informes dicen que no hay nada emocionante que contar.',
+        ],
+    ],
+    'expedition_failed_and_delay' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Tu expedición entró en una zona de tormentas eléctricas. Los rayos sobrecargaron el suministro y fallaron casi todos los sistemas principales. Tus mecánicos evitaron lo peor, pero la expedición volverá con mucho retraso.',
+            '2' => 'Tu navegante cometió un grave error de cálculo y trazó mal el rumbo. La flota no solo falló por completo el destino, sino que la vuelta durará mucho más de lo previsto.',
+            '3' => 'Un fuerte temporal dispersó la expedición, y llevará tiempo reunir de nuevo los barcos. En la zona no había más que mar abierto. La flota volverá más tarde de lo esperado.',
+        ],
+    ],
+    'expedition_battle' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Unos asaltantes nos atacan con botes que apenas se pueden llamar buques de guerra. Si el fuego va en serio, tendremos que responder.',
+            '2' => 'Tuvimos que enfrentarnos a unos piratas que, por suerte, eran pocos.',
+            '3' => 'Interceptamos mensajes de radio de unos piratas borrachos. Parece que pronto nos atacarán.',
+            '4' => '¡Un pequeño grupo de barcos desconocidos atacó a nuestra expedición!',
+            '5' => 'Unos piratas realmente desesperados intentaron capturar nuestra expedición.',
+            '6' => '¡Unos buques de guerra sin distintivos atacaron la expedición sin previo aviso!',
+            '7' => 'Tu expedición tuvo un encuentro poco amistoso con una fuerza desconocida.',
+        ],
+    ],
+    'expedition_battle_pirates' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Unos asaltantes nos atacan con botes que apenas se pueden llamar buques de guerra. Si el fuego va en serio, tendremos que responder.',
+            '2' => 'Tuvimos que enfrentarnos a unos piratas que, por suerte, eran pocos.',
+            '3' => 'Interceptamos mensajes de radio de unos piratas borrachos. Parece que pronto nos atacarán.',
+            '4' => '¡Un pequeño grupo de piratas atacó a nuestra expedición!',
+            '5' => 'Unos piratas realmente desesperados intentaron capturar nuestra expedición.',
+            '6' => '¡Unos piratas emboscaron a la expedición sin previo aviso!',
+            '7' => 'Una flota pirata de lo más variopinta nos interceptó y exigió un tributo.',
+        ],
+    ],
+    'expedition_battle_aliens' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Captamos señales extrañas de barcos desconocidos. ¡Resultaron ser hostiles!',
+            '2' => '¡Una patrulla de una flota renegada detectó nuestra expedición y atacó de inmediato!',
+            '3' => 'Tu expedición tuvo un encuentro poco amistoso con una fuerza desconocida.',
+            '4' => '¡Unos buques de guerra sin distintivos atacaron la expedición sin previo aviso!',
+            '5' => '¡Una flota de buques renegados salió de un banco de niebla y abrió fuego!',
+            '6' => 'Encontramos una flota renegada con equipo muy moderno y ninguna intención pacífica.',
+            '7' => '¡Nuestros sensores detectaron señales de radar desconocidas antes de que atacara la flota renegada!',
+        ],
+    ],
+    'expedition_loss_of_fleet' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Una enorme tormenta alcanzó a la expedición en plena noche. Se perdió el contacto por radio, y hay que dar todos los barcos por perdidos en el mar.',
+        ],
+    ],
+    'expedition_merchant_found' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Resultado de la expedición',
+        'body' => [
+            '1' => 'Tu expedición contactó con una nación comercial amiga. Han anunciado que enviarán a tus bases un representante con mercancías.',
+            '2' => 'Un misterioso buque mercante se acercó a tu expedición. El mercader se ofreció a visitar tus bases con condiciones especiales.',
+            '3' => 'La expedición encontró un convoy mercante internacional. Uno de los mercaderes ha aceptado visitar tu base principal para comerciar.',
+        ],
+    ],
+    'buddy_request_received' => [
+        'from' => 'Camaradas',
+        'subject' => 'Solicitud de camarada',
+        'body' => ':sender_name te ha pedido que seáis camaradas.',
+    ],
+    'buddy_request_accepted' => [
+        'from' => 'Camaradas',
+        'subject' => 'Solicitud de camarada aceptada',
+        'body' => ':accepter_name ya es tu camarada.',
+    ],
+    'auction_won' => [
+        'from' => 'Casa de subastas',
+        'subject' => 'Has ganado la subasta',
+        'body' => 'Tu puja fue la más alta. El objeto está en tu inventario: :item.',
+    ],
+    'auction_lost' => [
+        'from' => 'Casa de subastas',
+        'subject' => 'Otro comandante ganó la subasta',
+        'body' => 'Alguien pujó más que tú por este objeto: :item. Tus recursos están de vuelta en las bases que los pagaron.',
+    ],
+    'buddy_removed' => [
+        'from' => 'Camaradas',
+        'subject' => 'Un camarada te ha dejado',
+        'body' => ':remover_name ya no es tu camarada.',
+    ],
+    'missile_attack_report' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Ataque con misiles a :target_coords',
+        'body' => "Tus misiles balísticos de :origin_planet_name :origin_planet_coords (ID: :origin_planet_id) han alcanzado su objetivo en :target_planet_name :target_coords (ID: :target_planet_id, tipo: :target_type).\n\nMisiles lanzados: :missiles_sent\nMisiles interceptados: :missiles_intercepted\nImpactos: :missiles_hit\n\nDefensas destruidas: :defenses_destroyed",
+    ],
+    'missile_defense_report' => [
+        'from' => 'Mando de Defensa',
+        'subject' => 'Ataque con misiles a :planet_coords',
+        'body' => "¡:attacker_name ha atacado con misiles balísticos tu base :planet_name en :planet_coords (ID: :planet_id)!\n\nMisiles entrantes: :missiles_incoming\nMisiles interceptados: :missiles_intercepted\nImpactos: :missiles_hit\n\nDefensas destruidas: :defenses_destroyed",
+    ],
+    'alliance_broadcast' => [
+        'from' => ':sender_name',
+        'subject' => '[:alliance_tag] Circular de :sender_name',
+        'body' => ':message',
+    ],
+    'alliance_application_received' => [
+        'from' => 'Dirección de la Alianza',
+        'subject' => 'Nueva solicitud para la alianza',
+        'body' => ":applicant_name ha solicitado entrar en tu alianza.\n\nMensaje de la solicitud:\n:application_message",
+    ],
+    'planet_relocation_success' => [
+        'from' => 'Gestión de bases',
+        'subject' => 'El traslado de :planet_name ha terminado',
+        'body' => 'La base :planet_name se ha trasladado de las coordenadas [coordinates]:old_coordinates[/coordinates] a [coordinates]:new_coordinates[/coordinates].',
+    ],
+    'fleet_union_invite' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Invitación a un ataque conjunto',
+        'body' => ":sender_name te invita a la misión :union_name contra :target_player en [:target_coords]; la llegada de la flota está prevista para :arrival_time.\n\nATENCIÓN: la hora de llegada puede cambiar cuando se unen flotas. Cada flota nueva puede retrasarla un 30% como máximo; si no, no podrá unirse.\n\nNOTA: la fuerza total de los participantes frente a la de los defensores decide si la batalla será honorable o no.",
+    ],
+    'Shipyard is being upgraded.' => 'Se está mejorando el Arsenal.',
+    'Nanite Factory is being upgraded.' => 'Se está mejorando el complejo industrial.',
+    'moon_destruction_success' => [
+        'from' => 'Mando de la Flota',
+        'subject' => '¡El puesto avanzado :moon_name [:moon_coords] ha sido destruido!',
+        'body' => 'Con una probabilidad de destrucción de :destruction_chance y de pérdida de los superportaaviones de :loss_chance, tu flota ha destruido el puesto avanzado :moon_name en :moon_coords.',
+    ],
+    'moon_destruction_failure' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'El ataque al puesto avanzado en :moon_coords ha fallado',
+        'body' => 'Con una probabilidad de destrucción de :destruction_chance y de pérdida de los superportaaviones de :loss_chance, tu flota no ha logrado destruir el puesto avanzado :moon_name en :moon_coords. La flota vuelve a casa.',
+    ],
+    'moon_destruction_catastrophic' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Pérdida catastrófica en el ataque al puesto avanzado en :moon_coords',
+        'body' => 'Con una probabilidad de destrucción de :destruction_chance y de pérdida de los superportaaviones de :loss_chance, tu flota no ha logrado destruir el puesto avanzado :moon_name en :moon_coords. Además, todos los superportaaviones se perdieron en el intento. No hay restos.',
+    ],
+    'moon_destruction_mission_failed' => [
+        'from' => 'Mando de la Flota',
+        'subject' => 'Ataque a un puesto avanzado sin objetivo en :coordinates',
+        'body' => 'Tu flota llegó a :coordinates, pero no encontró ningún puesto avanzado. La flota vuelve a casa.',
+    ],
+    'moon_destruction_repelled' => [
+        'from' => 'Vigilancia Marítima',
+        'subject' => 'Rechazado el ataque al puesto avanzado :moon_name [:moon_coords]',
+        'body' => ':attacker_name atacó tu puesto avanzado :moon_name en :moon_coords con una probabilidad de destrucción de :destruction_chance y de pérdida de los superportaaviones de :loss_chance. ¡Tu puesto avanzado ha resistido!',
+    ],
+    'moon_destroyed' => [
+        'from' => 'Vigilancia Marítima',
+        'subject' => '¡El puesto avanzado :moon_name [:moon_coords] ha sido destruido!',
+        'body' => '¡Una flota de superportaaviones de :attacker_name ha destruido tu puesto avanzado :moon_name en :moon_coords!',
+    ],
+    'wreck_field_repair_completed' => [
+        'from' => 'Mensaje del sistema',
+        'subject' => 'Reparación terminada',
+        'body' => "La reparación que pediste en la base :planet ha terminado.\n:ship_count barcos han vuelto al servicio.",
+    ],
+    'missiles' => [
+        'sent' => '¡:count misiles de tu base :from han alcanzado la base :to!',
+        'sent_one' => '¡1 misil de tu base :from ha alcanzado la base :to!',
+        'received' => '¡:player ha atacado tu base :base con misiles balísticos!',
+        'incoming' => 'Misiles entrantes: :count',
+        'intercepted' => 'Misiles interceptados: :count',
+        'defenses' => 'Defensas alcanzadas:',
+        'defense' => ':name: :destroyed destruidas, quedan :after',
+    ],
+];

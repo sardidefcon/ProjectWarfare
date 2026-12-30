@@ -8,9 +8,9 @@ namespace OGame\Services;
 class InterfaceMenuService
 {
     /**
-     * Languages of the switcher, which is hidden unless it is enabled in the configuration.
+     * Languages with texts of the original game, hidden unless they are enabled in the configuration.
      */
-    private const array LANGUAGES = ['en' => 'EN', 'it' => 'IT', 'nl' => 'NL', 'fr' => 'FR', 'zh-TW' => '繁體中文'];
+    private const array OLD_LANGUAGES = ['it' => 'Italiano', 'nl' => 'Nederlands', 'fr' => 'Français', 'zh-TW' => '繁體中文'];
 
     /**
      * @return array<int, array{title: string, items: array<int, array{label: string, url: string, image?: string, count?: string, post?: bool}>}>
@@ -47,13 +47,12 @@ class InterfaceMenuService
             ]),
         ];
 
-        if (config('app.language_switcher')) {
-            $sections[] = $this->section('language', array_map(
-                fn (string $language, string $label): array => ['label' => $label, 'url' => route('language.switch', ['lang' => $language])],
-                array_keys(self::LANGUAGES),
-                self::LANGUAGES,
-            ));
-        }
+        $languages = config('app.languages') + (config('app.language_switcher') ? self::OLD_LANGUAGES : []);
+        $sections[] = $this->section('language', array_map(
+            fn (string $language, string $label): array => ['label' => $label, 'url' => route('language.switch', ['lang' => $language])],
+            array_keys($languages),
+            $languages,
+        ));
 
         if (app('impersonate')->isImpersonating()) {
             $sections[] = $this->section('masquerade', [$this->item('leave_masquerade', route('impersonate.leave'))]);

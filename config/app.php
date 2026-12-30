@@ -81,8 +81,11 @@ return [
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
-    // Shows the language links in the game footer. Off by default, because the
-    // translations other than English still use the texts of the original game.
+    // Languages that are kept up to date. Visitors get the one of their browser and can change it.
+    'languages' => ['en' => 'English', 'es' => 'Español'],
+
+    // Also offers the other languages. Off by default, because those translations
+    // still use the texts of the original game.
     'language_switcher' => (bool) env('APP_LANGUAGE_SWITCHER', false),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

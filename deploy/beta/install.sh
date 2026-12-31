@@ -22,7 +22,7 @@ fail() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
 { [ "$ID" = ubuntu ] && dpkg --compare-versions "$VERSION_ID" ge 22.04; } || fail "Ubuntu 22.04 or later is needed. This is ${PRETTY_NAME}."
 
 # ---- Nothing else may live here ----
-if [ ! -f "$CONFIG/server.env" ] && [ -z "$TEST" ]; then
+if [ ! -d "$CONFIG" ] && [ -z "$TEST" ]; then
     step "Checking that the server is empty"
     found=""
     listening=$(ss -Hltnp | awk '$4 !~ /^(127\.|\[::1\])/ && $4 !~ /:22$/ {print "  port " $4 " " $6}')
@@ -34,12 +34,17 @@ if [ ! -f "$CONFIG/server.env" ] && [ -z "$TEST" ]; then
     [ -z "$found" ] || fail "This server is not empty. Nothing has been changed.$found"
     echo "It is empty."
 fi
+# From here on it is ours, so that the installation can go on if it is interrupted.
+mkdir -p "$CONFIG"
 
 step "System updates and programs"
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+# A new server may be installing its own updates at this moment.
+echo 'DPkg::Lock::Timeout "600";' > /etc/apt/apt.conf.d/90stratcom
 apt-get update -q
 if [ -z "$TEST" ]; then
-    apt-get upgrade -yq
+    # The files of settings stay as they are, instead of asking.
+    apt-get upgrade -yq -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold
     apt-get install -yq docker.io docker-compose-v2 docker-buildx
 fi
 apt-get install -yq ca-certificates curl git openssl rclone ufw fail2ban unattended-upgrades
@@ -62,21 +67,6 @@ if [ -z "$TEST" ]; then
     ufw allow 443/tcp
     ufw --force enable
     systemctl enable --now fail2ban docker
-
-    step "SSH: only with a key"
-    if [ -s /root/.ssh/authorized_keys ]; then
-        # The first value that sshd reads is the one that counts, so this file has to be the first.
-        mkdir -p /etc/ssh/sshd_config.d
-        printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' > /etc/ssh/sshd_config.d/00-stratcom.conf
-        sshd -t || { rm /etc/ssh/sshd_config.d/00-stratcom.conf; fail "The SSH settings are not valid, so they were removed."; }
-        systemctl reload ssh
-        settings=$(sshd -T)
-        grep -q '^passwordauthentication no' <<< "$settings" || fail "SSH still accepts passwords. Look at /etc/ssh/sshd_config."
-        echo "Passwords are no longer accepted."
-    else
-        echo "WARNING: there is no key in /root/.ssh/authorized_keys, so passwords are still accepted."
-        echo "Add a key and run this again."
-    fi
 fi
 
 step "The game"
@@ -90,12 +80,12 @@ ln -sf "$HOME_DIR/deploy/beta/stratcom" /usr/local/bin/stratcom
 
 step "Passwords and settings"
 umask 077
-mkdir -p "$CONFIG"
 if [ ! -f "$CONFIG/server.env" ]; then
     printf 'SITE_DOMAIN=%s\nBRANCH=%s\nDB_PASSWORD=%s\nDB_ROOT_PASSWORD=%s\nCOMPOSE_PROFILES=\n' \
         "$DOMAIN" "$BRANCH" "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > "$CONFIG/server.env"
 fi
 umask 022
+sed -i "s|^BRANCH=.*|BRANCH=$BRANCH|" "$CONFIG/server.env"
 mkdir -p "$CONFIG/web"
 [ -z "$TEST" ] || echo 'tls internal' > "$CONFIG/web/tls.caddy"
 stratcom configure
@@ -109,3 +99,6 @@ systemctl enable --now stratcom-backup.timer
 
 step "Installed"
 stratcom status || true
+echo
+echo "To enter the website while it is closed: user stratcom, password $(cat "$CONFIG/gate-password")"
+[ -n "$TEST" ] || [ -f /etc/ssh/sshd_config.d/00-stratcom.conf ] || echo "SSH still accepts passwords. After adding a key: stratcom lock-ssh"

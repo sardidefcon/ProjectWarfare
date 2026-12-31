@@ -279,6 +279,20 @@ status)
     exit $problems
     ;;
 
+lock-ssh) # Only from a session that used a key. Otherwise, a key that does not work would leave everybody out.
+    session=$(printf '%s' "${SSH_CONNECTION:-}" | awk '{print $1 " port " $2}')
+    [ -n "$session" ] || fail "Run it from SSH."
+    accepted=$(journalctl -u ssh --no-pager -q | grep -F "from $session " | grep 'Accepted publickey for root' || true)
+    [ -n "$accepted" ] || fail "This session entered with a password. Enter with the key and run it again."
+    # The first value that sshd reads is the one that counts, so this file has to be the first.
+    printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' > /etc/ssh/sshd_config.d/00-stratcom.conf
+    sshd -t || { rm /etc/ssh/sshd_config.d/00-stratcom.conf; fail "The SSH settings are not valid, so they were removed."; }
+    systemctl reload ssh
+    settings=$(sshd -T)
+    [[ $settings == *'passwordauthentication no'* ]] || fail "SSH still accepts passwords. Look at /etc/ssh/sshd_config."
+    echo "SSH no longer accepts passwords."
+    ;;
+
 logs) compose logs --tail 100 "${@:2}" ;;
 artisan) artisan "${@:2}" ;;
 
@@ -296,6 +310,7 @@ stratcom backup-setup    details of Cloudflare R2, for the copies out of the ser
 stratcom backup          copies the database now
 stratcom restore-test    checks that the last copy can be restored, without touching the game
 stratcom restore FILE    replaces the game with a copy
+stratcom lock-ssh        SSH only with a key, once you have entered with one
 stratcom logs [service]  last messages: app, web, db, queue, scheduler
 stratcom artisan ...     any other order of the game
 HELP

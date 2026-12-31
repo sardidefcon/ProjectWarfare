@@ -4,7 +4,7 @@ Cómo se instala y se maneja el servidor de la beta. Todo está en `deploy/beta`
 
 ## Qué monta
 
-- **Sistema**: actualizaciones de seguridad automáticas, 2 GB de memoria de reserva, cortafuegos con solo tres puertos abiertos (22, 80 y 443) y SSH solo con clave, sin contraseñas.
+- **Sistema**: actualizaciones de seguridad automáticas, 2 GB de memoria de reserva, cortafuegos con solo tres puertos abiertos (22, 80 y 443), y bloqueo de quien prueba contraseñas de SSH.
 - **Juego**: web, aplicación, base de datos, correos y programador de tareas, cada uno en su contenedor. La base de datos no tiene puerto hacia fuera y su contraseña se genera en el servidor. No se instalan phpMyAdmin ni el servidor de avisos.
 - **Https**: certificado de Let's Encrypt, que se pide y se renueva solo.
 - **Web cerrada**: nace con un usuario y una contraseña comunes para todo el sitio. Se abre con `stratcom open`, que no deja hacerlo si falta algo.
@@ -26,7 +26,7 @@ Varias operadoras españolas bloquean direcciones de Cloudflare en días de fút
 
 ## 2. Instalar
 
-Un servidor con Ubuntu 22.04 o posterior, vacío, y con tu clave SSH en `/root/.ssh/authorized_keys`. Sin la clave se instala igual, pero avisa y deja las contraseñas de SSH activas.
+Un servidor con Ubuntu 22.04 o posterior, vacío. Como `root`:
 
 ```
 curl -fsSLO https://raw.githubusercontent.com/sardidefcon/ProjectWarfare/main/deploy/beta/install.sh
@@ -34,6 +34,8 @@ bash install.sh playstratcom.com
 ```
 
 Si encuentra algo instalado, se detiene sin cambiar nada. Se puede repetir: conserva las contraseñas y los datos. Al terminar enseña el estado, y `stratcom close` da una contraseña de entrada nueva cuando haga falta.
+
+Después conviene entrar por SSH solo con clave. Se añade desde tu ordenador con `ssh-copy-id root@IP`, se entra otra vez para comprobar que ya no pide contraseña y se ejecuta `stratcom lock-ssh`. La orden se niega si la sesión ha entrado con contraseña, para que nadie se quede fuera.
 
 ## 3. Preparar la beta
 

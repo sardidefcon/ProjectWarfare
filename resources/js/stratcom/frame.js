@@ -25,7 +25,10 @@ export const MISSION_IMAGES = {
 };
 
 /** How the owner of a place is marked, by relation to the player. */
-export const RELATION_ICONS = { own: 'flag', ally: 'shield', neutral: 'user', free: 'plus', climate: 'map-pin', pirate: 'rig', wreck: 'package' };
+export const RELATION_ICONS = { own: 'flag', ally: 'shield', neutral: 'user', free: 'plus', climate: 'map-pin', pirate: 'rig', wreck: 'package', installation: 'monument' };
+
+/** The great installations in the middle of some regions, by type. */
+export const INSTALLATION_ICONS = { radar: 'radar', open_pit_mine: 'pick', fortress: 'castle', nuclear_plant: 'radioactive' };
 
 export const placeName = ({ name, coordinates }) => (name ? escape(name) : t('location', { coordinates }));
 

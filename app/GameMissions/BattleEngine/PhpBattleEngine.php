@@ -55,9 +55,9 @@ class PhpBattleEngine extends BattleEngine
             foreach ($defenderFleet->units->units as $unit) {
                 // Create new object for each unique unit type in this fleet
                 // Use THIS fleet owner's tech levels for calculations
-                $structuralIntegrity = $unit->unitObject->properties->structural_integrity->calculate($defenderFleet->player)->totalValue;
-                $shieldPoints = $unit->unitObject->properties->shield->calculate($defenderFleet->player)->totalValue;
-                $attackPower = $unit->unitObject->properties->attack->calculate($defenderFleet->player)->totalValue;
+                $structuralIntegrity = $this->defenderValue($unit->unitObject, 'structural_integrity', $defenderFleet->player);
+                $shieldPoints = $this->defenderValue($unit->unitObject, 'shield', $defenderFleet->player);
+                $attackPower = $this->defenderValue($unit->unitObject, 'attack', $defenderFleet->player);
 
                 $unitObject = new BattleUnit(
                     $unit->unitObject,

@@ -2275,6 +2275,79 @@ body {
         --c: #a06a1c;
     }
 
+    .r-installation {
+        --c: #80622a;
+    }
+
+    /* Levels of an installation, and who has helped to repair it */
+    .doc ol.grades,
+    .doc ol.donors {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .grades li,
+    .donors li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+        padding: 4px 0;
+        border-bottom: 1px solid #23271d33;
+    }
+
+    .grades i {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 3px;
+        background: #23271d1f;
+        font-style: normal;
+        font-weight: 700;
+    }
+
+    .grades .done i {
+        background: #3d6b17;
+        color: #fff;
+    }
+
+    .grades .next i {
+        background: var(--ink);
+        color: #f3f1e8;
+    }
+
+    .grades span {
+        display: grid;
+        line-height: 1.15;
+    }
+
+    .grades .none {
+        font-weight: 400;
+        color: var(--ink2);
+    }
+
+    .grades small {
+        color: var(--ink2);
+        font-size: 15px;
+    }
+
+    .donors li {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 10px;
+    }
+
+    .donors .me b {
+        color: #3d6b17;
+    }
+
+    .donors .rs {
+        color: var(--ink);
+    }
+
     .pips {
         display: inline-flex;
         gap: 2px;
@@ -7124,19 +7197,30 @@ body {
 
     .sc {
         .map-over:has(.chips) .compass {
-            flex: 1 0 130px;
+            flex: 1 0 116px;
             order: 3;
+        }
+
+        .map-over .chips {
+            gap: 4px;
+        }
+
+        /* The steps cover the top of the scene, so the name goes below the installation. */
+        .land .mark.r-installation {
+            top: var(--foot) !important;
         }
 
         .map-over .compass .where-to {
             flex-direction: column;
             gap: 0;
+            min-width: 0;
             padding: 0;
             line-height: 1.15;
         }
 
         .map-over .chip {
-            width: 44px;
+            flex: none;
+            width: 40px;
             padding: 0;
             justify-content: center;
 

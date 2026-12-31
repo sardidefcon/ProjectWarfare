@@ -4,12 +4,14 @@ namespace OGame\GameObjects\Models\Fields;
 
 use Closure;
 use OGame\Enums\ClimateEffect;
+use OGame\Enums\InstallationType;
 use OGame\Models\{
     ProductionIndex,
 };
 use OGame\Services\{
     BoosterService,
     CharacterClassService,
+    InstallationService,
     PlanetService,
     PlayerService,
 };
@@ -130,6 +132,7 @@ class GameObjectProduction
         $this->calculateCrawlerProduction($productionIndex);
         $this->calculateCommandingStaff($productionIndex);
         $this->calculateItems($productionIndex);
+        $this->calculateInstallation($productionIndex);
         $this->calculateTotal($productionIndex);
 
         return $productionIndex;
@@ -561,6 +564,31 @@ class GameObjectProduction
     }
 
     /**
+     * Calculates what the mine or the nuclear plant of the region adds
+     *
+     * @param ProductionIndex $productionIndex
+     * @return void
+     */
+    private function calculateInstallation(ProductionIndex $productionIndex): void
+    {
+        $installations = resolve(InstallationService::class);
+
+        foreach (['metal', 'crystal'] as $resource) {
+            if ($productionIndex->mine->{$resource}->get() > 0) {
+                $produced = $productionIndex->mine->{$resource}->get() + $productionIndex->climate->{$resource}->get();
+                $productionIndex->installation->{$resource}->set(floor($produced * $installations->mining($this->planetService, $resource) / 100));
+            }
+        }
+
+        // do not apply bonus to consumption
+        if ($productionIndex->mine->energy->get() > 0) {
+            $productionIndex->installation->energy->set(
+                floor($productionIndex->mine->energy->get() * $installations->effect($this->planetService, InstallationType::NuclearPlant) / 100)
+            );
+        }
+    }
+
+    /**
      * Calculates total production, sum of all production + bonuses.
      *
      * @param ProductionIndex $productionIndex
@@ -578,5 +606,6 @@ class GameObjectProduction
         $productionIndex->total->add($productionIndex->crawler);
         $productionIndex->total->add($productionIndex->commanding_staff);
         $productionIndex->total->add($productionIndex->items);
+        $productionIndex->total->add($productionIndex->installation);
     }
 }

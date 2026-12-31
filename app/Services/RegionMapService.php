@@ -2,9 +2,11 @@
 
 namespace OGame\Services;
 
+use Illuminate\Support\Facades\Date;
 use OGame\Enums\BaseRelation;
 use OGame\Enums\BaseStage;
 use OGame\Enums\Climate;
+use OGame\Models\Installation;
 
 /**
  * Illustrated map of a region: a landscape in two halves with one plot per location,
@@ -22,9 +24,9 @@ class RegionMapService
      * Everything the page needs to draw a region.
      *
      * @param array<int, PlanetService> $bases Bases of the region by location.
-     * @return array{landscape: array<int, string>, locations: array<int, array<string, mixed>>}
+     * @return array{landscape: array<int, string>, locations: array<int, array<string, mixed>>, installation: array<string, mixed>|null}
      */
-    public function build(Climate $climate, array $bases, PlayerService $viewer, int $locations): array
+    public function build(Climate $climate, array $bases, PlayerService $viewer, int $locations, Installation|null $installation = null): array
     {
         $name = (string)config("region.climates.{$climate->value}");
         $scene = config("region.scenes.{$name}");
@@ -50,9 +52,63 @@ class RegionMapService
         }
 
         return [
-            'landscape' => [asset("img/regions/{$name}/west.webp"), asset("img/regions/{$name}/east.webp")],
+            'landscape' => $this->landscape($name, $scene, $installation),
             'locations' => $result,
+            'installation' => $installation === null ? null : $this->installation($name, $scene, $installation),
         ];
+    }
+
+    /**
+     * The two halves of the landscape. It can have others for regions with an installation, in
+     * ruins or repaired, and for those without any.
+     *
+     * @param array<string, mixed> $scene
+     * @return array<int, string>
+     */
+    private function landscape(string $name, array $scene, Installation|null $installation): array
+    {
+        $variant = array_values(array_intersect($this->variants($installation), $scene['landscapes']))[0] ?? null;
+        $folder = "img/regions/{$name}" . ($variant === null ? '' : "/{$variant}");
+
+        return [asset("{$folder}/west.webp"), asset("{$folder}/east.webp")];
+    }
+
+    /**
+     * Where the installation of a region can be selected, and its picture if there is one.
+     *
+     * @param array<string, mixed> $scene
+     * @return array{area: array<string, float>, label: array{left: float, top: float}, photo: string|null}
+     */
+    private function installation(string $name, array $scene, Installation $installation): array
+    {
+        ['x' => $x, 'y' => $y, 'width' => $width, 'height' => $height, 'label' => $label, 'photos' => $photos] = $scene['installation'];
+        $photo = array_values(array_intersect($this->variants($installation), $photos))[0] ?? null;
+
+        return [
+            'area' => [
+                'left' => $this->percent($x, $scene['width']),
+                'top' => $this->percent($y, $scene['height']),
+                'width' => $this->percent($width, $scene['width']),
+                'height' => $this->percent($height, $scene['height']),
+            ],
+            'label' => ['left' => $this->percent($x + $label[0], $scene['width']), 'top' => $this->percent($y + $label[1], $scene['height'])],
+            'photo' => $photo === null ? null : asset("img/regions/{$name}/installations/{$photo}.webp"),
+        ];
+    }
+
+    /**
+     * Names of the images that suit a region, the best one first.
+     *
+     * @return array<int, string>
+     */
+    private function variants(Installation|null $installation): array
+    {
+        if ($installation === null) {
+            return ['none'];
+        }
+        $isRepaired = $installation->levelAt((int)Date::now()->timestamp) > 0;
+
+        return [$installation->type->value . ($isRepaired ? '-repaired' : '-ruins'), $installation->type->value];
     }
 
     /**

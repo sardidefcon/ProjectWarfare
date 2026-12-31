@@ -27,6 +27,23 @@ class ContinentMapService
     }
 
     /**
+     * Regions of a continent that are islands on its chart.
+     *
+     * @return array<int, int>
+     */
+    public function islands(int $continent): array
+    {
+        $chart = json_decode((string)file_get_contents(public_path($this->chart($continent) . '/chart.json')), true);
+        $count = $this->settings->systemsPerGalaxy();
+
+        // Smaller worlds use some of the regions, spread evenly, just as the interface does.
+        return array_values(array_filter(
+            range(1, $count),
+            fn (int $region): bool => (bool)$chart['regions'][intdiv(($region - 1) * count($chart['regions']), $count)][6]
+        ));
+    }
+
+    /**
      * @return array<int, array{region: int, location: int, name: string, owner: string, alliance: string|null, relation: string}>
      */
     public function bases(int $continent, PlayerService $viewer): array

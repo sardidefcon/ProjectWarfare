@@ -6,6 +6,7 @@
  * player looks, the more numbers and names there are.
  */
 
+import { INSTALLATION_ICONS } from './frame.js';
 import { ICONS } from './icons.js';
 import { t } from './store.js';
 
@@ -17,16 +18,22 @@ const MAX_SCALE = 2.4;
 /** Distance between regions on the screen, in pixels, from which each one shows its number. */
 const CLOSE = 27;
 
-const COLORS = { own: '#4f8f3a', ally: '#2f6fb5', neutral: '#77786c', pirate: '#8f2b20', wreck: '#a06a1c', chosen: '#e8992b', dark: '#1d1f19', light: '#f0ecdd', ink: '#23271d', sea: '#17323a' };
-const MARK_ICONS = { own: 'flag', ally: 'shield', pirate: 'rig', wreck: 'package' };
+const COLORS = { own: '#4f8f3a', ally: '#2f6fb5', neutral: '#77786c', pirate: '#8f2b20', wreck: '#a06a1c', installation: '#80622a', chosen: '#e8992b', dark: '#1d1f19', light: '#f0ecdd', ink: '#23271d', sea: '#17323a' };
+const MARK_ICONS = { own: 'flag', ally: 'shield', pirate: 'rig', wreck: 'package', installation: 'monument' };
 const MARK_SIZE = 28;
 
 /** What is marked first, and what stands off the coast instead of on it. */
-const MARK_ORDER = ['own', 'ally', 'pirate', 'wreck'];
+const MARK_ORDER = ['own', 'ally', 'pirate', 'wreck', 'installation'];
 const AT_SEA = ['pirate', 'wreck'];
 
 /** Least distances from the coast, in pixels, at which there may be room for a mark at sea. */
 const OFFSHORE = [32, 46, 60];
+
+/** The same towards the inland, for installations. */
+const INLAND = [30, 44, 58];
+
+/** Distance between regions on the screen, in pixels, below which installations are only dots. */
+const DOTS = 18;
 
 /** Turns away from the shortest way out to sea, in radians, in case something is in the way. */
 const TURNS = [0, 0.8, -0.8];
@@ -241,8 +248,14 @@ const overlaps = (a, b) => a[2] >= b[0] && a[0] <= b[2] && a[3] >= b[1] && a[1] 
 
 /** Places where the mark of something may stand at the current scale, the best one first. */
 function spotsOf({ region, relation }) {
-    const { x, y, sea } = sheet.points[region - 1];
+    const { x, y, sea, inland } = sheet.points[region - 1];
     const { scale } = camera;
+    if (relation === 'installation') {
+        const course = Math.atan2(inland.y, inland.x);
+        const lengths = spacing() < DOTS ? [11] : INLAND;
+        return lengths.flatMap((length) => TURNS.map((turn) => ({ x: x * scale + Math.cos(course + turn) * length, y: y * scale + Math.sin(course + turn) * length })));
+    }
+
     const away = Math.hypot(sea.x - x, sea.y - y);
     if (!AT_SEA.includes(relation) || away < 1) return [{ x: x * scale, y: y * scale }];
 
@@ -264,6 +277,10 @@ function gatherMarks() {
         .sort((a, b) => MARK_ORDER.indexOf(a.relation) - MARK_ORDER.indexOf(b.relation) || (b.level ?? 0) - (a.level ?? 0));
     for (const base of bases) {
         const spots = spotsOf(base);
+        if (base.relation === 'installation' && spacing() < DOTS) {
+            marks.push({ relation: base.relation, ...spots[0], bases: [base], isDot: true });
+            continue;
+        }
         const nearTo = ({ x, y }) => marks.filter((mark) => !mark.isDot && Math.max(Math.abs(mark.x - x), Math.abs(mark.y - y)) < MARK_SIZE + 3);
         const { x, y } = spots.find((spot) => !nearTo(spot).length) ?? spots[0];
         const near = nearTo({ x, y });
@@ -493,9 +510,9 @@ function drawRegions(visibleMarks) {
     });
 }
 
-/** Joins what is at sea with its region. */
+/** Joins what is at sea or inland with its region. */
 function drawMooring({ relation, bases, left: x, top: y }) {
-    if (!AT_SEA.includes(relation) || bases.length > 1) return;
+    if (![...AT_SEA, 'installation'].includes(relation) || bases.length > 1) return;
 
     const point = sheet.points[bases[0].region - 1];
     context.beginPath();
@@ -505,6 +522,9 @@ function drawMooring({ relation, bases, left: x, top: y }) {
     context.lineWidth = 1.5;
     context.stroke();
 }
+
+/** Installations have their own icons, unless there are several kinds together. */
+const iconOf = (relation, bases) => (bases.every(({ type }) => type && type === bases[0].type) ? INSTALLATION_ICONS[bases[0].type] : MARK_ICONS[relation]);
 
 /** The level of a platform, as five lights at the bottom of its mark. */
 function drawLevel(level, x, y) {
@@ -521,7 +541,7 @@ function drawLevel(level, x, y) {
 
 function drawMark({ relation, bases, label, isDot, left: x, top: y }) {
     if (isDot) {
-        drawDot(x, y, 5, COLORS[relation], '#fffbe9');
+        drawDot(x, y, 4.5, COLORS[relation], '#fffbe9');
         return;
     }
 
@@ -538,7 +558,7 @@ function drawMark({ relation, bases, label, isDot, left: x, top: y }) {
     }
     drawBox(x - half, y - half, MARK_SIZE, MARK_SIZE, 3, COLORS[relation]);
     const { level } = bases[0];
-    drawGlyph(MARK_ICONS[relation], x, level ? y - 4 : y, level ? 18 : 20);
+    drawGlyph(iconOf(relation, bases), x, level ? y - 4 : y, level ? 18 : 20);
     if (level) drawLevel(level, x, y);
     const isMarked = bases.some(isChosen);
     if (isMarked || hovered?.bases === bases) {
@@ -574,11 +594,11 @@ function paint() {
     context.stroke(sheet.outline);
     context.restore();
 
-    const half = MARK_SIZE / 2;
     touchable = gatherMarks().map((mark) => {
         const x = mark.x + left(0);
         const y = mark.y + top(0);
         const { width = 0, side = 1 } = mark.label ?? {};
+        const half = mark.isDot ? 6 : MARK_SIZE / 2;
 
         return { ...mark, left: x, top: y, box: [x - half - (side < 0 ? width : 0), y - half, x + half + (side > 0 ? width : 0), y + half] };
     }).filter((mark) => isVisible(mark.left, mark.top, 160));
@@ -808,13 +828,13 @@ export function showChart(chart, focus) {
 }
 
 /**
- * Marks bases on the chart, and what there is off the coast.
+ * Marks bases on the chart, what there is off the coast, and the installations.
  *
  * @param {{bases: Array, nearest: function(number), chosen: ?{region: number, location: ?number}}} what
  */
 export function markChart(what) {
     const relations = new Map();
-    what.bases.filter(({ relation }) => !AT_SEA.includes(relation)).forEach(({ region, relation }) => {
+    what.bases.filter(({ relation }) => ['own', 'ally', 'neutral'].includes(relation)).forEach(({ region, relation }) => {
         const known = relations.get(region);
         if (relation === 'own' || !known || (relation === 'ally' && known === 'neutral')) relations.set(region, relation);
     });

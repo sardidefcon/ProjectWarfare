@@ -69,6 +69,13 @@ class ProductionIndex
     public Resources $items;
 
     /**
+     * What the installation of the region adds: a mineral or electricity
+     *
+     * @var Resources
+     */
+    public Resources $installation;
+
+    /**
      * Character class bonus amount
      * - Collector: +25% mines, +10% energy
      *
@@ -94,6 +101,7 @@ class ProductionIndex
         $this->geologist = new Resources();
         $this->commanding_staff = new Resources();
         $this->items = new Resources();
+        $this->installation = new Resources();
         $this->character_class = new Resources();
         $this->crawler = new Resources();
     }
@@ -115,6 +123,7 @@ class ProductionIndex
         $this->geologist->add($productionIndex->geologist);
         $this->commanding_staff->add($productionIndex->commanding_staff);
         $this->items->add($productionIndex->items);
+        $this->installation->add($productionIndex->installation);
         $this->character_class->add($productionIndex->character_class);
         $this->crawler->add($productionIndex->crawler);
     }

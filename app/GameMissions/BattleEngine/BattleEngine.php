@@ -3,6 +3,7 @@
 namespace OGame\GameMissions\BattleEngine;
 
 use InvalidArgumentException;
+use OGame\Enums\InstallationType;
 use OGame\GameMissions\BattleEngine\Models\AttackerFleet;
 use OGame\GameMissions\BattleEngine\Models\AttackerFleetResult;
 use OGame\GameMissions\BattleEngine\Models\BattleResult;
@@ -13,10 +14,12 @@ use OGame\GameMissions\BattleEngine\Services\DefenseRepairService;
 use OGame\GameMissions\BattleEngine\Services\LootService;
 use OGame\GameMissions\BattleEngine\Services\TacticalRetreatService;
 use OGame\GameObjects\Models\Enums\GameObjectType;
+use OGame\GameObjects\Models\UnitObject;
 use OGame\GameObjects\Models\Units\UnitCollection;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\Resources;
 use OGame\Services\CharacterClassService;
+use OGame\Services\InstallationService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
@@ -111,6 +114,20 @@ abstract class BattleEngine
             $combined->addCollection($attacker->units);
         }
         return $combined;
+    }
+
+    /**
+     * Shield, attack or structural integrity of a unit of the defender. A fortress in the region
+     * makes the defenses of its bases stronger, but not the ships.
+     */
+    protected function defenderValue(UnitObject $unit, string $property, PlayerService $player): int
+    {
+        $value = $unit->properties->{$property}->calculate($player)->totalValue;
+        if ($unit->type !== GameObjectType::Defense) {
+            return $value;
+        }
+
+        return intdiv($value * (100 + resolve(InstallationService::class)->effect($this->defenderPlanet, InstallationType::Fortress)), 100);
     }
 
     /**

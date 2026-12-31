@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use OGame\Enums\FleetMissionStatus;
+use OGame\Enums\InstallationType;
 use OGame\GameMessages\MissileAttackReport;
 use OGame\GameMessages\MissileDefenseReport;
 use OGame\GameMissions\Abstracts\GameMission;
@@ -15,6 +16,7 @@ use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
 use OGame\Models\Planet\Coordinate;
 use OGame\Services\CoordinateDistanceCalculator;
+use OGame\Services\InstallationService;
 use OGame\Services\MessageService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
@@ -355,6 +357,9 @@ class MissileMission extends GameMission
         $defenseObjects = ObjectService::getDefenseObjects();
         $this->sortDefensesByPriority($defenseObjects, $targetPriority);
 
+        // The fortress of the region, if any, makes them harder to destroy
+        $fortress = resolve(InstallationService::class)->effect($defenderPlanet, InstallationType::Fortress);
+
         // Destroy defenses based on target priority
         foreach ($defenseObjects as $defense) {
             if ($totalDestructionPower <= 0) {
@@ -377,7 +382,7 @@ class MissileMission extends GameMission
             // Calculate defense armor with armor technology bonus
             // Formula: Defense Structure × (1 + 0.1 × Armor Tech) / 10
             $defenseStructure = $defense->properties->structural_integrity->rawValue;
-            $defenseArmor = $defenseStructure * (1 + 0.1 * $armorTech) / 10;
+            $defenseArmor = $defenseStructure * (1 + 0.1 * $armorTech) / 10 * (1 + $fortress / 100);
 
             // Calculate how many of this defense can be destroyed
             $maxDestroyable = (int)floor($totalDestructionPower / $defenseArmor);

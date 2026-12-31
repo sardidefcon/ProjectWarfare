@@ -516,13 +516,12 @@ class CharacterClassService
      * Returns multiplier to apply to expedition gains.
      *
      * @param User $user
-     * @param float $universeEconomicSpeed
      * @return float
      */
-    public function getExpeditionResourceMultiplier(User $user, float $universeEconomicSpeed): float
+    public function getExpeditionResourceMultiplier(User $user): float
     {
         if ($this->isDiscoverer($user)) {
-            return 1.5 * $universeEconomicSpeed;
+            return 1.5; // +50%
         }
 
         return 1.0;

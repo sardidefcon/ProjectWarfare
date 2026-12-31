@@ -1098,13 +1098,12 @@ class ExpeditionMission extends GameMission
     {
         $resourceAmount = $this->getBaseMaxFindFromHighscore();
 
-        // Apply Discoverer class expedition resource multiplier (economy speed * 1.5 for Discoverer, 1.0 for others)
+        // Apply Discoverer class expedition resource multiplier (1.5 for Discoverer, 1.0 for others)
         // Crystal is 2/3 of the metal find.
         // Deuterium is 1/3 of the metal find.
         $player = $this->playerServiceFactory->make($mission->user_id, true);
         $characterClassService = app(CharacterClassService::class);
-        $economySpeed = $this->settings->economySpeed();
-        $expeditionMultiplier = $characterClassService->getExpeditionResourceMultiplier($player->getUser(), $economySpeed);
+        $expeditionMultiplier = $characterClassService->getExpeditionResourceMultiplier($player->getUser());
         $resourceAmount = (int)($resourceAmount * $expeditionMultiplier);
 
         // If the fleet contains a Pathfinder, double the max resource find
@@ -1137,11 +1136,10 @@ class ExpeditionMission extends GameMission
     {
         $resourceAmount = $this->getBaseMaxFindFromHighscore();
 
-        // Apply Discoverer class expedition resource multiplier (economy speed * 1.5 for Discoverer, 1.0 for others)
+        // Apply Discoverer class expedition resource multiplier (1.5 for Discoverer, 1.0 for others)
         $player = $this->playerServiceFactory->make($mission->user_id, true);
         $characterClassService = app(CharacterClassService::class);
-        $economySpeed = $this->settings->economySpeed();
-        $expeditionMultiplier = $characterClassService->getExpeditionResourceMultiplier($player->getUser(), $economySpeed);
+        $expeditionMultiplier = $characterClassService->getExpeditionResourceMultiplier($player->getUser());
         $resourceAmount = (int)($resourceAmount * $expeditionMultiplier);
 
         // If the fleet contains a Pathfinder, double the max ship find

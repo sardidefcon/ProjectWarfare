@@ -251,10 +251,8 @@ class CharacterClassServiceTest extends TestCase
         $collector = new User();
         $collector->character_class = CharacterClass::COLLECTOR->value;
 
-        $economySpeed = 5.0;
-
-        $this->assertEquals(7.5, $this->characterClassService->getExpeditionResourceMultiplier($discoverer, $economySpeed));
-        $this->assertEquals(1.0, $this->characterClassService->getExpeditionResourceMultiplier($collector, $economySpeed));
+        $this->assertEquals(1.5, $this->characterClassService->getExpeditionResourceMultiplier($discoverer));
+        $this->assertEquals(1.0, $this->characterClassService->getExpeditionResourceMultiplier($collector));
     }
 
     public function testDiscovererPlanetSizeBonus(): void

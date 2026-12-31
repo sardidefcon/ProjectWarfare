@@ -1,7 +1,6 @@
-/** What the campaign of Captain Varga tells on every screen: what has just been done. */
+/** What the missions tell on every screen: what has just been done. */
 
 import { ask, refresh } from './api.js';
-import { number } from './format.js';
 import { store, t, urls } from './store.js';
 import { toast } from './ui.js';
 
@@ -20,7 +19,7 @@ export function seen(objective) {
 
 const TOAST_LASTS = 3300;
 
-let { merits } = store.state.player;
+let ready = store.state.missionsReady;
 let drill = story()?.drill ?? null;
 
 function steps() {
@@ -43,11 +42,12 @@ function drillNews() {
     return [drill.saved ? `${t('story.drill_saved')}. ${t('story.drill_recall')}` : `${t('story.drill_caught')}. ${t('story.drill_no_loss')}`];
 }
 
-function wonMerits() {
-    const won = store.state.player.merits - merits;
-    ({ merits } = store.state.player);
+/** Missions of the day and of the week that were not done before. */
+function missionNews() {
+    const known = ready.map(({ id }) => id);
+    ready = store.state.missionsReady;
 
-    return won > 0 ? [t('merits_won', { merits: `+${number(won)}` })] : [];
+    return ready.filter(({ id }) => !known.includes(id)).map(({ name }) => t('mission_news', { name }));
 }
 
 /**
@@ -56,5 +56,5 @@ function wonMerits() {
  * @param {number} delay Milliseconds for something that goes first.
  */
 export function announce(delay = 0) {
-    [...drillNews(), ...steps(), ...wonMerits()].forEach((message, index) => setTimeout(() => toast(message), delay + index * TOAST_LASTS));
+    [...drillNews(), ...steps(), ...missionNews()].forEach((message, index) => setTimeout(() => toast(message), delay + index * TOAST_LASTS));
 }

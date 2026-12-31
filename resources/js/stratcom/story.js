@@ -51,7 +51,8 @@ export function parts(missionsDone) {
     if (!story()) return '';
 
     const { done, total } = summary();
-    const tab = (name, extra) => button('story-part', `${t(`story.tab_${name}`)} <small>${extra}</small>`, { value: name, style: 'plate', 'aria-pressed': (name === 'story') === isShown() ? 'true' : 'false' });
+    const waits = { story: summary().log?.waiting, missions: store.state.missionsReady.length };
+    const tab = (name, extra) => button('story-part', `${t(`story.tab_${name}`)} <small>${extra}</small>${waits[name] ? `<em>${waits[name]}</em>` : ''}`, { value: name, style: 'plate', 'aria-pressed': (name === 'story') === isShown() ? 'true' : 'false' });
 
     return `<div class="parts">${tab('story', `${done}/${total}`)}${tab('missions', missionsDone)}</div>`;
 }

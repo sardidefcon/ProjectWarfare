@@ -23,6 +23,8 @@ const IMAGES = {
     win: objectImage('battle_ship'),
 };
 
+export const missionImage = (kind) => IMAGES[kind];
+
 const missions = () => store.state.staff.missions;
 const all = () => [...missions().day.missions, ...missions().week.missions];
 
@@ -30,21 +32,32 @@ const all = () => [...missions().day.missions, ...missions().week.missions];
 const isOver = ({ done, rewarded }) => done >= rewarded;
 const isClosed = (mission) => mission.done || (mission.period === 'week' && isOver(missions().week));
 
-/** The mission on paper: the one the player chose or the first that is left. */
-const chosen = (id) => all().find((mission) => mission.id === Number(id)) ?? all().find((mission) => !isClosed(mission)) ?? all()[0];
+/** The mission on paper: the one the player chose, the first to collect or the first that is left. */
+const chosen = (id) => all().find((mission) => mission.id === Number(id)) ?? all().find(({ ready }) => ready) ?? all().find((mission) => !isClosed(mission)) ?? all()[0];
 
 const share = ({ progress, goal }) => Math.min(100, (progress / goal) * 100);
 
-const reward = ({ merits, influence }) => `<em>${icon('chevrons-up')}${number(merits)}</em>${influence
-    ? `<em><img src="${picture('influence')}" alt="${t('influence')}">${number(influence)}</em>` : ''}`;
+export const missionPrizes = ({ merits, influence }) => `<em data-prize="merits">${icon('chevrons-up')}${number(merits)}</em>${influence
+    ? `<em data-prize="influence"><img src="${picture('influence')}" alt="${t('influence')}">${number(influence)}</em>` : ''}`;
 
-const row = (mission, open) => button('open', `<img src="${IMAGES[mission.kind]}" alt="">
-        <span class="tx"><b>${mission.name}</b>${mission.waiting ? `<small>${t('mission_waiting', { time: timeLeft(mission.end) })}</small>` : ''}
+/** Collects its reward. quests.js answers it. */
+export const collectButton = (id) => button('collect', t('story.claim'), { value: id, style: 'go claim' });
+
+const hint = ({ ready, waiting, done, end }) => {
+    if (ready) return `<small>${t('mission_ready')}</small>`;
+
+    return waiting && !done ? `<small>${t('mission_waiting', { time: timeLeft(end) })}</small>` : '';
+};
+
+const face = (mission, open) => button('open', `<img src="${IMAGES[mission.kind]}" alt="">
+        <span class="tx"><b>${mission.name}</b>${hint(mission)}
             <i style="--p:${share(mission)}%"></i></span>
         <span class="count">${mission.done ? icon('check') : `${short(mission.progress)} / ${short(mission.goal)}`}</span>
-        <span class="prize">${reward(mission)}</span>`, {
-    value: mission.id, style: `task ${mission.done ? 'done' : isClosed(mission) ? 'closed' : ''}`, 'aria-pressed': mission.id === open?.id ? 'true' : 'false', 'data-key': `mission-${mission.id}`,
+        <span class="prize">${missionPrizes(mission)}</span>`, {
+    value: mission.id, style: `task ${mission.ready ? 'ready' : mission.done ? 'done' : isClosed(mission) ? 'closed' : ''}`, 'aria-pressed': mission.id === open?.id ? 'true' : 'false', 'data-key': `mission-${mission.id}`,
 });
+
+const row = (mission, open) => (mission.ready ? `<div class="collectable" data-reward data-key="ready-${mission.id}">${face(mission, open)}${collectButton(mission.id)}</div>` : face(mission, open));
 
 function group(period, open) {
     const { missions: list, done, rewarded, locked, next } = missions()[period];
@@ -78,6 +91,7 @@ export function paper(id) {
 export function signature(id) {
     const mission = chosen(id);
     if (!mission) return '';
+    if (mission.ready) return `<p class="ok">${t('story.claim_note')}</p>${collectButton(mission.id)}`;
     if (mission.done) return `<p class="ok">${t('mission_done')}</p>`;
     if (isClosed(mission)) return `<p>${t('mission_not_needed')}</p>`;
 

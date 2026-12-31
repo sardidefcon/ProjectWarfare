@@ -2,6 +2,7 @@
 
 import { ask, refresh } from './api.js';
 import { number } from './format.js';
+import { collectButton, missionImage, missionPrizes } from './missions.js';
 import { send } from './orders.js';
 import { objectiveImage } from './objectives.js';
 import { isBasePage, page, store, t, urls } from './store.js';
@@ -13,6 +14,9 @@ const WIDE = matchMedia('(min-width: 1200px) and (min-height: 620px)');
 
 const story = () => store.state.story;
 const log = () => story()?.log ?? null;
+/** Missions of the day and of the week with a reward to collect. */
+const missions = () => store.state.missionsReady;
+const hasList = () => Boolean(log()) || missions().length > 0;
 
 /** Where the player left the list. On wide screens it starts open over the base, for those who want a guide. */
 let isOpen = null;
@@ -28,9 +32,9 @@ export function toggleQuests(open = !opens()) {
 
 /** The face of Varga in the top bar, with the rewards that are waiting. */
 export function questButton() {
-    if (!log()) return '';
+    if (!hasList()) return '';
 
-    const { waiting } = log();
+    const waiting = (log()?.waiting ?? 0) + missions().length;
 
     return button('quests', `<img src="${picture('staff/varga')}" alt="">${waiting ? `<em>${waiting}</em>` : ''}`, {
         style: `quests ${waiting ? 'ready' : ''}`, 'aria-expanded': opens() ? 'true' : 'false', 'aria-label': waiting ? t('story.log_waiting', { count: waiting }) : t('story.log'), title: t('story.log'),
@@ -44,6 +48,8 @@ export const prizes = (reward) => reward.map(({ image, name, amount }) => `<em d
 export const claimButton = (step) => button('claim', t('story.claim'), { value: step, style: 'go claim' });
 
 const ready = (step, image, name, reward) => `<li class="ready" data-reward data-key="q-${step}"><img src="${image}" alt=""><span><b>${name}</b><span class="prizes-of">${prizes(reward)}</span></span>${claimButton(step)}</li>`;
+
+const mission = (one) => `<li class="ready" data-reward data-key="q-mission-${one.id}"><img src="${missionImage(one.kind)}" alt=""><span><b>${one.name}</b><span class="prizes-of">${missionPrizes(one)}</span></span>${collectButton(one.id)}</li>`;
 
 const quest = ({ key, name, done, waiting, reward, url }, isNext) => {
     if (waiting) return ready(key, objectiveImage(key), name, reward);
@@ -67,28 +73,29 @@ const stepImage = (step) => (step === 'end' || step.startsWith('chapter-') ? pic
 
 export function drawQuests() {
     const element = $('#sc-quests');
-    const isShown = Boolean(log()) && opens();
+    const isShown = hasList() && opens();
     element.hidden = !isShown;
     $('#sc-top .quests')?.setAttribute('aria-expanded', isShown ? 'true' : 'false');
     if (!isShown) return;
 
-    const { chapter, others } = log();
+    const { chapter, others } = log() ?? { chapter: null, others: [] };
+    const toCollect = [...others.map(({ step, name, reward }) => ready(step, stepImage(step), name, reward)), ...missions().map(mission)];
     const scrolled = $('.room-of', element)?.scrollTop ?? 0;
     element.innerHTML = `<div class="room-of">${chapter ? chapterOf(chapter) : plainHeader()}
-        ${others.length ? `${chapter ? `<h3>${t('story.others')}</h3>` : ''}<ul>${others.map(({ step, name, reward }) => ready(step, stepImage(step), name, reward)).join('')}</ul>` : ''}</div>
+        ${toCollect.length ? `${chapter ? `<h3>${t('story.others')}</h3>` : ''}<ul>${toCollect.join('')}</ul>` : ''}</div>
         ${link(urls.campaign, t('story.log_open'), { style: 'plate' })}`;
     $('.room-of', element).scrollTop = scrolled;
 }
 
 /* ---------- collecting ---------- */
 
-const TARGETS = { materials: '#sc-resource-0', components: '#sc-resource-1', fuel: '#sc-resource-2', influence: '#sc-top .inf' };
+const TARGETS = { materials: '#sc-resource-0', components: '#sc-resource-1', fuel: '#sc-resource-2', influence: '#sc-top .inf', merits: '.season h1' };
 
 /** The pictures of a reward fly to the place where it goes, and its figure stays for a moment. */
 function fly(prizesOf) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    prizesOf.forEach(({ image, src, text, from }, index) => {
+    prizesOf.forEach(({ image, look, text, from }, index) => {
         const target = $(TARGETS[image] ?? '#sc-top .av');
         if (!target) return;
 
@@ -96,9 +103,8 @@ function fly(prizesOf) {
         const left = to.left + to.width / 2 - from.left - from.width / 2;
         const top = to.top + to.height / 2 - from.top - from.height / 2;
         for (let copy = 0; copy < 5; copy += 1) {
-            const coin = document.createElement('img');
-            coin.src = src;
-            coin.className = 'loot';
+            const coin = look.cloneNode(true);
+            coin.setAttribute('class', `loot ${image}`);
             Object.assign(coin.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
             document.body.append(coin);
             const spread = [(copy - 2) * 22, -26 - (copy % 2) * 22];
@@ -124,22 +130,28 @@ function fly(prizesOf) {
 }
 
 /** Collects one reward. Where the player taps is where it flies from. */
-export function claim(step) {
-    const origin = $$(`[data-action="claim"][data-value="${step}"]`).find((one) => one === document.activeElement) ?? $(`[data-action="claim"][data-value="${step}"]`);
-    const place = origin?.closest('[data-reward]');
+function collect(action, value, url, body, then = () => {}) {
+    const buttons = $$(`[data-action="${action}"][data-value="${value}"]`);
+    const place = (buttons.find((one) => one === document.activeElement) ?? buttons[0])?.closest('[data-reward]') ?? buttons.map((one) => one.closest('[data-reward]')).find(Boolean);
     const from = $$('[data-prize]', place ?? undefined).slice(0, 6).map((prize) => {
-        const picked = $('img', prize);
+        const look = $('img, .ic', prize);
 
-        return { image: prize.dataset.prize, src: picked.src, text: prize.textContent, from: picked.getBoundingClientRect() };
+        return { image: prize.dataset.prize, look, text: prize.textContent, from: look.getBoundingClientRect() };
     });
 
-    return send(urls.claimReward, { step }, ({ words }) => {
+    return send(url, body, (answer) => {
         if (place) fly(from);
         else toast(t('story.collected'));
-        // She waits until the reward has landed.
-        if (words.length) setTimeout(() => say(words), 1300);
+        then(answer);
     });
 }
+
+export const claim = (step) => collect('claim', step, urls.claimReward, { step }, ({ words }) => {
+    // She waits until the reward has landed.
+    if (words.length) setTimeout(() => say(words), 1300);
+});
+
+export const collectMission = (id) => collect('collect', id, urls.collectMission, { mission: Number(id) });
 
 /* ---------- the welcome ---------- */
 

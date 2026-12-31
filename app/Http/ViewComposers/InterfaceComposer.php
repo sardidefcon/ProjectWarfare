@@ -150,6 +150,7 @@ class InterfaceComposer
             'sellScrap' => 'merchant.scrap.execute',
             'changeMission' => 'rewards.change',
             'claimReward' => 'rewards.claim',
+            'collectMission' => 'rewards.collect',
             'storyGuide' => 'rewards.guide',
             'startDrill' => 'rewards.drill',
             'startOfficer' => 'rewards.officer',

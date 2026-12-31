@@ -42,6 +42,16 @@ class RewardsController extends OGameController
     }
 
     /**
+     * Collects the reward of a mission of the day or of the week.
+     */
+    public function collect(Request $request, PlayerService $player, MissionService $missions): JsonResponse
+    {
+        $request->validate(['mission' => ['required', 'integer']]);
+
+        return $this->attempt(fn () => $missions->claim($player, $request->integer('mission')));
+    }
+
+    /**
      * Starts the pretended attack of the campaign.
      */
     public function drill(PlayerService $player, StoryService $story): JsonResponse

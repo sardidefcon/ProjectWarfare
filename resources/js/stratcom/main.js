@@ -21,7 +21,7 @@ import { announce } from './news.js';
 import * as notes from './notes.js';
 import { isSending, send } from './orders.js';
 import * as production from './production.js';
-import { claim, drawQuests, greet, toggleQuests } from './quests.js';
+import { claim, collectMission, drawQuests, greet, toggleQuests } from './quests.js';
 import * as ranking from './ranking.js';
 import * as reports from './reports.js';
 import { fitScenes } from './scene.js';
@@ -108,6 +108,7 @@ const actions = {
     menu: () => openDossier('menu'),
     quests: () => toggleQuests(),
     claim,
+    collect: collectMission,
     bases: () => openDossier('bases'),
     resource: (index) => openDossier('resource', index),
     operations: () => openDossier('operations'),

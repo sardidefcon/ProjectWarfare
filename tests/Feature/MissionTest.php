@@ -80,16 +80,19 @@ class MissionTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Test that playing gives merits once a day, and that vacations bring no missions.
+     * Test that playing gives merits to collect once a day, and that vacations bring no missions.
      */
     public function testPlayingEachDay(): void
     {
         $this->missions();
         $this->missions();
+        $this->assertSame(0, $this->merits());
+        $this->collectAll();
         $this->assertSame(60, $this->merits());
 
         $this->travel(1)->days();
         $this->missions();
+        $this->collectAll();
         $this->assertSame(120, $this->merits());
 
         User::whereKey($this->currentUserId)->update(['vacation_mode' => true]);
@@ -106,6 +109,7 @@ class MissionTest extends IsolatedAccountTestCase
         config(['missions.day.goals' => ['defenses' => 5]]);
         $this->develop();
         $this->missions();
+        $this->collectAll();
         $this->travel(5)->days();
 
         $day = $this->missions()['day']['missions'];
@@ -116,7 +120,69 @@ class MissionTest extends IsolatedAccountTestCase
         $this->addDefenseBuildRequest('rocket_launcher', 8);
         $progress = PlayerMission::where('user_id', $this->currentUserId)->where('kind', 'defenses')->orderBy('starts_at')->pluck('progress')->all();
         $this->assertSame([0, 5, 3, 0], $progress);
+        $this->collectAll();
         $this->assertSame(60 * 2 + 80, $this->merits());
+    }
+
+    /**
+     * Test that a reward can be collected once, only when it is done and only by its player.
+     */
+    public function testRewardsAreCollectedOnce(): void
+    {
+        config(['missions.day.goals' => ['defenses' => 5]]);
+        $this->develop();
+        [$login, $defenses] = $this->missions()['day']['missions'];
+        $this->assertSame([true, false], [$login['ready'], $defenses['ready']]);
+        $this->assertSame([$login['id']], $this->ready());
+
+        $this->collect($defenses['id'])->assertStatus(400);
+        $this->collect($login['id'])->assertOk();
+        $this->collect($login['id'])->assertStatus(400);
+        $this->assertSame(60, $this->merits());
+        $this->assertSame([], $this->ready());
+        $this->assertFalse($this->missions()['day']['missions'][0]['ready']);
+
+        $other = PlayerMission::whereKey($login['id'])->firstOrFail()->replicate();
+        $other->user_id = $this->createUser()->id;
+        $other->claimed_at = null;
+        $other->save();
+        $this->collect($other->id)->assertStatus(400);
+        $this->assertSame(60, $this->merits());
+    }
+
+    /**
+     * Test that a reward which was won is never lost: not with the day, the week, the clean-up or a vacation.
+     */
+    public function testRewardsWaitForever(): void
+    {
+        config(['missions.day.goals' => ['defenses' => 5], 'missions.week.goals' => ['upgrade' => 1]]);
+        $this->develop();
+        $influence = $this->influence();
+        $this->missions();
+        $this->addDefenseBuildRequest('rocket_launcher', 5);
+        $this->addResourceBuildRequest('metal_mine');
+        $won = $this->ready();
+        $this->assertCount(3, $won);
+
+        $this->travel(config('missions.keep_days') + 10)->days();
+        $missions = $this->missions();
+        $this->assertSame([], array_diff($won, $this->ready()));
+        $this->assertSame([], array_diff($won, array_column([...$missions['day']['missions'], ...$missions['week']['missions']], 'id')));
+
+        User::whereKey($this->currentUserId)->update(['vacation_mode' => true]);
+        $this->assertSame([], $this->ready());
+        $this->collect($won[0])->assertStatus(400);
+        User::whereKey($this->currentUserId)->update(['vacation_mode' => false]);
+
+        foreach ($won as $mission) {
+            $this->collect($mission)->assertOk();
+        }
+        $this->assertSame([60 + 80 + 600, $influence + 250], [$this->merits(), $this->influence()]);
+
+        // Once collected, they are cleaned up like the others.
+        $this->travel(1)->days();
+        $this->missions();
+        $this->assertSame(0, PlayerMission::whereKey($won)->count());
     }
 
     /**
@@ -137,6 +203,8 @@ class MissionTest extends IsolatedAccountTestCase
             $service->record($player, [$kind => $goal]);
         }
 
+        $this->assertSame($influence, $this->influence());
+        $this->collectAll();
         $this->assertSame(60 + 4 * 600, $this->merits());
         $this->assertSame($influence + 4 * 250, $this->influence());
         $this->assertSame(4, $this->missions()['week']['done']);
@@ -164,6 +232,7 @@ class MissionTest extends IsolatedAccountTestCase
 
         $this->addResearchBuildRequest('energy_technology');
         $this->assertSame(1, $this->progress('research'));
+        $this->collectAll();
         $this->assertSame(60 + 600, $this->merits());
     }
 
@@ -388,6 +457,28 @@ class MissionTest extends IsolatedAccountTestCase
     private function change(int $mission): TestResponse
     {
         return $this->post('/rewards/change', ['_token' => csrf_token(), 'mission' => $mission], ['Accept' => 'application/json']);
+    }
+
+    private function collect(int $mission): TestResponse
+    {
+        return $this->postJson('/rewards/collect', ['_token' => csrf_token(), 'mission' => $mission]);
+    }
+
+    private function collectAll(): void
+    {
+        foreach ($this->ready() as $mission) {
+            $this->collect($mission)->assertOk();
+        }
+    }
+
+    /**
+     * Missions whose reward is waiting, as every screen gets them.
+     *
+     * @return array<int, int>
+     */
+    private function ready(): array
+    {
+        return array_column($this->interfaceState($this->get('/rewards'))['missionsReady'], 'id');
     }
 
     /**

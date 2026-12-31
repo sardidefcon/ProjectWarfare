@@ -33,7 +33,7 @@ return [
         ],
         3 => [
             'name' => 'A la mar',
-            'opening' => 'Tienes una costa, recursos y vecinos. Tarde o temprano, alguien sumará las tres cosas.',
+            'opening' => 'Tienes una costa, recursos y vecinos. Tarde o temprano, alguien sumará las tres cosas. Y sigue mejorando la Mina, la Planta electrónica y la Refinería aunque yo no te lo pida. Mis recompensas dan para empezar una flota, no para mantenerla.',
             'closing' => 'Ya tienes flota. Regla número uno: un barco en puerto es un blanco. Créeme en esto.',
         ],
         4 => [

@@ -33,7 +33,7 @@ return [
         ],
         3 => [
             'name' => 'Out to sea',
-            'opening' => 'You have a coast, resources and neighbors. Sooner or later, someone will add those up.',
+            'opening' => 'You have a coast, resources and neighbors. Sooner or later, someone will add those up. And keep upgrading the Mine, the Electronics Plant and the Refinery, even when I don’t ask. My rewards will start a fleet. They won’t feed one.',
             'closing' => 'Now you have a fleet. Rule number one: a ship in port is a target. Trust me on this.',
         ],
         4 => [

@@ -4,7 +4,7 @@
 | What players win to show to others, by kind, in the order it is shown. None of it changes the game.
 |
 | Portraits are images of public/img/interface/avatars, besides those of config/avatars.php, which are free.
-| The others are drawn by looks.js and looks.css. Their names are in t_interface.php ('looks') and those of
+| The others are images of the folders frames, emblems and flags next to it. Their names are in t_interface.php ('looks') and those of
 | the portraits in t_commander.php.
 */
 return [

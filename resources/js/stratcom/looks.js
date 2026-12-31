@@ -1,8 +1,11 @@
 /** What players win to show to others: portraits that may move, frames, titles, emblems and flags. */
 
 import { escape } from './format.js';
-import { t } from './store.js';
-import { picture } from './ui.js';
+import { store, t } from './store.js';
+import { button, icon, picture } from './ui.js';
+
+export const KINDS = ['avatar', 'frame', 'title', 'emblem', 'flag'];
+export const kindName = (kind) => t(kind === 'avatar' ? 'commander.portrait' : `season.kinds.${kind}`);
 
 /** Portraits with images that move, as in config/cosmetics.php. */
 const ANIMATED = ['raider', 'admiral'];
@@ -34,3 +37,12 @@ export const sample = (kind, name, avatar) => ({
     emblem: () => `<img class="emblem" src="${picture(`emblems/${name}`)}" alt="">`,
     flag: () => `<img class="flag" src="${picture(`flags/${name}`)}" alt="">`,
 }[kind]());
+
+/** The five things that make a profile, with what the player has on. */
+export const slots = () => `<div class="slots">${KINDS.map((kind) => {
+    const { look } = store.state.player;
+    const { [kind]: name } = look;
+    const shown = kind === 'title' ? icon('trophy') : name ? sample(kind, name, look.avatar) : icon('plus');
+
+    return button('dossier', `<span>${shown}</span>${kindName(kind)}`, { value: `profile:${kind}`, style: name ? '' : 'empty' });
+}).join('')}</div>`;

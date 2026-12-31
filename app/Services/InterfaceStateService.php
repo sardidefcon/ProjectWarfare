@@ -213,6 +213,7 @@ class InterfaceStateService
             'id' => $playerId,
             'name' => $this->player->getUsername(false),
             'look' => $this->cosmetics->look($this->player->getUser()),
+            'wardrobe' => $this->season->wardrobe(),
             'class' => $class?->getName(),
             'classChangeUntil' => $this->classes->freeChangeUntil($this->player->getUser()),
             'influence' => $this->player->getDarkMatter(),

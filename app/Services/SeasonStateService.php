@@ -7,7 +7,7 @@ namespace OGame\Services;
  */
 class SeasonStateService
 {
-    public function __construct(private PlayerService $player, private SeasonService $seasons)
+    public function __construct(private PlayerService $player, private SeasonService $seasons, private CosmeticService $cosmetics)
     {
     }
 
@@ -25,6 +25,36 @@ class SeasonStateService
             'levels' => $this->seasons->levels($season),
             'waiting' => $this->player->isInVacationMode() ? 0 : count($this->seasons->waiting($this->player->getId())),
         ];
+    }
+
+    /**
+     * All that the player can show to the others, by kind: what they have, and what they can still win
+     * this season with the level that gives it.
+     *
+     * @return array<string, array<int, array{name: string, level: int|null, track: string|null}>>
+     */
+    public function wardrobe(): array
+    {
+        $wardrobe = array_map(
+            fn (array $names): array => array_map(fn (string $name): array => ['name' => $name, 'level' => null, 'track' => null], $names),
+            $this->cosmetics->owned($this->player->getId()),
+        );
+
+        foreach (config("season.seasons.{$this->seasons->shown()}") as $track => $levels) {
+            foreach ($levels as $level => $reward) {
+                $kind = (string)array_key_first($reward);
+                if (isset($wardrobe[$kind]) && !in_array($reward[$kind], array_column($wardrobe[$kind], 'name'), true)) {
+                    $wardrobe[$kind][] = ['name' => $reward[$kind], 'level' => $level, 'track' => $track];
+                }
+            }
+        }
+
+        // First what they have and then what comes next.
+        return array_map(function (array $things): array {
+            usort($things, fn (array $one, array $other): int => $one['level'] <=> $other['level']);
+
+            return $things;
+        }, $wardrobe);
     }
 
     /**

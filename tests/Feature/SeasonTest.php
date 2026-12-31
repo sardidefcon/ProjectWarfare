@@ -110,7 +110,11 @@ class SeasonTest extends IsolatedAccountTestCase
         resolve(CosmeticService::class)->give($this->currentUserId, 'title', 'wave_breaker');
         $this->wear('frame', 'gold')->assertOk();
         $this->wear('title', 'wave_breaker')->assertOk();
-        $this->assertSame(['gold'], $this->interfaceState($this->get('/options'))['account']['looks']['frame']);
+
+        // The profile opens on every page: first what they have, and then what they can win.
+        $frames = $this->interfaceState($this->get('/resources'))['player']['wardrobe']['frame'];
+        $this->assertSame(['gold', 'brass', 'steel', 'tide'], array_column($frames, 'name'));
+        $this->assertSame([null, 5, 20, 25], array_column($frames, 'level'));
 
         $home = $this->planetService->getPlanetCoordinates();
         $rival = User::where('id', '!=', $this->currentUserId)->whereNotNull('planet_current')->firstOrFail();

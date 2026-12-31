@@ -983,7 +983,7 @@ return [
             'needs_pass' => 'Ya has alcanzado este nivel. Compra el pase para recogerla.',
             'missing' => 'Te faltan :merits méritos.',
             'in_use' => 'Lo llevas puesto.',
-            'yours' => 'Ya es tuyo. También puedes cambiarlo en Ajustes.',
+            'yours' => 'Ya es tuyo. También puedes cambiarlo en tu perfil.',
             'use' => 'Usar',
             'won' => 'Has ganado: :name',
             'now_bought' => 'El pase es tuyo. Recoge tus recompensas.',
@@ -1004,10 +1004,9 @@ return [
             'never_lost' => 'Lo que has alcanzado nunca se pierde, aunque la temporada termine antes de que lo recojas.',
         ],
         'looks' => [
-            'yours' => 'Tu imagen',
-            'use' => 'Lo que los demás ven de ti: en la clasificación, en el mapa, en el chat y en tu ficha.',
-            'where' => 'Ganas más con el pase de temporada.',
-            'changed' => 'Tu imagen ha cambiado',
+            'yours' => 'Tu perfil',
+            'where' => 'Se gana en el pase de temporada.',
+            'changed' => 'Tu perfil ha cambiado',
             'removed' => 'Te lo has quitado',
             'none' => 'Sin nada',
             'frame' => [

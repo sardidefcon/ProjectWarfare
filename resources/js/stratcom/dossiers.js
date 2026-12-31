@@ -7,6 +7,7 @@
 import { menuSections, describe, evacuationUrl, operationList, placeName } from './frame.js';
 import { canOrder, objectsIn, orderFor } from './base.js';
 import { clock, duration, escape, itemTime, number, short } from './format.js';
+import { card, slots } from './looks.js';
 import { patch } from './scene.js';
 import { affordable, isBasePage, now, operations, RESOURCES, shortage, stock, store, t, urls } from './store.js';
 import { $, amounts, button, heading, icon, line, link, objectImage, photo, picture, stepper, timeLeft } from './ui.js';
@@ -352,7 +353,8 @@ const dossiers = {
         const points = number(player.points);
 
         return {
-            body: `${heading(escape(player.name), player.rank ? t('points_rank', { points, rank: number(player.rank) }) : t('points_only', { points }))}
+            body: `${card(player.look, player.name, player.rank ? t('points_rank', { points, rank: number(player.rank) }) : t('points_only', { points }))}
+                <h2>${t('looks.yours')}</h2>${slots()}
                 ${line(t('class'), player.class ?? t('no_class'))}
                 ${player.classChangeUntil ? line(t('commander.gift'), timeLeft(player.classChangeUntil), { image: picture('time') }) : ''}
                 ${line(t('influence'), number(player.influence), { image: picture('influence') })}${menuSections()}`,

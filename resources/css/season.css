@@ -135,7 +135,7 @@
     text-align: center;
 }
 
-/* What each player owns, in the settings */
+/* What each player has, and what they can win */
 .sc .wardrobe {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
@@ -192,6 +192,132 @@
 
     .plaque {
         width: 100%;
+    }
+}
+
+/* The profile */
+.sc .slots {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 12px;
+
+    button {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        padding: 6px 2px 5px;
+        border-radius: 4px;
+        background: #35382d;
+        box-shadow: 0 0 0 1px #0d0e0a, 0 2px 6px #0005;
+        color: var(--light);
+        font-size: 15px;
+        line-height: 1.1;
+    }
+
+    button:hover {
+        background: #4a4d3c;
+    }
+
+    span {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 50px;
+    }
+
+    .ic {
+        width: 30px;
+        height: 30px;
+        color: var(--sand);
+    }
+
+    .empty .ic {
+        opacity: .6;
+    }
+
+    img.emblem {
+        width: 46px;
+        height: 46px;
+        margin: 0;
+    }
+
+    .flag {
+        width: calc(100% - 8px);
+        height: 42px;
+        border-radius: 3px;
+        object-fit: cover;
+        object-position: 78% 50%;
+    }
+}
+
+.sc .profile {
+    .kinds {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        border-radius: 4px;
+        background: #35382d;
+        box-shadow: 0 0 0 1px #0d0e0a;
+        overflow: hidden;
+    }
+
+    .kinds button {
+        min-height: 44px;
+        padding: 0 2px;
+        color: var(--light);
+        font-size: 16px;
+        text-align: center;
+    }
+
+    .kinds [aria-pressed="true"] {
+        background: var(--sand);
+        color: var(--ink);
+        font-weight: 700;
+    }
+
+    .t {
+        margin: 10px 0 0;
+    }
+
+    .of-avatar button {
+        aspect-ratio: 1;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .of-avatar .mug {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* What can still be won */
+    .ahead > :not(em) {
+        opacity: .5;
+        filter: saturate(.5);
+    }
+
+    .seen {
+        box-shadow: 0 0 0 3px var(--sand), 0 2px 8px #000a;
+    }
+
+    .ahead em {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 1px 6px 1px 4px;
+        border-radius: 10px;
+        background: #14160fe6;
+        color: var(--sand);
+        font-size: 14px;
+        font-style: normal;
+
+        .ic {
+            width: 13px;
+            height: 13px;
+        }
     }
 }
 

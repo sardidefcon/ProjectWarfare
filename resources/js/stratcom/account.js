@@ -1,29 +1,16 @@
-/** The account of the player: name, looks, password, recon and vacation. */
+/** The account of the player: name, password, recon and vacation. */
 
-import { portraits } from './commander.js';
 import { closeDossier, register } from './dossiers.js';
 import { duration, escape, number } from './format.js';
-import { card, mug, sample, titleOf } from './looks.js';
+import { mug, titleOf } from './looks.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
-import { wear } from './season.js';
 import { now, store, t, urls } from './store.js';
-import { $, button, heading, icon, line, link, picture, toast } from './ui.js';
+import { $, button, heading, icon, line, picture, toast } from './ui.js';
 
 const account = () => store.state.account;
 
 let open = 'name';
-
-/** What the player has won of a kind, and the way to do without it. */
-function shelf(kind) {
-    const names = account().looks[kind];
-    const { look } = store.state.player;
-    if (!names.length) return '';
-
-    const choice = (name, content, label) => button('wear', content, { value: `${kind}:${name}`, 'aria-pressed': (look[kind] ?? '') === name ? 'true' : 'false', 'aria-label': label, title: label, 'data-key': `${kind}-${name}` });
-
-    return `<h2>${t(`season.kinds.${kind}`)}</h2><div class="wardrobe of-${kind}">${choice('', icon('x'), t('looks.none'))}${names.map((name) => choice(name, sample(kind, name, look.avatar), t(`looks.${kind}.${name}`))).join('')}</div>`;
-}
 
 const input = (name, label, { type = 'text', hint = '', value = '', ...rest } = {}) => `<label class="field"><span>${label}</span>
     <input type="${type}" name="${name}" value="${escape(value)}" ${Object.entries(rest).map(([key, content]) => (content === true ? key : `${key}="${content}"`)).join(' ')}>${hint ? `<small>${hint}</small>` : ''}</label>`;
@@ -46,13 +33,6 @@ const PARTS = {
             : `<h2>${t('commander_name')}</h2><p class="t">${t('name_use')}</p>
                 ${form('change-name', input('name', t('new_name'), { hint: t('name_hint'), required: true, minlength: 3, maxlength: 20, autocomplete: 'off' }) + secret('password', t('current_password'), 'current-password'))}`),
         order: () => (account().nameFrom ? submit(t('change_name'), t('name_wait', { time: duration(account().nameFrom - now()) }), true) : submit(t('change_name'))),
-    },
-    look: {
-        face: () => mug(store.state.player.look),
-        now: () => titleOf(store.state.player.look) || t(`commander.avatars.${store.state.player.look.avatar}`),
-        page: () => `${card(store.state.player.look, account().name)}<p class="t">${t('looks.use')}</p>
-            <h2>${t('commander.portrait')}</h2>${portraits(account().looks.avatar, store.state.player.look.avatar)}${['frame', 'title', 'emblem', 'flag'].map(shelf).join('')}`,
-        order: () => `<p class="ok">${t('looks.where')}</p>${link(`${urls.campaign}?part=pass`, t('season.see'), { style: 'plate' })}`,
     },
     password: {
         symbol: 'shield',
@@ -85,15 +65,18 @@ const PARTS = {
     },
 };
 
-const title = (name) => t({ name: 'commander_name', look: 'looks.yours', recon: 'recon_title' }[name] ?? name);
+const title = (name) => t({ name: 'commander_name', recon: 'recon_title' }[name] ?? name);
 
 function markup() {
-    const rows = Object.entries(PARTS).map(([name, part]) => button('open', `${part.face ? part.face() : icon(part.symbol)}<span class="tx"><b>${title(name)}</b><small>${part.now()}</small></span>`, {
+    const rows = Object.entries(PARTS).map(([name, part]) => button('open', `${icon(part.symbol)}<span class="tx"><b>${title(name)}</b><small>${part.now()}</small></span>`, {
         value: name, style: 'seller entry', 'aria-pressed': name === open ? 'true' : 'false', 'data-key': `part-${name}`,
-    })).join('');
+    }));
+    // The looks are changed in the profile.
+    const { look } = store.state.player;
+    rows.splice(1, 0, button('dossier', `${mug(look)}<span class="tx"><b>${t('looks.yours')}</b><small>${titleOf(look) || t(`commander.avatars.${look.avatar}`)}</small></span>`, { value: 'profile', style: 'seller entry', 'data-key': 'part-look' }));
 
     return `<div class="fleet trade account"><div class="bar" style="--im:url(${picture('headers/officers')})"><h1>${t('settings')}</h1><p>${t('settings_use')}</p></div>
-        <div class="yard"><div class="sellers">${rows}</div></div>
+        <div class="yard"><div class="sellers">${rows.join('')}</div></div>
         <section class="paper" aria-label="${title(open)}"><div class="doc one" data-key="page-${open}"><div>${PARTS[open].page()}</div></div><div class="sign" data-key="sign-${open}">${PARTS[open].order()}</div></section></div>`;
 }
 
@@ -134,8 +117,6 @@ export const actions = {
         open = name;
         draw(true);
     },
-    wear: (value) => wear(value, () => draw()),
-    portrait: (name) => wear(`avatar:${name}`, () => draw()),
     'start-vacation': () => setVacation(1, 'vacation_started'),
     'end-vacation': () => setVacation(0, 'vacation_ended'),
 };

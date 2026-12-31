@@ -996,7 +996,7 @@ return [
             'needs_pass' => 'You have reached this level. Buy the pass to collect it.',
             'missing' => 'You need :merits more merits.',
             'in_use' => 'You are using it.',
-            'yours' => 'It is yours. You can also change it in Settings.',
+            'yours' => 'It is yours. You can also change it in your profile.',
             'use' => 'Use it',
             'won' => 'You have won: :name',
             'now_bought' => 'The pass is yours. Collect your rewards.',
@@ -1017,10 +1017,9 @@ return [
             'never_lost' => 'What you have reached is never lost, even if the season ends before you collect it.',
         ],
         'looks' => [
-            'yours' => 'Your look',
-            'use' => 'What the others see of you: in the ranking, on the map, in the chat and in your dossier.',
-            'where' => 'You win more with the season pass.',
-            'changed' => 'Your look has changed',
+            'yours' => 'Your profile',
+            'where' => 'You win it with the season pass.',
+            'changed' => 'Your profile has changed',
             'removed' => 'You have taken it off',
             'none' => 'Without it',
             'frame' => [

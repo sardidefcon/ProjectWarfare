@@ -2,7 +2,7 @@
 
 import { closeDossier, openDossier, register } from './dossiers.js';
 import { clock, number } from './format.js';
-import { card, mug, sample } from './looks.js';
+import { card, KINDS, mug, sample } from './looks.js';
 import { send } from './orders.js';
 import { collect } from './quests.js';
 import { store, t, urls } from './store.js';
@@ -12,11 +12,10 @@ import { $, button, heading, icon, line, picture, timeLeft, toast } from './ui.j
 const NARROW = matchMedia('(max-width: 759px), (max-height: 500px)');
 
 const TRACKS = ['free', 'pass'];
-const LOOKS = ['avatar', 'frame', 'title', 'emblem', 'flag'];
 
 const season = () => store.state.staff.season;
 const look = () => store.state.player.look;
-const isLook = ({ kind }) => LOOKS.includes(kind);
+const isLook = ({ kind }) => KINDS.includes(kind);
 
 /** The reward that the player is looking at. */
 let open = null;

@@ -382,14 +382,19 @@ class SimulatedPlayerTest extends IsolatedAccountTestCase
 
         $isPossible = fn (): bool => resolve(MissileMission::class)
             ->isMissionPossible($this->planetService, new Coordinate($home->galaxy, $home->system, $free), PlanetType::Planet, new UnitCollection())->possible;
+        $launch = fn (): TestResponse => $this->postJson('/ajax/galaxy/missile-attack', [
+            'galaxy' => $home->galaxy, 'system' => $home->system, 'position' => $free, 'type' => 1, 'missile_count' => 1, 'target_priority' => 0,
+        ]);
         $this->assertFalse($this->rowOf($base)['actions']['canMissileAttack']);
         $this->assertFalse($isPossible());
+        $launch()->assertStatus(400);
 
         User::whereKey($player->user_id)->update(['vacation_mode' => false]);
         $this->app->forgetInstance(PlayerServiceFactory::class);
         $this->app->forgetInstance(PlanetServiceFactory::class);
         $this->assertTrue($isPossible());
         $this->assertTrue($this->rowOf($base)['actions']['canMissileAttack']);
+        $launch()->assertOk();
     }
 
     public function testTheyLeaveRoomForRealPlayers(): void

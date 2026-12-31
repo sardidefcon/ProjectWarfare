@@ -7,7 +7,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Log;
+use OGame\Factories\GameMissionFactory;
 use OGame\Factories\PlanetServiceFactory;
+use OGame\GameMissions\MissileMission;
+use OGame\GameObjects\Models\Units\UnitCollection;
 use OGame\Models\Alliance;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
@@ -1008,24 +1011,16 @@ class GalaxyController extends OGameController
             ], 400);
         }
 
-        // Check if target is own planet
-        if ($currentPlanet->getPlayer()?->equals($targetPlanet->getPlayer())) {
+        // The same rules as for fleets: whose base it is, whether they are on vacation and how far it is.
+        $possible = GameMissionFactory::getMissionById(MissileMission::getTypeId(), [])->isMissionPossible($currentPlanet, $targetCoordinate, $targetPlanetType, new UnitCollection());
+        if (!$possible->possible) {
             return response()->json([
                 'success' => false,
-                'error' => __('You cannot attack your own planet'),
-            ], 403);
-        }
-
-        // Check range
-        $missileRange = $player->getMissileRange();
-        $distance = $this->calculateSystemDistance($currentPlanet->getPlanetCoordinates(), $targetCoordinate);
-        if ($distance > $missileRange) {
-            return response()->json([
-                'success' => false,
-                'error' => __('Target is out of missile range'),
+                'error' => $possible->error ?: __('You cannot attack your own planet'),
             ], 400);
         }
 
+        $distance = $this->calculateSystemDistance($currentPlanet->getPlanetCoordinates(), $targetCoordinate);
         $flightTime = $this->missileFlightTime($distance);
 
         // Create fleet mission

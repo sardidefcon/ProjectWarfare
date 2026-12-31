@@ -4,6 +4,7 @@ namespace OGame\GameMissions;
 
 use OGame\Enums\FleetMissionStatus;
 use OGame\Enums\FleetSpeedType;
+use OGame\Enums\InstallationType;
 use OGame\Factories\PlayerServiceFactory;
 use OGame\GameMessages\DefenderEspionageDetected;
 use OGame\GameMessages\FleetLostContact;
@@ -22,6 +23,7 @@ use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
 use OGame\Services\CounterEspionageService;
 use OGame\Services\DebrisFieldService;
+use OGame\Services\InstallationService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlatformPlanetService;
 use OGame\Services\PlayerService;
@@ -127,8 +129,8 @@ class EspionageMission extends GameMission
         // Calculate counter-espionage chance
         $counterEspionageService = resolve(CounterEspionageService::class);
         $attackerProbeCount = $mission->espionage_probe;
-        $attackerEspionageLevel = $originPlayer->getEspionageLevel();
-        $defenderEspionageLevel = $targetPlayer->getEspionageLevel();
+        $attackerEspionageLevel = $this->intelligenceAt($origin_planet);
+        $defenderEspionageLevel = $this->intelligenceAt($target_planet);
 
         // TODO: Include ACS Defend fleets in counter-espionage chance calculation
         // Currently only counts planet owner's ships via getDefenderShipCount()
@@ -517,8 +519,8 @@ class EspionageMission extends GameMission
         }
 
         // TODO: Validate this does not cause issues when probing slot 16
-        $attackerEspionageLevel = $originPlayer->getEspionageLevel();
-        $defenderEspionageLevel = $targetPlayer->getEspionageLevel();
+        $attackerEspionageLevel = $this->intelligenceAt($originPlanet);
+        $defenderEspionageLevel = $this->intelligenceAt($targetPlanet);
         $techDifference = $defenderEspionageLevel - $attackerEspionageLevel;
         $levelDifference = max(0, $techDifference);
         $extraProbesRequired = pow($levelDifference, 2);
@@ -555,6 +557,14 @@ class EspionageMission extends GameMission
         $report->save();
 
         return $report->id;
+    }
+
+    /**
+     * Levels of Intelligence at a base, with the ones that the radar of its region adds.
+     */
+    private function intelligenceAt(PlanetService $base): int
+    {
+        return ($base->getPlayer()?->getEspionageLevel() ?? 0) + resolve(InstallationService::class)->effect($base, InstallationType::Radar);
     }
 
     /**

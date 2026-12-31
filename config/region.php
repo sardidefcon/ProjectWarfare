@@ -84,6 +84,13 @@ return [
             'area' => ['x' => 0, 'y' => 63, 'width' => 473, 'height' => 237],
             'free_label' => [228, 190],
             'platform' => ['x' => 1232, 'y' => 573, 'width' => 301, 'label' => [165, 20]],
+            // Other landscapes of the same size, each one in a folder with its west.webp and
+            // east.webp: <type>-ruins, <type>-repaired or <type> for regions with that kind of
+            // installation, and none for those without any. The rest use the main one.
+            'landscapes' => [],
+            // Where the installation stands, and pictures of it with the same names, in the
+            // folder installations.
+            'installation' => ['x' => 760, 'y' => 125, 'width' => 540, 'height' => 310, 'label' => [283, 20], 'photos' => ['radar-ruins']],
             'plots' => [
                 ['x' => 15, 'y' => 575, 'complete' => 'complete-cape'],
                 ['x' => 415, 'y' => 265, 'complete' => 'complete-bay', 'airfield' => [-20, 0]],

@@ -7,6 +7,33 @@
 return [
     'outpost' => 'Outpost',
 
+    // Great installations that the players of a region repair together
+    'installations' => [
+        'radar' => [
+            'name' => 'Radar Station',
+            'description' => 'A giant antenna from another age. Repaired, it raises the Intelligence of every base in the region, both to spy and against spies.',
+            'effect' => '+:amount level of Intelligence|+:amount levels of Intelligence',
+        ],
+        'open_pit_mine' => [
+            'name' => 'Open-pit Mine',
+            'description' => 'An abandoned deposit. Repaired, every base in the region produces more :mineral.',
+            'effect' => '+:amount% of :mineral',
+        ],
+        'fortress' => [
+            'name' => 'Fortress',
+            'description' => 'Huge naval batteries out of order. Repaired, the defenses of every base in the region gain attack, shield and hull. Ships do not.',
+            'effect' => '+:amount% of defense',
+        ],
+        'nuclear_plant' => [
+            'name' => 'Nuclear Power Plant',
+            'description' => 'The rarest installation in the world. Repaired, every base in the region produces more electricity.',
+            'effect' => '+:amount% of electricity',
+        ],
+        'no_base' => 'You need a base in this region to donate.',
+        'closed' => 'Nothing is needed right now.',
+        'nothing_given' => 'Choose how much to donate.',
+    ],
+
     // Oil platforms taken by the pirates
     'platforms' => [
         'pirates' => 'Black Tide',
@@ -475,6 +502,30 @@ return [
         'platform_wreck_use' => 'The platform is gone, but its wreckage is still floating.',
         'platform_none' => 'There is no platform here now.',
         'platform_leaves_first' => 'The Black Tide leaves at :time, before this fleet arrives. Speed up or it will find nobody.',
+        // Great installations in the middle of some regions
+        'installations' => 'Installations',
+        'installation_types' => 'Type',
+        'installations_here' => ':count installations',
+        'in_ruins' => 'In ruins',
+        'inland' => 'Inland',
+        'works_until' => 'level :level in :time',
+        'works_ready' => 'Works for level :level end in',
+        'works_closed' => 'Everything is there. Donations open again when the works end.',
+        'works_done' => 'The works are over.',
+        'fully_repaired' => 'Fully repaired.',
+        'effect_now' => 'Now',
+        'needed_for' => 'Needed for level :level',
+        'donate' => 'Donate',
+        'donate_amount' => 'Donate :amount',
+        'donate_from' => 'Donate from',
+        'donate_no_base' => 'You need a base in this region to donate.',
+        'donate_rules' => 'Works start once everything is there. What is donated is never lost, and it cannot be taken back. All the bases of the region benefit.',
+        'donated' => 'Donated: :amount',
+        'levels' => 'Levels',
+        'leads_to' => 'No effect of its own, counts towards level :level',
+        'no_change' => 'No change',
+        'donors' => 'Donors',
+        'no_donors' => 'Nobody has donated yet.',
         'continent_tab' => 'Continent',
         'previous_continent' => 'Previous continent',
         'next_continent' => 'Next continent',
@@ -1148,6 +1199,7 @@ return [
             'engineer' => 'Chief Engineer',
             'commanding_staff' => 'All officers',
             'items' => 'Boosters',
+            'installation' => 'Installation of the region',
         ],
         'energy_balance' => ':produced produced, :used used',
         'plants_full_power' => 'There is enough electricity for everything.',

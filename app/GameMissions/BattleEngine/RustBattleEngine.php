@@ -146,9 +146,9 @@ class RustBattleEngine extends BattleEngine
                 $defenderUnits->{$unit->unitObject->id} = (object)[
                     'unit_id' => $unit->unitObject->id,
                     'amount' => $unit->amount,
-                    'shield_points' => $unit->unitObject->properties->shield->calculate($defenderPlayer)->totalValue,
-                    'attack_power' => $unit->unitObject->properties->attack->calculate($defenderPlayer)->totalValue,
-                    'hull_plating' => floor($unit->unitObject->properties->structural_integrity->calculate($defenderPlayer)->totalValue / 10),
+                    'shield_points' => $this->defenderValue($unit->unitObject, 'shield', $defenderPlayer),
+                    'attack_power' => $this->defenderValue($unit->unitObject, 'attack', $defenderPlayer),
+                    'hull_plating' => floor($this->defenderValue($unit->unitObject, 'structural_integrity', $defenderPlayer) / 10),
                     'rapidfire' => $rapidfire,
                 ];
             }

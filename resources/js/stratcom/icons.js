@@ -1,5 +1,10 @@
 // Outlines from Tabler Icons (MIT license)
 export const ICONS = {
+    'radar': "<path d='M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9' /><path d='M16 9a5 5 0 1 0 -7 7' /><path d='M20.486 9a9 9 0 1 0 -11.482 11.495' />",
+    'pick': "<path d='M13 8l-9.383 9.418a2.091 2.091 0 0 0 0 2.967a2.11 2.11 0 0 0 2.976 0l9.407 -9.385' /><path d='M9 3h4.586a1 1 0 0 1 .707 .293l6.414 6.414a1 1 0 0 1 .293 .707v4.586a2 2 0 1 1 -4 0v-3l-5 -5h-3a2 2 0 1 1 0 -4' />",
+    'castle': "<path d='M15 19v-2a3 3 0 0 0 -6 0v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-14h4v3h3v-3h4v3h3v-3h4v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1' /><path d='M3 11l18 0' />",
+    'radioactive': "<path d='M13.5 14.6l3 5.19a9 9 0 0 0 4.5 -7.79h-6a3 3 0 0 1 -1.5 2.6' /><path d='M13.5 9.4l3 -5.19a9 9 0 0 0 -9 0l3 5.19a3 3 0 0 1 3 0' /><path d='M10.5 14.6l-3 5.19a9 9 0 0 1 -4.5 -7.79h6a3 3 0 0 0 1.5 2.6' />",
+    'monument': "<path d='M8 18l2 -13l2 -2l2 2l2 13' /><path d='M5 21v-3h14v3' /><path d='M3 21l18 0' />",
     'rig': "<path d='M3 13h18' /><path d='M5 13l-1 8' /><path d='M19 13l1 8' /><path d='M9 13l0 8' /><path d='M15 13l0 8' /><path d='M8 13l3 -10h2l3 10' /><path d='M9.5 8h5' />",
     'chevron-left': "<path d='M15 6l-6 6l6 6' />",
     'chevron-right': "<path d='M9 6l6 6l-6 6' />",

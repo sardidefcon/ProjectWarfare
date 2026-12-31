@@ -15,6 +15,7 @@ use OGame\Models\Highscore;
 use OGame\Models\PiratePlatform;
 use OGame\Models\Planet;
 use OGame\Models\Planet\Coordinate;
+use OGame\Models\Resources;
 use OGame\Services\BuddyService;
 use OGame\Services\CharacterClassService;
 use OGame\Services\ClimateService;
@@ -22,6 +23,8 @@ use OGame\Services\ContinentMapService;
 use OGame\Services\CoordinateDistanceCalculator;
 use OGame\Services\CosmeticService;
 use OGame\Services\DebrisFieldService;
+use OGame\Services\InstallationPlacementService;
+use OGame\Services\InstallationService;
 use OGame\Services\InterfaceStateService;
 use OGame\Services\PhalanxService;
 use OGame\Services\PlanetMoveService;
@@ -739,7 +742,7 @@ class GalaxyController extends OGameController
     /**
      * Bases on the chart of a continent.
      */
-    public function continent(Request $request, PlayerService $player, ContinentMapService $charts, PlatformService $platforms, SettingsService $settings): JsonResponse
+    public function continent(Request $request, PlayerService $player, ContinentMapService $charts, PlatformService $platforms, InstallationPlacementService $placement, InstallationService $installations, SettingsService $settings): JsonResponse
     {
         if ($player->isInVacationMode()) {
             return response()->json([
@@ -750,6 +753,7 @@ class GalaxyController extends OGameController
 
         $continent = min(max($request->integer('continent'), 1), $settings->numberOfGalaxies());
         $platforms->maintain();
+        $placement->maintain();
 
         return response()->json([
             'success' => true,
@@ -757,7 +761,25 @@ class GalaxyController extends OGameController
             'bases' => $charts->bases($continent, $player),
             'platforms' => $platforms->onContinent($continent, $player->getId())->map(fn (PiratePlatform $platform): array => $platforms->describe($platform, $player)),
             'wreckage' => (object)$platforms->wreckage($continent),
+            'installations' => $installations->onContinent($continent),
         ]);
+    }
+
+    /**
+     * Gives resources of a base to the installation of its region.
+     */
+    public function donate(Request $request, PlayerService $player, InstallationService $installations): JsonResponse
+    {
+        $request->validate(['installation' => 'required|integer', 'base' => 'required|integer', 'metal' => 'integer|min:0', 'crystal' => 'integer|min:0', 'deuterium' => 'integer|min:0']);
+        $offer = new Resources($request->integer('metal'), $request->integer('crystal'), $request->integer('deuterium'), 0);
+
+        try {
+            $given = $installations->donate($player, $request->integer('installation'), $request->integer('base'), $offer);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+        }
+
+        return response()->json(['status' => 'success', 'given' => $given]);
     }
 
     /**
@@ -778,6 +800,9 @@ class GalaxyController extends OGameController
         $platforms = resolve(PlatformService::class);
         $platforms->maintain();
         $platform = $platforms->at(new Coordinate($galaxy, $system, $settingsService->platformPosition()), $player->getId());
+        resolve(InstallationPlacementService::class)->maintain();
+        $installations = resolve(InstallationService::class);
+        $installation = $installations->at($galaxy, $system);
         $galaxyContent = $this->getGalaxyArray($galaxy, $system, $player, $planetServiceFactory, $phalanxService);
         $slotsColonized = $this->calculateColonizedSlots($galaxyContent);
 
@@ -817,11 +842,13 @@ class GalaxyController extends OGameController
             'galaxyContent' => $galaxyContent,
             'platform' => $platform === null ? null : $platforms->describe($platform, $player),
             'offshore' => resolve(RegionMapService::class)->platform($climate),
+            'installation' => $installation === null ? null : $installations->describe($installation),
             'map' => resolve(RegionMapService::class)->build(
                 $climate,
                 $this->planetsInView,
                 $player,
-                $settingsService->positionsPerSystem()
+                $settingsService->positionsPerSystem(),
+                $installation
             ),
             'hasAdmiral' => $player->hasAdmiral(),
             'hasBirthdayPlanet' => false,

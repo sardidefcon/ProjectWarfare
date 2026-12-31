@@ -5,18 +5,21 @@ import { WIDE } from './base.js';
 import { aboutRegion, goToRegion, loadChart, markChart, mountChart, showChart, uncover, zoom } from './chart.js';
 import { closeDossier, dossier, drawDossier, openDossier, register } from './dossiers.js';
 import { duration, escape, number, short } from './format.js';
-import { placeName, RELATION_ICONS } from './frame.js';
+import { INSTALLATION_ICONS, placeName, RELATION_ICONS } from './frame.js';
 import { card } from './looks.js';
 import { seen } from './news.js';
 import { send } from './orders.js';
-import { drawScreen, patch } from './scene.js';
-import { now, RESOURCES, store, t, urls } from './store.js';
-import { $, button, heading, icon, line, link, photo, picture, pips, stepper, timeLeft, toast } from './ui.js';
+import { centerScene, drawScreen, patch } from './scene.js';
+import { now, RESOURCES, stock, store, t, urls } from './store.js';
+import { $, button, heading, icon, line, link, photo, picture, pips, progress, resourceRow, stepper, timeLeft, toast } from './ui.js';
 
 const BASE = 1;
 const DEBRIS = 2;
 const OUTPOST = 3;
 const PLATFORM = 5;
+
+/** Stands for a location of the region on the chart, as the installation is in the middle. */
+const INLAND = 0;
 
 const TRANSPORT = 3;
 const ATTACK = 1;
@@ -51,6 +54,7 @@ const continent = {
     bases: [],
     /** Platforms of the pirates, and wreckage where there was one. */
     sites: [],
+    installations: [],
     received: 0,
     chosen: null,
     lines: LINES,
@@ -153,13 +157,18 @@ const awayText = (distance) => (distance ? t(distance === 1 ? 'region_away' : 'r
 
 const showsSites = () => !continent.hidden.has('pirate');
 
+const showsInstallations = () => !continent.hidden.has('installation');
+
 /** What the filters leave. Wreckage goes with the platforms, although its level is no longer known. */
 const shownPlaces = () => [
     ...continent.bases.filter(({ relation }) => !continent.hidden.has(relation)),
     ...(showsSites() ? continent.sites.filter(({ level }) => !continent.hidden.has(`level-${level}`)) : []),
+    ...(showsInstallations() ? continent.installations.filter(({ type }) => !continent.hidden.has(`type-${type}`)) : []),
 ];
 
 const basesIn = (number) => continent.bases.filter((base) => base.region === number);
+
+const installationIn = (number) => continent.installations.find((installation) => installation.region === number);
 
 const siteIn = (number) => continent.sites.find((site) => site.region === number);
 
@@ -169,9 +178,19 @@ const ownerOf = ({ relation, owner, alliance }) => (relation === 'own' ? t('your
 
 const platformName = (level) => t('platform_level', { level });
 
+/** What an installation does for the bases of its region, or in what state it is. */
+const stateOf = ({ level, effect, worksEnd }) => [
+    level ? effect : t('in_ruins'), worksEnd > now() ? t('works_until', { level: level + 1, time: timeLeft(worksEnd) }) : '',
+].filter(Boolean).join(' · ');
+
+const iconOf = ({ relation, type }) => icon(INSTALLATION_ICONS[type] ?? RELATION_ICONS[relation]);
+
+/** Coordinates of a place of the chart. An installation belongs to its whole region. */
+const addressOf = ({ region: number, location }) => `${continent.number}:${number}${location === INLAND ? '' : `:${location}`}`;
+
 /** Who has a place of the chart, or how long it will be there. */
 const holderOf = (place) => (place.relation === 'pirate' ? t('leaves_after', { time: timeLeft(place.expiresAt) })
-    : place.relation === 'wreck' ? t('for_anyone') : ownerOf(place));
+    : place.relation === 'wreck' ? t('for_anyone') : place.relation === 'installation' ? stateOf(place) : ownerOf(place));
 
 /** Platforms and wreckage off the coast of a continent, as if they were bases. */
 function sitesFrom(platforms, wreckage) {
@@ -186,11 +205,12 @@ function sitesFrom(platforms, wreckage) {
 async function loadBases() {
     const { number } = continent;
     continent.received = now();
-    const { bases, platforms, wreckage } = await ask(urls.continent, { continent: number }, { method: 'GET' });
+    const { bases, platforms, wreckage, installations } = await ask(urls.continent, { continent: number }, { method: 'GET' });
     if (number !== continent.number) return;
 
     continent.bases = bases;
     continent.sites = sitesFrom(platforms, wreckage);
+    continent.installations = installations.map((installation) => ({ ...installation, relation: 'installation', location: INLAND }));
     drawMarks();
     draw();
 }
@@ -208,7 +228,7 @@ async function openContinent(number, focus = null) {
     }
 
     const isNew = continent.number !== number || !continent.chart;
-    if (isNew) Object.assign(continent, { number, chart: null, bases: [], sites: [], chosen: null, lines: LINES });
+    if (isNew) Object.assign(continent, { number, chart: null, bases: [], sites: [], installations: [], chosen: null, lines: LINES });
     view.screen = 'continent';
     closeDossier();
     remember();
@@ -239,13 +259,14 @@ async function choose(number, location = null) {
     continent.chosen = { region: number, location };
     drawMarks();
     isChoosing = true;
-    const isKnown = !location || await loadRegion(continent.number, number);
+    const isKnown = location === null || await loadRegion(continent.number, number);
     isChoosing = false;
     if (!isKnown) return;
     if (view.screen !== 'continent' || continent.chosen?.region !== number || continent.chosen.location !== location) return;
 
     if (view.list && !WIDE.matches) view.list = false;
-    if (location) openDossier('plot', location);
+    if (location === INLAND) openDossier('installation');
+    else if (location) openDossier('plot', location);
     else openDossier('shore', number);
     draw();
     drawMarks();
@@ -263,7 +284,7 @@ const chartHandlers = {
     describe({ bases, region: number }) {
         const own = nearestOwn(number ?? bases[0].region);
         const away = own ? awayText(own.distance) : '';
-        if (bases?.length > 1) return `${t({ pirate: 'platforms_here', wreck: 'wrecks_here' }[bases[0].relation] ?? 'bases_here', { count: bases.length })}<small>${t('tap_to_enlarge')}</small>`;
+        if (bases?.length > 1) return `${t({ pirate: 'platforms_here', wreck: 'wrecks_here', installation: 'installations_here' }[bases[0].relation] ?? 'bases_here', { count: bases.length })}<small>${t('tap_to_enlarge')}</small>`;
         if (bases) return `${escape(bases[0].name)}<small>${[holderOf(bases[0]), away].filter(Boolean).join(' · ')}</small>`;
 
         const { length } = basesIn(number);
@@ -287,10 +308,10 @@ const continentSteps = () => `<div class="seg compass">${button('step-continent'
     ${button('dossier', `<b>${t('continent', { number: continent.number })}</b><small>${continentOf(continent.number).climateName}</small>`, { value: `continent:${continent.number}`, style: 'plate where-to' })}
     ${button('step-continent', icon('chevron-right'), { value: 1, style: 'plate', 'aria-label': t('next_continent') })}</div>`;
 
-const FILTERS = { own: 'your_bases', ally: 'allies', neutral: 'others', pirate: 'platforms' };
+const FILTERS = { own: 'your_bases', ally: 'allies', neutral: 'others', pirate: 'platforms', installation: 'installations' };
 
 const filters = () => `<div class="chips" role="group" aria-label="${t('chart_shows')}">${Object.entries(FILTERS).map(([relation, label]) => button('filter',
-    `<i>${icon(RELATION_ICONS[relation])}</i><span>${t(label)}</span><b>${number([...continent.bases, ...continent.sites].filter((place) => place.relation === relation).length)}</b>`, {
+    `<i>${icon(RELATION_ICONS[relation])}</i><span>${t(label)}</span><b>${number([...continent.bases, ...continent.sites, ...continent.installations].filter((place) => place.relation === relation).length)}</b>`, {
         value: relation, style: `plate chip r-${relation}`, 'aria-pressed': continent.hidden.has(relation) ? 'false' : 'true', 'aria-label': t(label),
     })).join('')}</div>`;
 
@@ -307,12 +328,13 @@ const prizes = ({ fuel, influence, wreckage }) => [
     wreckage ? `<span class="wreck">${icon('package')}${short(wreckage)}</span>` : '',
 ].join('');
 
-function continentLine({ name, region: system, location, distance, ...place }) {
+function continentLine({ distance, ...place }) {
+    const { name, region: system, location } = place;
     const isChosen = continent.chosen?.region === system && continent.chosen.location === location;
     const { relation, level } = place;
 
-    return `<div class="line spot-line r-${relation} ${isChosen ? 'busy' : ''}">${button('locate', `<i>${icon(RELATION_ICONS[relation])}</i>
-        <span class="tx"><b>${escape(name)}${level ? pips(level) : ''}</b><small>${continent.number}:${system}:${location} · ${holderOf(place)}</small><span class="rs">${prizes(place)}</span></span>
+    return `<div class="line spot-line r-${relation} ${isChosen ? 'busy' : ''}">${button('locate', `<i>${iconOf(place)}</i>
+        <span class="tx"><b>${escape(name)}${level ? pips(level) : ''}</b><small>${addressOf(place)} · ${holderOf(place)}</small><span class="rs">${prizes(place)}</span></span>
         ${relation !== 'own' && distance !== null ? `<small class="away">${awayText(distance)}</small>` : ''}`, { value: `${continent.number}:${system}:${location}`, style: 'g' })}</div>`;
 }
 
@@ -322,6 +344,14 @@ const levels = () => `<div class="levels" role="group" aria-label="${t('platform
     value: `level-${level}`, style: 'plate sq', 'aria-pressed': continent.hidden.has(`level-${level}`) ? 'false' : 'true', 'aria-label': platformName(level),
 })).join('')}</div>`;
 
+const installationTypes = () => {
+    const names = new Map(continent.installations.map(({ type, name }) => [type, name]));
+
+    return `<div class="levels r-installation" role="group" aria-label="${t('installation_types')}"><span>${t('installation_types')}</span>${Object.keys(INSTALLATION_ICONS).filter((type) => names.has(type)).map((type) => button('filter', icon(INSTALLATION_ICONS[type]), {
+        value: `type-${type}`, style: 'plate sq', 'aria-pressed': continent.hidden.has(`type-${type}`) ? 'false' : 'true', 'aria-label': names.get(type), title: names.get(type),
+    })).join('')}</div>`;
+};
+
 function continentList() {
     const places = shownPlaces().map((place) => ({ ...place, distance: nearestOwn(place.region)?.distance ?? null }));
     const isByDistance = places.some(({ distance }) => distance !== null);
@@ -330,11 +360,11 @@ function continentList() {
     const left = places.length - continent.lines;
     const summary = places.length === 1 ? t('place_here') : places.length ? t(isByDistance ? 'places_by_distance' : 'places_by_region', { count: number(places.length) }) : continent.chart ? t('nothing_shown') : t('chart_opening');
 
-    return `${showsSites() && continent.sites.length ? levels() : ''}<p class="summary">${summary}</p>${places.slice(0, continent.lines).map(continentLine).join('')}
+    return `${showsSites() && continent.sites.length ? levels() : ''}${showsInstallations() && continent.installations.length ? installationTypes() : ''}<p class="summary">${summary}</p>${places.slice(0, continent.lines).map(continentLine).join('')}
         ${left > 0 ? button('more-lines', t('show_more', { count: number(left) }), { style: 'plate' }) : ''}`;
 }
 
-const flag = (relation, text) => `<span class="flag"><i>${icon(RELATION_ICONS[relation])}</i>${text}</span>`;
+const flag = (relation, text, name = RELATION_ICONS[relation]) => `<span class="flag"><i>${icon(name)}</i>${text}</span>`;
 
 /** The platform of the pirates in the waters of the region, or the wreckage where it was. */
 function offshore() {
@@ -355,6 +385,20 @@ function offshore() {
         ${button('plot', flag('pirate', `<span>${t('pirates')}${pips(level)}</span>${debris ? icon('package') : ''}`), {
         value: world.platform, style: 'mark tall r-pirate', css: `left:${label.left}%;top:${label.top}%`,
         'aria-label': `${place}, ${platformName(level)}`,
+    })}`;
+}
+
+/** The great installation in the middle of the region. Where there is none, its picture is only landscape. */
+function inland() {
+    const { installation, map: { installation: place } } = region;
+    if (!installation) return '';
+
+    const { area, label } = place;
+    const { name, type, level } = installation;
+
+    return `<button type="button" class="plot" tabindex="-1" aria-hidden="true" data-action="installation" style="left:${area.left}%;top:${area.top}%;width:${area.width}%;height:${area.height}%"></button>
+        ${button('installation', flag('installation', `<span>${name}${pips(level)}</span>`, INSTALLATION_ICONS[type]), {
+        style: 'mark tall r-installation', css: `left:${label.left}%;top:${label.top}%;--foot:${area.top + area.height}%`, 'aria-label': `${name}, ${level ? t('level', { level }) : t('in_ruins')}`,
     })}`;
 }
 
@@ -380,7 +424,7 @@ function landscape() {
     const focus = own ? (own.area.left + own.area.width / 2) / 100 : 0.25;
 
     return `<div class="pan" data-focus="${focus}"><div class="scene land" data-ratio="4">
-        <img src="${halves[0]}" alt="" style="left:0;top:0;width:50.02%;height:100%"><img src="${halves[1]}" alt="" style="left:50%;top:0;width:50%;height:100%">${art}${plots}${offshore()}</div></div>`;
+        <img src="${halves[0]}" alt="" style="left:0;top:0;width:50.02%;height:100%"><img src="${halves[1]}" alt="" style="left:50%;top:0;width:50%;height:100%">${art}${plots}${inland()}${offshore()}</div></div>`;
 }
 
 function row(place) {
@@ -424,7 +468,15 @@ function beyond() {
         <div class="end">${spy}</div></div>`;
 }
 
-const regionList = () => `${locations().map(row).join('')}${openSea()}${beyond()}`;
+function installationRow() {
+    const { installation } = region;
+    if (!installation) return '';
+
+    return `<div class="line spot-line r-installation">${button('installation', `<b class="nr"></b><i>${icon(INSTALLATION_ICONS[installation.type])}</i>
+        <span class="tx"><b>${installation.name}${pips(installation.level)}</b><small>${stateOf(installation)}</small></span>`, { style: 'g' })}</div>`;
+}
+
+const regionList = () => `${installationRow()}${locations().map(row).join('')}${openSea()}${beyond()}`;
 
 function continentRow({ number: count, climateName, image, bases, temperature }) {
     return `<div class="line ${bases.length ? 'busy' : ''}">${button('locate', `<img src="${image}" alt=""><b class="q">${count}</b>
@@ -580,6 +632,33 @@ export const actions = {
 
     plot: (position) => openDossier('plot', Number(position)),
 
+    installation() {
+        const pan = view.screen === 'region' && $('.pan:has(.land)');
+        const { area } = region.map.installation;
+        if (pan) centerScene(pan, (area.left + area.width / 2) / 100);
+        openDossier('installation');
+    },
+
+    'donate-from'(id) {
+        dossier.input = { base: Number(id) };
+        drawDossier();
+    },
+
+    offer(index) {
+        dossier.input[RESOURCES[index]] = offerLimit(Number(index));
+        drawDossier();
+    },
+
+    donate(installation) {
+        const [metal, crystal, deuterium] = offers();
+        send(urls.donate, { installation, base: donor().id, metal, crystal, deuterium }, ({ given }) => {
+            dossier.input = { base: dossier.input.base };
+            toast(t('donated', { amount: number(given.reduce((sum, amount) => sum + amount, 0)) }));
+            reload();
+            if (view.screen === 'continent') loadBases().catch(() => {});
+        });
+    },
+
     async region(value) {
         const [galaxy, system, position] = positionOf(value);
         if (!region) {
@@ -720,7 +799,7 @@ function own(place) {
 
     return {
         body: `${current ? photo(current.image, stageOf(position)) : ''}${heading(escape(base.planetName), t('location', { coordinates: coordinates(position) }))}
-            ${trips(base)}${debrisOf(place)}
+            ${trips(base)}${debrisOf(place)}${installationLine()}
             ${outpost ? `<h2>${t('outpost')}: ${escape(outpost.planetName)}</h2>${trips(outpost)}${enter(outpost, t('enter_outpost'), 'plate')}` : ''}`,
         foot: enter(base, t('enter_base'), 'go'),
     };
@@ -736,7 +815,7 @@ function free(place) {
     return {
         body: `${heading(nameOf(place), t('location', { coordinates: coordinates(position) }))}
             ${line(t('climate'), climateName)}${effects ? `<p class="t">${effects}</p>` : ''}
-            <p class="t">${t(reserved ? 'reserved_use' : destroyed ? 'ruins_use' : 'free_use')}</p>${debrisOf(place)}
+            <p class="t">${t(reserved ? 'reserved_use' : destroyed ? 'ruins_use' : 'free_use')}</p>${installationLine()}${debrisOf(place)}
             ${open && move?.planetMovePossible && !store.state.base.outpost ? `<h2>${t('or_move')}</h2><div class="orders">${order('dossier', `relocate:${position}`, 'anchor', t('move_base', { name: escape(store.state.base.name) }), t('influence_price', { amount: number(world.relocationCost) }))}</div>` : ''}`,
         foot: open ? `${settle.obstacles.length ? `<p>${settle.obstacles.join('<br>')}</p>` : ''}
             ${settle.obstacles.length ? button('plot', t('missions.7'), { value: position, style: 'go', disabled: true }) : link(missionUrl(position, BASE, SETTLE), `${icon('flag')}${t('missions.7')}`, { style: 'go' })}` : '',
@@ -772,6 +851,83 @@ function platformSheet(place) {
     };
 }
 
+/* The installation of the region: what it gives, what it needs, and who has helped. */
+
+/** Bases of the player that can give resources to the installation. */
+const donorBases = () => store.state.bases.filter(({ outpost, coordinates: place }) => !outpost && place.startsWith(`${region.galaxy}:${region.system}:`));
+
+/** The base that gives. Unless the player chooses another one, it is the current one. */
+function donor() {
+    const bases = donorBases();
+    return bases.find(({ id }) => id === dossier.input.base) ?? bases.find(({ current }) => current) ?? bases[0] ?? null;
+}
+
+const donorStock = (index) => Math.max(0, Math.floor(donor().current ? stock(index) : donor().stock[index]));
+
+/** The most of a resource that can be given: what is still needed, as far as the base has it. */
+const offerLimit = (index) => Math.min(region.installation.cost[index] - region.installation.given[index], donorStock(index));
+
+const offers = () => RESOURCES.map((name, index) => Math.min(dossier.input[name] ?? 0, offerLimit(index)));
+
+function needs({ cost, given, level }) {
+    const canGive = Boolean(donor()) && !store.state.player.vacation;
+
+    return `<h2>${t('needed_for', { level: level + 1 })}</h2><div class="load">${RESOURCES.map((name, index) => {
+        const limit = canGive ? offerLimit(index) : 0;
+        const isFull = given[index] >= cost[index];
+
+        return `<div class="want"><div class="ln"><img src="${picture(name)}" alt=""><span>${t(name)}<small class="${isFull ? 'up' : ''}">${number(given[index])} / ${number(cost[index])}</small></span>
+            ${isFull ? `<b class="up">${icon('check')}</b>` : canGive ? `<input type="number" inputmode="numeric" min="0" max="${limit}" placeholder="0" value="${offers()[index] || ''}" data-input="${name}" aria-label="${t(name)}" ${limit ? '' : 'disabled'}>
+            ${button('offer', t('fill'), { value: index, style: 'plate', disabled: !limit || offers()[index] === limit })}` : ''}</div>
+            <div class="meter" style="--p:${Math.min(100, (given[index] / Math.max(1, cost[index])) * 100)}%"></div></div>`;
+    }).join('')}</div>`;
+}
+
+function works({ level, worksStart, worksEnd }) {
+    return `${line(t('works_ready', { level: level + 1 }), timeLeft(worksEnd), { image: picture('time') })}
+        <div class="meter" style="--p:${progress(worksStart, worksEnd)}%" data-start="${worksStart}" data-until="${worksEnd}"></div>`;
+}
+
+/** Every level with what it gives. Some only lead to the next one that changes something. */
+const steps = ({ level, levels: list }) => `<h2>${t('levels')}</h2><ol class="grades">${list.map(({ effect, isStep, cost, time }, index) => {
+    const goal = list.findIndex((item, other) => other > index && !item.isStep) + 1;
+
+    return `<li class="${index < level ? 'done' : index === level ? 'next' : ''}"><i>${index < level ? icon('check') : index + 1}</i>
+        <span><b class="${isStep ? 'none' : ''}">${isStep ? (goal ? t('leads_to', { level: goal }) : t('no_change')) : effect}</b><small>${number(cost)} · ${duration(time)}</small></span></li>`;
+}).join('')}</ol>`;
+
+const donors = ({ donors: list }) => `<h2>${t('donors')}</h2>${list.length ? `<ol class="donors">${list.map(({ name, alliance, amounts }) =>
+    `<li class="${name === store.state.player.name ? 'me' : ''}"><span><b>${escape(name)}</b>${alliance ? ` [${escape(alliance)}]` : ''}</span>${resourceRow(amounts)}</li>`).join('')}</ol>` : `<p class="t">${t('no_donors')}</p>`}`;
+
+function installationSheet() {
+    const { installation, map: { installation: { photo: image } } } = region;
+    const { id, name, level, levels: list, effect, description, cost, worksEnd } = installation;
+    const bases = donorBases();
+    const isWorking = worksEnd > now();
+    const total = cost && donor() ? offers().reduce((sum, amount) => sum + amount, 0) : 0;
+    const choice = cost && bases.length > 1 ? `<h2>${t('donate_from')}</h2><div class="options">${bases.map((base) => button('donate-from', escape(base.name), {
+        value: base.id, style: 'option', 'aria-pressed': base.id === donor().id ? 'true' : 'false',
+    })).join('')}</div>` : '';
+
+    const foot = isWorking ? `<p class="ok">${t('works_closed')}</p>`
+        : !cost ? `<p class="ok">${level === list.length ? t('fully_repaired') : t('works_done')}</p>`
+            : !bases.length ? `<p>${t('donate_no_base')}</p>`
+                : button('donate', total ? t('donate_amount', { amount: number(total) }) : t('donate'), { value: id, style: 'go', disabled: !total || store.state.player.vacation });
+
+    return {
+        body: `${image ? photo(image, t('region_at', { coordinates: `${region.galaxy}:${region.system}` })) : ''}
+            ${heading(`${name} ${pips(level)}`, `${t('region_at', { coordinates: `${region.galaxy}:${region.system}` })} · ${level ? t('level', { level }) : t('in_ruins')}`)}
+            <p class="t">${description}</p>
+            ${line(t('effect_now'), effect ?? t('none'), { style: effect ? 'up' : '' })}
+            ${isWorking ? works(installation) : ''}${cost ? `${needs(installation)}${choice}<p class="t">${t('donate_rules')}</p>` : ''}
+            ${steps(installation)}${donors(installation)}`,
+        foot,
+    };
+}
+
+/** What the installation of the region does, for those who live there or think about it. */
+const installationLine = () => (region.installation ? `<div class="orders">${button('installation', `${icon(INSTALLATION_ICONS[region.installation.type])}<span><b>${region.installation.name}</b><small>${stateOf(region.installation)}</small></span>`, { style: 'order' })}</div>` : '');
+
 /** Region picker: the number of the region and the way there. */
 const picker = (continent) => ({
     body: `<h2>${t('region')}</h2>${stepper('region', dossier.input.region ?? region?.system ?? 1, world.regions)}`,
@@ -804,6 +960,8 @@ register({
         return withRegion(place.relation === 'own' ? own(place) : foreign(place));
     },
 
+    installation: () => (region?.installation ? withRegion(installationSheet()) : null),
+
     /** A region of the chart: how far it is and who lives there. */
     shore(count) {
         const { climateName } = continentOf(continent.number);
@@ -812,11 +970,13 @@ register({
         const near = nearestOwn(count);
         const bases = basesIn(count);
         const site = siteIn(count);
+        const installation = installationIn(count);
 
         return {
             body: `${heading(t('region_at', { coordinates: place }), [climateName, t(island ? 'on_island' : 'on_coast'), t('square', { square })].join(', '))}
                 ${near ? line(t('distance'), `${awayText(near.distance)}${near.distance ? ` <small>${t('from_base', { name: escape(near.name) })}</small>` : ''}`) : ''}
                 ${line(t('occupied'), t('occupied_of', { count: bases.length, total: world.locations }))}
+                ${installation ? `<h2>${t('inland')}</h2><div class="orders">${order('locate', `${place}:${INLAND}`, INSTALLATION_ICONS[installation.type], installation.name, stateOf(installation))}</div>` : ''}
                 ${site ? `<h2>${t('off_the_coast')}</h2><div class="orders">${order('locate', `${place}:${site.location}`, RELATION_ICONS[site.relation], site.name, holderOf(site))}</div>` : ''}
                 ${bases.length ? `<h2>${t('who_is_here')}</h2><div class="orders">${bases.map((base) =>
         order('locate', `${place}:${base.location}`, RELATION_ICONS[base.relation], escape(base.name), `${place}:${base.location} · ${ownerOf(base)}`)).join('')}</div>` : `<p class="t">${t('empty_coast')}</p>`}`,

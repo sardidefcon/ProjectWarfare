@@ -135,6 +135,7 @@ class InterfaceComposer
             'formations' => 'fleet.templates.store',
             'region' => 'galaxy.ajax',
             'continent' => 'galaxy.continent',
+            'donate' => 'installation.donate',
             'fireMissiles' => 'galaxy.missile-attack',
             'radar' => 'phalanx.scan',
             'relocate' => 'planetMove.move',

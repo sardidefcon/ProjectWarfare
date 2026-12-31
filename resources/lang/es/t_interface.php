@@ -5,6 +5,33 @@
  */
 return [
     'outpost' => 'Puesto avanzado',
+    // Great installations that the players of a region repair together
+    'installations' => [
+        'radar' => [
+            'name' => 'Estación de radar',
+            'description' => 'Una antena gigante de otra época. Reparada, sube la Inteligencia de todas las bases de la región, tanto al espiar como al ser espiadas.',
+            'effect' => '+:amount nivel de Inteligencia|+:amount niveles de Inteligencia',
+        ],
+        'open_pit_mine' => [
+            'name' => 'Mina a cielo abierto',
+            'description' => 'Un yacimiento abandonado. Reparada, todas las bases de la región producen más :mineral.',
+            'effect' => '+:amount % de :mineral',
+        ],
+        'fortress' => [
+            'name' => 'Fortaleza',
+            'description' => 'Enormes baterías navales fuera de servicio. Reparada, las defensas de todas las bases de la región ganan ataque, escudo y blindaje. Los barcos, no.',
+            'effect' => '+:amount % de defensa',
+        ],
+        'nuclear_plant' => [
+            'name' => 'Central nuclear',
+            'description' => 'La instalación más rara del mundo. Reparada, todas las bases de la región producen más electricidad.',
+            'effect' => '+:amount % de electricidad',
+        ],
+        'no_base' => 'Necesitas una base en esta región para donar.',
+        'closed' => 'Ahora mismo no hace falta nada.',
+        'nothing_given' => 'Elige cuánto donar.',
+    ],
+
     // Oil platforms taken by the pirates
     'platforms' => [
         'pirates' => 'Marea Negra',
@@ -441,6 +468,30 @@ return [
         'platform_none' => 'Ahora no hay ninguna plataforma aquí.',
         'platform_leaves_first' => 'Marea Negra se marcha a las :time, antes de que llegue esta flota. Ve más rápido o no encontrará a nadie.',
         // Chart of a continent
+        // Great installations in the middle of some regions
+        'installations' => 'Instalaciones',
+        'installation_types' => 'Tipo',
+        'installations_here' => ':count instalaciones',
+        'in_ruins' => 'En ruinas',
+        'inland' => 'En el interior',
+        'works_until' => 'nivel :level en :time',
+        'works_ready' => 'La obra del nivel :level acaba en',
+        'works_closed' => 'Ya está todo. Se podrá volver a donar cuando acabe la obra.',
+        'works_done' => 'La obra ha terminado.',
+        'fully_repaired' => 'Reparada por completo.',
+        'effect_now' => 'Ahora',
+        'needed_for' => 'Hace falta para el nivel :level',
+        'donate' => 'Donar',
+        'donate_amount' => 'Donar :amount',
+        'donate_from' => 'Donar desde',
+        'donate_no_base' => 'Necesitas una base en esta región para donar.',
+        'donate_rules' => 'La obra empieza cuando está todo. Lo donado no se pierde nunca, pero tampoco se devuelve. Se benefician todas las bases de la región.',
+        'donated' => 'Donado: :amount',
+        'levels' => 'Niveles',
+        'leads_to' => 'Sin efecto propio, acerca al nivel :level',
+        'no_change' => 'Sin cambios',
+        'donors' => 'Donantes',
+        'no_donors' => 'Nadie ha donado todavía.',
         'continent_tab' => 'Continente',
         'previous_continent' => 'Continente anterior',
         'next_continent' => 'Continente siguiente',
@@ -1136,6 +1187,7 @@ return [
             'engineer' => 'Ingeniero Jefe',
             'commanding_staff' => 'Todos los oficiales',
             'items' => 'Impulsos',
+            'installation' => 'Instalación de la región',
         ],
         'energy_balance' => ':produced producida, :used consumida',
         'plants_full_power' => 'Hay electricidad suficiente para todo.',

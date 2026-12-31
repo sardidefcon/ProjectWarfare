@@ -15,7 +15,7 @@ class ProductionStateService
     /**
      * Bonuses that add to what the plants produce on their own.
      */
-    private const array BONUSES = ['plasma_technology', 'climate', 'character_class', 'geologist', 'engineer', 'commanding_staff', 'items'];
+    private const array BONUSES = ['plasma_technology', 'climate', 'character_class', 'geologist', 'engineer', 'commanding_staff', 'items', 'installation'];
 
     public function __construct(
         private PlayerService $player,

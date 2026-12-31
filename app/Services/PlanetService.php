@@ -1429,7 +1429,8 @@ class PlanetService
      */
     public function updateResourcesUntil(int $until_time, bool $save_planet = true): void
     {
-        // An officer or a booster that ended in the meantime only helped until that moment.
+        // An officer or a booster that ended in the meantime only helped until that moment, and
+        // the installation of the region only from the moment its works ended.
         $officers = resolve(OfficerService::class);
         $player = $this->getPlayer();
         $last_update = (int)$this->planet->time_last_update;
@@ -1437,6 +1438,7 @@ class PlanetService
             $endings = array_unique([
                 ...$officers->endingsBetween($player->getId(), $last_update, $until_time),
                 ...resolve(BoosterService::class)->endingsBetween($this->getPlanetId(), $last_update, $until_time),
+                ...resolve(InstallationService::class)->changesBetween($this, $last_update, $until_time),
             ]);
             sort($endings);
 

@@ -110,7 +110,23 @@ class CharacterClassService
             return 0;
         }
 
+        // So is the change that the campaign gives, for some days
+        if ($this->freeChangeUntil($user) !== null) {
+            return 0;
+        }
+
         return 500000;
+    }
+
+    /**
+     * Until when the change of class that the campaign gives can be used, if it is still there.
+     *
+     * @param User $user
+     * @return int|null
+     */
+    public function freeChangeUntil(User $user): int|null
+    {
+        return $user->class_change_until?->isFuture() ? (int)$user->class_change_until->timestamp : null;
     }
 
     /**
@@ -170,6 +186,10 @@ class CharacterClassService
 
         // Update user's character class
         $user->character_class = $newClass->value;
+        if ($user->character_class_free_used) {
+            // Any change uses up the free one. The first choice does not need it.
+            $user->class_change_until = null;
+        }
         $user->character_class_free_used = true;
         $user->character_class_changed_at = now();
         $user->save();

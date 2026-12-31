@@ -7,6 +7,7 @@ import { onChange, refresh } from './api.js';
 import { drawBase, highlight, view, WIDE, ZONES } from './base.js';
 import * as bases from './bases.js';
 import * as chat from './chat.js';
+import * as commander from './commander.js';
 import * as comrades from './comrades.js';
 import { closeDossier, dossier, drawDossier, openDossier, stamp } from './dossiers.js';
 import * as depot from './depot.js';
@@ -34,7 +35,7 @@ import { $, $$, button, icon, progress, toast } from './ui.js';
 
 /** The module of the screen, if it is not the base. */
 const screens = {
-    fleet, map, reports, chat, comrades, alliance, market, merchant, ranking, staff, production, account, search, notes, server, hub, depot, bases, admin,
+    fleet, map, reports, chat, comrades, alliance, market, merchant, ranking, staff, production, account, search, notes, server, hub, depot, bases, admin, commander,
 }[page] ?? null;
 
 const SCENE_KEY = 'stratcom.scene';

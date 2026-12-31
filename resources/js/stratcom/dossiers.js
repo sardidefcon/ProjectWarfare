@@ -354,6 +354,7 @@ const dossiers = {
         return {
             body: `${heading(escape(player.name), player.rank ? t('points_rank', { points, rank: number(player.rank) }) : t('points_only', { points }))}
                 ${line(t('class'), player.class ?? t('no_class'))}
+                ${player.classChangeUntil ? line(t('commander.gift'), timeLeft(player.classChangeUntil), { image: picture('time') }) : ''}
                 ${line(t('influence'), number(player.influence), { image: picture('influence') })}${menuSections()}`,
         };
     },

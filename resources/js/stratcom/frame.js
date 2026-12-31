@@ -81,7 +81,7 @@ export function drawTop() {
             ${link(urls.reports, `<img src="${picture('reports')}" alt="${t('reports')}">${badge(counts.messages)}`, { style: 'mail' })}
             ${questButton()}
             ${staffBar()}
-            ${button('menu', `<img src="${picture('avatars/commander')}" alt="${t('menu')}">${badge(waiting)}`, { style: 'av' })}
+            ${button('menu', `<img src="${picture(`avatars/${store.state.player.avatar}`)}" alt="${t('menu')}">${badge(waiting)}`, { style: 'av' })}
         </div>`;
 
     drawStock();
@@ -233,7 +233,15 @@ function attackBlockTag() {
         <span><b>${t('attack_block')}</b><small>${countdown(attackBlock - now())}</small></span></div>`];
 }
 
-export const operationList = () => [...attackBlockTag(), ...operations().map((operation) => operationTag(operation)), ...idleTags()].join('');
+/** The change of class that the campaign gives, while it can be used. */
+function classChangeTag() {
+    const { classChangeUntil: until } = store.state.player;
+    if (!until || until <= now()) return [];
+
+    return [link(urls.classes, `<img src="${picture('classes/warrior')}" alt=""><span><b>${t('commander.gift')}</b><small>${t('commander.gift_ends')} ${timeLeft(until)}</small></span>`, { style: 'tag gift' })];
+}
+
+export const operationList = () => [...attackBlockTag(), ...operations().map((operation) => operationTag(operation)), ...classChangeTag(), ...idleTags()].join('');
 
 export function drawOperations() {
     const element = $('#sc-ops');

@@ -27,7 +27,7 @@ class InterfaceComposer
         $view->with([
             'state' => $view->getData()['state'] ?? $this->interface->frame(),
             'interface' => [
-                'text' => [...__('t_interface.ui'), 'story' => __('t_story.ui'), 'missions' => $this->missions()],
+                'text' => [...__('t_interface.ui'), 'story' => __('t_story.ui'), 'commander' => __('t_commander.ui'), 'missions' => $this->missions()],
                 'menu' => $this->menu->sections($this->player),
                 'urls' => $this->urls(),
                 'flash' => $this->request->session()->get('success') ?? $this->request->session()->get('error'),
@@ -102,6 +102,10 @@ class InterfaceComposer
             'server' => 'server.index',
             // Orders
             'state' => 'interface.state',
+            'introduce' => 'commander.introduce',
+            'startGame' => 'commander.finish',
+            'home' => 'overview.index',
+            'changeAvatar' => 'options.avatar',
             'hire' => 'premium.hire',
             'buyItem' => 'shop.buy',
             'buySupplies' => 'shop.supplies',

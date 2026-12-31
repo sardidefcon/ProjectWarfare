@@ -94,7 +94,8 @@ return [
     ],
 
     // For those who do everything. The officer starts when the player says so.
-    'end' => ['influence' => 3000],
+    // The change of class is free for that many days.
+    'end' => ['influence' => 3000, 'class_change' => 7],
     'officer' => ['officer' => 'commander', 'days' => 7],
 
     // What MissionService counts and also does an objective.

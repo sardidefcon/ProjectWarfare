@@ -69,6 +69,7 @@ class InterfaceStateService
         private ItemService $items,
         private OfficerService $officers,
         private StoryStateService $story,
+        private CharacterClassService $classes,
         private MissionStateService $missions,
     ) {
     }
@@ -208,7 +209,9 @@ class InterfaceStateService
         return [
             'id' => $playerId,
             'name' => $this->player->getUsername(false),
+            'avatar' => $this->player->getUser()->avatar,
             'class' => $class?->getName(),
+            'classChangeUntil' => $this->classes->freeChangeUntil($this->player->getUser()),
             'influence' => $this->player->getDarkMatter(),
             'merits' => (int)User::whereKey($playerId)->value('merits'),
             'chiefOfStaff' => $this->player->hasCommander(),

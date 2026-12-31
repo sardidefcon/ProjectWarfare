@@ -500,6 +500,9 @@ class StoryService
         if (isset($reward['item'])) {
             $this->items->give($player->getId(), ...$reward['item']);
         }
+        if (isset($reward['class_change'])) {
+            User::whereKey($player->getId())->update(['class_change_until' => Date::now()->addDays($reward['class_change'])]);
+        }
         if (isset($reward['influence'])) {
             $this->influence->credit(User::findOrFail($player->getId()), $reward['influence'], DarkMatterTransactionType::STORY->value, 'Finished the campaign');
         }

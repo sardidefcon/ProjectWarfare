@@ -12,6 +12,7 @@ use OGame\Http\Controllers\BasesController;
 use OGame\Http\Controllers\BuddiesController;
 use OGame\Http\Controllers\CharacterClassController;
 use OGame\Http\Controllers\ChatController;
+use OGame\Http\Controllers\CommanderController;
 use OGame\Http\Controllers\DefenseController;
 use OGame\Http\Controllers\FacilitiesController;
 use OGame\Http\Controllers\FleetController;
@@ -206,6 +207,11 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/shop/supplies', [ShopController::class, 'supplies'])->name('shop.supplies');
     Route::post('/shop/use', [ShopController::class, 'spend'])->name('shop.use');
 
+    // Creation of the commander
+    Route::get('/commander', [CommanderController::class, 'index'])->name('commander.index');
+    Route::post('/commander', [CommanderController::class, 'introduce'])->name('commander.introduce');
+    Route::post('/commander/finish', [CommanderController::class, 'finish'])->name('commander.finish');
+
     // Character Class
     Route::get('/characterclass', [CharacterClassController::class, 'index'])->name('characterclass.index');
     Route::post('/characterclass/select', [CharacterClassController::class, 'selectClass'])->name('characterclass.select');
@@ -213,6 +219,7 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     Route::get('/options', [OptionsController::class, 'index'])->name('options.index');
     Route::post('/options/name', [OptionsController::class, 'name'])->name('options.name');
+    Route::post('/options/avatar', [OptionsController::class, 'avatar'])->name('options.avatar');
     Route::post('/options/password', [OptionsController::class, 'password'])->name('options.password');
     Route::post('/options/drones', [OptionsController::class, 'drones'])->name('options.drones');
     Route::post('/options/vacation', [OptionsController::class, 'vacation'])->name('options.vacation');

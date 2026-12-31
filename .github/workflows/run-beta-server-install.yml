@@ -98,6 +98,7 @@ jobs:
       - name: Update and run the installation again
         run: |
           set -x
+          sudo git -C /opt/stratcom status --porcelain
           sudo stratcom update
           sudo STRATCOM_TEST=1 STRATCOM_REPOSITORY="$PWD" bash deploy/beta/install.sh stratcom.test beta-test
           sudo stratcom status

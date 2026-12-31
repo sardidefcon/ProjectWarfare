@@ -95,7 +95,7 @@ class AccountRecoveryTest extends IsolatedAccountTestCase
             ->assertRedirect('/forgot-password')->assertSessionHasErrors('email');
 
         Notification::assertNothingSent();
-        $this->assertFalse(Password::broker()->getRepository()->recentlyCreatedToken(new User(['email' => 'nobody@example.com'])));
+        $this->assertDatabaseMissing(config('auth.passwords.users.table'), ['email' => 'nobody@example.com']);
     }
 
     /**

@@ -99,7 +99,9 @@ up)
     ;;
 
 update)
-    [ -z "$(git -C "$HOME_DIR" status --porcelain)" ] || fail "There are changes made by hand in $HOME_DIR."
+    # Only the files of the repository: the game creates others of its own.
+    changes=$(git -C "$HOME_DIR" status --porcelain --untracked-files=no)
+    [ -z "$changes" ] || fail "There are changes made by hand in $HOME_DIR:"$'\n'"$changes"
     "$0" backup
     git -C "$HOME_DIR" fetch origin "$BRANCH"
     git -C "$HOME_DIR" merge --ff-only FETCH_HEAD

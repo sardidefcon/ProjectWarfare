@@ -226,6 +226,7 @@ return [
         'guide' => 'Capitana Elena Varga',
         'tab_story' => 'Campaña',
         'tab_missions' => 'Misiones',
+        'tab_pass' => 'Pase',
         'chapter' => 'Capítulo :number',
         'progress' => ':done de :total',
         'chapter_reward' => 'Recompensa del capítulo',

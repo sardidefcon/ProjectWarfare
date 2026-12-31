@@ -16,7 +16,9 @@ const story = () => store.state.story;
 const log = () => story()?.log ?? null;
 /** Missions of the day and of the week with a reward to collect. */
 const missions = () => store.state.missionsReady;
-const hasList = () => Boolean(log()) || missions().length > 0;
+/** Rewards of the season pass, which are collected on its own screen. */
+const levels = () => store.state.season.waiting;
+const hasList = () => Boolean(log()) || missions().length > 0 || levels() > 0;
 
 /** Where the player left the list. On wide screens it starts open over the base, for those who want a guide. */
 let isOpen = null;
@@ -34,7 +36,7 @@ export function toggleQuests(open = !opens()) {
 export function questButton() {
     if (!hasList()) return '';
 
-    const waiting = (log()?.waiting ?? 0) + missions().length;
+    const waiting = (log()?.waiting ?? 0) + missions().length + levels();
 
     return button('quests', `<img src="${picture('staff/varga')}" alt="">${waiting ? `<em>${waiting}</em>` : ''}`, {
         style: `quests ${waiting ? 'ready' : ''}`, 'aria-expanded': opens() ? 'true' : 'false', 'aria-label': waiting ? t('story.log_waiting', { count: waiting }) : t('story.log'), title: t('story.log'),
@@ -82,7 +84,8 @@ export function drawQuests() {
     const toCollect = [...others.map(({ step, name, reward }) => ready(step, stepImage(step), name, reward)), ...missions().map(mission)];
     const scrolled = $('.room-of', element)?.scrollTop ?? 0;
     element.innerHTML = `<div class="room-of">${chapter ? chapterOf(chapter) : plainHeader()}
-        ${toCollect.length ? `${chapter ? `<h3>${t('story.others')}</h3>` : ''}<ul>${toCollect.join('')}</ul>` : ''}</div>
+        ${toCollect.length ? `${chapter ? `<h3>${t('story.others')}</h3>` : ''}<ul>${toCollect.join('')}</ul>` : ''}
+        ${levels() ? `<ul><li class="next" data-key="q-season">${link(`${urls.campaign}?part=pass`, `<img src="${picture('avatars/raider')}" alt=""><span><b>${t('season.title')}</b><span class="prizes-of">${t('season.waiting', { count: levels() })}</span></span>${icon('chevron-right')}`)}</li></ul>` : ''}</div>
         ${link(urls.campaign, t('story.log_open'), { style: 'plate' })}`;
     $('.room-of', element).scrollTop = scrolled;
 }
@@ -102,7 +105,7 @@ function fly(prizesOf) {
         const to = (target.querySelector('img') ?? target).getBoundingClientRect();
         const left = to.left + to.width / 2 - from.left - from.width / 2;
         const top = to.top + to.height / 2 - from.top - from.height / 2;
-        for (let copy = 0; copy < 5; copy += 1) {
+        for (let copy = 0; copy < (image === 'look' ? 1 : 5); copy += 1) {
             const coin = look.cloneNode(true);
             coin.setAttribute('class', `loot ${image}`);
             Object.assign(coin.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
@@ -114,6 +117,8 @@ function fly(prizesOf) {
                 { transform: `translate(${left}px, ${top}px) scale(.8)`, opacity: .9 },
             ], { duration: 760, delay: index * 130 + copy * 45, easing: 'ease-out', fill: 'both' }).finished.then(() => coin.remove());
         }
+
+        if (!text) return;
 
         const figure = document.createElement('b');
         figure.className = 'loot-figure';
@@ -130,13 +135,13 @@ function fly(prizesOf) {
 }
 
 /** Collects one reward. Where the player taps is where it flies from. */
-function collect(action, value, url, body, then = () => {}) {
+export function collect(action, value, url, body, then = () => {}) {
     const buttons = $$(`[data-action="${action}"][data-value="${value}"]`);
     const place = (buttons.find((one) => one === document.activeElement) ?? buttons[0])?.closest('[data-reward]') ?? buttons.map((one) => one.closest('[data-reward]')).find(Boolean);
     const from = $$('[data-prize]', place ?? undefined).slice(0, 6).map((prize) => {
-        const look = $('img, .ic', prize);
+        const look = $('img, .ic', prize) ?? prize.firstElementChild;
 
-        return { image: prize.dataset.prize, look, text: prize.textContent, from: look.getBoundingClientRect() };
+        return { image: prize.dataset.prize, look, text: prize.dataset.figure ?? prize.textContent, from: look.getBoundingClientRect() };
     });
 
     return send(url, body, (answer) => {

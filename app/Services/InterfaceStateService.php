@@ -71,6 +71,8 @@ class InterfaceStateService
         private StoryStateService $story,
         private CharacterClassService $classes,
         private MissionStateService $missions,
+        private SeasonStateService $season,
+        private CosmeticService $cosmetics,
     ) {
     }
 
@@ -105,6 +107,7 @@ class InterfaceStateService
             'underAttack' => $drill !== null || $this->fleetMissions->currentPlayerUnderAttack(),
             'story' => $this->story->summary(),
             'missionsReady' => $this->missions->ready(),
+            'season' => $this->season->summary(),
         ];
     }
 
@@ -209,7 +212,7 @@ class InterfaceStateService
         return [
             'id' => $playerId,
             'name' => $this->player->getUsername(false),
-            'avatar' => $this->player->getUser()->avatar,
+            'look' => $this->cosmetics->look($this->player->getUser()),
             'class' => $class?->getName(),
             'classChangeUntil' => $this->classes->freeChangeUntil($this->player->getUser()),
             'influence' => $this->player->getDarkMatter(),

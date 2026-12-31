@@ -8,6 +8,7 @@ import { seen } from './news.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
 import { now, operations, RESOURCES, stock, store, t, urls } from './store.js';
+import * as season from './season.js';
 import * as story from './story.js';
 import { $, button, heading, line, objectImage, picture, timeLeft, toast } from './ui.js';
 
@@ -318,11 +319,14 @@ const kindOf = (value) => (PAPERS[value.split(':')[0]] ? value.split(':')[0] : '
 
 /* ---------- screen ---------- */
 
+/** The parts of the campaign. */
+const PAGES = { story, missions, pass: season };
+
 const VIEWS = {
     campaign: {
-        list: () => (story.isShown() ? story.list() : missions.list(open.campaign)),
-        paper: () => (story.isShown() ? story.paper() : missions.paper(open.campaign)),
-        signature: () => (story.isShown() ? story.signature() : missions.signature(open.campaign)),
+        list: () => PAGES[story.part()].list(open.campaign),
+        paper: () => PAGES[story.part()].paper(open.campaign),
+        signature: () => PAGES[story.part()].signature(open.campaign),
     },
     officers: { list: officerList, paper: officerPaper, signature: officerSignature },
     shop: {
@@ -345,7 +349,7 @@ function top() {
     const use = `<p class="use">${t(`${screen}_use`)}</p>`;
     if (screen !== 'campaign') return use;
 
-    return story.isShown() ? '' : `${tabs()}${use}`;
+    return story.part() === 'missions' ? `${tabs()}${use}` : '';
 }
 
 /** Below the list on narrow screens, where it could go unnoticed. */
@@ -356,9 +360,10 @@ function showPaper() {
 
 function markup() {
     const { list, paper, signature } = VIEWS[screen];
-    const isStory = screen === 'campaign' && story.isShown();
+    // The campaign and the pass have a scene over them.
+    const part = screen === 'campaign' && PAGES[story.part()].hero ? story.part() : null;
 
-    return `<div class="fleet trade market staff ${screen} ${isStory ? 'story' : ''}">${marketBar(screen, SCREENS)}${isStory ? story.hero(tabs()) : ''}
+    return `<div class="fleet trade market staff ${screen} ${part ? 'story' : ''} ${part === 'pass' ? 'pass' : ''}">${marketBar(screen, SCREENS)}${part ? PAGES[part].hero(tabs()) : ''}
         <div class="yard">${top()}<div class="sellers">${list()}</div></div>
         <section class="paper" aria-label="${t(screen)}"><div class="doc">${paper()}</div><div class="sign">${signature()}</div></section></div>`;
 }
@@ -368,12 +373,14 @@ let drawn = null;
 export function draw() {
     const root = $('#sc-base');
 
-    if (drawn === screen) patch(root, markup());
+    const shown = screen === 'campaign' ? `campaign-${story.part()}` : screen;
+    if (drawn === shown) patch(root, markup());
     else {
         drawScreen(root, screen, markup());
         showInBar(root);
+        if (shown === 'campaign-pass') season.showLevel();
     }
-    drawn = screen;
+    drawn = shown;
 }
 
 /** Leads to the class, which is at the end of the shop. */
@@ -386,6 +393,7 @@ export function start() {
 export const actions = {
     ...missions.actions((id) => { open.campaign = id; }),
     ...story.actions(() => draw(), showPaper),
+    ...season.actions(() => draw()),
 
     screen(name) {
         screen = name;

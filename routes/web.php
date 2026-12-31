@@ -219,7 +219,7 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     Route::get('/options', [OptionsController::class, 'index'])->name('options.index');
     Route::post('/options/name', [OptionsController::class, 'name'])->name('options.name');
-    Route::post('/options/avatar', [OptionsController::class, 'avatar'])->name('options.avatar');
+    Route::post('/options/look', [OptionsController::class, 'look'])->name('options.look');
     Route::post('/options/password', [OptionsController::class, 'password'])->name('options.password');
     Route::post('/options/drones', [OptionsController::class, 'drones'])->name('options.drones');
     Route::post('/options/vacation', [OptionsController::class, 'vacation'])->name('options.vacation');
@@ -252,6 +252,8 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/rewards/drill', [RewardsController::class, 'drill'])->name('rewards.drill');
     Route::post('/rewards/officer', [RewardsController::class, 'officer'])->name('rewards.officer');
     Route::post('/rewards/seen', [RewardsController::class, 'seen'])->name('rewards.seen');
+    Route::post('/rewards/pass', [RewardsController::class, 'pass'])->name('rewards.pass');
+    Route::post('/rewards/level', [RewardsController::class, 'level'])->name('rewards.level');
     Route::post('/ajax/planet-move', [PlanetMoveController::class, 'move'])->name('planetMove.move');
     Route::get('/ajax/planet-move/cancel', [PlanetMoveController::class, 'cancel'])->name('planetMove.cancel');
 

@@ -3,6 +3,7 @@
 import { ask, query, refresh } from './api.js';
 import { actions as contactActions, allianceTag, bar, face, membersCount, presence, remember } from './contacts.js';
 import { clock, escape } from './format.js';
+import { emblem } from './looks.js';
 import { isSending, send } from './orders.js';
 import { patch } from './scene.js';
 import { store, t, urls } from './store.js';
@@ -46,7 +47,7 @@ function person({ id, name, last, unread, ...commander }) {
     const isOpen = contacts().thread?.player === id;
     const text = last ? `${last.mine ? `${t('chat.you')}: ` : ''}${escape(last.text)}` : presence(commander) || t('chat.nothing_yet');
 
-    return button('talk', `${face({ name, ...commander })}<span class="tx"><b>${escape(name)}${allianceTag(commander)}</b><small>${text}</small></span>
+    return button('talk', `${face({ name, ...commander })}<span class="tx"><b>${escape(name)}${emblem(commander.look)}${allianceTag(commander)}</b><small>${text}</small></span>
         <span class="fig"><small>${last ? clock(last.time) : ''}</small>${unread ? `<em>${unread}</em>` : ''}</span>`, {
         value: `player:${id}`, style: 'line person g', 'aria-current': isOpen ? 'true' : null, 'data-key': `person-${id}`,
     });
@@ -70,7 +71,7 @@ function thread() {
     const other = partner();
     const title = open.alliance
         ? `<span class="tx"><b>[${escape(alliance.tag)}] ${escape(alliance.name)}</b><small>${membersCount(alliance.members)}</small></span>`
-        : button('dossier', `${face(other)}<span class="tx"><b>${escape(other.name)}${allianceTag(other)}</b><small>${[presence(other), other.home].filter(Boolean).join(' · ')}</small></span>`, { value: `commander:${other.id}`, style: 'g' });
+        : button('dossier', `${face(other)}<span class="tx"><b>${escape(other.name)}${emblem(other.look)}${allianceTag(other)}</b><small>${[presence(other), other.home].filter(Boolean).join(' · ')}</small></span>`, { value: `commander:${other.id}`, style: 'g' });
     const answered = replyTo && messages.get(replyTo);
 
     return `<div class="talk" data-key="${conversation}">

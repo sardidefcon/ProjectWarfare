@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Missions of the day and of the week, and what they give. Merits are kept for the season pass.
+ * Missions of the day and of the week, and what they give. Merits go to the season pass (season.php).
  *
  * To add a mission, put it in one of the two lists, say in MissionService who can do it, count it
  * where it happens, and give it a name in t_interface.php and a picture in missions.js.

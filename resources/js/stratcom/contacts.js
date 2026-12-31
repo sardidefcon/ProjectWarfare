@@ -2,6 +2,7 @@
 
 import { dossier, openDossier, register } from './dossiers.js';
 import { duration, escape, number, short } from './format.js';
+import { card, emblem, mug } from './looks.js';
 import { send } from './orders.js';
 import { now, store, t, urls } from './store.js';
 import { button, heading, icon, line, link, picture, toast } from './ui.js';
@@ -41,27 +42,25 @@ export const showChosen = (selector) => document.querySelector(selector)?.scroll
 
 export const membersCount = (count) => (count === 1 ? t('one_member') : t('members_count', { count }));
 
-const initial = (name) => escape([...name][0]?.toUpperCase() ?? '?');
-
-export const face = ({ name, online }) => `<i class="face ${online ? 'here' : ''}" aria-hidden="true">${initial(name)}</i>`;
+export const face = ({ look, online }) => mug(look, { style: `face ${online ? 'here' : ''}` });
 
 export const allianceTag = ({ alliance }) => (alliance ? ` <span class="tagged">[${escape(alliance.tag)}]</span>` : '');
 
 /** Line with the figures of a commander. */
 export function commanderRow(commander, { subtitle = null, end = '', dossierName = 'commander' } = {}) {
-    const { id, name, rank, points, home } = commander;
+    const { id, name, look, rank, points, home } = commander;
     const text = subtitle ?? ([presence(commander), home].filter(Boolean).join(' · ') || t('no_base'));
 
     return `<div class="line person" data-key="person-${id}">
-        ${button('dossier', `${face(commander)}<span class="tx"><b>${escape(name)}${allianceTag(commander)}</b><small>${text}</small></span>
+        ${button('dossier', `${face(commander)}<span class="tx"><b>${escape(name)}${emblem(look)}${allianceTag(commander)}</b><small>${text}</small></span>
             <span class="fig"><b>${short(points)}</b><small>${rank ? t('rank', { rank: number(rank) }) : t('points')}</small></span>`, { value: `${dossierName}:${id}`, style: 'g' })}
         ${end ? `<span class="end">${end}</span>` : ''}</div>`;
 }
 
 export function commanderBody(commander, extra = '') {
-    const { name, points, rank, alliance, home } = commander;
+    const { name, look, points, rank, alliance, home } = commander;
 
-    return `${heading(escape(name), presence(commander))}${extra}
+    return `${card(look, name, presence(commander))}${extra}
         ${line(t('ranking'), rank ? number(rank) : '–')}${line(t('points'), number(points))}
         ${line(t('alliance'), alliance ? link(`${urls.alliance}?alliance_id=${alliance.id}`, `[${escape(alliance.tag)}]`, { style: 'txt' }) : '–')}
         ${line(t('first_base'), home ? link(mapUrl(home), home, { style: 'txt' }) : '–')}`;

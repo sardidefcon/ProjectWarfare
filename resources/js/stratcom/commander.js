@@ -13,7 +13,7 @@ const player = () => store.state.player;
 const view = { step: 1, name: null, avatar: null, class: null };
 
 const chosenName = () => view.name ?? player().name;
-const chosenAvatar = () => view.avatar ?? player().avatar;
+const chosenAvatar = () => view.avatar ?? player().look.avatar;
 const chosenClass = () => creation().classes.find(({ id }) => id === view.class);
 
 /** All portraits, to choose one of them. The account of the player shows them as well. */

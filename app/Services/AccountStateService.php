@@ -9,7 +9,7 @@ use Exception;
  */
 class AccountStateService
 {
-    public function __construct(private PlayerService $player, private InterfaceStateService $interface)
+    public function __construct(private PlayerService $player, private InterfaceStateService $interface, private CosmeticService $cosmetics)
     {
     }
 
@@ -25,7 +25,7 @@ class AccountStateService
             ...$this->interface->frame(),
             'account' => [
                 'name' => $this->player->getUsername(false),
-                'avatars' => config('avatars'),
+                'looks' => $this->cosmetics->owned($this->player->getId()),
                 'email' => $this->player->getEmail(),
                 'nameFrom' => $nextChange === null || $nextChange->isPast() ? null : (int)$nextChange->timestamp,
                 'drones' => $this->player->getEspionageProbesAmount(),

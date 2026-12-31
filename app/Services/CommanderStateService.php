@@ -15,7 +15,7 @@ use OGame\Models\User;
  */
 class CommanderStateService
 {
-    public function __construct(private BuddyService $buddies)
+    public function __construct(private BuddyService $buddies, private CosmeticService $cosmetics)
     {
     }
 
@@ -62,6 +62,7 @@ class CommanderStateService
             $commanders[$user->id] = [
                 'id' => $user->id,
                 'name' => $user->username,
+                'look' => $this->cosmetics->look($user),
                 'rank' => $user->highscore?->general_rank,
                 'points' => (int)$user->highscore?->general,
                 'alliance' => $user->alliance === null ? null : ['id' => $user->alliance->id, 'tag' => $user->alliance->alliance_tag],

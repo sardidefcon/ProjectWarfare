@@ -1,6 +1,7 @@
 /** What surrounds every page: top bar, operations and navigation. */
 
 import { countdown, duration, escape, number, short } from './format.js';
+import { mug } from './looks.js';
 import { questButton } from './quests.js';
 import { menu, now, operations, RESOURCES, stock, store, t, urls } from './store.js';
 import { $, button, icon, link, objectImage, picture, progress, timeLeft } from './ui.js';
@@ -81,7 +82,7 @@ export function drawTop() {
             ${link(urls.reports, `<img src="${picture('reports')}" alt="${t('reports')}">${badge(counts.messages)}`, { style: 'mail' })}
             ${questButton()}
             ${staffBar()}
-            ${button('menu', `<img src="${picture(`avatars/${store.state.player.avatar}`)}" alt="${t('menu')}">${badge(waiting)}`, { style: 'av' })}
+            ${button('menu', `${mug(store.state.player.look)}<span class="sr">${t('menu')}</span>${badge(waiting)}`, { style: 'av' })}
         </div>`;
 
     drawStock();

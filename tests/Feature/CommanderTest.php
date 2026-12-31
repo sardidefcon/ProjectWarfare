@@ -23,7 +23,7 @@ class CommanderTest extends IsolatedAccountTestCase
     public function testCreation(): void
     {
         $page = $this->interfaceState($this->get('/commander')->assertOk());
-        $this->assertSame(['commander', null], [$page['player']['avatar'], $page['player']['class']]);
+        $this->assertSame(['commander', null], [$page['player']['look']['avatar'], $page['player']['class']]);
         $this->assertCount(7, $page['creation']['avatars']);
         $this->assertCount(3, $page['creation']['classes']);
 
@@ -127,9 +127,9 @@ class CommanderTest extends IsolatedAccountTestCase
      */
     public function testPortrait(): void
     {
-        $this->postJson('/options/avatar', ['avatar' => 'veteran'])->assertOk()->assertJsonPath('success', true);
-        $this->assertSame('veteran', $this->interfaceState($this->get('/options'))['player']['avatar']);
-        $this->postJson('/options/avatar', ['avatar' => '../veteran'])->assertUnprocessable();
+        $this->postJson('/options/look', ['kind' => 'avatar', 'name' => 'veteran'])->assertOk()->assertJsonPath('success', true);
+        $this->assertSame('veteran', $this->interfaceState($this->get('/options'))['player']['look']['avatar']);
+        $this->postJson('/options/look', ['kind' => 'avatar', 'name' => '../veteran'])->assertJsonPath('success', false);
     }
 
     /**

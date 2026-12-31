@@ -47,7 +47,7 @@ El orden importa.
 4. `stratcom backup-setup`: datos de Cloudflare R2. Hace falta un bucket privado y un token de lectura y escritura solo para ese bucket. Después, `stratcom restore-test` recupera la última copia en una base aparte y la compara con el juego.
 5. **Aviso legal, privacidad y condiciones**, en Administración > Reglas.
 6. `stratcom start-world`, el día de la apertura o poco antes: piratas, clasificación y jugadores simulados. Hasta entonces el mundo está quieto, para que los jugadores simulados no lleven semanas de ventaja. Antes tiene que existir tu cuenta.
-7. `stratcom open`: abre la web a todo el mundo.
+7. `stratcom open`: abre la web a todo el mundo. Con `--anyway` abre aunque falten los textos legales o las copias fuera del servidor.
 
 Los valores del primer paso salen de `config/presets.php` y se guardan en la base de datos de ese servidor. Los normales del juego no cambian. Todos se pueden retocar después en Administración > Ajustes:
 

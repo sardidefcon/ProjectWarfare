@@ -122,16 +122,21 @@ close)
     ;;
 
 open)
-    missing=""
+    # What the game needs to work, and what the owner can decide to leave for later.
+    missing="" later=""
     [ "$(query "SELECT COUNT(*) FROM users u JOIN model_has_roles m ON m.model_id = u.id JOIN roles r ON r.id = m.role_id WHERE r.name = 'admin' AND u.username <> 'High Command'")" != 0 ] || missing+=$'\n'"- the account of the administrator"
     for text in legal_content privacy_policy_content terms_content; do
-        [ -n "$(setting $text)" ] || missing+=$'\n'"- $text, in Administration > Rules"
+        [ -n "$(setting $text)" ] || later+=$'\n'"- $text, in Administration > Rules"
     done
     [ "$(setting confirm_email)" = 1 ] || missing+=$'\n'"- the settings of the beta: stratcom preset"
     grep -q '^MAIL_MAILER=smtp' "$GAME_ENV" || missing+=$'\n'"- the email: stratcom mail"
-    [ -f "$CONFIG/rclone.conf" ] || missing+=$'\n'"- the backups out of the server: stratcom backup-setup"
+    [ -f "$CONFIG/rclone.conf" ] || later+=$'\n'"- the backups out of the server: stratcom backup-setup"
     [ "${COMPOSE_PROFILES:-}" = world ] || missing+=$'\n'"- the world in motion: stratcom start-world"
-    [ -z "$missing" ] || fail "It cannot be opened yet. Missing:$missing"
+    [ -z "$missing" ] || fail "It cannot be opened yet. Missing:$missing$later"
+    if [ -n "$later" ]; then
+        [ "${2:-}" = --anyway ] || fail "Missing:$later"$'\n'"To open without them: stratcom open --anyway"
+        echo "It will open without:$later"
+    fi
     read -rp "Anybody will be able to register at https://$SITE_DOMAIN. Write OPEN to go on: " answer
     [ "$answer" = OPEN ] || fail "Nothing has changed."
     echo '# Open to everybody.' > "$CONFIG/web/gate.new"
@@ -304,7 +309,8 @@ artisan) artisan "${@:2}" ;;
 stratcom status          whether everything works
 stratcom update          copies the database and installs the last version of the game
 stratcom close           closes the website with a new password
-stratcom open            opens it to everybody, if nothing is missing
+stratcom open            opens it to everybody, if nothing is missing. With --anyway, also without
+                         the legal texts and the backups out of the server
 stratcom preset DATE     settings of the beta, with its first day, such as 2027-01-15
 stratcom start-world     turns on the pirates, the rankings and the players run by the game
 stratcom mail            details of the email provider

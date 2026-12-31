@@ -92,6 +92,9 @@ jobs:
         run: |
           set -x
           if echo OPEN | sudo stratcom open; then exit 1; fi
+          echo OPEN | sudo stratcom open --anyway
+          sudo grep -q 'Open to everybody' /etc/stratcom/web/gate.caddy
+          sudo stratcom close
           sudo stratcom artisan tinker --execute 'foreach (["legal_content", "privacy_policy_content", "terms_content"] as $k) { resolve(OGame\Services\SettingsService::class)->set($k, "Text"); }'
           echo OPEN | sudo stratcom open
           sleep 2

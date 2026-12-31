@@ -57,6 +57,8 @@ class ContinentMapTest extends IsolatedAccountTestCase
         $alliance = Alliance::create(['alliance_tag' => 'CHART', 'alliance_name' => 'Chart makers', 'founder_user_id' => $partner->id]);
         User::whereIn('id', [$partner->id, $this->currentUserId])->update(['alliance_id' => $alliance->id]);
 
+        User::whereKey($partner->id)->update(['time' => (string)now()->timestamp]);
+
         $this->settle($stranger->id, 40, 1);
         $this->settle($partner->id, 30, 2);
         $this->settle($buddy->id, 20, 3);
@@ -70,8 +72,27 @@ class ContinentMapTest extends IsolatedAccountTestCase
             'name' => 'Base 30',
             'owner' => $partner->username,
             'alliance' => 'CHART',
+            'absence' => null,
             'relation' => 'ally',
         ], $bases[30]);
+    }
+
+    public function testBasesShowWhoIsAway(): void
+    {
+        [$present, $inactive, $long, $holiday] = User::factory()->count(4)->create()->all();
+        $seen = fn (int $days): string => (string)now()->subDays($days)->timestamp;
+        User::whereKey($present->id)->update(['time' => $seen(6)]);
+        User::whereKey($inactive->id)->update(['time' => $seen(7)]);
+        User::whereKey($long->id)->update(['time' => $seen(28)]);
+        User::whereKey($holiday->id)->update(['time' => $seen(28), 'vacation_mode' => true]);
+        foreach ([$present, $inactive, $long, $holiday] as $index => $user) {
+            $this->settle($user->id, 10 + $index, 1);
+        }
+
+        $this->assertSame(
+            [10 => null, 11 => 'inactive', 12 => 'long_inactive', 13 => 'vacation'],
+            array_map(fn (array $base): string|null => $base['absence'], $this->bases())
+        );
     }
 
     public function testOutpostsAndAbandonedBasesAreNotShown(): void

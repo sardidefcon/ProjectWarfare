@@ -2,6 +2,7 @@
 
 use OGame\Console\Commands\Scheduler\AdvanceAuction;
 use OGame\Console\Commands\Scheduler\AdvancePlatforms;
+use OGame\Console\Commands\Scheduler\AdvanceSimulatedPlayers;
 use OGame\Console\Commands\Scheduler\CleanupDestroyedPlanets;
 use OGame\Console\Commands\Scheduler\CleanupWreckFields;
 use OGame\Console\Commands\Scheduler\DarkMatterRegenerateCommand;
@@ -33,6 +34,9 @@ Schedule::command(AdvanceAuction::class)->everyMinute()->withoutOverlapping();
 
 // Replace the pirate platforms whose time is over
 Schedule::command(AdvancePlatforms::class)->everyMinute()->withoutOverlapping();
+
+// Keep the players run by the game as many as they should be, and play for them
+Schedule::command(AdvanceSimulatedPlayers::class)->everyFiveMinutes()->withoutOverlapping();
 
 // Reset empty debris fields weekly on Monday at 1:00 AM
 Schedule::command(ResetDebrisFields::class)->weeklyOn(1, '1:00');

@@ -78,6 +78,7 @@ return [
     'chat' => [
         'empty' => 'Escribe algo primero.',
         'too_long' => 'El mensaje es demasiado largo.',
+        'no_reader' => 'Este jugador no recibe mensajes.',
         'no_conversation' => 'No hay nadie a quien escribir ahí.',
         'ignored' => 'Este jugador no quiere recibir mensajes tuyos.',
     ],
@@ -540,12 +541,20 @@ return [
         'status' => [
             'isAdmin' => 'Administrador',
             'isBanned' => 'Expulsado',
-            'isOnVacation' => 'De vacaciones',
-            'isLongInactive' => 'Inactivo desde hace 28 días',
-            'isInactive' => 'Inactivo desde hace 7 días',
             'isNewbie' => 'Principiante',
             'isStrong' => 'Mucho más fuerte',
         ],
+        'absence' => [
+            'active' => 'Activo',
+            'inactive' => 'Inactivo (i): 7 días o más sin entrar',
+            'long_inactive' => 'Inactivo (I): 28 días o más sin entrar',
+            'vacation' => 'De vacaciones (v): no se le puede atacar',
+        ],
+        'player_states' => 'Estado',
+        // Jugadores controlados por el juego
+        'run_by' => 'Controlado por',
+        'the_game' => 'El juego',
+        'simulated_use' => 'Controlado por el juego. Puedes atacar y saquear sus bases como las de cualquiera.',
         'activity' => 'Actividad',
         'active_now' => 'En los últimos 15 minutos',
         'active_ago' => 'Hace :minutes minutos',

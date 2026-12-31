@@ -25,6 +25,12 @@ export const emblem = ({ emblem: name }) => (name ? `<img class="emblem" src="${
 
 export const titleOf = ({ title }) => (title ? t(`looks.title.${title}`) : '');
 
+/** Whether a player is away, as everybody can see: on vacation, or inactive for a week or for four. */
+export const ABSENCES = { inactive: 'i', long_inactive: 'I', vacation: 'v' };
+
+/** The letter that stands for it, next to a name. */
+export const absenceMark = (absence) => (absence ? `<em class="absent ${absence}" title="${t(`absence.${absence}`)}" aria-label="${t(`absence.${absence}`)}">${ABSENCES[absence]}</em>` : '');
+
 /** How the others see a player: their portrait over their flag, with their emblem and their title. */
 export const card = (look, name, subtitle = '') => `<header class="look ${look.flag ? '' : 'plain'}" data-key="look" ${look.flag ? `style="--im:url(${picture(`flags/${look.flag}`)})"` : ''}>
     ${mug(look, { isLarge: true })}<div><h1>${escape(name)}${emblem(look)}</h1>${look.title ? `<p class="titled">${titleOf(look)}</p>` : ''}${subtitle ? `<p>${subtitle}</p>` : ''}</div></header>`;

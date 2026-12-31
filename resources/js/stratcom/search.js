@@ -3,6 +3,7 @@
 import { ask } from './api.js';
 import { actions as contactActions, commanderRow, face, mapUrl, membersCount, remember } from './contacts.js';
 import { escape, number, short } from './format.js';
+import { absenceMark } from './looks.js';
 import { drawScreen, patch } from './scene.js';
 import { store, t, urls } from './store.js';
 import { $, button, icon, link, picture, toast } from './ui.js';
@@ -21,7 +22,7 @@ const rows = {
     players: (commander) => commanderRow(commander),
 
     bases: ({ id, name, coordinates, commander }) => `<div class="line person" data-key="base-${id}">
-        ${button('dossier', `${face(commander)}<span class="tx"><b>${escape(name)}</b><small>${escape(commander.name)}</small></span>`, { value: `commander:${commander.id}`, style: 'g' })}
+        ${button('dossier', `${face(commander)}<span class="tx"><b>${escape(name)}</b><small>${escape(commander.name)}${absenceMark(commander.absence)}</small></span>`, { value: `commander:${commander.id}`, style: 'g' })}
         <span class="end">${link(mapUrl(coordinates), `${icon('map-pin')}${coordinates}`, { style: 'plate' })}</span></div>`,
 
     alliances: ({ id, tag, name, members, points, rank }) => `<div class="line person" data-key="alliance-${id}">

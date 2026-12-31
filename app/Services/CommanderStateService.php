@@ -15,7 +15,7 @@ use OGame\Models\User;
  */
 class CommanderStateService
 {
-    public function __construct(private BuddyService $buddies, private CosmeticService $cosmetics)
+    public function __construct(private BuddyService $buddies, private CosmeticService $cosmetics, private SettingsService $settings)
     {
     }
 
@@ -45,7 +45,7 @@ class CommanderStateService
      */
     public function describe(Collection|BaseCollection $users, array|null $visible = null): array
     {
-        $users = (new Collection($users->all()))->unique('id')->loadMissing(['alliance', 'highscore']);
+        $users = (new Collection($users->all()))->unique('id')->loadMissing(['alliance', 'highscore', 'simulation']);
 
         // The oldest base is the first one of the player.
         $homes = Planet::whereIn('user_id', $users->modelKeys())
@@ -54,6 +54,7 @@ class CommanderStateService
             ->get(['id', 'user_id', 'galaxy', 'system', 'planet'])
             ->keyBy('user_id');
 
+        $isMarked = $this->settings->simulatedPlayersMarked();
         $commanders = [];
         foreach ($users as $user) {
             $home = $homes->get($user->id);
@@ -67,7 +68,10 @@ class CommanderStateService
                 'points' => (int)$user->highscore?->general,
                 'alliance' => $user->alliance === null ? null : ['id' => $user->alliance->id, 'tag' => $user->alliance->alliance_tag],
                 'home' => $home === null ? null : "{$home->galaxy}:{$home->system}:{$home->planet}",
-                'vacation' => (bool)$user->vacation_mode,
+                'absence' => $user->absence()?->value,
+                // Nobody would answer. Whether they are told why depends on the settings.
+                'reachable' => !$user->isSimulated(),
+                'simulated' => $isMarked && $user->isSimulated(),
                 'online' => $isVisible ? $user->isOnline() : null,
                 'seen' => $isVisible ? (int)$user->time : null,
             ];

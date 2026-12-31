@@ -95,6 +95,8 @@ class GenerateHighscoreRanks extends Command
         $query = Highscore::query()
             ->join('users', 'highscores.player_id', '=', 'users.id')
             ->where('users.username', '!=', 'High Command')
+            // Players run by the game have points, but they do not compete.
+            ->whereNotExists(fn ($simulated) => $simulated->selectRaw('1')->from('simulated_players')->whereColumn('simulated_players.user_id', 'users.id'))
             ->select('highscores.*')
             ->orderByDesc($type->name)
             ->oldest('users.created_at');

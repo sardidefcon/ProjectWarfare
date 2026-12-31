@@ -765,7 +765,7 @@ class FleetController extends OGameController
 
             /** @var User|null $invitedUser */
             $invitedUser = User::where('username', $username)->first();
-            if ($invitedUser === null) {
+            if ($invitedUser === null || $invitedUser->isSimulated()) {
                 continue;
             }
 

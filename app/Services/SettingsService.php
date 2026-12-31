@@ -455,6 +455,22 @@ class SettingsService
     }
 
     /**
+     * Returns how many players run by the game there should be.
+     */
+    public function simulatedPlayers(): int
+    {
+        return min(SimulatedPlayerService::MOST, max(0, (int)$this->get('simulated_players', 0)));
+    }
+
+    /**
+     * Returns whether the game says which players it runs.
+     */
+    public function simulatedPlayersMarked(): bool
+    {
+        return (bool)$this->get('simulated_players_marked', 1);
+    }
+
+    /**
      * Returns for how many days a pirate platform stays in one place.
      */
     public function platformDays(): int

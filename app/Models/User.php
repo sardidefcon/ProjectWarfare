@@ -19,6 +19,7 @@ use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Lab404\Impersonate\Models\Impersonate;
+use OGame\Enums\Absence;
 use OGame\Enums\CharacterClass;
 use OGame\Notifications\ConfirmEmail;
 use OGame\Notifications\ResetPassword;
@@ -72,6 +73,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read UserTech|null $tech
+ * @property-read SimulatedPlayer|null $simulation
  * @method static UserFactory factory($count = null, $state = [])
  * @method static Builder|User newModelQuery()
  * @method static Builder|User newQuery()
@@ -137,7 +139,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             }
 
             // Check if this is the first non-Legor user
-            $nonLegorUserCount = User::where('username', '!=', 'High Command')->where('id', '!=', $user->id)->count();
+            $nonLegorUserCount = User::where('username', '!=', 'High Command')->where('id', '!=', $user->id)->whereDoesntHave('simulation')->count();
 
             if ($nonLegorUserCount === 0) {
                 // This is the first real user - assign admin role and rename to Admin
@@ -186,6 +188,38 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function alliance(): BelongsTo
     {
         return $this->belongsTo(Alliance::class, 'alliance_id');
+    }
+
+    /**
+     * Only for players run by the game.
+     */
+    public function simulation(): HasOne
+    {
+        return $this->hasOne(SimulatedPlayer::class);
+    }
+
+    /**
+     * Whether the player is run by the game. Nobody is there to read messages.
+     */
+    public function isSimulated(): bool
+    {
+        return $this->simulation !== null;
+    }
+
+    /**
+     * Why the player is not there, as everybody can see it.
+     */
+    public function absence(): Absence|null
+    {
+        return Absence::of((int)$this->time, (bool)$this->vacation_mode);
+    }
+
+    /**
+     * Where notifications by mail go. Players run by the game have no mailbox.
+     */
+    public function routeNotificationForMail(): string|null
+    {
+        return $this->isSimulated() ? null : $this->email;
     }
 
     /**
@@ -347,7 +381,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
      */
     public function canBeImpersonated(): bool
     {
-        return true;
+        // Entering would make an inactive player active.
+        return !$this->isSimulated();
     }
 
     /**

@@ -27,6 +27,9 @@ return [
         'number_of_galaxies' => 4,
         'systems_per_galaxy' => 25,
 
+        // Run by the game, to be attacked and looted. The scheduler creates them within minutes.
+        'simulated_players' => 60,
+
         'confirm_email' => 1,
         'confirm_email_hours' => 24,
         'registrations_per_address' => 5,

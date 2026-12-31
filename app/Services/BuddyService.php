@@ -151,6 +151,11 @@ class BuddyService
             throw new Exception(__('t_buddies.error.cannot_send_to_admin'));
         }
 
+        // Nobody would answer for a player run by the game
+        if ($receiver->isSimulated()) {
+            throw new Exception(__('t_buddies.error.cannot_send_to_user'));
+        }
+
         // Check if sender is ignored by receiver
         $isIgnored = IgnoredPlayer::where('user_id', $receiverId)
             ->where('ignored_user_id', $senderId)
@@ -359,6 +364,7 @@ class BuddyService
     {
         return User::where('username', 'like', '%' . $searchTerm . '%')
             ->where('id', '!=', $currentUserId)
+            ->whereDoesntHave('simulation')
             ->limit($limit)
             ->get();
     }

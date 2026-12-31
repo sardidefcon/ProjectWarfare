@@ -212,7 +212,7 @@ class DarkMatterService
         $users = User::where(function ($query) use ($regenPeriod) {
             $query->whereNull('dark_matter_last_regen')
                 ->orWhere('dark_matter_last_regen', '<=', now()->subSeconds($regenPeriod));
-        })->get();
+        })->whereDoesntHave('simulation')->get();
 
         foreach ($users as $user) {
             try {

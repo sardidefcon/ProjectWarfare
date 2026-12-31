@@ -54,7 +54,7 @@ docker compose -f docker-compose.prod.yml exec -u www-data ogamex-app php artisa
 1. **Ajustes de la beta**, con la segunda orden y la fecha de apertura. Tiene que ser antes de que haya bases, porque cambia el tamaño del mundo.
 2. **Tu cuenta**, enseguida. La primera cuenta que se registra es la del administrador, sea de quien sea. No des la dirección a nadie hasta tenerla.
 3. **Prueba del correo**: pide una contraseña nueva para tu cuenta y comprueba que llega.
-4. **Jugadores falsos**, siempre después de tu cuenta.
+4. **Jugadores simulados**: comprueba en el mapa que han aparecido. Los crea el programador de tareas (punto 5) en unos minutos. Se pueden crear al momento con `php artisan ogamex:simulated-players 60`, y quitar todos con un 0.
 5. **Copias de seguridad** en marcha (punto 6), y entonces los jugadores.
 
 La orden guarda los valores de `config/presets.php` en la base de datos de ese servidor. Los normales del juego no cambian. Todos se pueden retocar después en Administración > Ajustes:
@@ -66,6 +66,7 @@ La orden guarda los valores de `config/presets.php` en la base de datos de ese s
 | Temporada | 14 días | 56 días |
 | Méritos por nivel del pase | 150 | 600 |
 | Mundo | 4 continentes de 25 regiones | 8 de 99 |
+| Jugadores simulados | 60 | 0 |
 | Confirmar el correo | Sí, tras 24 horas de juego | No |
 | Cuentas nuevas por conexión y día | 5 | Sin límite |
 
@@ -75,7 +76,7 @@ En 14 días se pueden ganar unos 9.000 méritos y el pase entero pide 6.000, la 
 
 Ya van en `docker-compose.prod.yml`. Tienen que estar siempre en marcha:
 
-- `ogamex-scheduler`: clasificación, subastas, plataformas piratas y limpieza.
+- `ogamex-scheduler`: clasificación, subastas, plataformas piratas, jugadores simulados y limpieza.
 - `ogamex-queue-worker`: envía los correos. Si se para, no llega ninguno, pero se guardan y salen al volver.
 
 Después de actualizar el juego hay que reiniciar los dos, porque siguen con el código anterior: `docker compose -f docker-compose.prod.yml restart ogamex-queue-worker ogamex-scheduler`.

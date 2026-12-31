@@ -81,6 +81,7 @@ return [
     'chat' => [
         'empty' => 'Write something first.',
         'too_long' => 'The message is too long.',
+        'no_reader' => 'This player does not receive messages.',
         'no_conversation' => 'There is nobody there to write to.',
         'ignored' => 'This player does not want messages from you.',
     ],
@@ -570,12 +571,20 @@ return [
         'status' => [
             'isAdmin' => 'Administrator',
             'isBanned' => 'Banned',
-            'isOnVacation' => 'On vacation',
-            'isLongInactive' => 'Inactive for 28 days',
-            'isInactive' => 'Inactive for 7 days',
             'isNewbie' => 'Beginner',
             'isStrong' => 'Much stronger',
         ],
+        'absence' => [
+            'active' => 'Active',
+            'inactive' => 'Inactive (i): away for 7 days or more',
+            'long_inactive' => 'Inactive (I): away for 28 days or more',
+            'vacation' => 'On vacation (v): cannot be attacked',
+        ],
+        'player_states' => 'State',
+        // Players run by the game
+        'run_by' => 'Controlled by',
+        'the_game' => 'The game',
+        'simulated_use' => 'Controlled by the game. Attack and loot these bases like any other.',
         'activity' => 'Activity',
         'active_now' => 'In the last 15 minutes',
         'active_ago' => ':minutes minutes ago',

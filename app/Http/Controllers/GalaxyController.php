@@ -7,7 +7,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Log;
+use OGame\Factories\GameMissionFactory;
 use OGame\Factories\PlanetServiceFactory;
+use OGame\GameMissions\MissileMission;
+use OGame\GameObjects\Models\Units\UnitCollection;
 use OGame\Models\Alliance;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
@@ -446,6 +449,7 @@ class GalaxyController extends OGameController
         // - Must be foreign planet (not own)
         // - Target must be within range (missiles = 0 is allowed: the interface shows what is missing)
         $canMissileAttack = false;
+        $isOnVacation = (bool)$planet->getPlayer()?->isInVacationMode();
         $missileFlightTime = 0;
 
         if ($planet->getPlayer()?->getId() !== $this->playerService->getId()) {
@@ -454,7 +458,7 @@ class GalaxyController extends OGameController
             $targetCoordinate = new Coordinate($galaxy, $system, $position);
             $distance = $this->calculateSystemDistance($currentPlanet->getPlanetCoordinates(), $targetCoordinate);
 
-            if ($distance <= $missileRange) {
+            if ($distance <= $missileRange && !$isOnVacation) {
                 $canMissileAttack = true;
                 $missileFlightTime = $this->missileFlightTime($distance);
             }
@@ -463,13 +467,13 @@ class GalaxyController extends OGameController
         return [
             'canBeIgnored' => false,
             'canBuddyRequests' => $canBuddyRequest,
-            'canEspionage' => $canEspionage,
+            'canEspionage' => $canEspionage && !$isOnVacation,
             'canMissileAttack' => $canMissileAttack,
             'canPhalanx' => $can_phalanx || !empty($phalanx_inactive_reason),
             'phalanxActive' => $can_phalanx,
             'phalanxInactive' => !empty($phalanx_inactive_reason),
             'phalanxInactiveReason' => $phalanx_inactive_reason,
-            'canSendProbes' => $canEspionage,
+            'canSendProbes' => $canEspionage && !$isOnVacation,
             'canWrite' => false,
             'discoveryUnlocked' => __('t_galaxy.discovery.locked'),
             'missileFlightTime' => $missileFlightTime,
@@ -489,6 +493,7 @@ class GalaxyController extends OGameController
 
         // Check if target player is admin (cannot send buddy requests or ignore admins)
         $isTargetAdmin = $player->isAdmin();
+        $canBeContacted = $isForeignPlayer && !$isTargetAdmin && !$player->getUser()->isSimulated();
 
         // Get player's highscore rank
         /** @var Highscore|null $highscore */
@@ -553,14 +558,14 @@ class GalaxyController extends OGameController
                     'available' => false,
                 ],
                 'buddies' => [
-                    'available' => $isForeignPlayer && !$isTargetAdmin,
+                    'available' => $canBeContacted,
                     'playerId' => $player->getId(),
                     'link' => 'javascript:void(0);',
                     'title' => __('t_buddies.ui.buddy_request_to_player'),
                     'playerName' => $player->getUsername(false),
                 ],
                 'ignore' => [
-                    'available' => $isForeignPlayer && !$isTargetAdmin,
+                    'available' => $canBeContacted,
                     'playerId' => $player->getId(),
                     'link' => 'javascript:void(0);',
                     'title' => __('t_buddies.ui.ignore_player_title'),
@@ -580,7 +585,7 @@ class GalaxyController extends OGameController
                     'link' => route('highscore.index', ['category' => 1, 'page' => $highscorePage]),
                 ],
                 'message' => [
-                    'available' => $isForeignPlayer && !$isTargetAdmin,
+                    'available' => $canBeContacted,
                     'disabledChatBar' => false,
                     'title' => __('t_ingame.highscore.write_message'),
                     'link' => 'javascript:void(0);',
@@ -595,6 +600,8 @@ class GalaxyController extends OGameController
             'isNewbie' => $player->isNewbie($this->playerService),
             'isStrong' => $player->isStrong($this->playerService),
             'isOnVacation' => $player->isInVacationMode(),
+            'absence' => $player->getUser()->absence()?->value,
+            'isSimulated' => $player->getUser()->isSimulated() && resolve(SettingsService::class)->simulatedPlayersMarked(),
             'allianceId' => $alliance?->id,
             'allianceTag' => $allianceTag,
             'allianceName' => $allianceName,
@@ -1004,24 +1011,16 @@ class GalaxyController extends OGameController
             ], 400);
         }
 
-        // Check if target is own planet
-        if ($currentPlanet->getPlayer()?->equals($targetPlanet->getPlayer())) {
+        // The same rules as for fleets: whose base it is, whether they are on vacation and how far it is.
+        $possible = GameMissionFactory::getMissionById(MissileMission::getTypeId(), [])->isMissionPossible($currentPlanet, $targetCoordinate, $targetPlanetType, new UnitCollection());
+        if (!$possible->possible) {
             return response()->json([
                 'success' => false,
-                'error' => __('You cannot attack your own planet'),
-            ], 403);
-        }
-
-        // Check range
-        $missileRange = $player->getMissileRange();
-        $distance = $this->calculateSystemDistance($currentPlanet->getPlanetCoordinates(), $targetCoordinate);
-        if ($distance > $missileRange) {
-            return response()->json([
-                'success' => false,
-                'error' => __('Target is out of missile range'),
+                'error' => $possible->error ?: __('You cannot attack your own planet'),
             ], 400);
         }
 
+        $distance = $this->calculateSystemDistance($currentPlanet->getPlanetCoordinates(), $targetCoordinate);
         $flightTime = $this->missileFlightTime($distance);
 
         // Create fleet mission

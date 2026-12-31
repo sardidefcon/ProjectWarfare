@@ -7,6 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use OGame\Enums\Absence;
 use OGame\Enums\Officer;
 use OGame\GameObjects\Models\Calculations\CalculationType;
 use OGame\Models\BuildingQueue;
@@ -210,14 +211,7 @@ class PlayerService
      */
     public function isInactive(): bool
     {
-        $lastActivity = Date::createFromTimestamp((int)$this->user->time);
-
-        // If the player has not logged in in the last 7 days, then they are considered inactive.
-        if ($lastActivity->diffInDays(now()) >= 7) {
-            return true;
-        }
-
-        return false;
+        return in_array(Absence::of((int)$this->user->time, false), [Absence::Inactive, Absence::LongInactive], true);
     }
 
     /**
@@ -227,14 +221,7 @@ class PlayerService
      */
     public function isLongInactive(): bool
     {
-        $lastActivity = Date::createFromTimestamp((int)$this->user->time);
-
-        // If the player has not logged in in the last 28 days, then they are considered long inactive.
-        if ($lastActivity->diffInDays(now()) >= 28) {
-            return true;
-        }
-
-        return false;
+        return Absence::of((int)$this->user->time, false) === Absence::LongInactive;
     }
 
     /**
@@ -1083,10 +1070,13 @@ class PlayerService
         // Set all production percentages to 0 for all player's planets
         $productionBuildings = ['metal_mine', 'crystal_mine', 'deuterium_synthesizer', 'solar_plant', 'fusion_plant', 'solar_satellite'];
         foreach ($this->planets->allPlanets() as $planet) {
+            $planet->updateResources();
             foreach ($productionBuildings as $buildingName) {
                 $building = ObjectService::getObjectByMachineName($buildingName);
                 $planet->setBuildingPercent($building->id, 0);
             }
+            // Otherwise the base would go on at the old pace until somebody looks at it.
+            $planet->updateResourceProductionStats();
         }
     }
 

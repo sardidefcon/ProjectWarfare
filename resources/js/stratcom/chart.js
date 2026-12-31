@@ -18,7 +18,7 @@ const MAX_SCALE = 2.4;
 /** Distance between regions on the screen, in pixels, from which each one shows its number. */
 const CLOSE = 27;
 
-const COLORS = { own: '#4f8f3a', ally: '#2f6fb5', neutral: '#77786c', pirate: '#8f2b20', wreck: '#a06a1c', installation: '#80622a', chosen: '#e8992b', dark: '#1d1f19', light: '#f0ecdd', ink: '#23271d', sea: '#17323a' };
+const COLORS = { own: '#4f8f3a', ally: '#2f6fb5', neutral: '#77786c', pirate: '#8f2b20', wreck: '#a06a1c', installation: '#80622a', absent: '#ffb347', chosen: '#e8992b', dark: '#1d1f19', light: '#f0ecdd', ink: '#23271d', sea: '#17323a' };
 const MARK_ICONS = { own: 'flag', ally: 'shield', pirate: 'rig', wreck: 'package', installation: 'monument' };
 const MARK_SIZE = 28;
 
@@ -53,7 +53,7 @@ const covered = { right: 0, bottom: 0 };
 
 /** The continent on the canvas and what is marked on it. */
 let sheet = null;
-let shown = { bases: [], relations: new Map(), nearest: () => null, chosen: null };
+let shown = { bases: [], relations: new Map(), absent: new Set(), nearest: () => null, chosen: null };
 let handlers = {};
 let touchable = [];
 let hovered = null;
@@ -497,10 +497,15 @@ function drawRegions(visibleMarks) {
             drawBox(x - 14, y - 10, 28, 20, 3, COLORS.dark);
             drawBox(x - 13, y - 9, 26, 18, 2, color);
             write(region, x, y + 1, font(14), relation && !isMarked ? '#fff' : COLORS.ink);
+            if (shown.absent.has(region)) {
+                drawBox(x + 7, y - 16, 13, 13, 6, COLORS.dark);
+                write('i', x + 13.5, y - 9, font(12), COLORS.absent);
+            }
             return;
         }
 
         drawDot(x, y, isMarked ? 6 : relation ? limit(gap / 3, 3, 5) : limit(gap / 5, 1.5, 3.4), color);
+        if (shown.absent.has(region) && gap >= 9) drawDot(x, y, 1.6, COLORS.absent, COLORS.absent);
         if (region !== 1 && region % every) return;
 
         const labelX = x + point.inland.x * 14;
@@ -838,7 +843,9 @@ export function markChart(what) {
         const known = relations.get(region);
         if (relation === 'own' || !known || (relation === 'ally' && known === 'neutral')) relations.set(region, relation);
     });
-    shown = { ...what, relations };
+    // Regions where somebody has been away for long enough to be looted without much danger.
+    const absent = new Set(what.bases.filter(({ absence }) => ['inactive', 'long_inactive'].includes(absence)).map(({ region }) => region));
+    shown = { ...what, relations, absent };
     marksKey = null;
     repaint();
 }

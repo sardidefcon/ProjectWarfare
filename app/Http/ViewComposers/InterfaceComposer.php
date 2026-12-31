@@ -149,6 +149,8 @@ class InterfaceComposer
             'bargain' => 'merchant.scrap.bargain',
             'sellScrap' => 'merchant.scrap.execute',
             'changeMission' => 'rewards.change',
+            'claimReward' => 'rewards.claim',
+            'storyGuide' => 'rewards.guide',
             'startDrill' => 'rewards.drill',
             'startOfficer' => 'rewards.officer',
             'storySeen' => 'rewards.seen',

@@ -239,6 +239,8 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     Route::get('/rewards', [RewardsController::class, 'index'])->name('rewards.index');
     Route::post('/rewards/change', [RewardsController::class, 'change'])->name('rewards.change');
+    Route::post('/rewards/claim', [RewardsController::class, 'claim'])->name('rewards.claim');
+    Route::post('/rewards/guide', [RewardsController::class, 'guide'])->name('rewards.guide');
     Route::post('/rewards/drill', [RewardsController::class, 'drill'])->name('rewards.drill');
     Route::post('/rewards/officer', [RewardsController::class, 'officer'])->name('rewards.officer');
     Route::post('/rewards/seen', [RewardsController::class, 'seen'])->name('rewards.seen');

@@ -73,10 +73,10 @@ class StoryStateService
         $userId = $this->player->getId();
 
         return [
-            'greeting' => __('t_story.greeting'),
             'chapters' => array_map(fn (int|string $number): array => $this->chapter((int)$number), array_keys(config('story.chapters'))),
             'farewell' => __('t_story.farewell'),
             'reward' => $this->reward(config('story.end')),
+            'waiting' => $this->isWaiting('end'),
             'finished' => $this->story->isFinished($userId),
             'officerWaiting' => $this->story->isOfficerWaiting($userId),
             'officerDays' => config('story.officer.days'),
@@ -98,7 +98,6 @@ class StoryStateService
         $steps = $this->story->steps($this->player->getId());
         $objectives = $this->story->objectives();
         $done = array_intersect_key($steps, $objectives);
-        $next = array_key_first(array_diff_key($objectives, $steps));
 
         return [
             'done' => count($done),
@@ -106,9 +105,65 @@ class StoryStateService
             // The interface tells the player about those that it has not seen yet.
             'steps' => count($steps),
             'last' => array_map($this->news(...), array_slice(array_keys($steps), -self::NEWS)),
-            'next' => $next === null ? null : __("t_story.objectives.{$next}.name"),
+            'guide' => $this->story->hasGuide($this->player),
+            'welcome' => $this->welcome(),
+            'log' => $this->log(),
             'drill' => $this->drill(),
         ];
+    }
+
+    /**
+     * What Varga says to those who have not answered her yet.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function welcome(): array|null
+    {
+        if ($this->story->hasGuide($this->player) !== null || $this->story->isFinished($this->player->getId())) {
+            return null;
+        }
+
+        return [...__('t_story.welcome'), 'opening' => $this->currentChapter() === null ? '' : __("t_story.chapters.{$this->currentChapter()}.opening")];
+    }
+
+    /**
+     * What is left to do in the current chapter, and the rewards that are waiting from the others.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function log(): array|null
+    {
+        $number = $this->currentChapter();
+        $chapter = $number === null ? null : $this->chapter($number);
+        $here = $chapter === null ? [] : ["chapter-{$number}", ...array_column($chapter['objectives'], 'key')];
+        $waiting = $this->story->waiting($this->player->getId());
+        if ($chapter === null && $waiting === [] && !$this->story->isOfficerWaiting($this->player->getId())) {
+            return null;
+        }
+
+        return [
+            'chapter' => $chapter === null ? null : array_diff_key($chapter, ['opening' => '', 'closing' => '']),
+            'others' => array_map($this->news(...), array_values(array_diff($waiting, $here))),
+            'waiting' => count($waiting),
+        ];
+    }
+
+    /**
+     * The first chapter with something left to do or to collect.
+     */
+    private function currentChapter(): int|null
+    {
+        $number = array_find(
+            array_keys(config('story.chapters')),
+            fn (int|string $number): bool => !$this->story->isChapterDone($this->player->getId(), (int)$number) || $this->isWaiting("chapter-{$number}")
+        );
+
+        return $number === null ? null : (int)$number;
+    }
+
+    private function isWaiting(string $step): bool
+    {
+        return in_array($step, $this->story->waiting($this->player->getId()), true);
     }
 
     /**
@@ -158,6 +213,7 @@ class StoryStateService
             'number' => $number,
             ...__("t_story.chapters.{$number}"),
             'done' => $this->story->isChapterDone($this->player->getId(), $number),
+            'waiting' => $this->isWaiting("chapter-{$number}"),
             'reward' => $this->reward($chapter['reward']),
             'objectives' => array_map(fn (int|string $key): array => $this->objective((string)$key), array_keys($chapter['objectives'])),
         ];
@@ -172,6 +228,7 @@ class StoryStateService
             'key' => $key,
             ...__("t_story.objectives.{$key}"),
             'done' => isset($this->story->steps($this->player->getId())[$key]),
+            'waiting' => $this->isWaiting($key),
             'reward' => $this->reward($this->story->reward($key)),
             'url' => $this->url($key),
         ];

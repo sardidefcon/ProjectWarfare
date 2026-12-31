@@ -24,15 +24,16 @@ class CheckFirstLogin
 
         $user = $request->user();
 
-        // Only the first page they open counts, not the requests that a page makes
-        if ($user && $user->first_login && !$user->character_class_free_used && !$request->ajax() && !$request->wantsJson()) {
-            $user->first_login = false;
-            $user->save();
+        // Check if user is authenticated and this is their first login
+        if ($user && $user->first_login && !$user->character_class_free_used) {
+            // Don't redirect if already on character class page or if it's an AJAX request
+            if (!$request->is('characterclass*') && !$request->ajax() && !$request->wantsJson()) {
+                // Mark first login as complete
+                $user->first_login = false;
+                $user->save();
 
-            // A new player starts with the campaign, which explains the class later. Without it, with the class.
-            $start = config('story.enabled') ? 'rewards.index' : 'characterclass.index';
-            if (!$request->routeIs($start)) {
-                return redirect()->route($start);
+                // Redirect to character class selection
+                return redirect()->route('characterclass.index');
             }
         }
 

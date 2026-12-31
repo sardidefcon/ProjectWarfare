@@ -5,7 +5,16 @@
  * Everything under "ui" is sent to the browser.
  */
 return [
-    'greeting' => 'Soy Elena Varga. Stratcom te ha dado una costa vacía y a mí me ha pedido que evite que la pierdas. No voy a llevarte de la mano: aquí tienes una lista, haz lo que quieras y cuando quieras. Lo que ya hayas hecho cuenta.',
+    // The first time that a player comes in. They answer whether they want her explanations.
+    'welcome' => [
+        'lines' => [
+            'Aquí Varga. ¿Me recibes, comandante?',
+            'Soy la capitana Elena Varga. Stratcom te ha dado una costa vacía y a mí me ha pedido que evite que la pierdas.',
+            'Antes de empezar, dime una cosa: ¿has mandado alguna vez una base?',
+        ],
+        'beginner' => 'Bien. Nadie nace sabiendo, y quien dice lo contrario suele durar poco. No voy a llevarte de la mano: yo te doy misiones y tú decides cuándo hacerlas. Cada una tiene su recompensa, así que pasa a recogerla.',
+        'veteran' => 'Entonces no te haré perder el tiempo. Te dejo las misiones en el diario, que los primeros recursos salen de ahí. Si me echas de menos, sigo en la radio.',
+    ],
     'farewell' => [
         'Hemos terminado. Aquí tienes 3.000 de Influencia y una semana con el Jefe de Estado Mayor, que pone en cola tus obras para que duermas. No empieza a contar hasta que pulses Activar, así que guárdala para cuando te haga falta.',
         'Una última cosa. Aquella noche perdí doce barcos, pero en el fondo del puerto solo encontramos once. El otro navega con bandera negra. Si algún día lo ves, comandante, avísame antes de disparar.',
@@ -199,6 +208,10 @@ return [
         ],
     ],
 
+    'claim' => [
+        'not_available' => 'Esta recompensa ya no está pendiente.',
+    ],
+
     'officer' => [
         'not_available' => 'Ya has activado esta semana.',
     ],
@@ -215,20 +228,17 @@ return [
         'tab_missions' => 'Misiones',
         'chapter' => 'Capítulo :number',
         'progress' => ':done de :total',
-        'chapter_reward' => 'Al terminar el capítulo',
+        'chapter_reward' => 'Recompensa del capítulo',
         'objective_reward' => 'Recompensa',
-        'final_reward' => 'Al terminar la campaña',
+        'final_reward' => 'Recompensa de la campaña',
         'officer_week' => 'Jefe de Estado Mayor, una semana',
         'done' => 'Hecho.',
-        'any_order' => 'En el orden que quieras. Las recompensas llegan solas.',
+        'any_order' => 'En el orden que quieras.',
         'go' => 'Ir',
         'paused' => 'La campaña te espera mientras estás de vacaciones.',
         'finished' => 'Campaña terminada',
-        'news' => 'Hecho: :name',
+        'news' => 'Misión cumplida: :name',
         'news_chapter' => 'Capítulo terminado: :name',
-        'reminder' => 'Capitana Varga, :done de :total',
-        'reminder_hide' => 'Quitar de Operaciones',
-        'reminder_show' => 'Mostrar en Operaciones',
         'officer_note' => 'La semana empieza cuando pulses Activar.',
         'officer_used' => 'Ya has usado la semana con el Jefe de Estado Mayor.',
         'officer_start' => 'Activar',
@@ -249,5 +259,29 @@ return [
         'drill_no_loss' => 'No has perdido nada. Puedes repetirlo cuando quieras.',
         'drill_fake' => 'Este ataque es un simulacro. No se pierde nada.',
         'drill_recall' => 'El ataque ha pasado. Ya puedes ordenar el regreso de tu flota.',
+        'answer_beginner' => 'Es mi primera base',
+        'answer_beginner_use' => 'Varga te guía y te explica cada misión',
+        'answer_veteran' => 'Ya tengo experiencia',
+        'answer_veteran_use' => 'Mismas misiones y recompensas, sin explicaciones',
+        'first_mission' => 'Ver mi primera misión',
+        'to_base' => 'A la base',
+        'skip' => 'Saltar',
+        'continue' => 'Continuar',
+        'claim' => 'Recoger',
+        'claimed' => 'Recogida',
+        'claim_note' => 'Tu recompensa te espera.',
+        'collected' => 'Recompensa recogida',
+        'log' => 'Misiones de Varga',
+        'log_waiting' => 'Misiones de Varga, :count por recoger',
+        'log_open' => 'Abrir el diario',
+        'log_close' => 'Cerrar',
+        'others' => 'Por recoger',
+        'order' => 'Orden de misión',
+        'fulfilled' => 'Cumplida',
+        'route' => 'Ruta de la campaña',
+        'guide_on' => 'Varga te guía',
+        'guide_off' => 'Varga en silencio',
+        'guide_ask_on' => 'Pedir que te guíe',
+        'guide_ask_off' => 'Pedir silencio',
     ],
 ];

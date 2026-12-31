@@ -5,7 +5,16 @@
  * Everything under "ui" is sent to the browser.
  */
 return [
-    'greeting' => 'I’m Elena Varga. Stratcom gave you an empty coast, and asked me to stop you losing it. I won’t hold your hand: here is a list, do what you like, when you like. Whatever you have already done counts.',
+    // The first time that a player comes in. They answer whether they want her explanations.
+    'welcome' => [
+        'lines' => [
+            'Varga here. Do you read me, commander?',
+            'I’m Captain Elena Varga. Stratcom gave you an empty coast, and asked me to stop you losing it.',
+            'Before we start, tell me one thing: have you ever run a base?',
+        ],
+        'beginner' => 'Good. Nobody is born knowing this, and those who say otherwise don’t last long. I won’t hold your hand: I give you missions, and you decide when to do them. Each one has its reward, so come and collect it.',
+        'veteran' => 'Then I won’t waste your time. The missions are in your log, and that’s where your first resources come from. If you miss me, I’m on the radio.',
+    ],
     'farewell' => [
         'We’re done. Here are 3,000 Influence and a week with the Chief of Staff, who queues your building work so you can sleep. The week doesn’t start until you press Activate, so keep it for when you need it.',
         'One last thing. I lost twelve ships that night, but we only found eleven at the bottom of the harbor. The other one sails under a black flag. If you ever see it, commander, tell me before you open fire.',
@@ -199,6 +208,10 @@ return [
         ],
     ],
 
+    'claim' => [
+        'not_available' => 'This reward is no longer waiting.',
+    ],
+
     'officer' => [
         'not_available' => 'You have already activated this week.',
     ],
@@ -215,20 +228,17 @@ return [
         'tab_missions' => 'Missions',
         'chapter' => 'Chapter :number',
         'progress' => ':done of :total',
-        'chapter_reward' => 'When you finish the chapter',
+        'chapter_reward' => 'Chapter reward',
         'objective_reward' => 'Reward',
-        'final_reward' => 'At the end of the campaign',
+        'final_reward' => 'Campaign reward',
         'officer_week' => 'Chief of Staff, one week',
         'done' => 'Done.',
-        'any_order' => 'In any order. The rewards arrive on their own.',
+        'any_order' => 'In any order.',
         'go' => 'Go',
         'paused' => 'The campaign waits for you while you are on vacation.',
         'finished' => 'Campaign finished',
-        'news' => 'Done: :name',
+        'news' => 'Mission complete: :name',
         'news_chapter' => 'Chapter finished: :name',
-        'reminder' => 'Captain Varga, :done of :total',
-        'reminder_hide' => 'Hide it from Operations',
-        'reminder_show' => 'Show it in Operations',
         'officer_note' => 'The week starts when you press Activate.',
         'officer_used' => 'The week with the Chief of Staff has already been used.',
         'officer_start' => 'Activate',
@@ -249,5 +259,29 @@ return [
         'drill_no_loss' => 'You have not lost anything. You can try again whenever you want.',
         'drill_fake' => 'This attack is a drill. Nothing will be lost.',
         'drill_recall' => 'The attack is over. You can recall your fleet now.',
+        'answer_beginner' => 'This is my first base',
+        'answer_beginner_use' => 'Varga guides you and explains each mission',
+        'answer_veteran' => 'I’ve done this before',
+        'answer_veteran_use' => 'Same missions and rewards, no explanations',
+        'first_mission' => 'See my first mission',
+        'to_base' => 'To the base',
+        'skip' => 'Skip',
+        'continue' => 'Continue',
+        'claim' => 'Collect',
+        'claimed' => 'Collected',
+        'claim_note' => 'Your reward is waiting.',
+        'collected' => 'Reward collected',
+        'log' => 'Varga’s missions',
+        'log_waiting' => 'Varga’s missions, :count to collect',
+        'log_open' => 'Open the log',
+        'log_close' => 'Close',
+        'others' => 'To collect',
+        'order' => 'Mission order',
+        'fulfilled' => 'Complete',
+        'route' => 'Campaign route',
+        'guide_on' => 'Varga is guiding you',
+        'guide_off' => 'Varga is silent',
+        'guide_ask_on' => 'Ask her to guide you',
+        'guide_ask_off' => 'Ask for silence',
     ],
 ];

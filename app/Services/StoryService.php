@@ -44,13 +44,20 @@ class StoryService
      */
     private array $steps = [];
 
+    /**
+     * Steps whose reward each player has not collected yet, in order.
+     *
+     * @var array<int, array<int, string>>
+     */
+    private array $waiting = [];
+
     public function __construct(private DarkMatterService $influence, private ItemService $items, private OfficerService $officers, private PlatformService $platforms, private SettingsService $settings)
     {
     }
 
     /**
      * Brings the campaign up to date when a player does anything: what they already have, the screen
-     * they are looking at, and the rewards that are waiting for them.
+     * they are looking at, and the chapters that end with it.
      */
     public function keepUp(PlayerService $player, string|null $route = null): void
     {
@@ -72,12 +79,12 @@ class StoryService
         }
 
         $this->note($player, $new);
-        $this->deliver($player);
+        $this->endChapters($player);
         $this->preparePlatform($player);
     }
 
     /**
-     * Writes down that objectives are done. Their rewards arrive the next time that the player does
+     * Writes down that objectives are done. Their chapters end the next time that the player does
      * something, because this can happen in the middle of a battle and without the player.
      *
      * @param array<int, string> $objectives
@@ -93,12 +100,12 @@ class StoryService
     }
 
     /**
-     * Does an objective in front of the player, with its reward.
+     * Does an objective in front of the player, and its chapter if it was the last one.
      */
     public function achieve(PlayerService $player, string $objective): void
     {
         $this->note($player, [$objective]);
-        $this->deliver($player);
+        $this->endChapters($player);
     }
 
     /**
@@ -119,6 +126,16 @@ class StoryService
     public function steps(int $userId): array
     {
         return $this->steps[$userId] ??= StoryStep::where('user_id', $userId)->orderBy('id')->pluck('done_at', 'step')->all();
+    }
+
+    /**
+     * Steps whose reward is waiting for the player, in the order in which they were done.
+     *
+     * @return array<int, string>
+     */
+    public function waiting(int $userId): array
+    {
+        return $this->waiting[$userId] ??= StoryStep::where('user_id', $userId)->where('rewarded', false)->orderBy('id')->pluck('step')->all();
     }
 
     /**
@@ -162,6 +179,48 @@ class StoryService
         }
 
         $this->officers->give($player, Officer::from($officer), $days);
+    }
+
+    /* ---------- guide ---------- */
+
+    /**
+     * Whether Varga explains things to a player. Null until they have answered her welcome.
+     */
+    public function hasGuide(PlayerService $player): bool|null
+    {
+        return $player->getUser()->story_guide;
+    }
+
+    /**
+     * Beginners want Varga to explain things. Others have the same missions without a word.
+     */
+    public function setGuide(PlayerService $player, bool $wanted): void
+    {
+        User::whereKey($player->getId())->update(['story_guide' => $wanted]);
+        $player->getUser()->refresh();
+    }
+
+    /**
+     * What Varga says when a player collects the reward of a chapter, or of the campaign.
+     *
+     * @return array<int, string>
+     */
+    public function words(PlayerService $player, string $step): array
+    {
+        if ($this->hasGuide($player) !== true) {
+            return [];
+        }
+        if ($step === self::END) {
+            return __('t_story.farewell');
+        }
+        if (!str_starts_with($step, self::CHAPTER)) {
+            return [];
+        }
+
+        $chapter = (int)substr($step, strlen(self::CHAPTER));
+        $next = array_find(array_keys(config('story.chapters')), fn (int|string $number): bool => $number > $chapter && !$this->isChapterDone($player->getId(), (int)$number));
+
+        return array_values(array_filter([__("t_story.chapters.{$chapter}.closing"), $next === null ? '' : __("t_story.chapters.{$next}.opening")]));
     }
 
     /* ---------- drill ---------- */
@@ -351,11 +410,12 @@ class StoryService
             'user_id' => $userId,
             'step' => $step,
             'done_at' => (int)$now->timestamp,
-            'rewarded' => $rewarded,
+            // Without a reward there is nothing to collect.
+            'rewarded' => $rewarded || $this->reward($step) === [],
             'created_at' => $now,
             'updated_at' => $now,
         ], $steps));
-        unset($this->steps[$userId]);
+        unset($this->steps[$userId], $this->waiting[$userId]);
 
         return $isNew;
     }
@@ -363,9 +423,9 @@ class StoryService
     /* ---------- rewards ---------- */
 
     /**
-     * Ends the chapters that are done and brings all the rewards that are waiting to the current base.
+     * Ends the chapters whose objectives are all done, and the campaign with the last one.
      */
-    private function deliver(PlayerService $player): void
+    private function endChapters(PlayerService $player): void
     {
         $userId = $player->getId();
         $done = $this->steps($userId);
@@ -382,18 +442,30 @@ class StoryService
         if ($ends !== []) {
             $this->save($userId, $ends);
         }
+    }
 
-        if (StoryStep::where('user_id', $userId)->where('rewarded', false)->doesntExist()) {
-            return;
+    /**
+     * Brings the reward of a step to the current base, when the player collects it. Only once.
+     *
+     * @throws Exception
+     */
+    public function claim(PlayerService $player, string $step): void
+    {
+        if (!$this->isOpen($player)) {
+            throw new Exception(__('t_interface.ui.blocked.vacation'));
         }
 
+        $userId = $player->getId();
         $planet = $player->planets->current();
-        DB::transaction(function () use ($player, $planet, $userId): void {
-            foreach (StoryStep::where('user_id', $userId)->where('rewarded', false)->lockForUpdate()->get() as $step) {
-                $this->give($player, $planet->getPlanetId(), $this->reward($step->step));
-                $step->update(['rewarded' => true]);
+        DB::transaction(function () use ($player, $planet, $userId, $step): void {
+            // Two taps at once cannot collect it twice.
+            $isNew = StoryStep::where(['user_id' => $userId, 'step' => $step, 'rewarded' => false])->update(['rewarded' => true]) === 1;
+            if (!$isNew) {
+                throw new Exception(__('t_story.claim.not_available'));
             }
+            $this->give($player, $planet->getPlanetId(), $this->reward($step));
         });
+        unset($this->waiting[$userId]);
         $planet->reloadPlanet();
         $player->getUser()->refresh();
     }

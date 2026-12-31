@@ -67,7 +67,7 @@ services:
         condition: service_healthy
 
   # Moves the world: rankings, pirates and the players run by the game. "stratcom start-world" turns it on,
-  # because the first account has to exist before the players run by the game.
+  # so that the world does not grow old while the beta waits for its opening.
   scheduler:
     <<: *game
     user: www-data

@@ -29,7 +29,7 @@ class InterfaceComposer
             'interface' => [
                 'text' => [...__('t_interface.ui'), 'story' => __('t_story.ui'), 'commander' => __('t_commander.ui'), 'missions' => $this->missions()],
                 'menu' => $this->menu->sections($this->player),
-                'urls' => $this->urls(),
+                'urls' => [...$this->urls(), 'discord' => config('app.discord_url')],
                 'flash' => $this->request->session()->get('success') ?? $this->request->session()->get('error'),
             ],
             'tab' => $this->tab(),
@@ -101,6 +101,8 @@ class InterfaceComposer
             'production' => 'resources.settings',
             'server' => 'server.index',
             'settings' => 'options.index',
+            'confirmEmail' => 'verification.notice',
+            'sendConfirmation' => 'verification.send',
             // Orders
             'state' => 'interface.state',
             'introduce' => 'commander.introduce',

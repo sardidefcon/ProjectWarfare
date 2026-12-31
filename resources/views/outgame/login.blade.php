@@ -1,27 +1,13 @@
 @php
     $registerErrors = $errors->getBag('register');
-    $showRegister = $registerErrors->any();
+    $showRegister = $registerErrors->any() || request()->routeIs('register');
     $loginError = session('ban_message') ?? $errors->first('email') ?: $errors->first('password');
 @endphp
-<!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#3c3e37">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="{{ __('t_external.home.meta_description') }}">
-    <title>{{ __('t_external.login.page_title') }}</title>
-    <link rel="icon" href="/favicon.ico">
-    <link rel="apple-touch-icon" href="/img/brand/app-icon.png">
-    @vite(['resources/css/outgame.css'])
-</head>
-<body>
-<main class="hero">
-    <a class="brand" href="{{ route('login') }}">
-        <img src="/img/brand/emblem.png" alt="" width="48" height="48">
-        <span>{{ config('app.name') }}</span>
-    </a>
+@extends('outgame.layout')
+
+@section('title', __('t_external.login.page_title'))
+
+@section('hero')
     <div class="intro">
         <h1>{{ __('t_external.home.title') }}</h1>
         <p>{{ __('t_external.home.description') }}</p>
@@ -38,11 +24,15 @@
             @if ($loginError)
                 <p class="error" role="alert">{{ $loginError }}</p>
             @endif
+            @if (session('status'))
+                <p class="notice" role="status">{{ session('status') }}</p>
+            @endif
             <label for="usernameLogin">{{ __('t_external.login.email_label') }}</label>
             <input type="email" id="usernameLogin" name="email" value="{{ $showRegister ? '' : old('email') }}" autocomplete="username" required>
             <label for="passwordLogin">{{ __('t_external.login.password_label') }}</label>
             <input type="password" id="passwordLogin" name="password" maxlength="128" autocomplete="current-password" required>
             <button type="submit" id="loginSubmit">{{ __('t_external.login.submit') }}</button>
+            <a class="aside" href="{{ route('password.request') }}">{{ __('t_external.forgot.link') }}</a>
         </form>
 
         <form id="register" role="tabpanel" aria-labelledby="registerBtn" method="post" action="{{ route('register') }}" @if (!$showRegister) hidden @endif>
@@ -59,8 +49,9 @@
             <small>{!! __('t_external.register.terms_html', ['terms' => route('terms.ajax'), 'privacy' => route('privacypolicy.ajax')]) !!}</small>
         </form>
     </section>
-</main>
+@endsection
 
+@section('below')
 <section class="features">
     @foreach (['bases' => 'facilities-normal', 'arsenal' => 'shipyard', 'fleet' => 'fleet3'] as $feature => $image)
         <article>
@@ -70,29 +61,9 @@
         </article>
     @endforeach
 </section>
+@endsection
 
-<footer>
-    <nav>
-        <a data-dialog href="{{ route('legal.ajax') }}">{{ __('t_external.footer.legal') }}</a>
-        <a data-dialog href="{{ route('privacypolicy.ajax') }}">{{ __('t_external.footer.privacy_policy') }}</a>
-        <a data-dialog href="{{ route('terms.ajax') }}">{{ __('t_external.footer.terms') }}</a>
-        <a data-dialog href="{{ route('contact.ajax') }}">{{ __('t_external.footer.contact') }}</a>
-        <a data-dialog href="{{ route('rules.ajax') }}">{{ __('t_external.footer.rules') }}</a>
-    </nav>
-    <nav aria-label="{{ __('t_interface.menu.sections.language') }}">
-        @foreach (config('app.languages') as $language => $label)
-            <a href="{{ route('language.switch', ['lang' => $language]) }}" lang="{{ $language }}" @if (app()->getLocale() === $language) aria-current="true" @endif>{{ $label }}</a>
-        @endforeach
-    </nav>
-    <p>{{ __('t_external.footer.copyright') }} {{ \OGame\Facades\GitInfoUtil::getAppVersion() }}</p>
-</footer>
-
-<dialog id="infoDialog" aria-labelledby="infoTitle">
-    <h2 id="infoTitle"></h2>
-    <div id="infoBody"></div>
-    <form method="dialog"><button type="submit">{{ __('t_external.home.close') }}</button></form>
-</dialog>
-
+@section('script')
 <script>
     const access = document.querySelector('.access');
     const tabs = access.querySelectorAll('[role=tab]');
@@ -103,24 +74,5 @@
             document.getElementById(other.getAttribute('aria-controls')).hidden = !active;
         });
     }));
-
-    const dialog = document.getElementById('infoDialog');
-    document.querySelectorAll('[data-dialog]').forEach((link) => link.addEventListener('click', async (event) => {
-        event.preventDefault();
-        document.getElementById('infoTitle').textContent = link.textContent;
-        const body = document.getElementById('infoBody');
-        body.textContent = '';
-        dialog.showModal();
-        try {
-            const response = await fetch(link.href);
-            if (!response.ok) {
-                throw new Error(response.status);
-            }
-            body.innerHTML = await response.text();
-        } catch {
-            body.textContent = @json(__('t_external.home.load_error'));
-        }
-    }));
 </script>
-</body>
-</html>
+@endsection

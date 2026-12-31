@@ -4,7 +4,7 @@
  * Each function returns the body of a dossier and its foot, where the orders are.
  */
 
-import { menuSections, describe, evacuationUrl, operationList, placeName } from './frame.js';
+import { menuSections, describe, discord, evacuationUrl, operationList, placeName } from './frame.js';
 import { canOrder, objectsIn, orderFor } from './base.js';
 import { clock, duration, escape, itemTime, number, short } from './format.js';
 import { card, slots } from './looks.js';
@@ -354,6 +354,8 @@ const dossiers = {
 
         return {
             body: `${card(player.look, player.name, player.rank ? t('points_rank', { points, rank: number(player.rank) }) : t('points_only', { points }))}
+                ${player.confirmEmailBy ? link(urls.confirmEmail, `${icon('mail')}${t('confirm_email')}`, { style: 'go' }) : ''}
+                ${discord('plate discord', t('discord'))}
                 <h2>${t('looks.yours')}</h2>${slots()}${cards()}
                 ${line(t('class'), player.class ?? t('no_class'))}
                 ${player.classChangeUntil ? line(t('commander.gift'), timeLeft(player.classChangeUntil), { image: picture('time') }) : ''}

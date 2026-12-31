@@ -227,6 +227,46 @@ class SettingsService
     }
 
     /**
+     * Returns whether players have to confirm their email address.
+     */
+    public function confirmEmailOn(): bool
+    {
+        return (bool)$this->get('confirm_email', config('accounts.confirm_email'));
+    }
+
+    /**
+     * Returns for how many hours a new account can play without confirming its email address.
+     */
+    public function confirmEmailHours(): int
+    {
+        return (int)$this->get('confirm_email_hours', config('accounts.confirm_email_hours'));
+    }
+
+    /**
+     * Returns how many accounts can be created from one address in a day, or 0 for any number.
+     */
+    public function registrationsPerAddress(): int
+    {
+        return (int)$this->get('registrations_per_address', config('accounts.registrations_per_address'));
+    }
+
+    /**
+     * Returns how many days a season lasts.
+     */
+    public function seasonDays(): int
+    {
+        return max(1, (int)$this->get('season_days', config('season.days')));
+    }
+
+    /**
+     * Returns how many merits each level of the season pass needs.
+     */
+    public function seasonMeritsPerLevel(): int
+    {
+        return max(1, (int)$this->get('season_merits_per_level', config('season.merits_per_level')));
+    }
+
+    /**
      * Returns the status of the Alliance Combat System.
      *
      * @return int

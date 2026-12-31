@@ -24,6 +24,56 @@ return [
         'password_hint'  => 'At least 8 characters.',
         'terms_html'     => 'By creating an account you accept the <a data-dialog href=":terms">T&amp;Cs</a> and the <a data-dialog href=":privacy">Privacy Policy</a>.',
         'submit'         => 'Create account',
+        'too_many'       => 'Too many accounts have been created from your connection today. Try again tomorrow.',
+    ],
+
+    // Links by email
+    'discord' => 'Our Discord server',
+    'forgot' => [
+        'link'   => 'Forgot your password?',
+        'title'  => 'Forgot your password?',
+        'text'   => 'Write the address of your account and we will send you a link to choose a new one.',
+        'submit' => 'Send the link',
+        'back'   => 'Back to log in',
+    ],
+    'reset' => [
+        'title'          => 'Choose a new password',
+        'password_label' => 'New password',
+        'submit'         => 'Save the password',
+        'again'          => 'Ask for another link',
+    ],
+    'confirm' => [
+        'title'          => 'Confirm your email address',
+        'text'           => 'We have sent you a link. Open it to confirm that this address is yours. You can play in the meantime.',
+        'overdue'        => 'To keep playing, open the link that we have sent you. Your bases are waiting for you.',
+        'spam'           => 'If it has not arrived, look in the spam folder or ask for another one.',
+        'submit'         => 'Send another link',
+        'play'           => 'Back to the game',
+        'sent'           => 'We have sent you another link.',
+        'wrong'          => 'Is the address wrong?',
+        'new_label'      => 'Right email address',
+        'password_label' => 'Your password',
+        'change'         => 'Change the address',
+        'logout'         => 'Log out',
+        'done'           => 'Your email address is confirmed.',
+    ],
+    'mail' => [
+        'confirm' => [
+            'subject' => 'Confirm your :game account',
+            'title'   => 'Welcome, Commander',
+            'text'    => 'Confirm that this address is yours to keep your :game account and be able to recover it.',
+            'button'  => 'Confirm my address',
+            'ignore'  => 'If you have not created an account, ignore this email.',
+        ],
+        'reset' => [
+            'subject' => 'New password for :game',
+            'title'   => 'Choose a new password',
+            'text'    => 'Somebody has asked for a new password for your :game account.',
+            'button'  => 'Choose a password',
+            'ignore'  => 'If it was not you, ignore this email: your password stays the same.',
+        ],
+        'expires' => 'The link works for :minutes minutes.',
+        'copy'    => 'If the button does not work, copy this address into your browser:',
     ],
 
     // Home page content

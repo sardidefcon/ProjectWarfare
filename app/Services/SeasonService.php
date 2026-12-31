@@ -3,6 +3,7 @@
 namespace OGame\Services;
 
 use Exception;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use OGame\Enums\DarkMatterTransactionType;
@@ -68,7 +69,7 @@ class SeasonService
 
     private function length(): int
     {
-        return config('season.weeks') * 7 * 86400;
+        return $this->settings->seasonDays() * 86400;
     }
 
     /**
@@ -87,6 +88,22 @@ class SeasonService
         }
 
         return $start;
+    }
+
+    /**
+     * Whether it is already decided when the first season begins.
+     */
+    public function hasStart(): bool
+    {
+        return config('season.starts_at') || (int)$this->settings->get(self::START, 0) > 0;
+    }
+
+    /**
+     * Begins the first season on a day, unless the configuration has a date.
+     */
+    public function startOn(Carbon $day): void
+    {
+        $this->settings->set(self::START, (int)$day->copy()->startOfDay()->timestamp);
     }
 
     /* ---------- progress ---------- */
@@ -119,9 +136,14 @@ class SeasonService
         return max((int)array_key_last($rewards[self::FREE]), (int)array_key_last($rewards[self::PASS]));
     }
 
+    public function meritsPerLevel(): int
+    {
+        return $this->settings->seasonMeritsPerLevel();
+    }
+
     public function level(PlayerSeason $progress): int
     {
-        return min($this->levels($progress->season), intdiv($progress->merits, config('season.merits_per_level')));
+        return min($this->levels($progress->season), intdiv($progress->merits, $this->meritsPerLevel()));
     }
 
     /* ---------- pass ---------- */

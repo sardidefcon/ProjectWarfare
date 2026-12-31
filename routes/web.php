@@ -14,6 +14,7 @@ use OGame\Http\Controllers\CharacterClassController;
 use OGame\Http\Controllers\ChatController;
 use OGame\Http\Controllers\CommanderController;
 use OGame\Http\Controllers\DefenseController;
+use OGame\Http\Controllers\EmailController;
 use OGame\Http\Controllers\FacilitiesController;
 use OGame\Http\Controllers\FleetController;
 use OGame\Http\Controllers\FleetEventsController;
@@ -65,8 +66,11 @@ Route::get('/ajax/main/privacy-policy', [RulesController::class, 'ajaxPrivacyPol
 Route::get('/ajax/main/terms', [RulesController::class, 'ajaxTerms'])->name('terms.ajax');
 Route::get('/ajax/main/contact', [RulesController::class, 'ajaxContact'])->name('contact.ajax');
 
+// A wrong address can be corrected as long as it is not confirmed.
+Route::post('/email/change', [EmailController::class, 'change'])->middleware(['auth', 'banned', 'throttle:6,1'])->name('email.change');
+
 // Group: all logged in pages:
-Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->group(function () {
+Route::middleware(['auth', 'banned', 'confirmed', 'globalgame', 'locale', 'firstlogin'])->group(function () {
     // Overview
     Route::get('/overview', [OverviewController::class, 'index'])->name('overview.index');
 

@@ -74,6 +74,7 @@ class InterfaceStateService
         private SeasonStateService $season,
         private CosmeticService $cosmetics,
         private BoosterService $boosters,
+        private EmailConfirmationService $confirmation,
     ) {
     }
 
@@ -217,6 +218,8 @@ class InterfaceStateService
             'wardrobe' => $this->season->wardrobe(),
             'class' => $class?->getName(),
             'classChangeUntil' => $this->classes->freeChangeUntil($this->player->getUser()),
+            // Until when they can play without confirming their email address.
+            'confirmEmailBy' => $this->confirmation->deadline($this->player->getUser()),
             'influence' => $this->player->getDarkMatter(),
             'merits' => (int)User::whereKey($playerId)->value('merits'),
             'chiefOfStaff' => $this->player->hasCommander(),

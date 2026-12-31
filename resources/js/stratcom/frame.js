@@ -145,6 +145,7 @@ export function drawDock(screen) {
     $('#sc-dock').innerHTML = `
         <div class="tabs">${tabs}${more}</div>
         <div class="quick">
+            ${discord('plate')}
             ${link(urls.ranking, `${icon('trophy')}<span class="w">${player.rank ? t('rank', { rank: number(player.rank) }) : t('ranking')}</span>`, { style: 'plate', 'aria-label': t('ranking') })}
             ${button('menu', `${icon('list')}<span class="w">${t('menu')}</span>`, { style: 'plate', 'aria-label': t('menu') })}
         </div>`;
@@ -245,7 +246,20 @@ function classChangeTag() {
     return [link(urls.classes, `<img src="${picture('classes/warrior')}" alt=""><span><b>${t('commander.gift')}</b><small>${t('commander.gift_ends')} ${timeLeft(until)}</small></span>`, { style: 'tag gift' })];
 }
 
-export const operationList = () => [...attackBlockTag(), ...operations().map((operation) => operationTag(operation)), ...classChangeTag(), ...idleTags()].join('');
+/** Some servers ask to confirm the email address, which can wait for some hours. */
+function confirmEmailTag() {
+    const { confirmEmailBy: until } = store.state.player;
+    if (!until) return [];
+
+    return [link(urls.confirmEmail, `${icon('mail')}<span><b>${t('confirm_email')}</b><small>${t('confirm_email_left')} ${timeLeft(until)}</small></span>`, { style: 'tag gift' })];
+}
+
+/** To the place where the players meet, outside the game. */
+export const discord = (style, label = 'Discord') => (urls.discord
+    ? link(urls.discord, `${icon('discord')}<span class="w">${label}</span>`, { style, target: '_blank', rel: 'noopener', 'aria-label': t('discord') })
+    : '');
+
+export const operationList = () => [...attackBlockTag(), ...confirmEmailTag(), ...operations().map((operation) => operationTag(operation)), ...classChangeTag(), ...idleTags()].join('');
 
 export function drawOperations() {
     const element = $('#sc-ops');

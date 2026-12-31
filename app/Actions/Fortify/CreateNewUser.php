@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use OGame\Models\User;
 use OGame\Services\InitialUserDataService;
+use OGame\Services\RegistrationLimitService;
 use RuntimeException;
 
 class CreateNewUser implements CreatesNewUsers
@@ -129,6 +130,11 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validateWithBag('register');
 
+        $address = (string)request()->ip();
+        if (resolve(RegistrationLimitService::class)->isReached($address)) {
+            throw ValidationException::withMessages(['email' => __('t_external.register.too_many')])->errorBag('register');
+        }
+
         // Add try/catch to retry creating user 5 times because exception could be triggered
         // if the username is already taken.
         for ($attempt = 0; $attempt < 5; $attempt++) {
@@ -140,6 +146,9 @@ class CreateNewUser implements CreatesNewUsers
                     'email' => $input['email'],
                     'password' => Hash::make($input['password']),
                 ]);
+
+                $user->register_ip = $address;
+                $user->save();
 
                 // Check if the user is the first registered user
                 if (User::count() === 1) {

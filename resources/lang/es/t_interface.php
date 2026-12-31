@@ -1260,6 +1260,10 @@ return [
                     ],
                     [
                         '+2',
+                        'Niveles de investigación de combate',
+                    ],
+                    [
+                        '+2',
                         'Flotas en el mar',
                     ],
                     [
@@ -1306,7 +1310,7 @@ return [
                     ],
                     [
                         '75%',
-                        'Botín de otros jugadores, en vez del 50%',
+                        'Botín de jugadores inactivos, en vez del 50%',
                     ],
                     [
                         '−10%',

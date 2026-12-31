@@ -448,6 +448,17 @@ class PlayerService
     }
 
     /**
+     * Gets the level with which ships and defenses fight: the research and what the class adds to it.
+     *
+     * @param string $machine_name
+     * @return int
+     */
+    public function getCombatResearchLevel(string $machine_name): int
+    {
+        return $this->getResearchLevel($machine_name) + app(CharacterClassService::class)->getAdditionalCombatResearchLevels($this->getUser());
+    }
+
+    /**
      * Set the level of a research technology for this player.
      *
      * @param string $machine_name

@@ -3,6 +3,8 @@
 namespace OGame\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,6 +20,9 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Lab404\Impersonate\Models\Impersonate;
 use OGame\Enums\CharacterClass;
+use OGame\Notifications\ConfirmEmail;
+use OGame\Notifications\ResetPassword;
+use OGame\Services\SettingsService;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
@@ -33,6 +38,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $emblem
  * @property string|null $flag
  * @property string $email
+ * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -103,7 +109,7 @@ use Spatie\Permission\Traits\HasRoles;
 #[Hidden([
     'password',
 ])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     use HasFactory;
     use HasRoles;
@@ -301,6 +307,34 @@ class User extends Authenticatable
     }
 
     /**
+     * The language of the emails they receive.
+     */
+    public function preferredLocale(): string
+    {
+        return $this->lang;
+    }
+
+    /**
+     * Sends the link that confirms the email address, on servers that ask for it.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        if (resolve(SettingsService::class)->confirmEmailOn()) {
+            $this->notify(new ConfirmEmail());
+        }
+    }
+
+    /**
+     * Sends the link to choose a new password.
+     *
+     * @param string $token
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPassword($token));
+    }
+
+    /**
      * Only admins can impersonate other users.
      */
     public function canImpersonate(): bool
@@ -324,6 +358,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'email_verified_at' => 'datetime',
             'vacation_mode' => 'boolean',
             'story_guide' => 'boolean',
             'vacation_mode_activated_at' => 'datetime',

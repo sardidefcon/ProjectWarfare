@@ -2,6 +2,7 @@
 
 namespace OGame\Actions\Fortify;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -26,6 +27,13 @@ class ResetUserPassword implements ResetsUserPasswords
 
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            // The link was sent to that address, so it is theirs.
+            'email_verified_at' => $user->email_verified_at ?? now(),
         ])->save();
+
+        // Whoever was playing with the old password has to log in again.
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table'))->where('user_id', $user->id)->delete();
+        }
     }
 }

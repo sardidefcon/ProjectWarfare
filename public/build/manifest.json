@@ -1,6 +1,6 @@
 {
   "resources/css/outgame.css": {
-    "file": "assets/outgame-bGTYyglr.css",
+    "file": "assets/outgame-BS-wU1iG.css",
     "name": "outgame",
     "names": [
       "outgame.css"
@@ -9,7 +9,7 @@
     "isEntry": true
   },
   "resources/css/stratcom.css": {
-    "file": "assets/stratcom-_CWY_ZLW.css",
+    "file": "assets/stratcom-DTO70MX3.css",
     "name": "stratcom",
     "names": [
       "stratcom.css"
@@ -18,7 +18,7 @@
     "isEntry": true
   },
   "resources/js/stratcom/main.js": {
-    "file": "assets/main-BJ2cFXFs.js",
+    "file": "assets/main-CXkQS9hi.js",
     "name": "main",
     "src": "resources/js/stratcom/main.js",
     "isEntry": true

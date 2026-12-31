@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use OGame\Enums\Climate;
 use OGame\Enums\InstallationType;
 use OGame\Models\Installation;
+use OGame\Models\InstallationDonation;
 use OGame\Models\Setting;
 
 /**
@@ -52,6 +53,22 @@ class InstallationPlacementService
                 $this->settings->set(self::SETTING . $continent, max($regions, (int)($done[self::SETTING . $continent] ?? 0)));
             }
         }));
+    }
+
+    /**
+     * Forgets the installations, so that they are placed again in a world of another size. Once
+     * somebody has given something to one of them, they all stay.
+     */
+    public function restart(): void
+    {
+        if (InstallationDonation::exists()) {
+            return;
+        }
+
+        Installation::query()->delete();
+        foreach (Setting::whereLike('key', self::SETTING . '%')->pluck('key') as $key) {
+            $this->settings->set($key, 0);
+        }
     }
 
     /**

@@ -965,6 +965,16 @@ return [
         'campaign_use' => 'Missions for each day and each week. Their rewards wait until you collect them.',
         'merits' => 'Merits',
 
+        // What the player owns and can use, in the profile.
+        'inventory' => [
+            'title' => 'Inventory',
+            'count' => ':count to use',
+            'none' => 'Nothing to use yet',
+            'settings_use' => 'Name, password and account',
+            'empty' => 'You have nothing to use. You get items in the season pass, the campaign and the imports, or in the shop.',
+            'special' => 'Only once',
+        ],
+
         // The season pass, and what players win to show to the others.
         'season' => [
             'title' => 'Season pass',

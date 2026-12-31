@@ -44,6 +44,12 @@ class BoosterTest extends IsolatedAccountTestCase
 
         $active = $this->shop()['items'][3]['active'];
         $this->assertSame(['gold', 30], [$active['quality'], $active['percent']]);
+
+        // The inventory opens on every page and knows what already works at this base.
+        $this->give('metal_booster', 'silver');
+        $this->give('kraken', 'gold');
+        $items = $this->interfaceState($this->get('/research'))['player']['items'];
+        $this->assertSame([['kraken', 360, null, null], ['metal_booster', null, 20, 'gold']], array_map(fn (array $item): array => [$item['item'], $item['minutes'], $item['percent'], $item['active']['quality'] ?? null], $items));
     }
 
     public function testTheSameQualityAddsDaysAndAnotherOneHasToWait(): void

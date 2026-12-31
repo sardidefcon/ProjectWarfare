@@ -73,6 +73,7 @@ class InterfaceStateService
         private MissionStateService $missions,
         private SeasonStateService $season,
         private CosmeticService $cosmetics,
+        private BoosterService $boosters,
     ) {
     }
 
@@ -337,12 +338,26 @@ class InterfaceStateService
     {
         $items = [];
         $owned = $this->items->owned($this->player->getId());
+        $planetId = $this->player->planets->current()->getPlanetId();
         foreach (config('staff.items') as $item => $type) {
             // Only what shortens an order belongs to a queue.
             $queue = ['building' => 'build', 'unit' => 'units', 'research' => 'research'][$type] ?? null;
             foreach (['bronze', 'silver', 'gold'] as $quality) {
                 if (isset($owned[$item][$quality])) {
-                    $items[] = ['item' => $item, 'quality' => $quality, 'queue' => $queue, 'name' => __("t_resources.{$item}.title"), 'minutes' => $this->items->figures($item, $quality)['minutes'] ?? null, 'amount' => $owned[$item][$quality]];
+                    $figures = $this->items->figures($item, $quality);
+                    $items[] = [
+                        'item' => $item,
+                        'quality' => $quality,
+                        'queue' => $queue,
+                        'name' => __("t_resources.{$item}.title"),
+                        'use' => __("t_interface.staff.items.{$item}"),
+                        'minutes' => $figures['minutes'] ?? null,
+                        'percent' => $figures['percent'] ?? null,
+                        'days' => $figures['days'] ?? null,
+                        // What already works on the same resource at this base.
+                        'active' => $this->items->isBooster($item) ? $this->boosters->active($planetId, $type) : null,
+                        'amount' => $owned[$item][$quality],
+                    ];
                 }
             }
         }

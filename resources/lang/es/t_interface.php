@@ -952,6 +952,16 @@ return [
         'campaign_use' => 'Misiones para cada día y cada semana. Las recompensas te esperan hasta que las recojas.',
         'merits' => 'Méritos',
 
+        // What the player owns and can use, in the profile.
+        'inventory' => [
+            'title' => 'Inventario',
+            'count' => ':count para usar',
+            'none' => 'Nada que usar todavía',
+            'settings_use' => 'Nombre, contraseña y cuenta',
+            'empty' => 'No tienes nada que usar. Consigues objetos en el pase de temporada, la campaña y las importaciones, o en la tienda.',
+            'special' => 'De un solo uso',
+        ],
+
         // The season pass, and what players win to show to the others.
         'season' => [
             'title' => 'Pase de temporada',

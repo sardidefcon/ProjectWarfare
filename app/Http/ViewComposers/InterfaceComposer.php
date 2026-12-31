@@ -100,6 +100,7 @@ class InterfaceComposer
             'classes' => 'characterclass.index',
             'production' => 'resources.settings',
             'server' => 'server.index',
+            'settings' => 'options.index',
             // Orders
             'state' => 'interface.state',
             'introduce' => 'commander.introduce',

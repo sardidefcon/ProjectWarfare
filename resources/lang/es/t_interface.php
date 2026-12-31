@@ -1260,15 +1260,11 @@ return [
                     ],
                     [
                         '+2',
-                        'Niveles de investigación de combate',
-                    ],
-                    [
-                        '+2',
                         'Flotas en el mar',
                     ],
                     [
                         '+5',
-                        'Parcelas en puestos avanzados',
+                        'Parcelas en los puestos avanzados nuevos',
                     ],
                     [
                         '−10%',
@@ -1293,8 +1289,8 @@ return [
                         'Expediciones a la vez',
                     ],
                     [
-                        '+50%',
-                        'Hallazgos de las expediciones',
+                        ':finds',
+                        'Recursos y barcos que encuentran las expediciones',
                     ],
                     [
                         '−50%',
@@ -1310,7 +1306,7 @@ return [
                     ],
                     [
                         '75%',
-                        'Botín de jugadores inactivos',
+                        'Botín de otros jugadores, en vez del 50%',
                     ],
                     [
                         '−10%',

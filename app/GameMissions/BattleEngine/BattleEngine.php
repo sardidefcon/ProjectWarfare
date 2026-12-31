@@ -63,10 +63,9 @@ abstract class BattleEngine
             throw new InvalidArgumentException('At least one attacker fleet is required');
         }
 
-        // Some classes take more from players who are inactive.
-        if ($this->defenderPlanet->getPlayer()?->isInactive()) {
-            $this->lootPercentage = (int)(app(CharacterClassService::class)->getInactiveLootPercentage($primaryAttacker->player->getUser()) * 100);
-        }
+        // Determine loot percentage based on character class and defender status
+        $characterClassService = app(CharacterClassService::class);
+        $this->lootPercentage = (int)($characterClassService->getInactiveLootPercentage($primaryAttacker->player->getUser()) * 100);
     }
 
     /**
@@ -129,18 +128,31 @@ abstract class BattleEngine
         $primaryAttacker = $this->attackers[0];
         $attackerPlayer = $primaryAttacker->player;
 
+        // Get base research levels
+        $attackerWeaponBase = $attackerPlayer->getResearchLevel('weapon_technology');
+        $attackerShieldBase = $attackerPlayer->getResearchLevel('shielding_technology');
+        $attackerArmorBase = $attackerPlayer->getResearchLevel('armor_technology');
+
         $defenderPlayer = $this->defenderPlanet->getPlayer();
         if ($defenderPlayer === null) {
             throw new RuntimeException('Battle defender planet has no owner.');
         }
+        $defenderWeaponBase = $defenderPlayer->getResearchLevel('weapon_technology');
+        $defenderShieldBase = $defenderPlayer->getResearchLevel('shielding_technology');
+        $defenderArmorBase = $defenderPlayer->getResearchLevel('armor_technology');
 
-        $result->attackerWeaponLevel = $attackerPlayer->getCombatResearchLevel('weapon_technology');
-        $result->attackerShieldLevel = $attackerPlayer->getCombatResearchLevel('shielding_technology');
-        $result->attackerArmorLevel = $attackerPlayer->getCombatResearchLevel('armor_technology');
+        // Apply General class combat research bonus (+2 levels)
+        $characterClassService = app(CharacterClassService::class);
+        $attackerCombatBonus = $characterClassService->getAdditionalCombatResearchLevels($attackerPlayer->getUser());
+        $defenderCombatBonus = $characterClassService->getAdditionalCombatResearchLevels($defenderPlayer->getUser());
 
-        $result->defenderWeaponLevel = $defenderPlayer->getCombatResearchLevel('weapon_technology');
-        $result->defenderShieldLevel = $defenderPlayer->getCombatResearchLevel('shielding_technology');
-        $result->defenderArmorLevel = $defenderPlayer->getCombatResearchLevel('armor_technology');
+        $result->attackerWeaponLevel = $attackerWeaponBase + $attackerCombatBonus;
+        $result->attackerShieldLevel = $attackerShieldBase + $attackerCombatBonus;
+        $result->attackerArmorLevel = $attackerArmorBase + $attackerCombatBonus;
+
+        $result->defenderWeaponLevel = $defenderWeaponBase + $defenderCombatBonus;
+        $result->defenderShieldLevel = $defenderShieldBase + $defenderCombatBonus;
+        $result->defenderArmorLevel = $defenderArmorBase + $defenderCombatBonus;
 
         // Combine all attacker fleets for backward-compatible units tracking
         $result->attackerUnitsStart = new UnitCollection();

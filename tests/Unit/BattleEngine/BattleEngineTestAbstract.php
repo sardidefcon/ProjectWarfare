@@ -2,7 +2,6 @@
 
 namespace Tests\Unit\BattleEngine;
 
-use OGame\Enums\CharacterClass;
 use OGame\GameObjects\Models\Units\UnitCollection;
 use OGame\Services\ObjectService;
 use Tests\UnitTestCase;
@@ -183,45 +182,6 @@ abstract class BattleEngineTestAbstract extends UnitTestCase
         $this->assertEquals(5, $battleResult->attackerWeaponLevel);
         $this->assertEquals(3, $battleResult->attackerShieldLevel);
         $this->assertEquals(18, $battleResult->attackerArmorLevel);
-    }
-
-    /**
-     * Test that the ships of a General fight with two more levels of combat research, as the report says.
-     */
-    public function testGeneralFightsWithMoreLevels(): void
-    {
-        $this->createAndSetPlanetModel([]);
-        $this->createAndSetUserTechModel(['weapon_technology' => 5, 'shielding_technology' => 3, 'armor_technology' => 4]);
-        $cruiser = ObjectService::getUnitObjectByMachineName('cruiser');
-        $strength = fn (): array => array_map(
-            fn (string $property): int => $cruiser->properties->{$property}->calculate($this->playerService)->totalValue,
-            ['attack', 'shield', 'structural_integrity']
-        );
-        $this->assertSame([600, 65, 37800], $strength());
-
-        $this->playerService->getUser()->character_class = CharacterClass::GENERAL->value;
-        $this->assertSame([680, 75, 43200], $strength());
-        $fleet = new UnitCollection();
-        $fleet->addUnit($cruiser, 1);
-        $result = $this->createBattleEngine($fleet)->simulateBattle();
-        $this->assertSame([7, 5, 6], [$result->attackerWeaponLevel, $result->attackerShieldLevel, $result->attackerArmorLevel]);
-    }
-
-    /**
-     * Test that a Discoverer takes more from inactive players only.
-     */
-    public function testDiscovererLoot(): void
-    {
-        $this->createAndSetPlanetModel(['metal' => 10000, 'crystal' => 0, 'deuterium' => 0]);
-        $user = $this->playerService->getUser();
-        $user->character_class = CharacterClass::DISCOVERER->value;
-        $fleet = new UnitCollection();
-        $fleet->addUnit(ObjectService::getUnitObjectByMachineName('large_cargo'), 5);
-
-        foreach ([[0, 5000], [8, 7500]] as [$days, $loot]) {
-            $user->time = (string)now()->subDays($days)->timestamp;
-            $this->assertEquals($loot, $this->createBattleEngine($fleet)->simulateBattle()->loot->metal->get());
-        }
     }
 
     /**

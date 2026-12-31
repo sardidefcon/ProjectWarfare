@@ -70,6 +70,9 @@ class ChatController extends OGameController
         if ($recipientId === $player->getId() || !User::whereKey($recipientId)->exists()) {
             return $this->failure('no_conversation');
         }
+        if (User::findOrFail($recipientId)->isSimulated()) {
+            return $this->failure('no_reader');
+        }
         if (!$chat->canMessagePlayer($player->getId(), $recipientId)) {
             return $this->failure('ignored');
         }

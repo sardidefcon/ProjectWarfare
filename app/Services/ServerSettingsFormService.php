@@ -101,6 +101,10 @@ class ServerSettingsFormService
                 $this->field('platform_regions', 'number', $settings->platformRegions()),
                 $this->field('platform_days', 'count', $settings->platformDays()),
             ],
+            'simulated' => [
+                $this->field('simulated_players', 'number', $settings->simulatedPlayers()),
+                $this->field('simulated_players_marked', 'switch', (int)$settings->simulatedPlayersMarked()),
+            ],
             'world' => [
                 $this->field('number_of_galaxies', 'choice', $settings->numberOfGalaxies(), $this->continents()),
                 $this->field('systems_per_galaxy', 'count', $settings->systemsPerGalaxy()),

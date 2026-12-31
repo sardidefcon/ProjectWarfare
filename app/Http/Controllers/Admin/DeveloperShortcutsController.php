@@ -430,7 +430,7 @@ class DeveloperShortcutsController extends OGameController
 
         $targetUser = User::where('username', $validated['username'])->first();
 
-        if (!$targetUser) {
+        if (!$targetUser || !$targetUser->canBeImpersonated()) {
             return redirect()->back()->with('error', __('t_admin.done.no_player'));
         }
 

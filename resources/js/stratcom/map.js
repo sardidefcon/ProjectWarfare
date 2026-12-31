@@ -6,7 +6,7 @@ import { aboutRegion, goToRegion, loadChart, markChart, mountChart, showChart, u
 import { closeDossier, dossier, drawDossier, openDossier, register } from './dossiers.js';
 import { duration, escape, number, short } from './format.js';
 import { INSTALLATION_ICONS, placeName, RELATION_ICONS } from './frame.js';
-import { card } from './looks.js';
+import { ABSENCES, absenceMark, card } from './looks.js';
 import { seen } from './news.js';
 import { send } from './orders.js';
 import { centerScene, drawScreen, patch } from './scene.js';
@@ -106,11 +106,10 @@ const missionUrl = (position, type, mission) => {
 const target = (position, type = BASE) => ({ galaxy: region.galaxy, system: region.system, position, type });
 
 /** Whether the player has any reason not to expect a defense, or cannot be attacked at all. */
-function statusOf({ isOnVacation, isLongInactive, isInactive, isNewbie, isStrong, isBanned, isAdmin }) {
-    const found = Object.entries({ isAdmin, isBanned, isOnVacation, isLongInactive, isInactive, isNewbie, isStrong }).filter(([, value]) => value);
+function statusOf({ absence, isNewbie, isStrong, isBanned, isAdmin }) {
+    const found = Object.entries({ isAdmin, isBanned, isNewbie, isStrong }).filter(([, value]) => value).map(([name]) => t(`status.${name}`));
 
-    // A player who has been away for long is away as well.
-    return found.filter(([name]) => name !== 'isInactive' || !isLongInactive).map(([name]) => t(`status.${name}`));
+    return absence ? [t(`absence.${absence}`), ...found] : found;
 }
 
 async function loadRegion(galaxy, system) {
@@ -155,13 +154,17 @@ function nearestOwn(number, galaxy = continent.number) {
 
 const awayText = (distance) => (distance ? t(distance === 1 ? 'region_away' : 'regions_away', { count: distance }) : t('your_region'));
 
+/** How a base of somebody else is filtered: by why its player is away, if they are. */
+const STATES = ['active', ...Object.keys(ABSENCES)];
+const stateIn = ({ absence }) => absence ?? 'active';
+
 const showsSites = () => !continent.hidden.has('pirate');
 
 const showsInstallations = () => !continent.hidden.has('installation');
 
 /** What the filters leave. Wreckage goes with the platforms, although its level is no longer known. */
 const shownPlaces = () => [
-    ...continent.bases.filter(({ relation }) => !continent.hidden.has(relation)),
+    ...continent.bases.filter((base) => !continent.hidden.has(base.relation) && (base.relation !== 'neutral' || !continent.hidden.has(`state-${stateIn(base)}`))),
     ...(showsSites() ? continent.sites.filter(({ level }) => !continent.hidden.has(`level-${level}`)) : []),
     ...(showsInstallations() ? continent.installations.filter(({ type }) => !continent.hidden.has(`type-${type}`)) : []),
 ];
@@ -285,7 +288,7 @@ const chartHandlers = {
         const own = nearestOwn(number ?? bases[0].region);
         const away = own ? awayText(own.distance) : '';
         if (bases?.length > 1) return `${t({ pirate: 'platforms_here', wreck: 'wrecks_here', installation: 'installations_here' }[bases[0].relation] ?? 'bases_here', { count: bases.length })}<small>${t('tap_to_enlarge')}</small>`;
-        if (bases) return `${escape(bases[0].name)}<small>${[holderOf(bases[0]), away].filter(Boolean).join(' · ')}</small>`;
+        if (bases) return `${escape(bases[0].name)}${absenceMark(bases[0].absence)}<small>${[holderOf(bases[0]), away].filter(Boolean).join(' · ')}</small>`;
 
         const { length } = basesIn(number);
         return `${t('region_at', { coordinates: `${continent.number}:${number}` })}<small>${[length ? t(length > 1 ? 'bases_here' : 'base_here', { count: length }) : '', away].filter(Boolean).join(' · ')}</small>`;
@@ -334,7 +337,7 @@ function continentLine({ distance, ...place }) {
     const { relation, level } = place;
 
     return `<div class="line spot-line r-${relation} ${isChosen ? 'busy' : ''}">${button('locate', `<i>${iconOf(place)}</i>
-        <span class="tx"><b>${escape(name)}${level ? pips(level) : ''}</b><small>${addressOf(place)} · ${holderOf(place)}</small><span class="rs">${prizes(place)}</span></span>
+        <span class="tx"><b>${escape(name)}${absenceMark(place.absence)}${level ? pips(level) : ''}</b><small>${addressOf(place)} · ${holderOf(place)}</small><span class="rs">${prizes(place)}</span></span>
         ${relation !== 'own' && distance !== null ? `<small class="away">${awayText(distance)}</small>` : ''}`, { value: `${continent.number}:${system}:${location}`, style: 'g' })}</div>`;
 }
 
@@ -342,6 +345,11 @@ const LEVELS = [1, 2, 3, 4, 5];
 
 const levels = () => `<div class="levels" role="group" aria-label="${t('platform_levels')}"><span>${t('platform_levels')}</span>${LEVELS.map((level) => button('filter', level, {
     value: `level-${level}`, style: 'plate sq', 'aria-pressed': continent.hidden.has(`level-${level}`) ? 'false' : 'true', 'aria-label': platformName(level),
+})).join('')}</div>`;
+
+/** Among the bases of others, those whose player is there and those who are away for each reason. */
+const states = () => `<div class="levels r-neutral" role="group" aria-label="${t('player_states')}"><span>${t('player_states')}</span>${STATES.map((state) => button('filter', state === 'active' ? icon('user') : absenceMark(state), {
+    value: `state-${state}`, style: 'plate sq', 'aria-pressed': continent.hidden.has(`state-${state}`) ? 'false' : 'true', 'aria-label': t(`absence.${state}`), title: t(`absence.${state}`),
 })).join('')}</div>`;
 
 const installationTypes = () => {
@@ -360,7 +368,9 @@ function continentList() {
     const left = places.length - continent.lines;
     const summary = places.length === 1 ? t('place_here') : places.length ? t(isByDistance ? 'places_by_distance' : 'places_by_region', { count: number(places.length) }) : continent.chart ? t('nothing_shown') : t('chart_opening');
 
-    return `${showsSites() && continent.sites.length ? levels() : ''}${showsInstallations() && continent.installations.length ? installationTypes() : ''}<p class="summary">${summary}</p>${places.slice(0, continent.lines).map(continentLine).join('')}
+    const hasAbsent = !continent.hidden.has('neutral') && continent.bases.some(({ relation, absence }) => relation === 'neutral' && absence);
+
+    return `${hasAbsent ? states() : ''}${showsSites() && continent.sites.length ? levels() : ''}${showsInstallations() && continent.installations.length ? installationTypes() : ''}<p class="summary">${summary}</p>${places.slice(0, continent.lines).map(continentLine).join('')}
         ${left > 0 ? button('more-lines', t('show_more', { count: number(left) }), { style: 'plate' }) : ''}`;
 }
 
@@ -409,14 +419,14 @@ function landscape() {
 
     const plots = drawings.map(({ position, area, label }) => {
         const place = locationAt(position);
-        const extras = `${place.debris ? icon('package') : ''}${place.outpost ? icon('anchor') : ''}`;
+        const extras = `${place.base ? absenceMark(place.player.absence) : ''}${place.debris ? icon('package') : ''}${place.outpost ? icon('anchor') : ''}`;
 
         return `<button type="button" class="plot" tabindex="-1" aria-hidden="true" data-action="plot" data-value="${position}" style="left:${area.left}%;top:${area.top}%;width:${area.width}%;height:${area.height}%"></button>
             ${button('plot', flag(place.relation, `${nameOf(place)}${extras}`), {
         value: position,
         style: `mark r-${place.relation} ${place.isCurrent ? 'current' : ''}`,
         css: `left:${label.left}%;top:${label.top}%`,
-        'aria-label': `${t('location', { coordinates: coordinates(position) })}, ${nameOf(place)}`,
+        'aria-label': [t('location', { coordinates: coordinates(position) }), nameOf(place), place.base && place.player.absence ? t(`absence.${place.player.absence}`) : ''].filter(Boolean).join(', '),
     })}`;
     }).join('');
 
@@ -438,7 +448,7 @@ function row(place) {
         ? button('spy', icon('eye'), { value: `${position}:${BASE}`, style: 'plate sq', 'aria-label': `${t('missions.6')}: ${nameOf(place)}`, title: t('missions.6') }) : '';
 
     return `<div class="line spot-line r-${relation} ${place.isCurrent ? 'busy' : ''} ${place.base ? '' : 'none'}">
-        ${button('plot', `<b class="nr">${position}</b><i>${icon(RELATION_ICONS[relation])}</i><span class="tx"><b>${nameOf(place)}</b>${details ? `<small>${details}</small>` : ''}<span class="rs">${extras}</span></span>`, { value: position, style: 'g' })}
+        ${button('plot', `<b class="nr">${position}</b><i>${icon(RELATION_ICONS[relation])}</i><span class="tx"><b>${nameOf(place)}${place.base ? absenceMark(player.absence) : ''}</b>${details ? `<small>${details}</small>` : ''}<span class="rs">${extras}</span></span>`, { value: position, style: 'g' })}
         <div class="end">${quick}</div></div>`;
 }
 
@@ -764,21 +774,28 @@ function foreign(place) {
     const { actions: links } = player;
     const missiles = region.availableMissiles;
     const status = statusOf(player);
-    const activity = activityOf(base);
+    // What happens at the base of someone who is away is the work of others.
+    const activity = player.absence ? '' : activityOf(base);
     const spying = (type) => order('spy', `${position}:${type}`, 'eye', t('missions.6'), t('drones_here', { count: number(region.availableProbes) }), !can.canEspionage || !region.canFly);
+
+    // Nothing reaches the bases of those on vacation, not even a transport.
+    const trips = (body, types) => (player.isOnVacation ? '' : missionLinks(position, body, types));
+    const orders = [
+        can.canMissileAttack ? order('dossier', `fire:${position}`, 'send', t('fire_missiles'), t('missiles_here', { count: number(missiles) }), !missiles) : '',
+        can.canPhalanx ? order('radar', position, 'world', t('radar'), can.phalanxInactiveReason, !can.phalanxActive) : '',
+        trips(base, [JOINT_DEFENSE, TRANSPORT]),
+    ].join('');
 
     const body = `${heading(escape(base.planetName), t('location', { coordinates: coordinates(position) }))}
         ${player.look ? card(player.look, player.playerName) : line(t('commander'), escape(player.playerName))}
         ${player.allianceTag ? line(t('alliance'), `[${escape(player.allianceTag)}] ${escape(player.allianceName)}`) : ''}
         ${links.highscore.available ? line(t('ranking'), link(links.highscore.link, `#${number(links.highscore.rank)}`, { style: 'txt' })) : ''}
         ${line(t('relation'), t(`relations.${relation}`))}${line(t('stage'), stageOf(position))}
-        ${status.length ? line(t('state'), status.join(', ')) : ''}${activity ? line(t('activity'), activity) : ''}
-        <h2>${t('orders')}</h2><div class="orders">
-            ${can.canMissileAttack ? order('dossier', `fire:${position}`, 'send', t('fire_missiles'), t('missiles_here', { count: number(missiles) }), !missiles) : ''}
-            ${can.canPhalanx ? order('radar', position, 'world', t('radar'), can.phalanxInactiveReason, !can.phalanxActive) : ''}
-            ${missionLinks(position, base, [JOINT_DEFENSE, TRANSPORT])}</div>
+        ${status.length ? line(t('state'), status.join(', '), { style: 'long' }) : ''}${activity ? line(t('activity'), activity) : ''}
+        ${player.isSimulated ? line(t('run_by'), t('the_game')) : ''}
+        ${orders ? `<h2>${t('orders')}</h2><div class="orders">${orders}</div>` : ''}
         ${debrisOf(place)}
-        ${outpost ? `<h2>${t('outpost')}: ${escape(outpost.planetName)}</h2><div class="orders">${spying(OUTPOST)}${missionLinks(position, outpost, [ATTACK, OUTPOST_STRIKE, JOINT_DEFENSE, TRANSPORT])}</div>` : ''}
+        ${outpost ? `<h2>${t('outpost')}: ${escape(outpost.planetName)}</h2><div class="orders">${spying(OUTPOST)}${trips(outpost, [ATTACK, OUTPOST_STRIKE, JOINT_DEFENSE, TRANSPORT])}</div>` : ''}
         ${links.message.available ? `<h2>${t('contact')}</h2><div class="orders">
             ${choice(`${urls.chat}?playerId=${player.playerId}`, 'message', t('write'))}
             ${relation === 'ally' ? '' : order('comrade', player.playerId, 'users', t('ask_comrade'), '')}</div>` : ''}`;
@@ -979,7 +996,7 @@ register({
                 ${installation ? `<h2>${t('inland')}</h2><div class="orders">${order('locate', `${place}:${INLAND}`, INSTALLATION_ICONS[installation.type], installation.name, stateOf(installation))}</div>` : ''}
                 ${site ? `<h2>${t('off_the_coast')}</h2><div class="orders">${order('locate', `${place}:${site.location}`, RELATION_ICONS[site.relation], site.name, holderOf(site))}</div>` : ''}
                 ${bases.length ? `<h2>${t('who_is_here')}</h2><div class="orders">${bases.map((base) =>
-        order('locate', `${place}:${base.location}`, RELATION_ICONS[base.relation], escape(base.name), `${place}:${base.location} · ${ownerOf(base)}`)).join('')}</div>` : `<p class="t">${t('empty_coast')}</p>`}`,
+        order('locate', `${place}:${base.location}`, RELATION_ICONS[base.relation], `${escape(base.name)}${absenceMark(base.absence)}`, `${place}:${base.location} · ${ownerOf(base)}`)).join('')}</div>` : `<p class="t">${t('empty_coast')}</p>`}`,
             foot: button('region', `${icon('photo')}${t('show_region')}`, { value: place, style: 'go' }),
         };
     },

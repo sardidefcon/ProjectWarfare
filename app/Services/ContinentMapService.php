@@ -3,6 +3,7 @@
 namespace OGame\Services;
 
 use Illuminate\Support\Facades\DB;
+use OGame\Enums\Absence;
 use OGame\Enums\BaseRelation;
 use OGame\Models\BuddyRequest;
 use OGame\Models\Enums\PlanetType;
@@ -44,7 +45,7 @@ class ContinentMapService
     }
 
     /**
-     * @return array<int, array{region: int, location: int, name: string, owner: string, alliance: string|null, relation: string}>
+     * @return array<int, array{region: int, location: int, name: string, owner: string, alliance: string|null, absence: string|null, relation: string}>
      */
     public function bases(int $continent, PlayerService $viewer): array
     {
@@ -62,13 +63,14 @@ class ContinentMapService
             ->where('planets.destroyed', 0)
             ->orderBy('planets.system')
             ->orderBy('planets.planet')
-            ->get(['planets.system', 'planets.planet', 'planets.name', 'planets.user_id', 'users.username', 'users.alliance_id', 'alliances.alliance_tag'])
+            ->get(['planets.system', 'planets.planet', 'planets.name', 'planets.user_id', 'users.username', 'users.time', 'users.vacation_mode', 'users.alliance_id', 'alliances.alliance_tag'])
             ->map(fn (object $base): array => [
                 'region' => (int)$base->system,
                 'location' => (int)$base->planet,
                 'name' => $base->name,
                 'owner' => $base->username,
                 'alliance' => $base->alliance_tag,
+                'absence' => (int)$base->user_id === $viewer->getId() ? null : Absence::of((int)$base->time, (bool)$base->vacation_mode)?->value,
                 'relation' => (match (true) {
                     (int)$base->user_id === $viewer->getId() => BaseRelation::Own,
                     ($alliance !== null && $base->alliance_id === $alliance) || $buddies->has($base->user_id) => BaseRelation::Ally,

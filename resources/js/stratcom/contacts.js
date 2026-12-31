@@ -2,7 +2,7 @@
 
 import { dossier, openDossier, register } from './dossiers.js';
 import { duration, escape, number, short } from './format.js';
-import { card, emblem, mug } from './looks.js';
+import { absenceMark, card, emblem, mug } from './looks.js';
 import { send } from './orders.js';
 import { now, store, t, urls } from './store.js';
 import { button, heading, icon, line, link, picture, toast } from './ui.js';
@@ -29,10 +29,10 @@ const known = new Map();
 
 export const remember = (commanders) => commanders.forEach((commander) => known.set(commander.id, { ...known.get(commander.id), ...commander }));
 
-export const presence = ({ online, seen, vacation }) => {
-    if (vacation) return t('status.isOnVacation');
+export const presence = ({ online, seen, absence }) => {
+    if (absence === 'vacation') return t('absence.vacation');
     if (online) return t('online');
-    if (online === null || !seen) return '';
+    if (online === null || !seen) return absence ? t(`absence.${absence}`) : '';
 
     return t('seen_ago', { time: duration(now() - seen).split(' ')[0] });
 };
@@ -52,22 +52,24 @@ export function commanderRow(commander, { subtitle = null, end = '', dossierName
     const text = subtitle ?? ([presence(commander), home].filter(Boolean).join(' · ') || t('no_base'));
 
     return `<div class="line person" data-key="person-${id}">
-        ${button('dossier', `${face(commander)}<span class="tx"><b>${escape(name)}${emblem(look)}${allianceTag(commander)}</b><small>${text}</small></span>
+        ${button('dossier', `${face(commander)}<span class="tx"><b>${escape(name)}${absenceMark(commander.absence)}${emblem(look)}${allianceTag(commander)}</b><small>${text}</small></span>
             <span class="fig"><b>${short(points)}</b><small>${rank ? t('rank', { rank: number(rank) }) : t('points')}</small></span>`, { value: `${dossierName}:${id}`, style: 'g' })}
         ${end ? `<span class="end">${end}</span>` : ''}</div>`;
 }
 
 export function commanderBody(commander, extra = '') {
-    const { name, look, points, rank, alliance, home } = commander;
+    const { name, look, points, rank, alliance, home, simulated } = commander;
 
-    return `${card(look, name, presence(commander))}${extra}
+    return `${card(look, name, presence(commander))}${extra}${simulated ? `<p class="t">${t('simulated_use')}</p>` : ''}
         ${line(t('ranking'), rank ? number(rank) : '–')}${line(t('points'), number(points))}
         ${line(t('alliance'), alliance ? link(`${urls.alliance}?alliance_id=${alliance.id}`, `[${escape(alliance.tag)}]`, { style: 'txt' }) : '–')}
         ${line(t('first_base'), home ? link(mapUrl(home), home, { style: 'txt' }) : '–')}`;
 }
 
 /** Orders about somebody else. */
-export function commanderOrders({ id, relation }) {
+export function commanderOrders({ id, relation, reachable = true }) {
+    if (!reachable) return '';
+
     const order = (name, symbol, label) => button(name, `${icon(symbol)}${label}`, { value: id, style: 'plate' });
 
     return `${link(`${urls.chat}?playerId=${id}`, `${icon('message')}${t('write')}`, { style: 'go' })}<div class="two">

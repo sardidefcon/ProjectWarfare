@@ -77,7 +77,7 @@ class MessageService
             $message->user_id = $player->getId();
             $message->key = $gameMessage->getKey();
             $message->params = $params;
-            $message->save();
+            $this->deliver($message, $player);
         } catch (Exception) {
             throw new RuntimeException('Could not create GameMessage instance while trying to send message.');
         }
@@ -102,7 +102,7 @@ class MessageService
         $message->user_id = $player->getId();
         $message->key = $gameMessage->getKey();
         $message->espionage_report_id = $espionageReportId;
-        $message->save();
+        $this->deliver($message, $player);
 
         return $message;
     }
@@ -126,7 +126,7 @@ class MessageService
         $message->user_id = $player->getId();
         $message->key = $gameMessage->getKey();
         $message->battle_report_id = $battleReportId;
-        $message->save();
+        $this->deliver($message, $player);
 
         return $message;
     }
@@ -150,7 +150,7 @@ class MessageService
         $message->user_id = $player->getId();
         $message->key = $gameMessage->getKey();
         $message->params = ['coordinates' => $coordinates];
-        $message->save();
+        $this->deliver($message, $player);
 
         return $message;
     }
@@ -248,5 +248,15 @@ class MessageService
         }
 
         return self::$keys;
+    }
+
+    /**
+     * Messages for players run by the game are lost, as nobody would ever read them.
+     */
+    private function deliver(Message $message, PlayerService $player): void
+    {
+        if (!$player->getUser()->isSimulated()) {
+            $message->save();
+        }
     }
 }

@@ -4,7 +4,7 @@ import { query, refresh } from './api.js';
 import { actions as contactActions, commanderBody, commanderOrders, face, membersCount, remember } from './contacts.js';
 import { closeDossier, register } from './dossiers.js';
 import { escape, number, short } from './format.js';
-import { emblem, titleOf } from './looks.js';
+import { absenceMark, emblem, titleOf } from './looks.js';
 import { drawScreen, patch } from './scene.js';
 import { store, t, urls } from './store.js';
 import { $, button, heading, icon, line, link, picture, toast } from './ui.js';
@@ -36,7 +36,7 @@ function row(entry) {
     const { alliance: group, home, ships, relation } = entry;
     const marks = [group && `[${escape(group.tag)}]`, relation === 'comrade' && t('comrade')].filter(Boolean).join(' · ');
 
-    return button('dossier', `${place(entry)}<b class="name">${face(entry)}<span>${escape(name)}${emblem(entry.look)}${entry.look.title ? `<small>${titleOf(entry.look)}</small>` : ''}</span></b>${cell('title', marks || '–')}
+    return button('dossier', `${place(entry)}<b class="name">${face(entry)}<span>${escape(name)}${absenceMark(entry.absence)}${emblem(entry.look)}${entry.look.title ? `<small>${titleOf(entry.look)}</small>` : ''}</span></b>${cell('title', marks || '–')}
         ${cell('home', kind === 'military' ? `${icon('ship')} ${number(ships ?? 0)}` : home ?? '–')}<b class="points">${short(score)}</b>`, { value: `ranked:${id}`, ...options });
 }
 

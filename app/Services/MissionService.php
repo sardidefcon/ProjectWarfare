@@ -67,8 +67,8 @@ class MissionService
     public function record(PlayerService $player, array $actions, int|null $moment = null): void
     {
         $actions = array_filter($actions, fn (int $amount): bool => $amount > 0);
-        // The pirates have no missions.
-        if ($actions === [] || $player instanceof NPCPlayerService || $player->isInVacationMode()) {
+        // Neither the pirates nor the players run by the game have missions.
+        if ($actions === [] || $player instanceof NPCPlayerService || $player->getUser()->isSimulated() || $player->isInVacationMode()) {
             return;
         }
 

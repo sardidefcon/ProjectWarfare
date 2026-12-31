@@ -98,6 +98,11 @@ systemctl daemon-reload
 systemctl enable --now stratcom-backup.timer
 
 step "Installed"
+# The website needs a moment for its certificate.
+for _ in $(seq 18); do
+    curl -sf -o /dev/null -m 10 "https://$DOMAIN/up" && break
+    sleep 5
+done
 stratcom status || true
 echo
 echo "To enter the website while it is closed: user stratcom, password $(cat "$CONFIG/gate-password")"

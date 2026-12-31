@@ -46,15 +46,15 @@ elif [ "$role" = "app" ]; then
         echo "APP_KEY is empty or not set. Generating a new key..."
         php artisan key:generate --force
     else
-        echo "APP_KEY is set to: $app_key"
+        echo "APP_KEY is set."
     fi
 
     # Compile rust modules
     chmod +x ./rust/compile.sh
     ./rust/compile.sh
 
-    # Ensure storage directory has correct ownership for www-data
-    chown -R www-data:www-data /var/www/storage
+    # www-data writes in both. Without the second one, the configuration is never cached.
+    chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
 
     # Run migrations as www-data to ensure log files are created with correct ownership
     su -s /bin/sh -c "php artisan migrate --force" www-data

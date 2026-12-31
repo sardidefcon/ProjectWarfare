@@ -27,6 +27,9 @@ jobs:
       - name: Copy .env
         run: sudo cp .env.example-prod .env
       - name: Build and start the services
+        env:
+          # Some runners have a program of their own in port 443.
+          HTTPS_PORT: "8443"
         run: |
           # Build the images and start the services
           docker compose -f docker-compose.prod.yml up -d
@@ -40,7 +43,7 @@ jobs:
 
             # Array of endpoints to test
             declare -A endpoints=(
-              ["Web"]="https://localhost:443/login"
+              ["Web"]="https://localhost:8443/login"
             )
 
             failed=false

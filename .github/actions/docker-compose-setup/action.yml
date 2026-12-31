@@ -16,6 +16,9 @@ runs:
 
     - name: Set up Docker Compose
       shell: bash
+      env:
+        # Some runners have a program of their own in port 443.
+        HTTPS_PORT: "8443"
       run: |
         docker compose -f docker-compose.yml up -d
 

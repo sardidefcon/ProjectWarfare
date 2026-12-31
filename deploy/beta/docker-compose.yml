@@ -1,0 +1,105 @@
+# The beta server. It is run by the "stratcom" command, with the values of /etc/stratcom/server.env.
+# Only the web server can be reached from outside: the database has no port.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-game: &game
+  image: stratcom-game
+  restart: unless-stopped
+  logging: *logging
+  volumes:
+    - ../../:/var/www
+    - ../../php/local.ini:/usr/local/etc/php/conf.d/local.ini:ro
+    - ./php.ini:/usr/local/etc/php/conf.d/zz-beta.ini:ro
+    - ./php-fpm.conf:/usr/local/etc/php-fpm.d/zzz-beta.conf:ro
+  working_dir: /var/www
+  networks: [game]
+
+services:
+  db:
+    image: mariadb:11.3.2-jammy
+    restart: unless-stopped
+    logging: *logging
+    command: ["--innodb-buffer-pool-size=1G"]
+    environment:
+      MARIADB_DATABASE: laravel
+      MARIADB_USER: stratcom
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+    volumes:
+      - database:/var/lib/mysql
+      - ../../mysql/my.cnf:/etc/mysql/my.cnf:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks: [game]
+
+  app:
+    <<: *game
+    build:
+      context: ../../
+      args:
+        OPCACHE_ENABLE: "1"
+    environment:
+      CONTAINER_ROLE: app
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9000 || [ $$? -eq 56 ]"]
+      interval: 10s
+      timeout: 6s
+      retries: 90
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Sends the emails. It starts again every hour, so that it never keeps old data for long.
+  queue:
+    <<: *game
+    user: www-data
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=5", "--backoff=60", "--max-time=3600"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Moves the world: rankings, pirates and the players run by the game. "stratcom start-world" turns it on,
+  # so that the world does not grow old while the beta waits for its opening.
+  scheduler:
+    <<: *game
+    user: www-data
+    command: ["php", "artisan", "schedule:work"]
+    profiles: ["world"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Without IPv6, because Docker would hide the address of those players from the game.
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?}
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:80:80"
+      - "${BIND_ADDRESS:-0.0.0.0}:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /etc/stratcom/web:/etc/caddy/server:ro
+      - ../../public:/var/www/public:ro
+      - certificates:/data
+    networks: [game]
+    depends_on:
+      app:
+        condition: service_healthy
+
+networks:
+  game:
+
+volumes:
+  database:
+  certificates:

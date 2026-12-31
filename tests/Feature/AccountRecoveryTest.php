@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
 use OGame\Models\User;
 use OGame\Notifications\ConfirmEmail;
 use OGame\Notifications\ResetPassword;
@@ -95,7 +94,7 @@ class AccountRecoveryTest extends IsolatedAccountTestCase
             ->assertRedirect('/forgot-password')->assertSessionHasErrors('email');
 
         Notification::assertNothingSent();
-        $this->assertFalse(Password::broker()->getRepository()->recentlyCreatedToken(new User(['email' => 'nobody@example.com'])));
+        $this->assertDatabaseMissing(config('auth.passwords.users.table'), ['email' => 'nobody@example.com']);
     }
 
     /**

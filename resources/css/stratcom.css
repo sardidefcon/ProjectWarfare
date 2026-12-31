@@ -4050,6 +4050,205 @@ body {
     }
 }
 
+/* Captain Varga: what she says, the chapters and their objectives */
+.sc {
+    .tag.varga {
+        outline: 2px solid var(--sand);
+        outline-offset: -2px;
+    }
+
+    .campaign .parts .plate[aria-pressed="true"] {
+        box-shadow: inset 0 0 0 3px var(--sand);
+    }
+
+    .guide {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        border-radius: 4px;
+        background: #1b1d17;
+        box-shadow: 0 0 0 1px #0d0e0a, 0 2px 6px #0006;
+        overflow: hidden;
+
+        img {
+            width: 112px;
+            height: 100%;
+            min-height: 112px;
+            object-fit: cover;
+            object-position: 50% 20%;
+        }
+
+        div {
+            align-self: center;
+            padding: 10px 16px;
+        }
+
+        b {
+            color: var(--sand);
+        }
+
+        p {
+            font-size: 18px;
+            line-height: 1.3;
+        }
+
+        p + p {
+            margin-top: 6px;
+        }
+    }
+
+    .chapters {
+        display: grid;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 8px;
+
+        button {
+            display: grid;
+            place-items: center;
+            align-content: center;
+            min-height: 58px;
+            border-radius: 4px;
+            background: #1b1d17;
+            box-shadow: 0 0 0 1px #0d0e0a;
+        }
+
+        button:hover {
+            background: #2a2d24;
+        }
+
+        b {
+            font-size: 22px;
+            line-height: 1.1;
+        }
+
+        small {
+            font-size: 15px;
+            color: var(--dim);
+        }
+
+        .done small {
+            color: #7dbb5f;
+        }
+
+        .ic {
+            width: 18px;
+            height: 18px;
+        }
+
+        [aria-pressed="true"] {
+            background: #45463a;
+            box-shadow: 0 0 0 2px var(--sand);
+        }
+    }
+
+    .task.objective {
+        grid-template: "image name prize" auto "image count prize" auto / 64px minmax(0, 1fr) auto;
+        min-height: 62px;
+
+        .tx {
+            padding-block: 6px;
+        }
+
+        .count {
+            color: var(--dim);
+        }
+
+        .count:empty {
+            display: none;
+        }
+
+        .prize {
+            flex-wrap: wrap;
+            justify-content: end;
+            gap: 2px 12px;
+        }
+
+        em img {
+            width: 26px;
+            height: 26px;
+            object-fit: contain;
+        }
+
+        &:not(.done) :is(.tx, .prize) {
+            grid-row: 1/3;
+            align-self: center;
+        }
+    }
+
+    .prizes {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        padding: 10px 14px;
+        border: 1px solid #8b7434;
+        border-radius: 4px;
+        background: #2a230f;
+
+        span {
+            flex: 1 1 180px;
+        }
+
+        em {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-style: normal;
+            font-weight: 700;
+            color: var(--sand);
+        }
+
+        img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+
+        &.done em {
+            opacity: .5;
+        }
+    }
+
+    .doc ol {
+        margin: 10px 0 0;
+        padding-left: 22px;
+        list-style: decimal;
+
+        li + li {
+            margin-top: 5px;
+        }
+    }
+}
+
+/* On phones there is no room for the rewards next to the name */
+@media (max-width: 759px) {
+    .sc {
+        .guide {
+            grid-template-columns: 84px minmax(0, 1fr);
+
+            img {
+                width: 84px;
+            }
+
+            div {
+                padding: 8px 12px;
+            }
+
+            p {
+                font-size: 17px;
+            }
+        }
+
+        .chapters {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+
+            button {
+                min-height: 50px;
+            }
+        }
+    }
+}
+
 /* Without room next to the name, the figures go below it */
 @media (max-width: 1199px), (max-height: 619px) {
     .sc {

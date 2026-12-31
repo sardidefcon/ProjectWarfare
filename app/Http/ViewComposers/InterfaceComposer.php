@@ -27,7 +27,7 @@ class InterfaceComposer
         $view->with([
             'state' => $view->getData()['state'] ?? $this->interface->frame(),
             'interface' => [
-                'text' => [...__('t_interface.ui'), 'missions' => $this->missions()],
+                'text' => [...__('t_interface.ui'), 'story' => __('t_story.ui'), 'missions' => $this->missions()],
                 'menu' => $this->menu->sections($this->player),
                 'urls' => $this->urls(),
                 'flash' => $this->request->session()->get('success') ?? $this->request->session()->get('error'),
@@ -149,6 +149,9 @@ class InterfaceComposer
             'bargain' => 'merchant.scrap.bargain',
             'sellScrap' => 'merchant.scrap.execute',
             'changeMission' => 'rewards.change',
+            'startDrill' => 'rewards.drill',
+            'startOfficer' => 'rewards.officer',
+            'storySeen' => 'rewards.seen',
             'chooseClass' => 'characterclass.select',
             'leaveClass' => 'characterclass.deselect',
             'setOutput' => 'resources.output',

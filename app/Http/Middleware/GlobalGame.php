@@ -14,6 +14,7 @@ use OGame\Services\PlanetMoveService;
 use OGame\Services\PlayerService;
 use OGame\Services\ResearchQueueService;
 use OGame\Services\SettingsService;
+use OGame\Services\StoryService;
 use OGame\Services\UnitQueueService;
 use Throwable;
 
@@ -46,6 +47,10 @@ class GlobalGame
                 $player->setCurrentPlanetId((int)$request->query('cp'));
             }
 
+            // The pretended attack of the campaign sees the port as it was when it arrived.
+            $story = resolve(StoryService::class);
+            $story->endDrill($player);
+
             // Update player.
             $player->update();
 
@@ -63,6 +68,9 @@ class GlobalGame
 
             // Hand out missions and count the visit of today.
             resolve(MissionService::class)->greet($player);
+
+            // Count what the player has for the campaign, and bring its rewards.
+            $story->keepUp($player, $request->route()?->getName());
 
             // Process any due planet moves.
             $planetMoveService = resolve(PlanetMoveService::class);

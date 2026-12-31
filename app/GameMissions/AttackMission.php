@@ -592,6 +592,7 @@ class AttackMission extends GameMission
 
         $battleResult->repairedDefenses = new UnitCollection();
         $platform = $planet->getPlatform();
+        $this->countForMissions($mission, $attacker, ['platform' => 1]);
         $platform->update(['units' => [], 'destroyed_at' => $mission->time_arrival, 'destroyed_by' => $attacker->getId()]);
         if ($platform->influence === 0 || $battleResult->attackerUnitsResult->getAmount() === 0) {
             return 0;

@@ -1,6 +1,7 @@
 /** What surrounds every page: top bar, operations and navigation. */
 
 import { countdown, duration, escape, number, short } from './format.js';
+import { hasReminder, reminder, reminderTag } from './news.js';
 import { menu, now, operations, RESOURCES, stock, store, t, urls } from './store.js';
 import { $, button, icon, link, objectImage, picture, progress, timeLeft } from './ui.js';
 
@@ -145,14 +146,16 @@ export function drawDock(screen) {
 }
 
 /** What a fleet is doing. */
-export function fleetName({ status, mission, returning, holding }) {
-    const name = status === 'hostile' ? t('hostile_fleet') : mission;
+export function fleetName({ status, mission, returning, holding, drill }) {
+    const name = status === 'hostile' && !drill ? t('hostile_fleet') : mission;
 
     return returning ? t('returning', { mission: name }) : holding ? t('holding', { mission: name }) : name;
 }
 
 /** Where to take the ships and resources of a base out of reach of a hostile fleet. */
-export function evacuationUrl({ to }) {
+export function evacuationUrl({ to, drill }) {
+    if (drill) return drill;
+
     const base = store.state.bases.find(({ coordinates, outpost }) => coordinates === to.coordinates && outpost === (to.type === 3));
 
     return `${urls.fleet}?evacuate=1${base ? `&cp=${base.id}` : ''}`;
@@ -229,7 +232,7 @@ function attackBlockTag() {
         <span><b>${t('attack_block')}</b><small>${countdown(attackBlock - now())}</small></span></div>`];
 }
 
-export const operationList = () => [...attackBlockTag(), ...operations().map((operation) => operationTag(operation)), ...idleTags()].join('');
+export const operationList = () => [...attackBlockTag(), ...operations().map((operation) => operationTag(operation)), ...(hasReminder() ? [reminderTag()] : []), ...idleTags()].join('');
 
 export function drawOperations() {
     const element = $('#sc-ops');
@@ -240,8 +243,10 @@ export function drawOperations() {
     // Phones only have room for the most urgent one, which opens the whole list.
     const others = operations().length - 1 + idle;
     const more = `<span class="more">${others > 0 ? `+${others}` : ''}${icon('chevron-up')}</span>`;
+    const next = hasReminder() ? reminder() : null;
     const summary = first
         ? operationTag(first, 'sum', more)
+        : next ? button('operations', `<img src="${next.image}" alt=""><span><b>${next.title}</b><small>${next.subtitle}</small></span>${more}`, { style: 'tag sum varga' })
         : button('operations', `<img src="${objectImage('robot_factory')}" alt="">
             <span><b>${t('nothing_running')}</b><small>${t('teams_free', { count: idle })}</small></span>${icon('chevron-up')}`, { style: 'tag sum idle' });
 

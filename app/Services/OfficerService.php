@@ -104,20 +104,40 @@ class OfficerService
      */
     public function hire(PlayerService $player, Officer|null $officer, string $period): void
     {
-        $user = $player->getUser();
         $officers = $officer === null ? Officer::cases() : [$officer];
+        $description = 'Hired ' . ($officer?->getName() ?? __('t_interface.staff.everyone.name')) . " for a {$period}";
+
+        $this->employ($player, $officers, config("staff.periods.{$period}.days"), fn () => $this->pay($player->getUser(), $this->price($period, $officer === null), $description));
+    }
+
+    /**
+     * Brings an officer who does not cost anything.
+     */
+    public function give(PlayerService $player, Officer $officer, int $days): void
+    {
+        $this->employ($player, [$officer], $days, fn () => User::whereKey($player->getId())->lockForUpdate()->first());
+    }
+
+    /**
+     * @param array<int, Officer> $officers
+     * @param Closure $payment Has to lock the player.
+     * @throws Exception
+     */
+    private function employ(PlayerService $player, array $officers, int $days, Closure $payment): void
+    {
+        $user = $player->getUser();
 
         // What the bases produced until now does not depend on the new contract.
         $this->updateBases($player);
 
         try {
-            DB::transaction(function () use ($user, $officer, $officers, $period): void {
+            DB::transaction(function () use ($user, $officers, $days, $payment): void {
                 // The payment locks the player, so that two orders at once cannot shorten a contract.
-                $this->pay($user, $this->price($period, $officer === null), 'Hired ' . ($officer?->getName() ?? __('t_interface.staff.everyone.name')) . " for a {$period}");
+                $payment();
                 unset($this->contracts[$user->id]);
 
                 $now = (int)Date::now()->timestamp;
-                $seconds = config("staff.periods.{$period}.days") * 86400;
+                $seconds = $days * 86400;
 
                 foreach ($officers as $hired) {
                     $current = $this->contracts($user->id)[$hired->value] ?? null;

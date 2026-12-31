@@ -28,6 +28,7 @@ class StaffStateService
         private SupplyService $supplies,
         private MarketStateService $market,
         private MissionStateService $missions,
+        private StoryStateService $story,
     ) {
     }
 
@@ -55,6 +56,7 @@ class StaffStateService
                 'officers' => [$this->everyone(), ...array_map($this->officer(...), Officer::cases())],
                 'periods' => $this->periods(),
                 'missions' => $this->missions->page(),
+                'story' => $this->story->page(),
                 'items' => array_map(fn (int|string $item): array => $this->item((string)$item), array_keys(config('staff.items'))),
                 'supplies' => array_map(fn (string $resource): array => ['resource' => $resource, 'offers' => $this->supplies->offers($planet, $resource)], ['metal', 'crystal', 'deuterium']),
                 'packs' => config('staff.packs'),

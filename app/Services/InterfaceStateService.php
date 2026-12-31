@@ -68,6 +68,7 @@ class InterfaceStateService
         private AllianceService $alliances,
         private ItemService $items,
         private OfficerService $officers,
+        private StoryStateService $story,
     ) {
     }
 
@@ -80,6 +81,7 @@ class InterfaceStateService
     public function frame(): array
     {
         $planet = $this->player->planets->current();
+        $drill = $this->story->drillFleet();
 
         return [
             'now' => (int)Date::now()->timestamp,
@@ -96,9 +98,10 @@ class InterfaceStateService
             'bases' => $this->basesState($planet),
             'resources' => $this->resourcesState($planet),
             'queues' => $this->queuesState($planet),
-            'fleets' => $this->fleetsState(),
+            'fleets' => $drill === null ? $this->fleetsState() : [...$this->fleetsState(), $drill],
             'fleetSlots' => ['used' => $this->player->getFleetSlotsInUse(), 'max' => $this->player->getFleetSlotsMax()],
-            'underAttack' => $this->fleetMissions->currentPlayerUnderAttack(),
+            'underAttack' => $drill !== null || $this->fleetMissions->currentPlayerUnderAttack(),
+            'story' => $this->story->summary(),
         ];
     }
 

@@ -31,6 +31,7 @@ use OGame\Services\PlatformService;
 use OGame\Services\PlayerService;
 use OGame\Services\RegionMapService;
 use OGame\Services\SettingsService;
+use OGame\Services\StoryService;
 
 class FleetController extends OGameController
 {
@@ -583,7 +584,7 @@ class FleetController extends OGameController
      * @param FleetMissionService $fleetMissionService
      * @return JsonResponse
      */
-    public function dispatchRecallFleet(PlayerService $player, FleetMissionService $fleetMissionService): JsonResponse
+    public function dispatchRecallFleet(PlayerService $player, FleetMissionService $fleetMissionService, StoryService $story): JsonResponse
     {
         // Get the fleet mission id (always the real mission ID, sent from the event list widget)
         $fleet_mission_id = (int)request()->input('fleet_mission_id');
@@ -619,6 +620,9 @@ class FleetController extends OGameController
 
         // Recall the fleet mission
         $fleetMissionService->cancelMission($fleetMission);
+        if ($fleetMission->canceled) {
+            $story->achieve($player, 'recall');
+        }
 
         return response()->json([
             'components' => [],

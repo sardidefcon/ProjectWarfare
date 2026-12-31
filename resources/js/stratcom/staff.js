@@ -4,9 +4,11 @@ import { closeDossier, register } from './dossiers.js';
 import { clock, duration, effect, escape, itemTime, number, short } from './format.js';
 import { marketBar, showInBar } from './market.js';
 import * as missions from './missions.js';
+import { seen } from './news.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
 import { now, operations, RESOURCES, stock, store, t, urls } from './store.js';
+import * as story from './story.js';
 import { $, button, heading, line, objectImage, picture, timeLeft, toast } from './ui.js';
 
 const SCREENS = ['shop', 'campaign', 'officers'];
@@ -313,9 +315,9 @@ const kindOf = (value) => (PAPERS[value.split(':')[0]] ? value.split(':')[0] : '
 
 const VIEWS = {
     campaign: {
-        list: () => missions.list(open.campaign),
-        paper: () => missions.paper(open.campaign),
-        signature: () => missions.signature(open.campaign),
+        list: () => (story.isShown() ? story.list() : missions.list(open.campaign)),
+        paper: () => (story.isShown() ? story.paper() : missions.paper(open.campaign)),
+        signature: () => (story.isShown() ? story.signature() : missions.signature(open.campaign)),
     },
     officers: { list: officerList, paper: officerPaper, signature: officerSignature },
     shop: {
@@ -325,11 +327,28 @@ const VIEWS = {
     },
 };
 
+/** What goes over the list: the parts of the screen, or what it is for. */
+function top() {
+    if (screen === 'shop') return shopParts();
+    const use = `<p class="use">${t(`${screen}_use`)}</p>`;
+    if (screen !== 'campaign') return use;
+
+    const { done, total } = store.state.market.missions;
+
+    return `${story.parts(`${done}/${total}`)}${story.isShown() ? '' : use}`;
+}
+
+/** Below the list on narrow screens, where it could go unnoticed. */
+function showPaper() {
+    const paper = $('.staff .doc');
+    if (paper.getBoundingClientRect().top > innerHeight * 0.7) paper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 function markup() {
     const { list, paper, signature } = VIEWS[screen];
 
     return `<div class="fleet trade market staff ${screen}">${marketBar(screen, SCREENS)}
-        <div class="yard">${screen === 'shop' ? shopParts() : `<p class="use">${t(`${screen}_use`)}</p>`}<div class="sellers">${list()}</div></div>
+        <div class="yard">${top()}<div class="sellers">${list()}</div></div>
         <section class="paper" aria-label="${t(screen)}"><div class="doc">${paper()}</div><div class="sign">${signature()}</div></section></div>`;
 }
 
@@ -355,12 +374,15 @@ export function start() {
 
 export const actions = {
     ...missions.actions((id) => { open.campaign = id; }),
+    ...story.actions(() => draw(), showPaper),
 
     screen(name) {
         screen = name;
         closeDossier();
         history.replaceState(null, '', urls[name]);
         draw();
+        // The officers are a screen of this page, so the server does not know.
+        if (name === 'officers') seen('officers');
     },
 
     /** Goes to a part of the shop. */
@@ -385,9 +407,7 @@ export const actions = {
     open(value) {
         open[screen] = value;
         draw();
-        // Below the list on narrow screens, where it could go unnoticed.
-        const paper = $('.staff .doc');
-        if (paper.getBoundingClientRect().top > innerHeight * 0.7) paper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showPaper();
     },
 
     hire(value) {

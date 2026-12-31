@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use OGame\Services\ItemService;
 use OGame\Services\PlayerService;
 use OGame\Services\StaffStateService;
+use OGame\Services\StoryService;
 use OGame\Services\SupplyService;
 
 class ShopController extends OGameController
@@ -45,12 +46,13 @@ class ShopController extends OGameController
     /**
      * Uses an item of the inventory.
      */
-    public function spend(Request $request, PlayerService $player, ItemService $items): JsonResponse
+    public function spend(Request $request, PlayerService $player, ItemService $items, StoryService $story): JsonResponse
     {
         [$item, $quality] = $this->chosenItem($request);
 
         try {
             $items->spend($player, $item, $quality);
+            $story->achieve($player, 'item');
         } catch (Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
         }

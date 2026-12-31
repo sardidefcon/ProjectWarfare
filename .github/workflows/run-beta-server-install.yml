@@ -1,0 +1,107 @@
+name: Beta Server Install
+
+# Installs the beta server like the real one, and goes through what is done with it until it opens.
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "deploy/beta/**"
+      - "docker/entrypoint.sh"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".env.example"
+      - ".github/workflows/run-beta-server-install.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the scripts
+        run: shellcheck deploy/beta/stratcom deploy/beta/install.sh
+
+      - name: Install
+        run: |
+          git config --global --add safe.directory '*'
+          git switch -c beta-test
+          echo "127.0.0.1 stratcom.test www.stratcom.test" | sudo tee -a /etc/hosts
+          sudo git config --global --add safe.directory '*'
+          sudo STRATCOM_TEST=1 STRATCOM_REPOSITORY="$PWD" bash deploy/beta/install.sh stratcom.test beta-test
+
+      - name: The website is closed and the database cannot be reached
+        run: |
+          set -x
+          sudo docker cp stratcom-web-1:/data/caddy/pki/authorities/local/root.crt /usr/local/share/ca-certificates/stratcom.crt
+          sudo update-ca-certificates
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          [ "$(code https://stratcom.test/up)" = 200 ]
+          [ "$(code https://stratcom.test/login)" = 401 ]
+          [ "$(code https://stratcom.test/build/manifest.json)" = 401 ]
+          [ "$(code https://www.stratcom.test/)" = 301 ]
+          [ "$(code http://stratcom.test/)" = 308 ]
+          [ "$(sudo docker ps --format '{{.Ports}}' | grep -o '0.0.0.0:[0-9]*' | sort -u | xargs)" = "0.0.0.0:443 0.0.0.0:80" ]
+          sudo docker exec -u www-data stratcom-app-1 test -f bootstrap/cache/config.php
+          [ -z "$(sudo git -C /opt/stratcom status --porcelain)" ]
+
+      - name: First account, world, email and copies
+        run: |
+          set -x
+          sudo stratcom preset 2030-01-15
+          if sudo stratcom start-world; then exit 1; fi
+          gate="stratcom:$(sudo cat /etc/stratcom/gate-password)"
+          token=$(curl -sf -u "$gate" -c jar https://stratcom.test/login | grep -oP 'csrf-token" content="\K[^"]+')
+          curl -s -u "$gate" -b jar -c jar -o /dev/null -w '%{http_code} %{redirect_url}\n' https://stratcom.test/register \
+            --data-urlencode "_token=$token" -d email=admin@example.com -d password=a-long-password-1 -d password_confirmation=a-long-password-1
+          [ "$(sudo stratcom artisan tinker --execute 'echo OGame\Models\User::first()->hasRole("admin") ? "admin" : "no";')" = admin ]
+          curl -sL -u "$gate" -b jar -c jar -o page.html -w '%{http_code}\n' https://stratcom.test/overview | grep 200
+          sudo stratcom start-world
+          sudo stratcom artisan ogamex:simulated-players 5
+
+          printf 'someone@example.com\nxsmtpsib-abc&d|e\n' | sudo stratcom mail
+          sudo grep -Fx 'MAIL_PASSWORD="xsmtpsib-abc&d|e"' /opt/stratcom/.env
+          sudo stratcom artisan config:show mail.mailers.smtp.password | grep -F 'xsmtpsib-abc&d|e'
+
+          sudo mkdir /tmp/offsite
+          printf '[offsite]\ntype = alias\nremote = /tmp/offsite\n' | sudo tee /etc/stratcom/rclone.conf
+          echo offsite: | sudo tee /etc/stratcom/backup-target
+          sudo systemctl start stratcom-backup
+          ls /tmp/offsite | grep sql.gz
+          sudo stratcom restore-test
+          sudo stratcom artisan tinker --execute 'OGame\Models\User::query()->update(["lang" => "xx"]);'
+          echo RESTORE | sudo stratcom restore "$(sudo find /var/backups/stratcom -name '*.sql.gz' | head -1)"
+          [ "$(sudo stratcom artisan tinker --execute 'echo OGame\Models\User::where("lang", "xx")->count();')" = 0 ]
+
+      - name: It only opens when nothing is missing
+        run: |
+          set -x
+          if echo OPEN | sudo stratcom open; then exit 1; fi
+          sudo stratcom artisan tinker --execute 'foreach (["legal_content", "privacy_policy_content", "terms_content"] as $k) { resolve(OGame\Services\SettingsService::class)->set($k, "Text"); }'
+          echo OPEN | sudo stratcom open
+          sleep 2
+          [ "$(curl -s -o /dev/null -w '%{http_code}' https://stratcom.test/login)" = 200 ]
+          sudo stratcom close
+          sleep 2
+          [ "$(curl -s -o /dev/null -w '%{http_code}' https://stratcom.test/login)" = 401 ]
+
+      - name: Update and run the installation again
+        run: |
+          set -x
+          sudo stratcom update
+          sudo STRATCOM_TEST=1 STRATCOM_REPOSITORY="$PWD" bash deploy/beta/install.sh stratcom.test beta-test
+          sudo stratcom status
+
+      - name: Messages
+        if: failure()
+        run: sudo stratcom logs; sudo stratcom status

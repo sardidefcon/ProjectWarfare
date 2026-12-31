@@ -1,63 +1,45 @@
 # Servidor de la beta
 
-Lo que hace falta para abrir la beta en un servidor propio, en orden. Todo va con Docker y `docker-compose.prod.yml`.
+Cómo se instala y se maneja el servidor de la beta. Todo está en `deploy/beta` y se maneja con una sola orden, `stratcom`. `stratcom help` enumera lo que sabe hacer.
 
-## 1. Requisitos
+## Qué monta
 
-- Linux de 64 bits con Docker y Docker Compose. Orientativo para unas decenas de jugadores, sin haberlo medido: 2 núcleos, 4 GB de memoria y 20 GB de disco.
-- El dominio apuntando al servidor, y los puertos 80 y 443 abiertos. Ninguno más.
-- Un certificado para el dominio, por ejemplo de Let's Encrypt, en `nginx/ssl/nginx.crt` y `nginx/ssl/nginx.key`. El juego solo funciona con https cuando `APP_ENV=production`.
-- Una cuenta para enviar correos por SMTP (ver el punto 3).
+- **Sistema**: actualizaciones de seguridad automáticas, 2 GB de memoria de reserva, cortafuegos con solo tres puertos abiertos (22, 80 y 443) y SSH solo con clave, sin contraseñas.
+- **Juego**: web, aplicación, base de datos, correos y programador de tareas, cada uno en su contenedor. La base de datos no tiene puerto hacia fuera y su contraseña se genera en el servidor. No se instalan phpMyAdmin ni el servidor de avisos.
+- **Https**: certificado de Let's Encrypt, que se pide y se renueva solo.
+- **Web cerrada**: nace con un usuario y una contraseña comunes para todo el sitio. Se abre con `stratcom open`, que no deja hacerlo si falta algo.
+- **Copias**: cada día a las 04:30 UTC. Se guardan 7 días en el servidor y 30 en Cloudflare R2.
 
-## 2. Antes de arrancar
+## 1. Dominio
 
-Copia `.env.example` a `.env` y cambia:
+En Cloudflare, dos registros DNS de tipo A, `@` y `www`, con la dirección IPv4 del servidor y la nube en **gris** ("DNS only"). No añadas registros AAAA (IPv6).
 
-| Valor | Qué poner |
-| --- | --- |
-| `APP_ENV`, `APP_DEBUG` | `production` y `false` |
-| `APP_URL` | La dirección con https, exacta. Los enlaces de los correos salen de aquí |
-| `DB_PASSWORD` | Una contraseña nueva, y la misma en `MYSQL_ROOT_PASSWORD` de `docker-compose.prod.yml`. La que viene es pública |
-| `BROADCAST_CONNECTION` | `null`. La interfaz no usa el servidor de avisos (`ogamex-reverb`), que se puede quitar |
-| `SESSION_SECURE_COOKIE` | `true` |
-| `TRUSTED_PROXIES` | Solo si hay delante Cloudflare u otro proxy: sus direcciones. Sin esto, todos los jugadores parecen venir del mismo sitio y el límite de registros los bloquea |
+La nube gris es a propósito. Varias operadoras españolas bloquean direcciones de Cloudflare en días de fútbol, y con la nube naranja el juego caería con ellas. Si hay un ataque se puede poner en naranja sin tocar el servidor: ya sabe leer la dirección real de cada jugador detrás de Cloudflare. En ese caso, el modo de https de Cloudflare tiene que ser "Full (strict)".
 
-Quita `ogamex-phpmyadmin` de `docker-compose.prod.yml`: deja la base de datos a la vista en el puerto 8080.
+## 2. Instalar
 
-## 3. Correo saliente
-
-La recuperación de contraseña y la confirmación del correo lo necesitan.
+Un servidor con Ubuntu 22.04 o posterior, vacío, y con tu clave SSH en `/root/.ssh/authorized_keys`. Sin la clave se instala igual, pero avisa y deja las contraseñas de SSH activas.
 
 ```
-MAIL_MAILER=smtp
-MAIL_HOST=...
-MAIL_PORT=587
-MAIL_USERNAME=...
-MAIL_PASSWORD=...
-MAIL_FROM_ADDRESS=no-reply@tu-dominio
-MAIL_FROM_NAME="Stratcom"
+curl -fsSLO https://raw.githubusercontent.com/sardidefcon/ProjectWarfare/main/deploy/beta/install.sh
+bash install.sh playstratcom.com
 ```
 
-Es mejor un proveedor de envío que un servidor de correo propio, porque los mensajes de un servidor nuevo suelen acabar en correo no deseado. El proveedor da unos registros SPF y DKIM que hay que añadir al dominio.
+Si encuentra algo instalado, se detiene sin cambiar nada. Se puede repetir: conserva las contraseñas y los datos. Al terminar enseña el estado, y `stratcom close` da una contraseña de entrada nueva cuando haga falta.
 
-Con `MAIL_MAILER=log` no se envía nada: los correos se escriben en `storage/logs`.
-
-## 4. Abrir la beta
+## 3. Preparar la beta
 
 El orden importa.
 
-```
-docker compose -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.prod.yml exec -u www-data ogamex-app php artisan ogamex:admin:preset beta --starts=2027-01-15
-```
+1. `stratcom preset 2027-01-15`: ajustes de la beta y día de apertura. Tiene que ser antes de que haya bases, porque cambia el tamaño del mundo. Se puede repetir para cambiar solo el día.
+2. **Tu cuenta**, desde la web. La primera que se registra es la del administrador.
+3. `stratcom mail`: datos de Brevo, que se escriben en el servidor. Antes hay que verificar el dominio en Brevo, con los registros que da para Cloudflare. Después, `stratcom mail-test tu@correo`.
+4. `stratcom backup-setup`: datos de Cloudflare R2. Hace falta un bucket privado y un token de lectura y escritura solo para ese bucket. Después, `stratcom restore-test` recupera la última copia en una base aparte y la compara con el juego.
+5. **Aviso legal, privacidad y condiciones**, en Administración > Reglas.
+6. `stratcom start-world`, el día de la apertura o poco antes: piratas, clasificación y jugadores simulados. No funciona si aún no hay cuenta de administrador, porque los jugadores simulados también son cuentas y la tuya dejaría de ser la primera.
+7. `stratcom open`: abre la web a todo el mundo.
 
-1. **Ajustes de la beta**, con la segunda orden y la fecha de apertura. Tiene que ser antes de que haya bases, porque cambia el tamaño del mundo.
-2. **Tu cuenta**, enseguida. La primera cuenta que se registra es la del administrador, sea de quien sea. No des la dirección a nadie hasta tenerla.
-3. **Prueba del correo**: pide una contraseña nueva para tu cuenta y comprueba que llega.
-4. **Jugadores simulados**: comprueba en el mapa que han aparecido. Los crea el programador de tareas (punto 5) en unos minutos. Se pueden crear al momento con `php artisan ogamex:simulated-players 60`, y quitar todos con un 0.
-5. **Copias de seguridad** en marcha (punto 6), y entonces los jugadores.
-
-La orden guarda los valores de `config/presets.php` en la base de datos de ese servidor. Los normales del juego no cambian. Todos se pueden retocar después en Administración > Ajustes:
+Los valores del primer paso salen de `config/presets.php` y se guardan en la base de datos de ese servidor. Los normales del juego no cambian. Todos se pueden retocar después en Administración > Ajustes:
 
 | Ajuste | Beta | Normal |
 | --- | --- | --- |
@@ -72,28 +54,22 @@ La orden guarda los valores de `config/presets.php` en la base de datos de ese s
 
 En 14 días se pueden ganar unos 9.000 méritos y el pase entero pide 6.000, la misma proporción que en una temporada normal.
 
-## 5. Tareas programadas y colas
+## 4. Día a día
 
-Ya van en `docker-compose.prod.yml`. Tienen que estar siempre en marcha:
+| Orden | Para qué |
+| --- | --- |
+| `stratcom status` | Ver si todo funciona: web, copias, correos fallidos y disco |
+| `stratcom update` | Copiar la base de datos e instalar la última versión de `main`. La web se para unos minutos |
+| `stratcom close` | Cerrar la web con una contraseña nueva |
+| `stratcom logs app` | Ver los últimos mensajes de una parte |
+| `stratcom restore ARCHIVO` | Volver a una copia. Antes guarda otra de lo que hay |
+| `stratcom artisan queue:retry all` | Enviar otra vez los correos que han fallado |
 
-- `ogamex-scheduler`: clasificación, subastas, plataformas piratas, jugadores simulados y limpieza.
-- `ogamex-queue-worker`: envía los correos. Si se para, no llega ninguno, pero se guardan y salen al volver.
+`https://playstratcom.com/up` responde también con la web cerrada, y sirve para un aviso de caída como UptimeRobot.
 
-Después de actualizar el juego hay que reiniciar los dos, porque siguen con el código anterior: `docker compose -f docker-compose.prod.yml restart ogamex-queue-worker ogamex-scheduler`.
+Las contraseñas están en `/etc/stratcom/server.env` y `/opt/stratcom/.env`. No hace falta guardarlas fuera: si se pierde el servidor, se instala otro, se crean nuevas y se restaura la copia. Sí hay que conservar el acceso a Cloudflare, que es donde están las copias.
 
-Correos que han fallado: `php artisan queue:failed`. Para enviarlos otra vez: `php artisan queue:retry all`.
-
-## 6. Copias de seguridad
-
-Lo que no se puede perder es la base de datos y el archivo `.env`. Copia diaria, guardada también fuera del servidor:
-
-```
-docker compose -f docker-compose.prod.yml exec -T ogamex-db sh -c 'mariadb-dump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction laravel' | gzip > copia-$(date +%F).sql.gz
-```
-
-Restaurar una copia borra lo que haya: `gunzip -c copia.sql.gz | docker compose -f docker-compose.prod.yml exec -T ogamex-db sh -c 'mariadb -uroot -p"$MYSQL_ROOT_PASSWORD" laravel'`. Conviene probarlo una vez antes de abrir.
-
-## 7. Jugadores que dan problemas
+## 5. Jugadores que dan problemas
 
 En Administración > Control:
 
@@ -101,8 +77,4 @@ En Administración > Control:
 - **Direcciones compartidas**: cuentas creadas o usadas desde la misma conexión.
 - **Ataques suspendidos**: para todo el servidor, por si hay un fallo grave.
 
-Contraseña nueva a mano, si a alguien no le llega el correo: `php artisan ogamex:admin:reset-password correo@ejemplo.com --random`.
-
-## Pendiente
-
-- Aviso legal, privacidad y condiciones: se escriben en Administración > Reglas. Tienen que estar antes de abrir el registro.
+Contraseña nueva a mano, si a alguien no le llega el correo: `stratcom artisan ogamex:admin:reset-password correo@ejemplo.com --random`.

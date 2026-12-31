@@ -18,3 +18,6 @@ vendor
 # Editor / IDE
 .idea
 .vscode
+
+# Passwords. The file is read from the mounted folder, never from the image.
+.env

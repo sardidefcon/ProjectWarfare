@@ -5,6 +5,7 @@ namespace OGame\Services;
 use Exception;
 use OGame\Enums\CharacterClass;
 use OGame\Enums\Officer;
+use OGame\Models\User;
 
 /**
  * Describes to the interface what a commander spends Influence on: the class, the officers and the shop,
@@ -80,12 +81,16 @@ class StaffStateService
     private function characterClass(CharacterClass $class): array
     {
         $ship = ObjectService::getUnitObjectById($class->getClassShipId());
+        // What a Navigator finds grows with the speed of the server as well, which is not so for the others.
+        $explorer = new User();
+        $explorer->character_class = CharacterClass::DISCOVERER->value;
+        $finds = $this->classes->getExpeditionResourceMultiplier($explorer, $this->settings->economySpeed()) - 1;
 
         return [
             'id' => $class->value,
             'key' => $class->getMachineName(),
             'name' => $class->getName(),
-            ...__("t_interface.staff.classes.{$class->getMachineName()}"),
+            ...__("t_interface.staff.classes.{$class->getMachineName()}", ['finds' => '+' . round($finds * 100) . '%']),
             'ship' => ['object' => $ship->machine_name, 'name' => $ship->title],
         ];
     }

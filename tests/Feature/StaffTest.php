@@ -56,6 +56,17 @@ class StaffTest extends IsolatedAccountTestCase
     }
 
     /**
+     * Test that the finds of a Navigator are told as they are at the speed of the server.
+     */
+    public function testFindsOfExpeditions(): void
+    {
+        foreach ([1 => '+50%', 8 => '+1100%'] as $speed => $finds) {
+            resolve(SettingsService::class)->set('economy_speed', $speed);
+            $this->assertContains($finds, array_column($this->interfaceState($this->get('/characterclass'))['staff']['classes'][2]['strengths'], 0));
+        }
+    }
+
+    /**
      * Test that the first class is free, and that the next one has to be paid.
      */
     public function testChoosingAClass(): void

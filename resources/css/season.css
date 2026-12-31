@@ -1,0 +1,886 @@
+/* What players show to the others, and the season pass where they win it. */
+
+/* ---------- portraits, frames, titles, emblems and flags ---------- */
+
+.sc .mug {
+    position: relative;
+    flex: none;
+    display: block;
+    width: 46px;
+    height: 46px;
+    font-style: normal;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 4px;
+        object-fit: cover;
+    }
+
+    .frame {
+        position: absolute;
+        inset: -4%;
+        width: 108%;
+        height: 108%;
+        max-width: none;
+        border-radius: 0;
+        filter: drop-shadow(0 1px 2px #0009);
+    }
+
+    /* The porthole has no corners. */
+    &.brass > :not(.frame) {
+        display: block;
+        clip-path: polygon(18% 0, 82% 0, 100% 18%, 100% 82%, 82% 100%, 18% 100%, 0 82%, 0 18%);
+    }
+
+    &.here::after {
+        content: "";
+        position: absolute;
+        right: -3px;
+        bottom: -3px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #7fc24a;
+        box-shadow: 0 0 0 2px #0d0e0a;
+    }
+}
+
+.sc .mug.face {
+    background: none;
+    box-shadow: none;
+}
+
+.sc img.emblem {
+    display: inline-block;
+    width: 1.35em;
+    height: 1.35em;
+    margin-left: .3em;
+    object-fit: contain;
+    vertical-align: -.32em;
+}
+
+.sc .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* The header of a player: their portrait over their flag */
+.sc .look {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 116px;
+    margin: 0 0 12px;
+    padding: 12px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #14160fd9, #14160f8c 45%, #14160f1a), var(--im) center/cover;
+    box-shadow: 0 0 0 1px #0d0e0a, 0 3px 10px #0006;
+    color: #fff;
+    text-shadow: 0 1px 4px #000, 0 0 2px #000;
+
+    &.plain {
+        background: linear-gradient(90deg, #20221c, #3c3e37);
+    }
+
+    .mug {
+        width: 92px;
+        height: 92px;
+    }
+
+    h1 {
+        margin: 0;
+        color: #fff;
+        font-size: 25px;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+    }
+
+    p {
+        margin: 2px 0 0;
+        color: var(--light);
+    }
+
+    .titled {
+        color: #ffdf94;
+        font: 400 17px/1.2 "Saira Stencil One", Impact, sans-serif;
+    }
+}
+
+.sc .ranked .name small {
+    display: block;
+    overflow: hidden;
+    color: var(--sand);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+}
+
+.sc .plaque {
+    display: grid;
+    place-items: center;
+    min-height: 42px;
+    padding: 5px 8px;
+    border-radius: 3px;
+    background: linear-gradient(160deg, #e7cd84, #a87d31 55%, #d3b05c);
+    box-shadow: inset 0 0 0 1px #fff3, inset 0 0 0 3px #7a5719, 0 2px 4px #0008;
+    color: #2a1b06;
+    font: 400 15px/1.1 "Saira Stencil One", Impact, sans-serif;
+    text-align: center;
+}
+
+/* What each player has, and what they can win */
+.sc .wardrobe {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+
+    &.of-title,
+    &.of-flag {
+        grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+    }
+
+    button {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 84px;
+        padding: 6px;
+        border-radius: 4px;
+        background: #35382d;
+        box-shadow: 0 0 0 1px #0d0e0a, 0 2px 6px #0007;
+        color: var(--light);
+    }
+
+    &.of-title button {
+        min-height: 58px;
+    }
+
+    button:hover {
+        background: #4a4d3c;
+    }
+
+    [aria-pressed="true"] {
+        box-shadow: 0 0 0 4px var(--go), 0 2px 8px #000a;
+    }
+
+    .mug {
+        width: 72px;
+        height: 72px;
+    }
+
+    img.emblem {
+        width: 64px;
+        height: 64px;
+        margin: 0;
+    }
+
+    .flag {
+        width: 100%;
+        height: 72px;
+        border-radius: 3px;
+        object-fit: cover;
+        object-position: 78% 50%;
+    }
+
+    .plaque {
+        width: 100%;
+    }
+}
+
+/* The profile */
+.sc .slots {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 12px;
+
+    button {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        padding: 6px 2px 5px;
+        border-radius: 4px;
+        background: #35382d;
+        box-shadow: 0 0 0 1px #0d0e0a, 0 2px 6px #0005;
+        color: var(--light);
+        font-size: 15px;
+        line-height: 1.1;
+    }
+
+    button:hover {
+        background: #4a4d3c;
+    }
+
+    span {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 50px;
+    }
+
+    .ic {
+        width: 30px;
+        height: 30px;
+        color: var(--sand);
+    }
+
+    .empty .ic {
+        opacity: .6;
+    }
+
+    img.emblem {
+        width: 46px;
+        height: 46px;
+        margin: 0;
+    }
+
+    .flag {
+        width: calc(100% - 8px);
+        height: 42px;
+        border-radius: 3px;
+        object-fit: cover;
+        object-position: 78% 50%;
+    }
+}
+
+.sc .profile {
+    .kinds {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        border-radius: 4px;
+        background: #35382d;
+        box-shadow: 0 0 0 1px #0d0e0a;
+        overflow: hidden;
+    }
+
+    .kinds button {
+        min-height: 44px;
+        padding: 0 2px;
+        color: var(--light);
+        font-size: 16px;
+        text-align: center;
+    }
+
+    .kinds [aria-pressed="true"] {
+        background: var(--sand);
+        color: var(--ink);
+        font-weight: 700;
+    }
+
+    .t {
+        margin: 10px 0 0;
+    }
+
+    .of-avatar button {
+        aspect-ratio: 1;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .of-avatar .mug {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* What can still be won */
+    .ahead > :not(em) {
+        opacity: .5;
+        filter: saturate(.5);
+    }
+
+    .seen {
+        box-shadow: 0 0 0 3px var(--sand), 0 2px 8px #000a;
+    }
+
+    .ahead em {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 1px 6px 1px 4px;
+        border-radius: 10px;
+        background: #14160fe6;
+        color: var(--sand);
+        font-size: 14px;
+        font-style: normal;
+
+        .ic {
+            width: 13px;
+            height: 13px;
+        }
+    }
+}
+
+.sc .entry .mug {
+    width: 48px;
+    height: 48px;
+}
+
+/* ---------- the pass ---------- */
+
+/* The levels need the room: the paper only holds one reward */
+.sc .fleet.market.story.pass {
+    grid-template-columns: minmax(0, 1fr) 400px;
+
+    .paper .doc {
+        display: block;
+    }
+
+    .paper .sign {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .parts {
+        width: min(480px, 100%);
+    }
+}
+
+/* In the missions: the way to the pass */
+.sc .campaign .season {
+    display: flex;
+    align-items: end;
+    gap: 14px;
+
+    > div {
+        flex: 1;
+    }
+
+    p {
+        margin: 2px 0 6px;
+        text-shadow: 0 1px 3px #000;
+    }
+
+    .plate {
+        min-height: 44px;
+        padding: 0 16px;
+    }
+}
+
+.sc :is(.campaign .season i, .pass-head .rank i) {
+    display: block;
+    height: 9px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #ffd36b, var(--go)) 0 0/var(--p) 100% no-repeat, #0d0e0ab3;
+    box-shadow: 0 0 0 1px #0d0e0a, 0 0 0 2px #ffffff1f;
+}
+
+.sc .fleet.market.story .pass-head .episode {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 24px;
+    min-height: 206px;
+    padding: 64px 22px 16px 296px;
+    background: linear-gradient(90deg, #11130df2 8%, #11130d99 55%, #11130d40), var(--im) center 40%/cover;
+
+    .stars {
+        position: absolute;
+        left: 18px;
+        bottom: 16px;
+        display: flex;
+        gap: 12px;
+
+        .mug {
+            width: 122px;
+            height: 122px;
+        }
+    }
+
+    .rank {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+        max-width: 560px;
+
+        > span {
+            flex: 1;
+            font-size: 17px;
+        }
+
+        i {
+            margin-top: 5px;
+        }
+    }
+
+    .rank .lv {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 28%, #ffe6a8, var(--go) 55%, var(--go2));
+        box-shadow: 0 0 0 2px #0d0e0a, 0 0 0 4px #ffd36b8c, 0 3px 8px #000a;
+        color: #1d1405;
+        font: 400 25px/1 "Saira Stencil One", Impact, sans-serif;
+        text-shadow: none;
+    }
+
+    .deal .go {
+        min-height: 54px;
+        padding: 0 20px;
+        font-size: 19px;
+        white-space: nowrap;
+    }
+
+    .owned {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        color: #a6dc83;
+        font-weight: 700;
+    }
+}
+
+.sc .pass .go img,
+.sc .sheet .go img,
+.sc [data-action="buy-pass"] img {
+    width: 24px;
+    height: 24px;
+    margin: 0 2px 0 6px;
+    vertical-align: -5px;
+}
+
+/* The track: levels side by side, free above and paid below */
+.sc .track {
+    --free: 148px;
+    --paid: 152px;
+    --mid: 38px;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    border-radius: 4px;
+    background: #14160f8c;
+    box-shadow: 0 0 0 1px #0d0e0a;
+    overflow: hidden;
+
+    .names {
+        display: grid;
+        grid-template-rows: var(--free) var(--mid) var(--paid);
+        background: linear-gradient(90deg, #2d3027, #24261f);
+        box-shadow: 2px 0 8px #0007;
+        z-index: 1;
+
+        b {
+            display: grid;
+            align-content: center;
+            justify-items: center;
+            gap: 5px;
+            padding: 8px;
+            font: 400 18px/1.15 "Saira Stencil One", Impact, sans-serif;
+            text-align: center;
+        }
+
+        b + b {
+            grid-row: 3;
+            color: #ffd98a;
+        }
+    }
+
+    .levels {
+        display: flex;
+        overflow: auto hidden;
+        scrollbar-width: thin;
+        scrollbar-color: #8b7434 #1a1c16;
+        overscroll-behavior-x: contain;
+    }
+
+    .level {
+        flex: 0 0 122px;
+        display: grid;
+        grid-template-rows: var(--free) var(--mid) var(--paid);
+    }
+
+    /* The line of the levels fills as they are reached */
+    .level > .lv {
+        position: relative;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(90deg, #ffd36b, var(--go)) 0 50%/var(--p) 8px no-repeat, linear-gradient(#0d0e0a, #0d0e0a) 0 50%/100% 12px no-repeat;
+
+        span {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #34372c;
+            box-shadow: 0 0 0 2px #0d0e0a, inset 0 0 0 2px #ffffff26;
+            color: var(--dim);
+            font-size: 17px;
+        }
+    }
+
+    .reached > .lv span {
+        background: linear-gradient(#ffd36b, var(--go));
+        color: #1d1405;
+    }
+
+    .here > .lv span {
+        width: 40px;
+        height: 40px;
+        box-shadow: 0 0 0 2px #0d0e0a, 0 0 0 4px var(--light), 0 0 16px 4px #ffe3a066;
+        font-size: 20px;
+    }
+}
+
+.sc :is(.track, .kept) .cell {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    margin: 6px 4px;
+    border-radius: 4px;
+    background: linear-gradient(#3b3e33, #24261f);
+    box-shadow: 0 0 0 1px #0d0e0a, inset 0 1px 0 #ffffff1f, 0 2px 6px #0006;
+
+    &.pass {
+        background: linear-gradient(#5a4a1f, #2a230f);
+        box-shadow: 0 0 0 1px #0d0e0a, inset 0 0 0 1px #8b7434, 0 2px 6px #0006;
+    }
+
+    &.none {
+        background: repeating-linear-gradient(135deg, #ffffff08 0 6px, #0000 6px 12px);
+        box-shadow: inset 0 0 0 1px #ffffff0f;
+    }
+
+    > button:first-child {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        justify-items: center;
+        gap: 4px;
+        width: 100%;
+        height: 100%;
+        min-height: 44px;
+        padding: 8px 6px 7px;
+        color: inherit;
+        text-align: center;
+    }
+
+    > button:hover {
+        background: #ffffff14;
+    }
+
+    .shown {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        min-height: 0;
+    }
+
+    .n {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        font-size: 15px;
+        line-height: 1.12;
+    }
+
+    .mug {
+        width: 72px;
+        height: 72px;
+    }
+
+    .thing {
+        width: 60px;
+        height: 60px;
+        border-radius: 4px;
+        object-fit: contain;
+    }
+
+    img.emblem {
+        width: 70px;
+        height: 70px;
+        margin: 0;
+    }
+
+    .flag {
+        width: 100%;
+        height: 66px;
+        border-radius: 3px;
+        object-fit: cover;
+        object-position: 78% 50%;
+        box-shadow: 0 2px 5px #0008;
+    }
+
+    .plaque {
+        width: 100%;
+        padding-inline: 4px;
+        /* Condensed, so that the longest word fits */
+        font: 700 15px/1.1 "Saira Condensed", "Arial Narrow", Arial, sans-serif;
+    }
+
+    &.of-title .n {
+        display: none;
+    }
+
+    em {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #14160fe0;
+        color: var(--sand);
+
+        .ic {
+            width: 15px;
+            height: 15px;
+        }
+    }
+
+    &.claimed em {
+        background: #3f7a2b;
+        color: #fff;
+    }
+
+    &.claimed .shown {
+        opacity: .5;
+    }
+
+    &:is(.ahead, .needs_pass) .shown {
+        filter: brightness(.82) saturate(.85);
+    }
+
+    &.waiting {
+        box-shadow: 0 0 0 1px #0d0e0a, inset 0 0 0 2px #ffd36b, 0 0 14px #ffd36b59;
+    }
+
+    &.on {
+        box-shadow: inset 0 0 0 3px var(--sand), 0 0 0 1px #0d0e0a;
+    }
+
+    .go.claim {
+        min-height: 44px;
+        margin: 0 5px 5px;
+        padding: 0 6px;
+        font-size: 16px;
+    }
+
+    /* With its button there is only room for the picture */
+    &.waiting .n {
+        display: none;
+    }
+}
+
+.sc .kept {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+    margin-bottom: 14px;
+
+    .cell {
+        height: 146px;
+    }
+}
+
+.sc .pass .doc .portrait img {
+    max-height: 210px;
+    padding: 14px;
+    background: #2a230f;
+    object-fit: contain;
+}
+
+@media (min-width: 1200px) and (min-height: 1000px) {
+    .sc .track {
+        --free: 194px;
+        --paid: 218px;
+        --mid: 46px;
+
+        .level {
+            flex-basis: 134px;
+        }
+
+        .mug {
+            width: 92px;
+            height: 92px;
+        }
+    }
+}
+
+@media (max-width: 1199px), (max-height: 619px) {
+    .sc .fleet.market.story .pass-head .episode {
+        padding-left: 246px;
+
+        .stars .mug {
+            width: 100px;
+            height: 100px;
+        }
+    }
+}
+
+@media (max-width: 759px) {
+    .sc .look .mug {
+        width: 80px;
+        height: 80px;
+    }
+
+    .sc .ranked .name .face.mug {
+        display: none;
+    }
+
+    .sc .campaign .season {
+        display: grid;
+        gap: 10px;
+        padding-top: 70px;
+    }
+
+    .sc .fleet.market.story .pass-head .episode {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        padding: 12px;
+
+        .stars {
+            left: auto;
+            right: 12px;
+            top: 12px;
+            bottom: auto;
+            gap: 8px;
+
+            .mug {
+                width: 62px;
+                height: 62px;
+            }
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        > div:nth-child(2) > :is(small, h1) {
+            display: block;
+            max-width: calc(100% - 144px);
+        }
+
+        .rank .lv {
+            width: 46px;
+            height: 46px;
+            font-size: 21px;
+        }
+
+        .deal .go {
+            width: 100%;
+            min-height: 48px;
+        }
+    }
+
+    /* Levels one under another, free on one side and paid on the other */
+    .sc .track {
+        display: block;
+        overflow: visible;
+
+        .names {
+            position: sticky;
+            /* Under the bar of the market */
+            top: 82px;
+            z-index: 2;
+            grid-template: 42px/minmax(0, 1fr) 44px minmax(0, 1fr);
+
+            b {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 6px;
+                font-size: 16px;
+            }
+
+            b + b {
+                grid-area: 1/3;
+            }
+        }
+
+        .levels {
+            display: block;
+            overflow: visible;
+        }
+
+        .level {
+            grid-template: minmax(132px, auto)/minmax(0, 1fr) 44px minmax(0, 1fr);
+        }
+
+        .level > .lv {
+            background: linear-gradient(#ffd36b, var(--go)) 50% 0/8px var(--p) no-repeat, linear-gradient(#0d0e0a, #0d0e0a) 50% 0/12px 100% no-repeat;
+        }
+
+        /* Without a reward there is nothing to show */
+        .cell.none {
+            background: none;
+            box-shadow: none;
+        }
+    }
+}
+
+/* Upright tablets: all the width for the levels, and the reward below */
+@media (min-width: 760px) and (max-aspect-ratio: 1/1) {
+    .sc .fleet.market.story.pass {
+        grid-template: auto auto auto minmax(0, 1fr)/minmax(0, 1fr);
+
+        .yard {
+            padding-bottom: 12px;
+        }
+
+        .paper .doc {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 18px;
+        }
+    }
+
+    .sc .track {
+        --free: 178px;
+        --paid: 186px;
+    }
+}
+
+/* Phones: rewards open in their own dossier */
+@media (max-width: 759px), (max-height: 500px) {
+    .sc .fleet.market.story.pass {
+        grid-template-columns: minmax(0, 1fr);
+
+        .paper {
+            display: none;
+        }
+    }
+
+    .sc :is(.track, .kept) .cell.on:not(.waiting) {
+        box-shadow: 0 0 0 1px #0d0e0a, inset 0 1px 0 #ffffff1f, 0 2px 6px #0006;
+    }
+}
+
+@media (max-height: 500px) and (min-width: 560px) {
+    .sc .fleet.market.story .pass-head .episode {
+        min-height: 0;
+        padding: 58px 16px 10px;
+
+        .stars {
+            display: none;
+        }
+
+        h1 {
+            font-size: 26px;
+        }
+
+        .rank {
+            margin-top: 4px;
+        }
+
+        .rank .lv {
+            width: 40px;
+            height: 40px;
+            font-size: 19px;
+        }
+    }
+}

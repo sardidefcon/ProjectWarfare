@@ -23,13 +23,18 @@ const COURSE = [64, 36, 58, 28, 52, 30, 60, 34, 48];
 const story = () => store.state.staff.story;
 const summary = () => store.state.story;
 
-/** What the player has chosen, if anything. Links can ask for a mission. */
-const view = { part: null, chapter: null, objective: new URLSearchParams(location.search).get('objective') };
+/** What the player has chosen, if anything. Links can ask for a mission or for a part of the screen. */
+const asked = new URLSearchParams(location.search);
+const view = { part: asked.get('part'), chapter: null, objective: asked.get('objective') };
 
 const isOver = () => story().finished && !story().officerWaiting && !summary().log;
 
-/** Missions go first once there is nothing left to learn or to collect. */
-export const isShown = () => Boolean(story()) && (view.part ?? (isOver() ? 'missions' : 'story')) === 'story';
+/** Which part is open: the campaign, the missions or the season pass. Missions go first once there is nothing left to learn or to collect. */
+export function part() {
+    if (view.part === 'missions' || view.part === 'pass') return view.part;
+
+    return story() && (view.part === 'story' || !isOver()) ? 'story' : 'missions';
+}
 
 const isLeft = ({ done, waiting, objectives }) => !done || waiting || objectives.some((one) => one.waiting);
 
@@ -46,15 +51,13 @@ const objective = () => {
 
 /* ---------- at the top ---------- */
 
-/** Campaign and missions share the screen. */
+/** Campaign, missions and season pass share the screen. */
 export function parts(missionsDone) {
-    if (!story()) return '';
+    const { level, levels, waiting } = store.state.season;
+    const waits = { story: summary()?.log?.waiting, missions: store.state.missionsReady.length, pass: waiting };
+    const tab = (name, extra) => button('story-part', `${t(`story.tab_${name}`)} <small>${extra}</small>${waits[name] ? `<em>${waits[name]}</em>` : ''}`, { value: name, style: 'plate', 'aria-pressed': name === part() ? 'true' : 'false' });
 
-    const { done, total } = summary();
-    const waits = { story: summary().log?.waiting, missions: store.state.missionsReady.length };
-    const tab = (name, extra) => button('story-part', `${t(`story.tab_${name}`)} <small>${extra}</small>${waits[name] ? `<em>${waits[name]}</em>` : ''}`, { value: name, style: 'plate', 'aria-pressed': (name === 'story') === isShown() ? 'true' : 'false' });
-
-    return `<div class="parts">${tab('story', `${done}/${total}`)}${tab('missions', missionsDone)}</div>`;
+    return `<div class="parts">${story() ? tab('story', `${summary().done}/${summary().total}`) : ''}${tab('missions', missionsDone)}${tab('pass', `${level}/${levels}`)}</div>`;
 }
 
 /** The course of the campaign on a chart. What is behind the player is drawn, the rest is only planned. */
@@ -182,6 +185,7 @@ export function signature() {
 export const actions = (draw, showPaper) => ({
     'story-part'(name) {
         view.part = name;
+        history.replaceState(null, '', `${urls.campaign}?part=${name}`);
         draw();
     },
 

@@ -10,13 +10,14 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use OGame\Services\MissionService;
 use OGame\Services\PlayerService;
+use OGame\Services\SeasonService;
 use OGame\Services\StaffStateService;
 use OGame\Services\StoryService;
 
 class RewardsController extends OGameController
 {
     /**
-     * Shows the campaign, with the missions of the day and of the week.
+     * Shows the campaign, with the missions of the day and of the week and the season pass.
      *
      * @throws Exception
      */
@@ -104,6 +105,28 @@ class RewardsController extends OGameController
         $story->achieve($player, $request->string('objective')->value());
 
         return response()->json(['status' => 'success']);
+    }
+
+    /**
+     * Buys the pass of the season.
+     */
+    public function pass(PlayerService $player, SeasonService $seasons): JsonResponse
+    {
+        return $this->attempt(fn () => $seasons->buy($player->getUser()));
+    }
+
+    /**
+     * Collects a reward of the season.
+     */
+    public function level(Request $request, PlayerService $player, SeasonService $seasons): JsonResponse
+    {
+        $request->validate([
+            'season' => ['required', 'integer'],
+            'track' => ['required', Rule::in([SeasonService::FREE, SeasonService::PASS])],
+            'level' => ['required', 'integer'],
+        ]);
+
+        return $this->attempt(fn () => $seasons->claim($player, $request->integer('season'), $request->string('track')->value(), $request->integer('level')));
     }
 
     private function attempt(Closure $order): JsonResponse

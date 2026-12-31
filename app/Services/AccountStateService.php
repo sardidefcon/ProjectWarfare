@@ -25,7 +25,6 @@ class AccountStateService
             ...$this->interface->frame(),
             'account' => [
                 'name' => $this->player->getUsername(false),
-                'avatars' => config('avatars'),
                 'email' => $this->player->getEmail(),
                 'nameFrom' => $nextChange === null || $nextChange->isPast() ? null : (int)$nextChange->timestamp,
                 'drones' => $this->player->getEspionageProbesAmount(),

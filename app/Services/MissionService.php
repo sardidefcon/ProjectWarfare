@@ -15,7 +15,7 @@ use OGame\Models\User;
 /**
  * Missions of the day and of the week: which ones each player gets, what counts for them and what
  * they give. Rewards wait until the player collects them, also after their day or week, and merits
- * are kept for the season pass.
+ * go to the season pass.
  */
 class MissionService
 {
@@ -26,7 +26,7 @@ class MissionService
      */
     private const array FIXED = ['solar_satellite', 'crawler'];
 
-    public function __construct(private DarkMatterService $influence, private StoryService $story)
+    public function __construct(private DarkMatterService $influence, private StoryService $story, private SeasonService $seasons)
     {
     }
 
@@ -371,6 +371,7 @@ class MissionService
     private function reward(PlayerService $player, PlayerMission $mission): void
     {
         User::whereKey($player->getId())->increment('merits', $mission->merits);
+        $this->seasons->addMerits($player->getId(), $mission->merits, $mission->done_at ?? (int)Date::now()->timestamp);
         if ($mission->influence > 0) {
             $this->influence->credit($player->getUser(), $mission->influence, DarkMatterTransactionType::MISSION->value, "Mission of the {$mission->period}: {$mission->kind}");
         }

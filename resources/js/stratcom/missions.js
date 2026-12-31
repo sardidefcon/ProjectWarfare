@@ -70,8 +70,9 @@ function group(period, open) {
 
 export function list(id) {
     const open = chosen(id);
+    const { season: pass } = store.state.staff;
 
-    return `<div class="season" style="--im:url(${picture('headers/campaign')})"><h1>${number(store.state.player.merits)}</h1><p><b>${t('merits')}</b> ${t('merits_kept')}</p></div>
+    return `<div class="season" style="--im:url(${picture('headers/campaign')})"><div><h1>${t('season.level', { level: pass.level })}</h1><p>${pass.level === pass.levels.length ? t('season.last_level') : t('season.next_level', { level: pass.level + 1, into: number(pass.into), total: number(pass.perLevel) })}</p><i style="--p:${(pass.into / pass.perLevel) * 100}%"></i></div>${button('story-part', t('season.see'), { value: 'pass', style: 'plate' })}</div>
         ${missions().paused ? `<p class="locked">${icon('lock')}<span>${t('missions_paused')}</span></p>` : `<div class="tasks">${group('day', open)}${group('week', open)}</div>`}`;
 }
 

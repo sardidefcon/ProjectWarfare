@@ -9,7 +9,7 @@ use OGame\Models\User;
 
 /**
  * Describes to the interface what a commander spends Influence on: the class, the officers and the shop,
- * and the missions that share the screen with them.
+ * and the missions and the season pass that share the screen with them.
  */
 class StaffStateService
 {
@@ -30,6 +30,7 @@ class StaffStateService
         private MarketStateService $market,
         private MissionStateService $missions,
         private StoryStateService $story,
+        private SeasonStateService $season,
     ) {
     }
 
@@ -58,6 +59,7 @@ class StaffStateService
                 'periods' => $this->periods(),
                 'missions' => $this->missions->page(),
                 'story' => $this->story->page(),
+                'season' => $this->season->page(),
                 'items' => array_map(fn (int|string $item): array => $this->item((string)$item), array_keys(config('staff.items'))),
                 'supplies' => array_map(fn (string $resource): array => ['resource' => $resource, 'offers' => $this->supplies->offers($planet, $resource)], ['metal', 'crystal', 'deuterium']),
                 'packs' => config('staff.packs'),

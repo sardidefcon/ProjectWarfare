@@ -9,10 +9,11 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use OGame\Services\AccountStateService;
+use OGame\Services\CosmeticService;
 use OGame\Services\PlayerService;
 
 /**
- * The account of the player: name, portrait, password, recon and vacation.
+ * The account of the player: name, looks, password, recon and vacation.
  */
 class OptionsController extends OGameController
 {
@@ -51,10 +52,18 @@ class OptionsController extends OGameController
         return $this->done();
     }
 
-    public function avatar(Request $request, PlayerService $player): JsonResponse
+    /**
+     * Puts on something that the player has won, or a portrait. Without a name, takes it off.
+     */
+    public function look(Request $request, PlayerService $player, CosmeticService $cosmetics): JsonResponse
     {
-        $input = $request->validate(['avatar' => ['required', Rule::in(config('avatars'))]]);
-        $player->getUser()->forceFill(['avatar' => $input['avatar']])->save();
+        $input = $request->validate(['kind' => ['required', Rule::in(CosmeticService::KINDS)], 'name' => 'nullable|string']);
+
+        try {
+            $cosmetics->wear($player->getUser(), $input['kind'], $input['name'] ?? null);
+        } catch (Exception $e) {
+            return $this->problem($e->getMessage());
+        }
 
         return $this->done();
     }

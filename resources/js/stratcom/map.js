@@ -6,6 +6,7 @@ import { aboutRegion, goToRegion, loadChart, markChart, mountChart, showChart, u
 import { closeDossier, dossier, drawDossier, openDossier, register } from './dossiers.js';
 import { duration, escape, number, short } from './format.js';
 import { placeName, RELATION_ICONS } from './frame.js';
+import { card } from './looks.js';
 import { seen } from './news.js';
 import { send } from './orders.js';
 import { drawScreen, patch } from './scene.js';
@@ -688,7 +689,7 @@ function foreign(place) {
     const spying = (type) => order('spy', `${position}:${type}`, 'eye', t('missions.6'), t('drones_here', { count: number(region.availableProbes) }), !can.canEspionage || !region.canFly);
 
     const body = `${heading(escape(base.planetName), t('location', { coordinates: coordinates(position) }))}
-        ${line(t('commander'), escape(player.playerName))}
+        ${player.look ? card(player.look, player.playerName) : line(t('commander'), escape(player.playerName))}
         ${player.allianceTag ? line(t('alliance'), `[${escape(player.allianceTag)}] ${escape(player.allianceName)}`) : ''}
         ${links.highscore.available ? line(t('ranking'), link(links.highscore.link, `#${number(links.highscore.rank)}`, { style: 'txt' })) : ''}
         ${line(t('relation'), t(`relations.${relation}`))}${line(t('stage'), stageOf(position))}

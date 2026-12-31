@@ -27,7 +27,11 @@ use Spatie\Permission\Traits\HasRoles;
  *
  * @property int $id
  * @property string $username
- * @property string $avatar Portrait of the player, one of config/avatars.php.
+ * @property string $avatar Portrait of the player, one of config/avatars.php or one that they have won.
+ * @property string|null $frame Around the portrait. This and what follows are of config/cosmetics.php.
+ * @property string|null $title
+ * @property string|null $emblem
+ * @property string|null $flag
  * @property string $email
  * @property string $password
  * @property string|null $two_factor_secret
@@ -46,7 +50,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read Alliance|null $alliance
  * @property-read Highscore|null $highscore
  * @property int $dark_matter
- * @property int $merits What missions give, kept for the season pass.
+ * @property int $merits What missions have given since the beginning. Those of each season are in PlayerSeason.
  * @property bool|null $story_guide Whether Captain Varga explains things. Null until they answer her welcome.
  * @property int $tactical_retreat_ratio
  * @property Carbon|null $dark_matter_last_regen

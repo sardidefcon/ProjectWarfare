@@ -20,6 +20,7 @@ use OGame\Services\CharacterClassService;
 use OGame\Services\ClimateService;
 use OGame\Services\ContinentMapService;
 use OGame\Services\CoordinateDistanceCalculator;
+use OGame\Services\CosmeticService;
 use OGame\Services\DebrisFieldService;
 use OGame\Services\InterfaceStateService;
 use OGame\Services\PhalanxService;
@@ -543,6 +544,7 @@ class GalaxyController extends OGameController
         }
 
         return [
+            'look' => resolve(CosmeticService::class)->look($player->getUser()),
             'actions' => [
                 'alliance' => $allianceData ?? [
                     'available' => false,

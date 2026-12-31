@@ -1,7 +1,7 @@
 /** What surrounds every page: top bar, operations and navigation. */
 
 import { countdown, duration, escape, number, short } from './format.js';
-import { hasReminder, reminder, reminderTag } from './news.js';
+import { questButton } from './quests.js';
 import { menu, now, operations, RESOURCES, stock, store, t, urls } from './store.js';
 import { $, button, icon, link, objectImage, picture, progress, timeLeft } from './ui.js';
 
@@ -79,6 +79,7 @@ export function drawTop() {
         <div class="res">${stores}${electricity}${influence}</div>
         <div class="me">
             ${link(urls.reports, `<img src="${picture('reports')}" alt="${t('reports')}">${badge(counts.messages)}`, { style: 'mail' })}
+            ${questButton()}
             ${staffBar()}
             ${button('menu', `<img src="${picture('avatars/commander')}" alt="${t('menu')}">${badge(waiting)}`, { style: 'av' })}
         </div>`;
@@ -232,7 +233,7 @@ function attackBlockTag() {
         <span><b>${t('attack_block')}</b><small>${countdown(attackBlock - now())}</small></span></div>`];
 }
 
-export const operationList = () => [...attackBlockTag(), ...operations().map((operation) => operationTag(operation)), ...(hasReminder() ? [reminderTag()] : []), ...idleTags()].join('');
+export const operationList = () => [...attackBlockTag(), ...operations().map((operation) => operationTag(operation)), ...idleTags()].join('');
 
 export function drawOperations() {
     const element = $('#sc-ops');
@@ -243,10 +244,8 @@ export function drawOperations() {
     // Phones only have room for the most urgent one, which opens the whole list.
     const others = operations().length - 1 + idle;
     const more = `<span class="more">${others > 0 ? `+${others}` : ''}${icon('chevron-up')}</span>`;
-    const next = hasReminder() ? reminder() : null;
     const summary = first
         ? operationTag(first, 'sum', more)
-        : next ? button('operations', `<img src="${next.image}" alt=""><span><b>${next.title}</b><small>${next.subtitle}</small></span>${more}`, { style: 'tag sum varga' })
         : button('operations', `<img src="${objectImage('robot_factory')}" alt="">
             <span><b>${t('nothing_running')}</b><small>${t('teams_free', { count: idle })}</small></span>${icon('chevron-up')}`, { style: 'tag sum idle' });
 

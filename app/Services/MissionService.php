@@ -14,7 +14,8 @@ use OGame\Models\User;
 
 /**
  * Missions of the day and of the week: which ones each player gets, what counts for them and what
- * they give. Rewards arrive on their own, and merits are kept for the season pass.
+ * they give. Rewards wait until the player collects them, also after their day or week, and merits
+ * are kept for the season pass.
  */
 class MissionService
 {
@@ -44,22 +45,16 @@ class MissionService
             return;
         }
 
-        DB::transaction(function () use ($player, $today): void {
-            $merits = config('missions.login');
-            $isNew = PlayerMission::insertOrIgnore([
-                ...$this->row($player->getId(), 'day', 0, $today),
-                'kind' => self::LOGIN,
-                'goal' => 1,
-                'progress' => 1,
-                'merits' => $merits,
-                'influence' => 0,
-                'expires_at' => $today + 86400,
-                'done_at' => (int)Date::now()->timestamp,
-            ]);
-            if ($isNew === 1) {
-                User::whereKey($player->getId())->increment('merits', $merits);
-            }
-        });
+        PlayerMission::insertOrIgnore([
+            ...$this->row($player->getId(), 'day', 0, $today),
+            'kind' => self::LOGIN,
+            'goal' => 1,
+            'progress' => 1,
+            'merits' => config('missions.login'),
+            'influence' => 0,
+            'expires_at' => $today + 86400,
+            'done_at' => (int)Date::now()->timestamp,
+        ]);
     }
 
     /**
@@ -103,7 +98,6 @@ class MissionService
                     $mission->progress += $amount;
                     if ($mission->progress >= $mission->goal) {
                         $mission->done_at = $moment;
-                        $this->reward($player, $mission);
                     }
                     $mission->save();
                 }
@@ -153,6 +147,39 @@ class MissionService
 
             return $mission;
         });
+    }
+
+    /**
+     * Gives the player the reward of a mission that is done. Only once.
+     *
+     * @throws Exception
+     */
+    public function claim(PlayerService $player, int $missionId): void
+    {
+        if ($player->isInVacationMode()) {
+            throw new Exception(__('t_interface.ui.blocked.vacation'));
+        }
+
+        DB::transaction(function () use ($player, $missionId): void {
+            // Two taps at once cannot collect it twice.
+            $isNew = $this->unclaimed($player->getId())->whereKey($missionId)->update(['claimed_at' => (int)Date::now()->timestamp]) === 1;
+            if (!$isNew) {
+                throw new Exception(__('t_interface.missions.not_available'));
+            }
+
+            $this->reward($player, PlayerMission::findOrFail($missionId));
+        });
+        $player->getUser()->refresh();
+    }
+
+    /**
+     * Missions that a player has done and whose reward is waiting, however long ago it was.
+     *
+     * @return Builder<PlayerMission>
+     */
+    public function unclaimed(int $userId): Builder
+    {
+        return PlayerMission::where('user_id', $userId)->whereNotNull('done_at')->whereNull('claimed_at')->orderBy('starts_at')->orderBy('slot');
     }
 
     /**
@@ -243,7 +270,11 @@ class MissionService
         }
 
         PlayerMission::insertOrIgnore($rows);
-        PlayerMission::where('user_id', $userId)->where('expires_at', '<', (int)Date::now()->timestamp - config('missions.keep_days') * 86400)->delete();
+        // Rewards that nobody has collected are never thrown away.
+        PlayerMission::where('user_id', $userId)
+            ->where('expires_at', '<', (int)Date::now()->timestamp - config('missions.keep_days') * 86400)
+            ->where(fn (Builder $query): Builder => $query->whereNull('done_at')->orWhereNotNull('claimed_at'))
+            ->delete();
 
         return $this->open($userId)->get();
     }

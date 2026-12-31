@@ -46,6 +46,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read Highscore|null $highscore
  * @property int $dark_matter
  * @property int $merits What missions give, kept for the season pass.
+ * @property bool|null $story_guide Whether Captain Varga explains things. Null until they answer her welcome.
  * @property int $tactical_retreat_ratio
  * @property Carbon|null $dark_matter_last_regen
  * @property bool $vacation_mode
@@ -316,6 +317,7 @@ class User extends Authenticatable
     {
         return [
             'vacation_mode' => 'boolean',
+            'story_guide' => 'boolean',
             'vacation_mode_activated_at' => 'datetime',
             'vacation_mode_until' => 'datetime',
             'dark_matter_last_regen' => 'datetime',

@@ -21,11 +21,12 @@ use Illuminate\Support\Carbon;
  * @property int $starts_at
  * @property int $expires_at
  * @property int|null $done_at
+ * @property int|null $claimed_at When the player collected its reward.
  * @property int|null $changed_at When the player asked for it instead of another one.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'period', 'slot', 'kind', 'goal', 'progress', 'merits', 'influence', 'starts_at', 'expires_at', 'done_at', 'changed_at'])]
+#[Fillable(['user_id', 'period', 'slot', 'kind', 'goal', 'progress', 'merits', 'influence', 'starts_at', 'expires_at', 'done_at', 'claimed_at', 'changed_at'])]
 class PlayerMission extends Model
 {
 }

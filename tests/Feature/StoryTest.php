@@ -85,22 +85,88 @@ class StoryTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Test that rewards arrive on their own and only once.
+     * Test that a reward waits until the player collects it, and that it can be collected only once.
      */
-    public function testRewardsArriveOnce(): void
+    public function testRewardsAreCollectedOnce(): void
     {
+        $this->claim('mine')->assertStatus(400);
         $this->planetSetObjectLevel('solar_plant', 2);
         $this->planetSetObjectLevel('metal_mine', 2);
-        $materials = $this->stock()[0];
-        $this->campaign();
-        $this->campaign();
-        $this->assertSame(2, $this->story()['done']);
-        $this->assertSame($materials + 300, $this->stock()[0]);
+        $before = $this->stock();
+        $story = $this->story();
+        $this->assertSame([2, 2], [$story['done'], $story['log']['waiting']]);
+        $this->assertSame([true, true, false, false, false], array_column($story['log']['chapter']['objectives'], 'waiting'));
+        $this->assertSame($before, $this->stock());
+
+        $this->claim('mine')->assertOk()->assertJson(['words' => []]);
+        $this->assertSame($before[0] + 300, $this->stock()[0]);
+        $this->claim('mine')->assertStatus(400);
+        $this->claim('nothing')->assertStatus(400);
+        $this->claim('')->assertStatus(422);
+        $this->assertSame($before[0] + 300, $this->stock()[0]);
+        $this->assertSame(1, $this->story()['log']['waiting']);
 
         // What was done stays done.
         $this->planetSetObjectLevel('solar_plant', 0);
         $this->assertTrue($this->isDone('solar'));
+        $this->claim('solar')->assertOk();
         $this->assertContains('Raise the Mine to level 2', array_column($this->story()['last'], 'name'));
+    }
+
+    /**
+     * Test that Varga greets each player once, and that beginners and veterans have the same missions.
+     */
+    public function testWelcome(): void
+    {
+        $story = $this->story();
+        $this->assertNull($story['guide']);
+        $this->assertNotEmpty($story['welcome']['lines']);
+        $this->assertNotEmpty($story['welcome']['opening']);
+
+        $this->guide(true);
+        $beginner = $this->story();
+        $this->assertTrue($beginner['guide']);
+        $this->assertNull($beginner['welcome']);
+
+        // They can change their mind.
+        $this->guide(false);
+        $veteran = $this->story();
+        $this->assertFalse($veteran['guide']);
+        $this->assertNull($veteran['welcome']);
+        $this->assertSame($beginner['log'], $veteran['log']);
+        $this->postJson('/rewards/guide', ['_token' => csrf_token()])->assertStatus(422);
+    }
+
+    /**
+     * Test that Varga speaks when a chapter ends, but only to those who want it.
+     */
+    public function testWordsOfVarga(): void
+    {
+        $this->finish(1);
+        $this->finish(2);
+        $this->campaign();
+        $this->guide(true);
+        $this->claim('solar')->assertJson(['words' => []]);
+        $this->claim('chapter-1')->assertJson(['words' => [__('t_story.chapters.1.closing'), __('t_story.chapters.3.opening')]]);
+        $this->guide(false);
+        $this->claim('chapter-2')->assertJson(['words' => []]);
+    }
+
+    /**
+     * Test that the rewards of other chapters are not lost from sight.
+     */
+    public function testRewardsOfOtherChapters(): void
+    {
+        $this->finish(1);
+        $log = $this->story()['log'];
+        $this->assertSame([1, true, []], [$log['chapter']['number'], $log['chapter']['waiting'], $log['others']]);
+        $this->assertSame(6, $log['waiting']);
+
+        // The next chapter starts once the chest of this one is open.
+        $this->claim('chapter-1')->assertOk();
+        $log = $this->story()['log'];
+        $this->assertSame(2, $log['chapter']['number']);
+        $this->assertSame(['solar', 'mine', 'electronics', 'refinery', 'production'], array_column($log['others'], 'step'));
     }
 
     /**
@@ -124,12 +190,15 @@ class StoryTest extends IsolatedAccountTestCase
         $pay('solar_plant', 1);
         $pay('metal_mine', 1);
         $pay('solar_plant', 2);
+        $get($story->reward('solar'));
         $pay('metal_mine', 2);
         $get($story->reward('mine'));
         $pay('crystal_mine', 1);
         $get($story->reward('electronics'));
         $pay('solar_plant', 3);
         $pay('deuterium_synthesizer', 1);
+        $get($story->reward('refinery'));
+        $get($story->reward('production'));
         $get($story->reward('chapter-1'));
         $pay('robot_factory', 1);
         $pay('research_lab', 1);
@@ -169,8 +238,10 @@ class StoryTest extends IsolatedAccountTestCase
 
         $this->playerSetResearchLevel('energy_technology', 1);
         $chapter = $this->campaign()['staff']['story']['chapters'][1];
-        $this->assertTrue($chapter['done']);
-        $this->assertSame([$before[0] + 2500, $before[1] + 800, $before[2] + 600], $this->stock());
+        $this->assertSame([true, true], [$chapter['done'], $chapter['waiting']]);
+        $this->assertSame($before, $this->stock());
+        $this->claim('chapter-2')->assertOk();
+        $this->assertSame([$before[0] + 1300, $before[1] + 600, $before[2] + 600], $this->stock());
         $this->assertSame(1, $this->items('newtron', 'bronze'));
         $this->assertSame('A growing base', $this->story()['last'][2]['name']);
     }
@@ -216,6 +287,7 @@ class StoryTest extends IsolatedAccountTestCase
     public function testItemOfVarga(): void
     {
         $this->get('/market')->assertOk();
+        $this->claim('market')->assertOk();
         $this->assertSame(1, $this->items('kraken', 'bronze'));
 
         $this->planetAddResources(new Resources(100000, 100000, 0, 0));
@@ -256,6 +328,7 @@ class StoryTest extends IsolatedAccountTestCase
         $this->assertTrue($this->isDone('platform'));
         $this->get('/messages?folder=combat')->assertOk();
         $this->assertTrue($this->isDone('battle'));
+        $this->claim('platform')->assertOk();
         $this->assertSame($ships + 1, (int)Planet::whereKey($this->currentPlanetId)->value('recycler'));
 
         // The platform does not come back.
@@ -371,7 +444,7 @@ class StoryTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Test the end: Influence at once, and a week of the officer when the player says so.
+     * Test the end: Influence, and a week of the officer when the player says so.
      */
     public function testEnd(): void
     {
@@ -390,9 +463,12 @@ class StoryTest extends IsolatedAccountTestCase
         $state = $this->campaign();
         $this->assertTrue($state['staff']['story']['finished']);
         $this->assertTrue($state['staff']['story']['officerWaiting']);
-        $this->assertSame($influence + 3000, $state['player']['influence']);
+        $this->assertTrue($state['staff']['story']['waiting']);
+        $this->assertSame($influence, $state['player']['influence']);
         $this->assertFalse($state['player']['chiefOfStaff']);
 
+        $this->guide(true);
+        $this->claim('end')->assertOk()->assertJson(['words' => __('t_story.farewell')]);
         $this->travel(20)->days();
         $this->order('officer')->assertOk();
         $this->assertSame(Date::now()->addDays(7)->timestamp, UserOfficer::where(['user_id' => $this->currentUserId, 'officer' => 'commander'])->value('hired_until'));
@@ -417,6 +493,8 @@ class StoryTest extends IsolatedAccountTestCase
         User::whereKey($this->currentUserId)->update(['vacation_mode' => false]);
         $this->campaign();
         $this->assertTrue($this->isDone('solar'));
+        User::whereKey($this->currentUserId)->update(['vacation_mode' => true]);
+        $this->claim('solar')->assertStatus(400);
     }
 
     /**
@@ -458,6 +536,27 @@ class StoryTest extends IsolatedAccountTestCase
     private function order(string $order): TestResponse
     {
         return $this->postJson("/rewards/{$order}", ['_token' => csrf_token()]);
+    }
+
+    private function claim(string $step): TestResponse
+    {
+        return $this->postJson('/rewards/claim', ['step' => $step, '_token' => csrf_token()]);
+    }
+
+    private function guide(bool $wanted): void
+    {
+        $this->postJson('/rewards/guide', ['guide' => $wanted, '_token' => csrf_token()])->assertOk();
+    }
+
+    /**
+     * Does all the objectives of a chapter, with their rewards to collect.
+     */
+    private function finish(int $chapter): void
+    {
+        foreach (array_keys(config('story.chapters')[$chapter]['objectives']) as $objective) {
+            StoryStep::firstOrCreate(['user_id' => $this->currentUserId, 'step' => $objective], ['done_at' => 1, 'rewarded' => false]);
+        }
+        app()->forgetInstance(StoryService::class);
     }
 
     /**

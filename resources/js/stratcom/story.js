@@ -1,128 +1,121 @@
-/** The campaign of Captain Varga: what she says, her objectives, the drill and the reward at the end. */
+/** The log of the campaign of Captain Varga: her route, the missions of each chapter, the drill and the reward at the end. */
 
-import { refresh } from './api.js';
 import { clock, number } from './format.js';
 import { closeDossier, register } from './dossiers.js';
-import { isReminderHidden, toggleReminder } from './news.js';
+import { objectiveImage } from './objectives.js';
 import { send } from './orders.js';
+import { claimButton, prizes, setGuide } from './quests.js';
 import { now, store, t, urls } from './store.js';
-import { button, heading, icon, line, link, objectImage, picture, timeLeft, toast } from './ui.js';
+import { button, heading, icon, line, link, picture, timeLeft, toast } from './ui.js';
 
-const VARGA = picture('staff/varga');
-
-const IMAGES = {
-    solar: objectImage('solar_plant'),
-    mine: objectImage('metal_mine'),
-    electronics: objectImage('crystal_mine'),
-    refinery: objectImage('deuterium_synthesizer'),
-    production: picture('electricity'),
-    factory: objectImage('robot_factory'),
-    laboratory: objectImage('research_lab'),
-    research: objectImage('energy_technology'),
-    storage: objectImage('metal_store'),
-    arsenal: objectImage('shipyard'),
-    defense: objectImage('rocket_launcher'),
-    patrol: objectImage('light_fighter'),
-    supply: objectImage('small_cargo'),
-    drone: objectImage('espionage_probe'),
-    map: picture('map'),
-    scout: objectImage('espionage_technology'),
-    report: picture('reports'),
-    platform: picture('headers/platform'),
-    battle: objectImage('weapon_technology'),
-    salvage: objectImage('recycler'),
-    recall: picture('headers/movement'),
-    drill: picture('fleet'),
-    expeditions: objectImage('astrophysics'),
-    expedition: objectImage('pathfinder'),
-    market: picture('market'),
-    item: picture('items/kraken-bronze'),
-    assault: objectImage('colony_ship'),
-    climates: picture('headers/overview-normal'),
-    base: picture('base'),
-    resources: objectImage('large_cargo'),
-    class: picture('classes/warrior'),
-    alliance: picture('alliance'),
-    comrade: picture('avatars/commander'),
-    officers: picture('staff/everyone'),
-};
-
-/** Place of the farewell among the chapters. */
+/** Place of the end among the chapters. */
 const END = 9;
+
+/** What each chapter looks like. */
+const SCENES = [
+    '/img/bases/temperate/1/resources/background.webp', picture('headers/research'), picture('headers/shipyard'), picture('headers/overview-normal'), picture('headers/platform'),
+    picture('headers/movement'), '/img/bases/arid/1/facilities/background.webp', picture('headers/alliance'), picture('headers/campaign'),
+];
+
+/** Height of each stop of the route, in hundredths, as on a chart. */
+const COURSE = [64, 36, 58, 28, 52, 30, 60, 34, 48];
 
 const story = () => store.state.staff.story;
 const summary = () => store.state.story;
 
-/** What the player has chosen, if anything. */
-const view = { part: null, chapter: null, objective: null };
+/** What the player has chosen, if anything. Links can ask for a mission. */
+const view = { part: null, chapter: null, objective: new URLSearchParams(location.search).get('objective') };
 
-/** Missions go first once there is nothing left to learn. */
-export const isShown = () => Boolean(story()) && (view.part ?? (story().finished && !story().officerWaiting ? 'missions' : 'story')) === 'story';
+const isOver = () => story().finished && !story().officerWaiting && !summary().log;
 
-const chapterNumber = () => view.chapter ?? (story().finished ? END : (story().chapters.find(({ done }) => !done) ?? story().chapters.at(-1)).number);
+/** Missions go first once there is nothing left to learn or to collect. */
+export const isShown = () => Boolean(story()) && (view.part ?? (isOver() ? 'missions' : 'story')) === 'story';
+
+const isLeft = ({ done, waiting, objectives }) => !done || waiting || objectives.some((one) => one.waiting);
+
+const chapterNumber = () => view.chapter
+    ?? (view.objective && story().chapters.find(({ objectives }) => objectives.some(({ key }) => key === view.objective))?.number)
+    ?? story().chapters.find(isLeft)?.number ?? END;
 const chapter = () => story().chapters.find(({ number: count }) => count === chapterNumber());
 
 const objective = () => {
     const { objectives } = chapter();
 
-    return objectives.find(({ key }) => key === view.objective) ?? objectives.find(({ done }) => !done) ?? objectives[0];
+    return objectives.find(({ key }) => key === view.objective) ?? objectives.find(({ waiting }) => waiting) ?? objectives.find(({ done }) => !done) ?? objectives[0];
 };
 
-/* ---------- on the left ---------- */
-
-const prizes = (reward) => reward.map(({ image, name, amount }) => `<em><img src="${picture(image)}" alt="${name}" title="${name}">${number(amount)}</em>`).join('');
-
-const said = (text) => `<div class="guide"><img src="${VARGA}" alt=""><div><b>${t('story.guide')}</b>${[text].flat().map((words) => `<p>${words}</p>`).join('')}</div></div>`;
+/* ---------- at the top ---------- */
 
 /** Campaign and missions share the screen. */
 export function parts(missionsDone) {
     if (!story()) return '';
 
     const { done, total } = summary();
-    const tab = (name, extra) => button('story-part', `${t(`story.tab_${name}`)} <small>${extra}</small>`, { value: name, style: 'plate', 'aria-pressed': (name === 'story') === isShown() ? 'true' : 'false' });
+    const waits = { story: summary().log?.waiting, missions: store.state.missionsReady.length };
+    const tab = (name, extra) => button('story-part', `${t(`story.tab_${name}`)} <small>${extra}</small>${waits[name] ? `<em>${waits[name]}</em>` : ''}`, { value: name, style: 'plate', 'aria-pressed': (name === 'story') === isShown() ? 'true' : 'false' });
 
     return `<div class="parts">${tab('story', `${done}/${total}`)}${tab('missions', missionsDone)}</div>`;
 }
 
-function chapters() {
-    const step = (value, label, content, style) => button('story-chapter', content, {
-        value, style, 'aria-pressed': value === chapterNumber() ? 'true' : 'false', 'aria-label': label, title: label,
-    });
+/** The course of the campaign on a chart. What is behind the player is drawn, the rest is only planned. */
+function route() {
+    const stops = [
+        ...story().chapters.map((one) => ({
+            value: one.number, name: one.name, label: `${t('story.chapter', { number: one.number })}: ${one.name}`, done: one.done, waiting: one.waiting || one.objectives.some(({ waiting }) => waiting), mark: one.number,
+        })),
+        { value: END, name: t('story.final_reward'), label: t('story.final_reward'), done: story().finished, waiting: story().waiting || story().officerWaiting, mark: icon('trophy') },
+    ];
+    const place = (index) => `${(index + 0.5) * (900 / stops.length)} ${COURSE[index]}`;
+    const course = (list) => `M${list.map((_, index) => place(index)).join(' L')}`;
+    const behind = stops.findIndex(({ done }) => !done);
+    const sailed = stops.slice(0, (behind === -1 ? stops.length : behind) + 1);
 
-    return `<div class="chapters">${story().chapters.map(({ number: count, name, done, objectives }) => step(count, `${t('story.chapter', { number: count })}: ${name}`,
-        `<b>${count}</b><small>${done ? icon('check') : `${objectives.filter((one) => one.done).length}/${objectives.length}`}</small>`, done ? 'done' : '')).join('')}
-        ${step(END, t('story.final_reward'), `<b>${icon('trophy')}</b><small>${story().finished ? icon('check') : icon('lock')}</small>`, story().finished ? 'done' : '')}</div>`;
+    return `<nav class="route" aria-label="${t('story.route')}"><svg viewBox="0 0 900 100" preserveAspectRatio="none" aria-hidden="true"><path d="${course(stops)}"/><path class="sailed" d="${course(sailed)}"/></svg>
+        ${stops.map(({ value, name, label, done, waiting, mark }, index) => button('story-chapter', `<b>${done && value !== END ? icon('check') : mark}</b>${waiting ? '<i></i>' : ''}<span>${name}</span>`, {
+            value, css: `--y:${COURSE[index]}`, style: `${done ? 'done' : ''} ${waiting ? 'ready' : ''}`, 'aria-pressed': value === chapterNumber() ? 'true' : 'false', 'aria-label': label, title: label,
+        })).join('')}</nav>`;
 }
 
-const row = ({ key, name, done, reward }, open) => button('objective', `<img src="${IMAGES[key]}" alt="">
-        <span class="tx"><b>${name}</b></span>
-        <span class="count">${done ? `${icon('check')} ${t('story.done')}` : ''}</span>
-        <span class="prize">${prizes(reward)}</span>`, {
-    value: key, style: `task objective ${done ? 'done' : ''}`, 'aria-pressed': key === open ? 'true' : 'false', 'data-key': `objective-${key}`,
-});
+/** The chapter as a scene, with what Varga says about it. */
+export function hero(tabs) {
+    const count = chapterNumber();
+    const one = chapter();
+    const words = !summary().guide ? [] : count === END ? (story().finished && !story().waiting ? story().farewell : []) : [one.done && one.closing ? one.closing : one.opening];
+    const title = count === END ? t(story().finished ? 'story.finished' : 'story.final_reward') : one.name;
+    const small = count === END ? t('story.progress', summary()) : `${t('story.chapter', { number: count })} · ${t('story.progress', { done: one.objectives.filter(({ done }) => done).length, total: one.objectives.length })}`;
+
+    return `<header class="saga" data-key="saga">${tabs}
+        <div class="episode ${words.length ? '' : 'mute'}" data-key="episode-${count}" style="--im:url(${SCENES[count - 1]})"><img class="varga" src="${picture('varga')}" alt="">
+            <div><small>${small}</small><h1>${title}</h1>${words.length ? `<blockquote>${words.map((text) => `<p>${text}</p>`).join('')}<cite>${t('story.guide')}</cite></blockquote>` : ''}</div></div>
+        ${route()}</header>`;
+}
+
+/* ---------- on the left ---------- */
+
+const row = ({ key, name, done, waiting, reward }, open) => `<div class="mission ${waiting ? 'ready' : done ? 'done' : ''} ${key === open ? 'on' : ''}" data-reward data-key="mission-${key}">
+        ${button('objective', `<img src="${objectiveImage(key)}" alt=""><span><b>${name}</b><span class="prizes-of">${prizes(reward)}</span></span>`, { value: key, style: 'brief', 'aria-pressed': key === open ? 'true' : 'false' })}
+        ${waiting ? claimButton(key) : done ? `<span class="got">${icon('check')}<small>${t('story.claimed')}</small></span>` : `<span class="ahead">${icon('chevron-right')}</span>`}</div>`;
+
+/** The big reward of a chapter or of the campaign. */
+const chest = (step, name, content, { done, waiting }, progress) => `<div class="chest ${waiting ? 'ready' : done ? 'done' : ''}" data-reward data-key="chest-${step}"><span><b>${name}</b><span class="prizes-of">${content}</span></span>
+        ${waiting ? claimButton(step) : done ? `<span class="got">${icon('check')}<small>${t('story.claimed')}</small></span>` : `<span class="ahead">${progress}</span>`}</div>`;
 
 const finalPrize = () => `${prizes(story().reward)}<em><img src="${picture('staff/commander')}" alt="">${t('story.officer_week')}</em>`;
 
-function ending() {
-    const { finished, farewell } = story();
-
-    return `${finished ? said(farewell) : ''}<p class="prizes"><span>${t('story.final_reward')}</span>${finalPrize()}</p>`;
-}
+const ending = () => chest('end', t('story.final_reward'), finalPrize(), { done: story().finished, waiting: story().waiting }, icon('lock'));
 
 function lesson() {
-    const { number: count, name, opening, closing, objectives, reward, done } = chapter();
-    const isStart = summary().done === 0 && count === 1;
+    const { number: count, objectives, reward, done, waiting } = chapter();
+    const progress = `${objectives.filter((one) => one.done).length}/${objectives.length}`;
 
-    return `${said(isStart ? [story().greeting, opening] : done && closing ? closing : opening)}
-        <section class="tasklist"><h2>${count}. ${name} <small>${t('story.progress', { done: objectives.filter((one) => one.done).length, total: objectives.length })}</small></h2>
-        ${objectives.map((one) => row(one, objective().key)).join('')}</section>
-        <p class="prizes ${done ? 'done' : ''}"><span>${t('story.chapter_reward')}</span>${prizes(reward)}</p>`;
+    return `<section class="missions-of">${objectives.map((one) => row(one, objective().key)).join('')}
+        ${chest(`chapter-${count}`, t('story.chapter_reward'), prizes(reward), { done, waiting }, progress)}</section>`;
 }
 
-const reminderToggle = () => (story().finished ? '' : button('story-reminder', t(isReminderHidden() ? 'story.reminder_show' : 'story.reminder_hide'), { style: 'plate' }));
+const guideToggle = () => `<p class="tuned"><img src="${picture('staff/varga')}" alt=""><span>${t(summary().guide ? 'story.guide_on' : 'story.guide_off')}</span>${button('story-guide', t(summary().guide ? 'story.guide_ask_off' : 'story.guide_ask_on'), { value: summary().guide ? 0 : 1, style: 'plate' })}</p>`;
 
-export const list = () => `${chapters()}${story().paused ? `<p class="locked">${icon('lock')}<span>${t('story.paused')}</span></p>` : ''}
-    ${chapterNumber() === END ? ending() : lesson()}${reminderToggle()}`;
+export const list = () => `${story().paused ? `<p class="locked">${icon('lock')}<span>${t('story.paused')}</span></p>` : ''}
+    ${chapterNumber() === END ? ending() : lesson()}${guideToggle()}`;
 
 /* ---------- on paper ---------- */
 
@@ -143,16 +136,16 @@ export function paper() {
     if (chapterNumber() === END) {
         const week = `<div class="ln"><img src="${picture('staff/commander')}" alt=""><span>${t('story.officer_week')}</span></div>`;
 
-        return `<div class="portrait"><img src="${VARGA}" alt=""></div>
-            <div><h2>${t(story().finished ? 'story.finished' : 'story.final_reward')}</h2>${rewardLines(story().reward)}${week}${story().finished ? '' : `<p class="t">${t('story.officer_note')}</p>`}</div>`;
+        return `<div class="snapshot"><img src="${picture('headers/campaign')}" alt=""></div>
+            <div><p class="stencil">${t('story.guide')}</p><h2>${t(story().finished ? 'story.finished' : 'story.final_reward')}</h2>${rewardLines(story().reward)}${week}${story().finished ? '' : `<p class="t">${t('story.officer_note')}</p>`}</div>`;
     }
 
-    const { key, name, text, steps = [], after, reward } = objective();
+    const { key, name, text, steps = [], after, reward, done } = objective();
 
-    return `<div class="portrait"><img src="${IMAGES[key]}" alt=""></div>
-        <div><h2>${name}</h2>${key === 'drill' ? drillReport() : ''}<p class="t">${text}</p>
+    return `<div class="snapshot"><img src="${objectiveImage(key)}" alt="">${done ? `<span class="stamped">${t('story.fulfilled')}</span>` : ''}</div>
+        <div><p class="stencil">${t('story.order')} ${chapterNumber()}.${chapter().objectives.findIndex((one) => one.key === key) + 1}</p><h2>${name}</h2>${key === 'drill' ? drillReport() : ''}<p class="t">${text}</p>
             ${steps.length ? `<ol>${steps.map((step) => `<li>${step}</li>`).join('')}</ol>` : ''}${after ? `<p class="t">${after}</p>` : ''}
-            ${reward.length ? `<h2>${t('story.objective_reward')}</h2>${rewardLines(reward)}` : ''}</div>`;
+            ${reward.length ? `<h2>${t('story.objective_reward')}</h2><div class="${done ? 'paid' : ''}">${rewardLines(reward)}</div>` : ''}</div>`;
 }
 
 function drillSignature(done) {
@@ -166,13 +159,15 @@ function drillSignature(done) {
 export function signature() {
     if (chapterNumber() === END) {
         const { finished, officerWaiting, paused } = story();
+        if (story().waiting) return `<p class="ok">${t('story.claim_note')}</p>${claimButton('end')}`;
         if (!finished) return `<p class="ok">${t('story.progress', summary())}</p>`;
 
         return officerWaiting ? `<p class="ok">${t('story.officer_note')}</p>${button('dossier', t('story.officer_start'), { value: 'start-officer', style: 'go', disabled: paused })}`
             : `<p class="ok">${t('story.officer_used')}</p>`;
     }
 
-    const { key, done, url } = objective();
+    const { key, done, waiting, url } = objective();
+    if (waiting) return `<p class="ok">${t('story.claim_note')}</p>${claimButton(key)}`;
     if (key === 'drill') return drillSignature(done);
 
     return `<p class="ok">${t(done ? 'story.done' : 'story.any_order')}</p>${link(url, t('story.go'), { style: done ? 'plate' : 'go' })}`;
@@ -202,10 +197,8 @@ export const actions = (draw, showPaper) => ({
         showPaper();
     },
 
-    'story-reminder'() {
-        toggleReminder();
-        // The operations are part of the frame.
-        refresh().catch(() => {});
+    'story-guide'(value) {
+        setGuide(value === '1').catch((error) => toast(error.message));
     },
 
     drill() {

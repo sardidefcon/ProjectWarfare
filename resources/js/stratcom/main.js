@@ -21,6 +21,7 @@ import { announce } from './news.js';
 import * as notes from './notes.js';
 import { isSending, send } from './orders.js';
 import * as production from './production.js';
+import { claim, collectMission, drawQuests, greet, toggleQuests } from './quests.js';
 import * as ranking from './ranking.js';
 import * as reports from './reports.js';
 import { fitScenes } from './scene.js';
@@ -28,6 +29,7 @@ import * as search from './search.js';
 import * as server from './server.js';
 import * as staff from './staff.js';
 import { flash, isBasePage, now, operations, page, store, t, urls } from './store.js';
+import { startTalking } from './talk.js';
 import { $, $$, button, icon, progress, toast } from './ui.js';
 
 /** The module of the screen, if it is not the base. */
@@ -42,6 +44,7 @@ function draw() {
     drawBases();
     drawDock(view.screen);
     drawOperations();
+    drawQuests();
     if (isBasePage()) drawBase();
     else screens?.draw();
     if (dossier.name) drawDossier();
@@ -103,6 +106,9 @@ function putAway() {
 const actions = {
     close: putAway,
     menu: () => openDossier('menu'),
+    quests: () => toggleQuests(),
+    claim,
+    collect: collectMission,
     bases: () => openDossier('bases'),
     resource: (index) => openDossier('resource', index),
     operations: () => openDossier('operations'),
@@ -426,6 +432,7 @@ onChange(() => {
         drawTop();
         drawBases();
         drawOperations();
+        drawQuests();
     } else {
         draw();
     }
@@ -444,6 +451,8 @@ new ResizeObserver(() => fitScenes($('#sc-view'))).observe($('#sc-view'));
 
 if (flash) toast(flash);
 announce(flash ? 3400 : 0);
+startTalking();
+greet();
 
 if (isBasePage()) {
     // Links from other pages can ask for a dossier, by name or by the id of its object.

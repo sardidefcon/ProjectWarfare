@@ -21,6 +21,8 @@ class MissionStateService
     {
         $open = $this->missions->open($this->player->getId())->get();
         $canChange = $this->missions->canChange($open);
+        // Rewards that are waiting stay on the list after their day or week.
+        $open = $open->concat($this->missions->unclaimed($this->player->getId())->get())->unique('id');
 
         return [
             'paused' => $this->player->isInVacationMode(),
@@ -43,6 +45,26 @@ class MissionStateService
     }
 
     /**
+     * Rewards that are waiting, for all screens.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function ready(): array
+    {
+        if ($this->player->isInVacationMode()) {
+            return [];
+        }
+
+        return $this->missions->unclaimed($this->player->getId())->get()->map(fn (PlayerMission $mission): array => [
+            'id' => $mission->id,
+            'kind' => $mission->kind,
+            'name' => $this->name($mission),
+            'merits' => $mission->merits,
+            'influence' => $mission->influence,
+        ])->all();
+    }
+
+    /**
      * @param 'day'|'week' $period
      * @param Collection<int, PlayerMission> $open
      * @return array<string, mixed>
@@ -50,8 +72,8 @@ class MissionStateService
     private function period(string $period, Collection $open): array
     {
         $current = $this->current($period, $open);
-        // Those that are waiting from the last days, the ones that end sooner first.
-        $waiting = $open->where('period', $period)->whereNull('done_at')->reject(fn (PlayerMission $mission): bool => $current->contains($mission));
+        // Those from before with something left to do or to collect, the ones that end sooner first.
+        $waiting = $open->where('period', $period)->whereNull('claimed_at')->sortBy('starts_at')->reject(fn (PlayerMission $mission): bool => $current->contains($mission));
         $isChosen = $current->where('slot', '>', 0);
 
         return [
@@ -83,17 +105,23 @@ class MissionStateService
             'id' => $mission->id,
             'period' => $mission->period,
             'kind' => $mission->kind,
-            'name' => __("t_interface.missions.names.{$mission->period}.{$mission->kind}", ['goal' => $mission->goal]),
+            'name' => $this->name($mission),
             'use' => __("t_interface.missions.uses.{$mission->kind}"),
             'progress' => $mission->progress,
             'goal' => $mission->goal,
             'merits' => $mission->merits,
             'influence' => $mission->influence,
             'done' => $mission->done_at !== null,
+            'ready' => $mission->done_at !== null && $mission->claimed_at === null,
             'waiting' => $mission->starts_at < $this->missions->startOf($mission->period),
             'end' => $mission->expires_at,
             'url' => $this->url($mission->kind),
         ];
+    }
+
+    private function name(PlayerMission $mission): string
+    {
+        return __("t_interface.missions.names.{$mission->period}.{$mission->kind}", ['goal' => $mission->goal]);
     }
 
     /**

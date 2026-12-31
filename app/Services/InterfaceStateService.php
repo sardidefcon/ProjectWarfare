@@ -69,6 +69,7 @@ class InterfaceStateService
         private ItemService $items,
         private OfficerService $officers,
         private StoryStateService $story,
+        private MissionStateService $missions,
     ) {
     }
 
@@ -102,6 +103,7 @@ class InterfaceStateService
             'fleetSlots' => ['used' => $this->player->getFleetSlotsInUse(), 'max' => $this->player->getFleetSlotsMax()],
             'underAttack' => $drill !== null || $this->fleetMissions->currentPlayerUnderAttack(),
             'story' => $this->story->summary(),
+            'missionsReady' => $this->missions->ready(),
         ];
     }
 

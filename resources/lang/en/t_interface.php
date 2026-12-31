@@ -944,10 +944,9 @@ return [
         'not_hired' => 'Not hired',
 
         // Missions of the day and of the week
-        'campaign_use' => 'Missions for each day and each week. Their rewards arrive on their own.',
+        'campaign_use' => 'Missions for each day and each week. Their rewards wait until you collect them.',
         'merits' => 'Merits',
         'merits_kept' => 'We are keeping them for the season pass.',
-        'merits_won' => 'Mission done: :merits merits',
         'missions_paused' => 'There are no missions in vacation mode. They come back when you do.',
         'missions_of' => ['day' => 'Today', 'week' => 'This week'],
         'missions_done' => ':done of :total done',
@@ -958,9 +957,11 @@ return [
         'mission_ends' => 'Ends in',
         'mission_progress' => 'Progress',
         'mission_rewards' => 'Reward',
-        'mission_done' => 'Done. You already have its reward.',
+        'mission_done' => 'Done, and its reward collected.',
         'mission_not_needed' => 'You have done enough missions this week.',
-        'mission_on_its_own' => 'The reward arrives as soon as it is done.',
+        'mission_on_its_own' => 'Collect the reward when it is done. It does not expire.',
+        'mission_ready' => 'Its reward is waiting for you',
+        'mission_news' => ':name: reward ready',
         'mission_go' => 'Go',
         'mission_change' => 'Change it',
         'mission_change_use' => 'You can change one mission a day for another.',
@@ -1156,6 +1157,7 @@ return [
     ],
 
     'missions' => [
+        'not_available' => 'This reward is not waiting for you.',
         'not_open' => 'This mission cannot be changed anymore.',
         'already_changed' => 'You have already changed a mission today.',
         'no_other' => 'There is no other mission that you can do yet.',

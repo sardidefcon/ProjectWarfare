@@ -22,9 +22,11 @@
     <nav id="sc-bases" class="sc" aria-label="{{ __('t_interface.ui.your_bases') }}"></nav>
     <main id="sc-view" tabindex="-1">@yield('screen')</main>
     <section id="sc-ops" class="sc" aria-label="{{ __('t_interface.ui.operations') }}"></section>
+    <aside id="sc-quests" class="sc" aria-label="{{ __('t_story.ui.log') }}" hidden></aside>
     <nav id="sc-dock" class="sc" aria-label="{{ __('t_interface.ui.main') }}"></nav>
     <div id="sc-scrim"></div>
     <aside id="sc-sheet" class="sc" hidden></aside>
+    <div id="sc-talk" class="sc" hidden></div>
     <div id="sc-toast" class="sc" role="status"></div>
 </div>
 <script type="application/json" id="sc-state">{!! json_encode($state, $jsonFlags) !!}</script>

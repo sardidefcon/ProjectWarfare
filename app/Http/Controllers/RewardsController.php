@@ -42,6 +42,16 @@ class RewardsController extends OGameController
     }
 
     /**
+     * Collects the reward of a mission of the day or of the week.
+     */
+    public function collect(Request $request, PlayerService $player, MissionService $missions): JsonResponse
+    {
+        $request->validate(['mission' => ['required', 'integer']]);
+
+        return $this->attempt(fn () => $missions->claim($player, $request->integer('mission')));
+    }
+
+    /**
      * Starts the pretended attack of the campaign.
      */
     public function drill(PlayerService $player, StoryService $story): JsonResponse
@@ -55,6 +65,34 @@ class RewardsController extends OGameController
     public function officer(PlayerService $player, StoryService $story): JsonResponse
     {
         return $this->attempt(fn () => $story->startOfficer($player));
+    }
+
+    /**
+     * Collects the reward of an objective, of a chapter or of the whole campaign.
+     */
+    public function claim(Request $request, PlayerService $player, StoryService $story): JsonResponse
+    {
+        $request->validate(['step' => ['required', 'string', 'max:30']]);
+        $step = $request->string('step')->value();
+
+        try {
+            $story->claim($player, $step);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+        }
+
+        return response()->json(['status' => 'success', 'words' => $story->words($player, $step)]);
+    }
+
+    /**
+     * Whether the player wants Varga to explain things, which is also the answer to her welcome.
+     */
+    public function guide(Request $request, PlayerService $player, StoryService $story): JsonResponse
+    {
+        $request->validate(['guide' => ['required', 'boolean']]);
+        $story->setGuide($player, $request->boolean('guide'));
+
+        return response()->json(['status' => 'success']);
     }
 
     /**

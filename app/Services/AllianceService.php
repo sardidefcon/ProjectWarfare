@@ -4,6 +4,7 @@ namespace OGame\Services;
 
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Log;
 use OGame\GameMessages\AllianceApplicationReceived;
@@ -107,6 +108,10 @@ class AllianceService
             DB::commit();
 
             return $alliance;
+        } catch (UniqueConstraintViolationException) {
+            // Another player has founded one with this tag at the same moment.
+            DB::rollBack();
+            throw new Exception('Alliance tag is already taken');
         } catch (Exception $e) {
             DB::rollBack();
             throw $e;

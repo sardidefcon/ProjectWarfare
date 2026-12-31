@@ -70,7 +70,7 @@ Route::get('/ajax/main/contact', [RulesController::class, 'ajaxContact'])->name(
 Route::post('/email/change', [EmailController::class, 'change'])->middleware(['auth', 'banned', 'throttle:6,1'])->name('email.change');
 
 // Group: all logged in pages:
-Route::middleware(['auth', 'banned', 'confirmed', 'globalgame', 'locale', 'firstlogin'])->group(function () {
+Route::middleware(['auth', 'banned', 'confirmed', 'oneorder', 'globalgame', 'locale', 'firstlogin'])->group(function () {
     // Overview
     Route::get('/overview', [OverviewController::class, 'index'])->name('overview.index');
 

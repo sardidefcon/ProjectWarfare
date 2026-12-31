@@ -108,6 +108,8 @@ class StoryStateService
             'guide' => $this->story->hasGuide($this->player),
             'welcome' => $this->welcome(),
             'log' => $this->log(),
+            // The week of the Chief of Staff waits with the other things of the player.
+            'officerDays' => $this->story->isOfficerWaiting($this->player->getId()) ? config('story.officer.days') : null,
             'drill' => $this->drill(),
         ];
     }

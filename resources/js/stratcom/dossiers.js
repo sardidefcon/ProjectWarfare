@@ -354,13 +354,17 @@ const dossiers = {
 
         return {
             body: `${card(player.look, player.name, player.rank ? t('points_rank', { points, rank: number(player.rank) }) : t('points_only', { points }))}
-                <h2>${t('looks.yours')}</h2>${slots()}
+                <h2>${t('looks.yours')}</h2>${slots()}${cards()}
                 ${line(t('class'), player.class ?? t('no_class'))}
                 ${player.classChangeUntil ? line(t('commander.gift'), timeLeft(player.classChangeUntil), { image: picture('time') }) : ''}
                 ${line(t('influence'), number(player.influence), { image: picture('influence') })}${menuSections()}`,
         };
     },
 };
+
+/** The inventory draws its own way in, as it knows what there is. */
+let cards = () => '';
+export const setCards = (draw) => { cards = draw; };
 
 /** Screens add the dossiers that only they have. */
 export const register = (more) => Object.assign(dossiers, more);

@@ -39,7 +39,6 @@ class InterfaceMenuService
                 $this->item('production', route('resources.settings')),
             ]),
             $this->section('account', [
-                $this->item('settings', route('options.index')),
                 $this->item('server', route('server.index')),
                 $this->item('rules', route('server.index', ['show' => 'rules'])),
                 $this->item('legal', route('server.index', ['show' => 'legal'])),

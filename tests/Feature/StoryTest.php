@@ -463,6 +463,8 @@ class StoryTest extends IsolatedAccountTestCase
         $state = $this->campaign();
         $this->assertTrue($state['staff']['story']['finished']);
         $this->assertTrue($state['staff']['story']['officerWaiting']);
+        // It also waits in the inventory, on every page.
+        $this->assertSame(7, $state['story']['officerDays']);
         $this->assertTrue($state['staff']['story']['waiting']);
         $this->assertSame($influence, $state['player']['influence']);
         $this->assertFalse($state['player']['chiefOfStaff']);
@@ -476,6 +478,7 @@ class StoryTest extends IsolatedAccountTestCase
         $state = $this->campaign();
         $this->assertTrue($state['player']['chiefOfStaff']);
         $this->assertFalse($state['staff']['story']['officerWaiting']);
+        $this->assertNull($state['story']['officerDays']);
         $this->assertSame($influence + 3000, $state['player']['influence']);
     }
 

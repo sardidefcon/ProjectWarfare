@@ -15,6 +15,7 @@ import { countdown, number } from './format.js';
 import { drawBases, drawDock, drawOperations, drawStock, drawTop } from './frame.js';
 import * as fleet from './fleet.js';
 import * as hub from './hub.js';
+import { actions as inventoryActions } from './inventory.js';
 import * as map from './map.js';
 import * as market from './market.js';
 import * as merchant from './merchant.js';
@@ -111,6 +112,7 @@ const actions = {
     quests: () => toggleQuests(),
     claim,
     ...profileActions,
+    ...inventoryActions,
     collect: collectMission,
     bases: () => openDossier('bases'),
     resource: (index) => openDossier('resource', index),

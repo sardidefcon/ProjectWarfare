@@ -6470,8 +6470,8 @@ body {
         .hall {
             container-type: normal;
             display: block;
-            height: auto;
-            min-height: 100%;
+            overflow: auto;
+            overscroll-behavior: contain;
             padding: 10px;
         }
 
@@ -6611,6 +6611,14 @@ body {
                 font-size: 14px;
             }
         }
+    }
+}
+
+/* Phone held sideways: the order is a narrow column, so the note goes over the buttons that need all of it */
+@media (max-height: 500px) and (min-width: 760px) {
+    .sc :is(.paper .sign:has(> p + .two):not(:has(.three)), .exchange .paper .sign) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
     }
 }
 

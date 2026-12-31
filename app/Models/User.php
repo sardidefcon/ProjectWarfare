@@ -27,6 +27,7 @@ use Spatie\Permission\Traits\HasRoles;
  *
  * @property int $id
  * @property string $username
+ * @property string $avatar Portrait of the player, one of config/avatars.php.
  * @property string $email
  * @property string $password
  * @property string|null $two_factor_secret
@@ -54,6 +55,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int|null $character_class
  * @property bool $character_class_free_used
  * @property Carbon|null $character_class_changed_at
+ * @property Carbon|null $class_change_until Until when a change of class is free.
+ * @property bool $first_login
+ * @property bool $commander_created
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read UserTech|null $tech
@@ -321,6 +325,9 @@ class User extends Authenticatable
             'dark_matter_last_regen' => 'datetime',
             'character_class_free_used' => 'boolean',
             'character_class_changed_at' => 'datetime',
+            'class_change_until' => 'datetime',
+            'first_login' => 'boolean',
+            'commander_created' => 'boolean',
             'alliance_left_at' => 'datetime',
         ];
     }

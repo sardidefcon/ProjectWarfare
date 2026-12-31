@@ -9,6 +9,7 @@ use OGame\Services\AccountStateService;
 use OGame\Services\AdminStateService;
 use OGame\Services\AllianceStateService;
 use OGame\Services\BasesStateService;
+use OGame\Services\CommanderCreationService;
 use OGame\Services\ContactStateService;
 use OGame\Services\DepotStateService;
 use OGame\Services\FleetStateService;
@@ -52,6 +53,7 @@ class InterfaceController extends OGameController
         DepotStateService $depot,
         BasesStateService $bases,
         AdminStateService $admin,
+        CommanderCreationService $creation,
     ): JsonResponse {
         return response()->json(match ($request->input('page')) {
             'base' => $interface->base(),
@@ -71,6 +73,7 @@ class InterfaceController extends OGameController
             'hub' => $hub->page(),
             'depot' => $depot->page(),
             'bases' => $bases->page(),
+            'commander' => $creation->page(),
             'admin' => $this->administration($request, $admin),
             default => $interface->frame(),
         });

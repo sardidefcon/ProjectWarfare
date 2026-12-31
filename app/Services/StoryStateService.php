@@ -259,6 +259,9 @@ class StoryStateService
             [$item, $quality] = $reward['item'];
             $list[] = ['image' => "items/{$item}-{$quality}", 'name' => __("t_resources.{$item}.title") . ' (' . __("t_interface.ui.qualities.{$quality}") . ')', 'amount' => 1, 'use' => __("t_interface.staff.items.{$item}")];
         }
+        if (isset($reward['class_change'])) {
+            $list[] = ['image' => 'classes/warrior', 'name' => __('t_commander.gift'), 'amount' => 1, 'use' => __('t_commander.gift_use', ['days' => $reward['class_change']])];
+        }
 
         return $list;
     }

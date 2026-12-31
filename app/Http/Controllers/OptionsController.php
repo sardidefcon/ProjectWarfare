@@ -6,12 +6,13 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use OGame\Services\AccountStateService;
 use OGame\Services\PlayerService;
 
 /**
- * The account of the player: name, password, recon and vacation.
+ * The account of the player: name, portrait, password, recon and vacation.
  */
 class OptionsController extends OGameController
 {
@@ -46,6 +47,14 @@ class OptionsController extends OGameController
 
         $player->setUsername($input['name']);
         $player->save();
+
+        return $this->done();
+    }
+
+    public function avatar(Request $request, PlayerService $player): JsonResponse
+    {
+        $input = $request->validate(['avatar' => ['required', Rule::in(config('avatars'))]]);
+        $player->getUser()->forceFill(['avatar' => $input['avatar']])->save();
 
         return $this->done();
     }

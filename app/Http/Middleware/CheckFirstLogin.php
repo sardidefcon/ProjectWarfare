@@ -24,16 +24,14 @@ class CheckFirstLogin
 
         $user = $request->user();
 
-        // Check if user is authenticated and this is their first login
-        if ($user && $user->first_login && !$user->character_class_free_used) {
-            // Don't redirect if already on character class page or if it's an AJAX request
-            if (!$request->is('characterclass*') && !$request->ajax() && !$request->wantsJson()) {
-                // Mark first login as complete
-                $user->first_login = false;
-                $user->save();
+        // Only the first page they open counts, not the requests that a page makes.
+        if ($user && $user->first_login && !$request->ajax() && !$request->wantsJson()) {
+            $user->first_login = false;
+            $user->save();
 
-                // Redirect to character class selection
-                return redirect()->route('characterclass.index');
+            // Whoever leaves without finishing keeps the name they were given and plays without a class.
+            if (!$user->commander_created && !$request->routeIs('commander.index')) {
+                return redirect()->route('commander.index');
             }
         }
 

@@ -52,7 +52,7 @@ class StaffStateService
                 // The first choice is free, and the next ones have this price.
                 'nextCost' => CharacterClass::COLLECTOR->getChangeCost(),
                 'fleetsAway' => $this->classes->hasActiveFleetMissions($user),
-                'classes' => array_map($this->characterClass(...), CharacterClass::cases()),
+                'classes' => $this->classes(),
                 'officers' => [$this->everyone(), ...array_map($this->officer(...), Officer::cases())],
                 'periods' => $this->periods(),
                 'missions' => $this->missions->page(),
@@ -62,6 +62,16 @@ class StaffStateService
                 'packs' => config('staff.packs'),
             ],
         ];
+    }
+
+    /**
+     * What each class brings.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function classes(): array
+    {
+        return array_map($this->characterClass(...), CharacterClass::cases());
     }
 
     /**

@@ -44,6 +44,9 @@ const row = ({ value, image, name, use, figures, mark = '', style = '' }) => but
 
 /* ---------- class ---------- */
 
+/** The change that the campaign gives lasts some days. */
+const gift = () => store.state.player.classChangeUntil;
+
 const classList = () => staff().classes.map((option) => row({
     value: `class:${option.id}`,
     image: picture(`classes/${option.key}`),
@@ -71,6 +74,8 @@ function classSignature() {
         if (fleetsAway) return t('fleets_away');
         if (missing > 0) return t('missing_influence', { amount: number(missing) });
         if (isOwn) return t('your_class');
+
+        if (gift() && staff().class) return `${t('commander.gift')}. ${t('commander.gift_ends')} ${timeLeft(gift())}`;
 
         return cost ? t('class_change_price') : t('class_free_first', { amount: number(nextCost) });
     };
@@ -465,7 +470,7 @@ register({
         return {
             body: `${heading(t('class_question', { name: option.name }), option.use)}
                 ${own() ? `<p class="t">${t('class_replaces', { name: own().name })}</p>` : ''}
-                ${cost ? line(t('price'), number(cost), { image: picture('influence') }) : `<p class="t">${t('class_free_first', { amount: number(nextCost) })}</p>`}
+                ${cost ? line(t('price'), number(cost), { image: picture('influence') }) : `<p class="t">${t(gift() ? 'commander.gift_note' : 'class_free_first', { amount: number(nextCost) })}</p>${gift() ? line(t('commander.gift_ends'), timeLeft(gift()), { image: picture('time') }) : ''}`}
                 <h2>${t('strengths')}</h2>${strengths(option.strengths)}`,
             foot: `${button('choose-class', cost ? `${t('choose_class')} ${influence(cost)}` : t('choose_class_free'), { value: id, style: 'go' })}${back()}`,
         };

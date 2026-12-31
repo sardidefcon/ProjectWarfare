@@ -25,6 +25,7 @@ use OGame\Services\FleetMissionService;
 use OGame\Services\FleetStateService;
 use OGame\Services\FleetUnionService;
 use OGame\Services\MessageService;
+use OGame\Services\NewbieProtectionService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlatformService;
@@ -106,6 +107,7 @@ class FleetController extends OGameController
         $targetCoordinates = new Coordinate($galaxy, $system, $position);
         $targetPlanet = $planetServiceFactory->makeForCoordinate($targetCoordinates, true, $planetType);
         $targetInhabited = true;
+        $notice = null;
         if ($targetPlanet !== null && $targetPlanet->isDestroyed()) {
             // Destroyed bodies show as "space" for manual fleet dispatch (no galaxy click-actions).
             $targetPlayerId = 99999;
@@ -118,6 +120,7 @@ class FleetController extends OGameController
             $targetPlayer = $targetPlanet->getPlayer();
 
             $targetPlayerId = $targetPlayer?->getId() ?? 99999;
+            $notice = $targetPlayer === null ? null : resolve(NewbieProtectionService::class)->notice($targetPlayer, $currentPlayer);
             $targetPlanetName = $targetPlanet->getPlanetName();
             $targetPlayerName = $targetPlayer?->getUsername(false) ?? 'Deep space';
             $targetCoordinates = $targetPlanet->getPlanetCoordinates();
@@ -211,8 +214,7 @@ class FleetController extends OGameController
             'errors' => $errors,
             'additionalFlightSpeedinfo' => '',
             'targetInhabited' => $targetInhabited,
-            'targetIsStrong' => false,
-            'targetIsOutlaw' => false,
+            'notice' => $notice,
             'targetIsBuddyOrAllyMember' => true,
             'targetPlayerId' => $targetPlayerId,
             'targetPlayerName' => $targetPlayerName,

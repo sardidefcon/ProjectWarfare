@@ -471,6 +471,40 @@ class SettingsService
     }
 
     /**
+     * Returns below how many points a player is protected from those with protectionRatio() times more.
+     */
+    public function protectionPoints(): int
+    {
+        return max(0, (int)$this->get('protection_points', 50000));
+    }
+
+    public function protectionRatio(): int
+    {
+        return max(1, (int)$this->get('protection_ratio', 5));
+    }
+
+    /**
+     * Returns below how many points a player is still protected from those with protectionRatioLate() times more.
+     */
+    public function protectionPointsLate(): int
+    {
+        return max(0, (int)$this->get('protection_points_late', 500000));
+    }
+
+    public function protectionRatioLate(): int
+    {
+        return max(1, (int)$this->get('protection_ratio_late', 10));
+    }
+
+    /**
+     * Returns for how many days a player who attacks a much stronger one loses the protection.
+     */
+    public function protectionLostDays(): int
+    {
+        return max(0, (int)$this->get('protection_lost_days', 7));
+    }
+
+    /**
      * Returns for how many days a pirate platform stays in one place.
      */
     public function platformDays(): int

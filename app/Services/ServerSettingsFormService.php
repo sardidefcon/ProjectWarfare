@@ -110,6 +110,13 @@ class ServerSettingsFormService
                 $this->field('platform_regions', 'number', $settings->platformRegions()),
                 $this->field('platform_days', 'count', $settings->platformDays()),
             ],
+            'protection' => [
+                $this->field('protection_points', 'number', $settings->protectionPoints()),
+                $this->field('protection_ratio', 'count', $settings->protectionRatio()),
+                $this->field('protection_points_late', 'number', $settings->protectionPointsLate()),
+                $this->field('protection_ratio_late', 'count', $settings->protectionRatioLate()),
+                $this->field('protection_lost_days', 'number', $settings->protectionLostDays()),
+            ],
             'simulated' => [
                 $this->field('simulated_players', 'number', $settings->simulatedPlayers()),
                 $this->field('simulated_players_marked', 'switch', (int)$settings->simulatedPlayersMarked()),

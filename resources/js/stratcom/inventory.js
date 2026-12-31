@@ -72,7 +72,7 @@ function profileCards() {
     const count = itemCount();
     const card = (image, name, use) => `<img src="${picture(image)}" alt=""><span><b>${name}</b><small>${use}</small></span>`;
 
-    return `<div class="places">${button('dossier', card('market/imports', t('inventory.title'), count ? t('inventory.count', { count }) : t('inventory.none')), { value: 'inventory' })}${link(urls.settings, card('headers/officers', t('settings'), t('inventory.settings_use')))}</div>`;
+    return `<div class="doorways">${button('dossier', card('market/imports', t('inventory.title'), count ? t('inventory.count', { count }) : t('inventory.none')), { value: 'inventory' })}${link(urls.settings, card('headers/officers', t('settings'), t('inventory.settings_use')))}</div>`;
 }
 
 export const actions = {

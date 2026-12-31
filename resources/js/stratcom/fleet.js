@@ -273,7 +273,7 @@ function whoIsThere() {
     const name = isExpedition() || (isAtPlatform() && !targetInhabited) ? t('open_sea') : targetInhabited ? escape(targetPlanet.name) : t('free_location');
     const owner = relation && relation !== 'own' ? escape(targetPlayerName) : relation === 'own' ? t('yours') : '';
 
-    return `<p class="who r-${relation ?? 'free'}"><i>${icon(RELATION_ICONS[relation ?? 'free'])}</i><b>${name}</b> ${owner}</p>`;
+    return `<p class="who r-${relation ?? 'free'}"><i>${icon(RELATION_ICONS[relation ?? 'free'])}</i><b>${name}</b> ${owner}</p>${answer.notice ? `<p class="t no">${answer.notice}</p>` : ''}`;
 }
 
 function missions() {

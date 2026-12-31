@@ -73,6 +73,7 @@ class ContinentMapTest extends IsolatedAccountTestCase
             'owner' => $partner->username,
             'alliance' => 'CHART',
             'absence' => null,
+            'isProtected' => false,
             'relation' => 'ally',
         ], $bases[30]);
     }

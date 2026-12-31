@@ -29,6 +29,7 @@ use OGame\Services\DebrisFieldService;
 use OGame\Services\InstallationPlacementService;
 use OGame\Services\InstallationService;
 use OGame\Services\InterfaceStateService;
+use OGame\Services\NewbieProtectionService;
 use OGame\Services\PhalanxService;
 use OGame\Services\PlanetMoveService;
 use OGame\Services\PlanetService;
@@ -449,7 +450,8 @@ class GalaxyController extends OGameController
         // - Must be foreign planet (not own)
         // - Target must be within range (missiles = 0 is allowed: the interface shows what is missing)
         $canMissileAttack = false;
-        $isOnVacation = (bool)$planet->getPlayer()?->isInVacationMode();
+        $owner = $planet->getPlayer();
+        $isOutOfReach = $owner !== null && ($owner->isInVacationMode() || resolve(NewbieProtectionService::class)->isProtected($owner, $this->playerService));
         $missileFlightTime = 0;
 
         if ($planet->getPlayer()?->getId() !== $this->playerService->getId()) {
@@ -458,7 +460,7 @@ class GalaxyController extends OGameController
             $targetCoordinate = new Coordinate($galaxy, $system, $position);
             $distance = $this->calculateSystemDistance($currentPlanet->getPlanetCoordinates(), $targetCoordinate);
 
-            if ($distance <= $missileRange && !$isOnVacation) {
+            if ($distance <= $missileRange && !$isOutOfReach) {
                 $canMissileAttack = true;
                 $missileFlightTime = $this->missileFlightTime($distance);
             }
@@ -467,13 +469,13 @@ class GalaxyController extends OGameController
         return [
             'canBeIgnored' => false,
             'canBuddyRequests' => $canBuddyRequest,
-            'canEspionage' => $canEspionage && !$isOnVacation,
+            'canEspionage' => $canEspionage && !$isOutOfReach,
             'canMissileAttack' => $canMissileAttack,
             'canPhalanx' => $can_phalanx || !empty($phalanx_inactive_reason),
             'phalanxActive' => $can_phalanx,
             'phalanxInactive' => !empty($phalanx_inactive_reason),
             'phalanxInactiveReason' => $phalanx_inactive_reason,
-            'canSendProbes' => $canEspionage && !$isOnVacation,
+            'canSendProbes' => $canEspionage && !$isOutOfReach,
             'canWrite' => false,
             'discoveryUnlocked' => __('t_galaxy.discovery.locked'),
             'missileFlightTime' => $missileFlightTime,
@@ -488,6 +490,8 @@ class GalaxyController extends OGameController
      */
     private function getPlayerInfo(PlayerService $player): array
     {
+        $protection = resolve(NewbieProtectionService::class);
+
         // Check if this is a foreign player (not self)
         $isForeignPlayer = $player->getId() !== $this->playerService->getId();
 
@@ -597,8 +601,10 @@ class GalaxyController extends OGameController
             'isAdmin' => $player->isAdmin(),
             'isInactive' => $player->isInactive(),
             'isLongInactive' => $player->isLongInactive(),
-            'isNewbie' => $player->isNewbie($this->playerService),
-            'isStrong' => $player->isStrong($this->playerService),
+            'isNewbie' => $protection->isProtected($player, $this->playerService),
+            'isStrong' => $protection->isAtStake($this->playerService, $player),
+            'isOutlaw' => $player->getUser()->isOutlaw(),
+            'protection' => $protection->notice($player, $this->playerService),
             'isOnVacation' => $player->isInVacationMode(),
             'absence' => $player->getUser()->absence()?->value,
             'isSimulated' => $player->getUser()->isSimulated() && resolve(SettingsService::class)->simulatedPlayersMarked(),
@@ -610,7 +616,6 @@ class GalaxyController extends OGameController
             'isBanned' => $player->isBanned(),
             // Not implemented yet:
             //'isHonorableTarget' => $player->isHonorableTarget(),
-            //'isOutlaw' => $player->isOutlaw(),
         ];
     }
 
@@ -1048,6 +1053,10 @@ class GalaxyController extends OGameController
 
         // Save mission
         $mission->save();
+
+        if ($targetPlanet->getPlayer() !== null && !$targetPlanet->isDestroyed()) {
+            resolve(NewbieProtectionService::class)->attacked($player, $targetPlanet->getPlayer());
+        }
 
         // Remove missiles from planet
         $currentPlanet->removeUnit('interplanetary_missile', $missileCount);

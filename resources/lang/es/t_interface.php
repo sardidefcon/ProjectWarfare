@@ -541,14 +541,20 @@ return [
         'status' => [
             'isAdmin' => 'Administrador',
             'isBanned' => 'Expulsado',
-            'isNewbie' => 'Principiante',
+            'isNewbie' => 'Protegido',
             'isStrong' => 'Mucho más fuerte',
+            'isOutlaw' => 'Sin protección',
         ],
         'absence' => [
             'active' => 'Activo',
             'inactive' => 'Inactivo (i): 7 días o más sin entrar',
             'long_inactive' => 'Inactivo (I): 28 días o más sin entrar',
             'vacation' => 'De vacaciones (v): no se le puede atacar',
+            'protected' => 'Protegido (n): mucho más débil que tú',
+        ],
+        'protection' => [
+            'reason' => 'Este jugador está protegido: tienes más de :ratio veces sus puntos.',
+            'at_stake' => 'Este jugador es mucho más fuerte que tú. Si lo atacas, pierdes tu protección durante :days días y cualquiera podrá atacarte.',
         ],
         'player_states' => 'Estado',
         // Jugadores controlados por el juego

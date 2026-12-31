@@ -25,8 +25,8 @@ export const emblem = ({ emblem: name }) => (name ? `<img class="emblem" src="${
 
 export const titleOf = ({ title }) => (title ? t(`looks.title.${title}`) : '');
 
-/** Whether a player is away, as everybody can see: on vacation, or inactive for a week or for four. */
-export const ABSENCES = { inactive: 'i', long_inactive: 'I', vacation: 'v' };
+/** Whether a player is away, as everybody can see: on vacation, or inactive for a week or for four. The last one is there, but too weak for the viewer to attack. */
+export const ABSENCES = { inactive: 'i', long_inactive: 'I', vacation: 'v', protected: 'n' };
 
 /** The letter that stands for it, next to a name. */
 export const absenceMark = (absence) => (absence ? `<em class="absent ${absence}" title="${t(`absence.${absence}`)}" aria-label="${t(`absence.${absence}`)}">${ABSENCES[absence]}</em>` : '');

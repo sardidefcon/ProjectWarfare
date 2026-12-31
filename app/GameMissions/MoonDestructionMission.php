@@ -84,6 +84,11 @@ class MoonDestructionMission extends GameMission
             return $vacationCheck;
         }
 
+        // Much weaker players are protected.
+        if ($protectionCheck = $this->checkNewbieProtection($planet, $targetMoon)) {
+            return $protectionCheck;
+        }
+
         // If all checks pass, the mission is possible
         return new MissionPossibleStatus(true);
     }

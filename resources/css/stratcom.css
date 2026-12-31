@@ -7228,6 +7228,16 @@ body {
         color: #fff;
     }
 
+    p.t.no {
+        color: #8f2b20;
+        font-weight: 700;
+    }
+
+    em.absent.protected {
+        background: #4f8f3a;
+        color: #fff;
+    }
+
     .flag em.absent,
     .levels em.absent {
         margin-left: 0;

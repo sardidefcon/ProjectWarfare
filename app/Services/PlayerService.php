@@ -211,7 +211,7 @@ class PlayerService
      */
     public function isInactive(): bool
     {
-        return in_array(Absence::of((int)$this->user->time, false), [Absence::Inactive, Absence::LongInactive], true);
+        return $this->user->isInactive();
     }
 
     /**
@@ -222,54 +222,6 @@ class PlayerService
     public function isLongInactive(): bool
     {
         return Absence::of((int)$this->user->time, false) === Absence::LongInactive;
-    }
-
-    /**
-     * Checks if the player is a newbie.
-     *
-     * @param PlayerService $comparedTo
-     * @return bool
-     */
-    public function isNewbie(PlayerService $comparedTo): bool
-    {
-        // Sanity check: if player is inactive, then they cannot have the newbie status.
-        if ($this->isInactive()) {
-            return false;
-        }
-
-        $currentPlayerPoints = $this->getCachedGeneralScore();
-        $comparedToPoints = $comparedTo->getCachedGeneralScore();
-
-        // If the current player has less than 20% of points compared to the provided player, then they are considered weak / newbie.
-        if ($currentPlayerPoints < ($comparedToPoints * 0.2)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Checks if the player is strong.
-     *
-     * @param PlayerService $comparedTo
-     * @return bool
-     */
-    public function isStrong(PlayerService $comparedTo): bool
-    {
-        // Sanity check: if player is inactive, then they cannot have the newbie status.
-        if ($this->isInactive()) {
-            return false;
-        }
-
-        $currentPlayerPoints = $this->getCachedGeneralScore();
-        $comparedToPoints = $comparedTo->getCachedGeneralScore();
-
-        // If the current player has more than 500% of points compared to the provided player, then they are considered strong.
-        if ($currentPlayerPoints > ($comparedToPoints * 5)) {
-            return true;
-        }
-
-        return false;
     }
 
     /**

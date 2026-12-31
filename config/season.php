@@ -12,7 +12,8 @@ return [
     // The first Monday, as a date. Without it, the first season starts the week in which somebody plays.
     'starts_at' => env('SEASON_STARTS_AT'),
 
-    'weeks' => 8,
+    // Each server can change these two in the admin panel (Server settings).
+    'days' => 56,
     'merits_per_level' => 600,
 
     // In Influence, for one season.

@@ -1390,6 +1390,16 @@ body {
         vertical-align: -6px;
     }
 
+    /* The way to Discord, wide as it stands alone in the menu. */
+    .plate.discord {
+        display: flex;
+        margin-top: 10px;
+    }
+
+    .plate.discord .w {
+        display: inline;
+    }
+
     .links {
         display: grid;
         grid-template-columns: 1fr 1fr;

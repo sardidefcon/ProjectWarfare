@@ -42,6 +42,11 @@ class ServerSettingsFormService
                 $this->field('queue_slots_chief_of_staff', 'count', $settings->queueSlots(true)),
                 $this->field('highscore_admin_visible', 'switch', (int)$settings->highscoreAdminVisible()),
             ],
+            'accounts' => [
+                $this->field('confirm_email', 'switch', (int)$settings->confirmEmailOn()),
+                $this->field('confirm_email_hours', 'number', $settings->confirmEmailHours()),
+                $this->field('registrations_per_address', 'number', $settings->registrationsPerAddress()),
+            ],
             'bases' => [
                 $this->field('registration_planet_amount', 'count', $settings->registrationPlanetAmount()),
                 $this->field('planet_fields_bonus', 'choice', $settings->planetFieldsBonus(), [0, 10, 25, 30]),
@@ -96,6 +101,10 @@ class ServerSettingsFormService
                     $this->field('expedition_weight_aliens', 'decimal', $settings->expeditionWeightAliens()),
                     $this->field('expedition_weight_black_hole', 'decimal', $settings->expeditionWeightBlackHole()),
                 ]),
+            ],
+            'season' => [
+                $this->field('season_days', 'count', $settings->seasonDays()),
+                $this->field('season_merits_per_level', 'count', $settings->seasonMeritsPerLevel()),
             ],
             'platforms' => [
                 $this->field('platform_regions', 'number', $settings->platformRegions()),

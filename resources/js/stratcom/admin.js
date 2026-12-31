@@ -104,7 +104,7 @@ const changes = () => Object.keys(typed).length;
 const saveAll = () => `<p class="ok"></p><div class="save">${button('undo', say('do.undo'), { style: 'plate', disabled: !changes() })}
     ${button('save', changes() > 1 ? say('do.save_count', { count: changes() }) : say('do.save'), { style: 'go', disabled: !changes() })}</div>`;
 
-const SETTING_SYMBOLS = { general: 'list', bases: 'anchor', influence: 'package', battles: 'swords', damaged: 'ship', expeditions: 'send', platforms: 'rig', simulated: 'user', world: 'world', climates: 'map-pin' };
+const SETTING_SYMBOLS = { general: 'list', accounts: 'mail', season: 'trophy', bases: 'anchor', influence: 'package', battles: 'swords', damaged: 'ship', expeditions: 'send', platforms: 'rig', simulated: 'user', world: 'world', climates: 'map-pin' };
 
 const settings = () => Object.fromEntries(Object.entries(admin().sections).map(([name, list]) => [name, {
     symbol: SETTING_SYMBOLS[name],

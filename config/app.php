@@ -84,6 +84,9 @@ return [
     // Languages that are kept up to date. Visitors get the one of their browser and can change it.
     'languages' => ['en' => 'English', 'es' => 'Español'],
 
+    // Where the players meet. Without it, there is no button.
+    'discord_url' => env('DISCORD_URL', 'https://discord.gg/jZSd8NpGr9'),
+
     // Also offers the other languages. Off by default, because those translations
     // still use the texts of the original game.
     'language_switcher' => (bool) env('APP_LANGUAGE_SWITCHER', false),

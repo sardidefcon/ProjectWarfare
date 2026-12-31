@@ -40,19 +40,25 @@ button, input { font: inherit; }
     background: #a9c3cf url("/img/brand/home.jpg") 40% 60%/cover no-repeat;
 }
 
-.brand {
+.hero > header {
     grid-column: 1/-1;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
     height: 72px;
     padding: 0 var(--side);
     background: linear-gradient(#0000, #0005), var(--steel) url("/img/interface/steel.jpg") 0 0/512px;
     border-bottom: 1px solid var(--edge);
     box-shadow: 0 4px 16px #0006;
-    color: var(--light);
-    text-decoration: none;
 }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--light); text-decoration: none; }
+.discord {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 4px;
+    background: #2a2c25; color: var(--light); box-shadow: 0 0 0 1px var(--edge), inset 0 1px 0 #ffffff21;
+    font-weight: 700; text-decoration: none;
+}
+.discord:hover { background: #3a3d33; }
 .brand img { width: 48px; height: 48px; }
 .brand span { font: 400 36px/1 "Saira Stencil One", Impact, sans-serif; text-transform: uppercase; letter-spacing: .02em; }
 
@@ -89,6 +95,19 @@ button, input { font: inherit; }
     font-weight: 700; font-size: 21px; cursor: pointer;
 }
 .access button[type=submit]:hover, dialog button:hover { filter: brightness(1.07); }
+.access .aside { justify-self: center; display: inline-flex; align-items: center; min-height: 44px; }
+.access .notice { margin-top: 8px; padding: 9px 12px; border-radius: 3px; background: #4c6b3a; color: #fff; }
+
+/* Pages with a single form, such as the one for a new password. */
+.access.alone { grid-column: 1/-1; justify-self: center; width: min(440px, calc(100% - 24px)); margin: 44px 12px; padding-top: 16px; }
+.access.alone > :is(h1, .notice, .error, details) { margin-inline: 14px; }
+.access.alone h1 { font-size: 28px; line-height: 1.1; }
+.access.alone form { gap: 6px; }
+.access.alone details form { padding: 0 0 14px; }
+.access summary { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.access b { overflow-wrap: anywhere; }
+.access button.quiet { min-height: 44px; margin-top: 0; background: none; box-shadow: none; color: var(--ink2); font-weight: 500; font-size: 18px; text-decoration: underline; }
+
 .error { margin-top: 8px; padding: 9px 12px; border-radius: 3px; background: #a83822; color: #fff; }
 
 .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 28px var(--side) 40px; border-top: 1px solid var(--edge); }
@@ -118,8 +137,10 @@ dialog .inner-box { color: inherit !important; }
 /* On phones and upright tablets the form comes first, over the scene. */
 @media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
     .hero { grid-template: auto auto auto/minmax(0, 1fr); min-height: 0; padding-bottom: clamp(120px, 34vw, 300px); background-position: 24% 100%; background-size: auto 100%; }
-    .brand { justify-content: center; height: 64px; }
-    .brand span { font-size: 32px; }
+    .hero > header { height: 64px; padding: 0 12px; }
+    .brand span { font-size: 30px; }
+    .discord { padding: 0 11px; }
+    .discord span { display: none; }
     .intro { max-width: none; padding: 20px 20px 0; text-align: center; }
     .intro h1 { font-size: 28px; }
     .intro p { margin-inline: auto; font-size: 18px; line-height: 1.25; }
@@ -133,7 +154,7 @@ dialog .inner-box { color: inherit !important; }
 
 @media (max-height: 500px) and (min-width: 621px) {
     .hero { grid-template-columns: minmax(0, 1fr) 340px; gap: 0 20px; }
-    .brand { height: 48px; }
+    .hero > header { height: 48px; }
     .brand img { width: 34px; height: 34px; }
     .brand span { font-size: 26px; }
     .intro { padding-top: 20px; }

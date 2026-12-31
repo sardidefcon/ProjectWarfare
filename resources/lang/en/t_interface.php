@@ -210,6 +210,9 @@ return [
         'show_defenses' => 'Defenses',
         'move_fleet' => 'Move the fleet away',
         'risk' => 'An attack can take part of the resources in storage. Ships at sea cannot be attacked in port.',
+        'confirm_email' => 'Confirm your email address',
+        'confirm_email_left' => 'You can play for another',
+        'discord' => 'Join our Discord',
         'attack_block' => 'Attacks suspended',
         'attack_block_until' => 'Until :time',
 

@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use OGame\Http\Middleware\Admin;
 use OGame\Http\Middleware\AnswerOrders;
 use OGame\Http\Middleware\CheckBanned;
+use OGame\Http\Middleware\CheckEmailConfirmed;
 use OGame\Http\Middleware\CheckFirstLogin;
 use OGame\Http\Middleware\GlobalGame;
 use OGame\Http\Middleware\Locale;
@@ -37,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'answers' => AnswerOrders::class,
             'firstlogin' => CheckFirstLogin::class,
             'banned' => CheckBanned::class,
+            'confirmed' => CheckEmailConfirmed::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

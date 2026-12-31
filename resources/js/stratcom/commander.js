@@ -37,13 +37,11 @@ function papers() {
 const introduction = () => `<h1>${t('commander.who')}</h1><p>${t('commander.who_use')}</p>
     <h2>${t('commander.portrait')}</h2>${portraits(creation().avatars, chosenAvatar())}<p>${t('commander.portrait_use')}</p>`;
 
+/** One class with everything that it brings, as the shop tells it. */
 function classCard({ id, key, name, use, strengths }) {
-    const isChosen = id === view.class;
-    const shown = isChosen ? strengths : strengths.filter(([figure]) => figure).slice(0, 3);
-
     return button('class', `<img src="${picture(`classes/${key}`)}" alt=""><span class="tx"><b>${name}</b><small>${use}</small></span>
-        <span class="gains">${shown.map(([figure, what]) => `<span><b>${figure || icon('check')}</b><small>${what}</small></span>`).join('')}</span>`, {
-        value: id, style: 'class-card', 'aria-pressed': isChosen ? 'true' : 'false', 'data-key': `class-${id}`,
+        <span class="gains">${strengths.map(([figure, what]) => `<span><b>${figure || icon('check')}</b><small>${what}</small></span>`).join('')}</span>`, {
+        value: id, style: 'class-card', 'aria-pressed': id === view.class ? 'true' : 'false', 'data-key': `class-${id}`,
     });
 }
 

@@ -5,6 +5,7 @@ namespace OGame\Services;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use OGame\Enums\FleetSpeedType;
 use OGame\Factories\GameMissionFactory;
 use OGame\Factories\PlanetServiceFactory;
@@ -14,6 +15,7 @@ use OGame\GameMissions\Abstracts\GameMission;
 use OGame\GameObjects\Models\Units\UnitCollection;
 use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
+use OGame\Models\Planet;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
 
@@ -636,6 +638,33 @@ class FleetMissionService
      */
     public function cancelMission(FleetMission $mission): void
     {
+        DB::transaction(function () use ($mission): void {
+            // The fleet can be arriving at this moment, in the request of any player.
+            $this->lockBases([$mission->planet_id_from, $mission->planet_id_to]);
+            FleetMission::whereKey($mission->id)->lockForUpdate()->first();
+            $mission->refresh();
+
+            $this->recall($mission);
+        }, 5);
+    }
+
+    /**
+     * Reserves bases until the end of the transaction. Always in the same order, so that two
+     * players whose fleets cross don't wait for each other.
+     *
+     * @param array<int, int|null> $planetIds
+     */
+    public function lockBases(array $planetIds): void
+    {
+        Planet::whereIn('id', array_unique(array_filter($planetIds)))->orderBy('id')->lockForUpdate()->pluck('id');
+    }
+
+    private function recall(FleetMission $mission): void
+    {
+        if ($mission->canceled) {
+            return;
+        }
+
         // Planet relocation ship transfers (deployment to self) cannot be recalled.
         if ($mission->mission_type === 4 && $mission->planet_id_from === $mission->planet_id_to) {
             return;

@@ -1579,6 +1579,22 @@ class PlanetService
      */
     public function addResources(Resources $resources, bool $save_planet = true): void
     {
+        if ($save_planet && !$this->planet->isDirty(['metal', 'crystal', 'deuterium']) && min($resources->metal->get(), $resources->crystal->get(), $resources->deuterium->get()) >= 0) {
+            // Added in the database, because a fleet of another player can be here at this moment.
+            Planet::whereKey($this->getPlanetId())->incrementEach([
+                'metal' => $resources->metal->get(),
+                'crystal' => $resources->crystal->get(),
+                'deuterium' => $resources->deuterium->get(),
+            ]);
+            $this->planet->metal += $resources->metal->get();
+            $this->planet->crystal += $resources->crystal->get();
+            $this->planet->deuterium += $resources->deuterium->get();
+            $this->planet->syncOriginalAttributes(['metal', 'crystal', 'deuterium']);
+            $this->save();
+
+            return;
+        }
+
         if (!empty($resources->metal->get())) {
             $this->planet->metal += $resources->metal->get();
         }
@@ -1929,7 +1945,15 @@ class PlanetService
     public function addUnit(string $machine_name, int $amount, bool $save_planet = true): void
     {
         $object = ObjectService::getUnitObjectByMachineName($machine_name);
+        // Added in the database, because a fleet can be leaving at this moment in another request.
+        $atomic = $save_planet && !$this->planet->isDirty($object->machine_name);
+        if ($atomic) {
+            Planet::whereKey($this->getPlanetId())->increment($object->machine_name, $amount);
+        }
         $this->planet->{$object->machine_name} += $amount;
+        if ($atomic) {
+            $this->planet->syncOriginalAttribute($object->machine_name);
+        }
 
         if ($save_planet) {
             $this->save();
@@ -1946,8 +1970,7 @@ class PlanetService
     public function addUnits(UnitCollection $units, bool $save_planet = true): void
     {
         foreach ($units->units as $unit) {
-            // Do not save the planet in this loop, but save it in the end if requested.
-            $this->addUnit($unit->unitObject->machine_name, $unit->amount, false);
+            $this->addUnit($unit->unitObject->machine_name, $unit->amount, $save_planet);
         }
 
         if ($save_planet) {

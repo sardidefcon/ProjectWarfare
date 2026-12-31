@@ -3,6 +3,7 @@
 namespace OGame\GameMissions;
 
 use Exception;
+use Illuminate\Database\UniqueConstraintViolationException;
 use OGame\Enums\FleetMissionStatus;
 use OGame\Enums\FleetSpeedType;
 use OGame\GameConstants\UniverseConstants;
@@ -105,7 +106,13 @@ class ColonisationMission extends GameMission
         }
 
         // Create a new planet at the target coordinates.
-        $target_planet = $this->planetServiceFactory->createAdditionalPlanetForPlayer($player, $target_coordinates);
+        try {
+            $target_planet = $this->planetServiceFactory->createAdditionalPlanetForPlayer($player, $target_coordinates);
+        } catch (UniqueConstraintViolationException) {
+            // Another player has got here at the same moment.
+            $this->cancel($mission);
+            return;
+        }
 
         // Send success message
         $this->messageService->sendSystemMessageToPlayer($player, ColonyEstablished::class, [

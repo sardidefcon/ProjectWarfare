@@ -30,48 +30,50 @@ return [
                 'storage' => ['objects' => ['metal_store', 'crystal_store', 'deuterium_store'], 'amount' => 1, 'reward' => ['crystal' => 200]],
             ],
             // Level 2 of the Factory and the Arsenal.
-            'reward' => ['metal' => 1300, 'crystal' => 600, 'deuterium' => 600, 'item' => ['newtron', 'bronze']],
+            'reward' => ['metal' => 2000, 'crystal' => 600, 'deuterium' => 600, 'item' => ['newtron', 'bronze']],
         ],
         3 => [
             'objectives' => [
-                // The research of the engines.
-                'arsenal' => ['objects' => ['shipyard'], 'amount' => 1, 'reward' => ['metal' => 500, 'deuterium' => 600]],
-                'defense' => ['objects' => ['rocket_launcher', 'light_laser', 'heavy_laser', 'gauss_cannon', 'ion_cannon', 'plasma_turret', 'small_shield_dome', 'large_shield_dome'], 'amount' => 1, 'reward' => ['metal' => 300]],
-                'patrol' => ['objects' => ['light_fighter'], 'amount' => 1, 'reward' => ['crystal' => 300]],
-                'supply' => ['objects' => ['small_cargo', 'large_cargo'], 'amount' => 1, 'reward' => ['deuterium' => 200]],
+                // Both levels of the engines and level 2 of the Arsenal. A new base needs days to make that much Fuel.
+                'arsenal' => ['objects' => ['shipyard'], 'amount' => 1, 'reward' => ['metal' => 1500, 'deuterium' => 2000]],
+                'defense' => ['objects' => ['rocket_launcher', 'light_laser', 'heavy_laser', 'gauss_cannon', 'ion_cannon', 'plasma_turret', 'small_shield_dome', 'large_shield_dome'], 'amount' => 1, 'reward' => ['metal' => 2000]],
+                'patrol' => ['objects' => ['light_fighter'], 'amount' => 1, 'reward' => ['metal' => 2000, 'crystal' => 1000]],
+                'supply' => ['objects' => ['small_cargo', 'large_cargo'], 'amount' => 1, 'reward' => ['deuterium' => 400]],
             ],
-            // Levels 2 and 3 of the Laboratory, which Intelligence needs.
-            'reward' => ['metal' => 1200, 'crystal' => 2700, 'deuterium' => 1300, 'item' => ['kraken', 'bronze']],
+            // Levels 2 and 3 of the Laboratory, which Intelligence needs, and part of the engines of the drones.
+            'reward' => ['metal' => 1200, 'crystal' => 3500, 'deuterium' => 2800, 'item' => ['kraken', 'bronze']],
         ],
         4 => [
             'objectives' => [
-                'drone' => ['objects' => ['espionage_probe'], 'amount' => 1, 'reward' => ['metal' => 1500]],
+                'drone' => ['objects' => ['espionage_probe'], 'amount' => 1, 'reward' => ['metal' => 1000]],
                 'map' => ['reward' => ['deuterium' => 200]],
-                'scout' => ['reward' => ['crystal' => 500]],
-                'report' => ['reward' => ['metal' => 1500]],
+                'scout' => ['reward' => ['crystal' => 1000]],
+                'report' => ['reward' => ['crystal' => 1000]],
             ],
             // Some more boats for the platform.
-            'reward' => ['metal' => 6000, 'crystal' => 2500, 'deuterium' => 800, 'item' => ['detroid', 'bronze']],
+            'reward' => ['metal' => 8000, 'crystal' => 4000, 'deuterium' => 500, 'item' => ['detroid', 'bronze']],
         ],
         5 => [
             'objectives' => [
                 // A Salvage Ship of their own is still far away.
                 'platform' => ['reward' => ['ship' => ['recycler', 1]]],
                 'battle' => ['reward' => ['metal' => 1000]],
-                'salvage' => ['reward' => ['crystal' => 1500]],
+                'salvage' => ['reward' => ['crystal' => 2500]],
                 'recall' => ['reward' => ['deuterium' => 500]],
-                'drill' => ['reward' => ['metal' => 1000, 'crystal' => 1500]],
+                'drill' => ['reward' => ['crystal' => 2500]],
             ],
-            'reward' => ['metal' => 3000, 'crystal' => 5000, 'deuterium' => 3500, 'item' => ['newtron', 'bronze']],
+            // The research before Expeditionary Operations, almost all of it Components.
+            'reward' => ['metal' => 1000, 'crystal' => 14000, 'deuterium' => 2000, 'item' => ['newtron', 'bronze']],
         ],
         6 => [
             'objectives' => [
-                'expeditions' => ['objects' => ['astrophysics'], 'amount' => 1, 'reward' => ['crystal' => 2000]],
+                'expeditions' => ['objects' => ['astrophysics'], 'amount' => 1, 'reward' => ['crystal' => 3000]],
                 'expedition' => ['reward' => ['deuterium' => 1500]],
                 'market' => ['reward' => ['item' => ['kraken', 'bronze']]],
-                'item' => ['reward' => ['metal' => 2000]],
+                'item' => ['reward' => ['crystal' => 3000]],
             ],
-            'reward' => ['metal' => 6000, 'crystal' => 8000, 'deuterium' => 3500, 'item' => ['detroid', 'silver']],
+            // Around half of the Amphibious Assault Ship.
+            'reward' => ['metal' => 2000, 'crystal' => 9000, 'deuterium' => 6000, 'item' => ['detroid', 'silver']],
         ],
         7 => [
             'objectives' => [
@@ -80,7 +82,7 @@ return [
                 'base' => ['reward' => ['crystal' => 1000, 'deuterium' => 1000]],
                 'resources' => ['reward' => ['metal' => 1000]],
             ],
-            'reward' => ['metal' => 7000, 'crystal' => 6000, 'deuterium' => 4000, 'item' => ['metal_booster', 'bronze']],
+            'reward' => ['metal' => 5000, 'crystal' => 4000, 'deuterium' => 2000, 'item' => ['metal_booster', 'bronze']],
         ],
         8 => [
             'objectives' => [
@@ -89,7 +91,7 @@ return [
                 'comrade' => ['reward' => ['deuterium' => 2000]],
                 'officers' => ['reward' => ['metal' => 1500, 'crystal' => 1000]],
             ],
-            'reward' => ['metal' => 6500, 'crystal' => 7000, 'deuterium' => 6000, 'item' => ['kraken', 'silver']],
+            'reward' => ['metal' => 5000, 'crystal' => 4000, 'deuterium' => 3000, 'item' => ['kraken', 'silver']],
         ],
     ],
 

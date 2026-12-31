@@ -329,7 +329,7 @@
 /* ---------- the inventory ---------- */
 
 /* The ways to the inventory and to the settings, under the profile */
-.sc .places {
+.sc .doorways {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;

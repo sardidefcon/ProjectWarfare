@@ -30,6 +30,7 @@ use OGame\Services\FleetMissionService;
 use OGame\Services\FleetUnionService;
 use OGame\Services\MessageService;
 use OGame\Services\MissionService;
+use OGame\Services\NewbieProtectionService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlatformPlanetService;
 use OGame\Services\PlatformService;
@@ -38,6 +39,9 @@ use OGame\Services\SettingsService;
 
 abstract class GameMission
 {
+    /** Types of the missions that make war on another player: attack, joint attack, destruction of an outpost and missiles. */
+    private const array ATTACKS = [1, 2, 9, 10];
+
     /**
      * @var string The name of the mission shown in the GUI.
      */
@@ -392,6 +396,11 @@ abstract class GameMission
         // Save the new fleet mission.
         $mission->save();
 
+        $target = ($targetPlanet ?? null)?->isDestroyed() === false ? $targetPlanet->getPlayer() : null;
+        if ($target !== null && in_array(static::$typeId, self::ATTACKS, true)) {
+            resolve(NewbieProtectionService::class)->attacked($player, $target);
+        }
+
         // Check if the created mission arrival time is in the past. This can happen if the planet hasn't been updated
         // for some time and missions have already played out in the meantime.
         // If the mission is in the past, process it immediately.
@@ -451,6 +460,24 @@ abstract class GameMission
             return new MissionPossibleStatus(false, __('This player is in vacation mode!'));
         }
         return null;
+    }
+
+    /**
+     * Helper method to check if the target belongs to somebody much weaker, who is protected.
+     *
+     * @param PlanetService $planet The planet from which the mission is sent.
+     * @param PlanetService $targetPlanet The target planet/moon.
+     */
+    protected function checkNewbieProtection(PlanetService $planet, PlanetService $targetPlanet): MissionPossibleStatus|null
+    {
+        $player = $planet->getPlayer();
+        $target = $targetPlanet->getPlayer();
+        if ($player === null || $target === null || $targetPlanet->isDestroyed()) {
+            return null;
+        }
+        $reason = resolve(NewbieProtectionService::class)->reason($target, $player);
+
+        return $reason === null ? null : new MissionPossibleStatus(false, $reason);
     }
 
     /**

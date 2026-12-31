@@ -2,11 +2,13 @@
 
 namespace OGame\Services;
 
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use OGame\Enums\Absence;
 use OGame\Enums\BaseRelation;
 use OGame\Models\BuddyRequest;
 use OGame\Models\Enums\PlanetType;
+use stdClass;
 
 /**
  * Bases on the chart of a continent. It can have thousands of them, so they are read in one
@@ -14,7 +16,7 @@ use OGame\Models\Enums\PlanetType;
  */
 class ContinentMapService
 {
-    public function __construct(private BuddyService $buddyService, private SettingsService $settings)
+    public function __construct(private BuddyService $buddyService, private SettingsService $settings, private NewbieProtectionService $protection)
     {
     }
 
@@ -45,7 +47,7 @@ class ContinentMapService
     }
 
     /**
-     * @return array<int, array{region: int, location: int, name: string, owner: string, alliance: string|null, absence: string|null, relation: string}>
+     * @return array<int, array{region: int, location: int, name: string, owner: string, alliance: string|null, absence: string|null, isProtected: bool, relation: string}>
      */
     public function bases(int $continent, PlayerService $viewer): array
     {
@@ -56,6 +58,8 @@ class ContinentMapService
 
         return DB::table('planets')
             ->join('users', 'users.id', '=', 'planets.user_id')
+            ->leftJoin('highscores', 'highscores.player_id', '=', 'users.id')
+            ->leftJoin('simulated_players', 'simulated_players.user_id', '=', 'users.id')
             ->leftJoin('alliances', 'alliances.id', '=', 'users.alliance_id')
             ->where('planets.galaxy', $continent)
             ->where('planets.system', '<=', $this->settings->systemsPerGalaxy())
@@ -63,14 +67,15 @@ class ContinentMapService
             ->where('planets.destroyed', 0)
             ->orderBy('planets.system')
             ->orderBy('planets.planet')
-            ->get(['planets.system', 'planets.planet', 'planets.name', 'planets.user_id', 'users.username', 'users.time', 'users.vacation_mode', 'users.alliance_id', 'alliances.alliance_tag'])
-            ->map(fn (object $base): array => [
+            ->get(['planets.system', 'planets.planet', 'planets.name', 'planets.user_id', 'users.username', 'users.time', 'users.vacation_mode', 'users.alliance_id', 'users.outlaw_until', 'alliances.alliance_tag', 'highscores.general', 'simulated_players.id as simulation'])
+            ->map(fn (stdClass $base): array => [
                 'region' => (int)$base->system,
                 'location' => (int)$base->planet,
                 'name' => $base->name,
                 'owner' => $base->username,
                 'alliance' => $base->alliance_tag,
                 'absence' => (int)$base->user_id === $viewer->getId() ? null : Absence::of((int)$base->time, (bool)$base->vacation_mode)?->value,
+                'isProtected' => $this->isProtected($base, $viewer),
                 'relation' => (match (true) {
                     (int)$base->user_id === $viewer->getId() => BaseRelation::Own,
                     ($alliance !== null && $base->alliance_id === $alliance) || $buddies->has($base->user_id) => BaseRelation::Ally,
@@ -78,5 +83,17 @@ class ContinentMapService
                 })->value,
             ])
             ->all();
+    }
+
+    /**
+     * The same as NewbieProtectionService::isProtected(), without reading thousands of players one by one.
+     */
+    private function isProtected(stdClass $base, PlayerService $viewer): bool
+    {
+        return (int)$base->user_id !== $viewer->getId()
+            && $base->simulation === null
+            && Absence::of((int)$base->time, false) === null
+            && ($base->outlaw_until === null || Date::parse($base->outlaw_until)->isPast())
+            && $this->protection->covers((int)$base->general, $viewer->getCachedGeneralScore());
     }
 }

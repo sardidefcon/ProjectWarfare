@@ -54,6 +54,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int|null $planet_current
  * @property int|null $alliance_id
  * @property Carbon|null $alliance_left_at
+ * @property Carbon|null $outlaw_until
  * @property-read Alliance|null $alliance
  * @property-read Highscore|null $highscore
  * @property int $dark_matter
@@ -212,6 +213,22 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function absence(): Absence|null
     {
         return Absence::of((int)$this->time, (bool)$this->vacation_mode);
+    }
+
+    /**
+     * Whether the player has been away for at least a week, on vacation or not.
+     */
+    public function isInactive(): bool
+    {
+        return Absence::of((int)$this->time, false) !== null;
+    }
+
+    /**
+     * Whether the player goes without newbie protection for having attacked somebody much stronger.
+     */
+    public function isOutlaw(): bool
+    {
+        return $this->outlaw_until !== null && $this->outlaw_until->isFuture();
     }
 
     /**
@@ -405,6 +422,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'first_login' => 'boolean',
             'commander_created' => 'boolean',
             'alliance_left_at' => 'datetime',
+            'outlaw_until' => 'datetime',
         ];
     }
 }

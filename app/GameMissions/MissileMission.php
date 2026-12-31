@@ -82,6 +82,11 @@ class MissileMission extends GameMission
             return $vacationCheck;
         }
 
+        // Much weaker players are protected.
+        if ($protectionCheck = $this->checkNewbieProtection($planet, $targetPlanet)) {
+            return $protectionCheck;
+        }
+
         // Check if target is within missile range
         $attackerPlayer = $planet->getPlayer();
         if ($attackerPlayer === null) {

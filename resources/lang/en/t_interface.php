@@ -571,14 +571,20 @@ return [
         'status' => [
             'isAdmin' => 'Administrator',
             'isBanned' => 'Banned',
-            'isNewbie' => 'Beginner',
+            'isNewbie' => 'Protected',
             'isStrong' => 'Much stronger',
+            'isOutlaw' => 'Without protection',
         ],
         'absence' => [
             'active' => 'Active',
             'inactive' => 'Inactive (i): away for 7 days or more',
             'long_inactive' => 'Inactive (I): away for 28 days or more',
             'vacation' => 'On vacation (v): cannot be attacked',
+            'protected' => 'Protected (n): much weaker than you',
+        ],
+        'protection' => [
+            'reason' => 'This player is protected: you have more than :ratio times their points.',
+            'at_stake' => 'This player is much stronger than you. If you attack, you lose your protection for :days days and anybody can attack you.',
         ],
         'player_states' => 'State',
         // Players run by the game

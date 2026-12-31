@@ -80,6 +80,11 @@ class AttackMission extends GameMission
             return $vacationCheck;
         }
 
+        // Much weaker players are protected.
+        if ($protectionCheck = $this->checkNewbieProtection($planet, $targetPlanet)) {
+            return $protectionCheck;
+        }
+
         // Legor's planet (Arakis at 1:1:2) cannot be attacked
         if ($adminCheck = $this->checkAdminProtection($targetPlanet, __('This planet belongs to an administrator and cannot be attacked.'))) {
             return $adminCheck;

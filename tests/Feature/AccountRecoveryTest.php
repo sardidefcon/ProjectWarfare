@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
 use OGame\Models\User;
 use OGame\Notifications\ConfirmEmail;
 use OGame\Notifications\ResetPassword;

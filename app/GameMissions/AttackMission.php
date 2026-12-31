@@ -324,10 +324,8 @@ class AttackMission extends GameMission
         }
 
         // Create or append debris field.
-        // TODO: we could change this debris field append logic to do everything in a single query to
-        // prevent race conditions. Check this later when looking into reducing chance of race conditions occurring.
         $debrisFieldService = resolve(DebrisFieldService::class);
-        $debrisFieldService->loadOrCreateForCoordinates($defenderPlanet->getPlanetCoordinates(), $defenderPlanet instanceof PlatformPlanetService);
+        $debrisFieldService->loadOrCreateForCoordinates($defenderPlanet->getPlanetCoordinates());
 
         // Check if attacker has Reaper ships for automatic debris collection (General class only)
         $attackerCollectedDebris = new Resources(0, 0, 0, 0);

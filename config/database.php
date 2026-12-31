@@ -52,6 +52,8 @@ return [
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '',
             'prefix_indexes' => true,
+            // Whoever waits for a row has to see what the one before them left there, not an older copy.
+            'isolation_level' => 'READ COMMITTED',
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
@@ -72,6 +74,8 @@ return [
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '',
             'prefix_indexes' => true,
+            // Whoever waits for a row has to see what the one before them left there, not an older copy.
+            'isolation_level' => 'READ COMMITTED',
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([

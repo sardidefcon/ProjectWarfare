@@ -3,7 +3,6 @@
 namespace OGame\Services;
 
 use Exception;
-use Illuminate\Database\Eloquent\Builder;
 use OGame\Models\DebrisField;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
@@ -35,16 +34,16 @@ class DebrisFieldService
 
     /**
      * Load an existing debris field or create a new empty one in memory for the given coordinates.
+     * It is reserved until the end of the transaction, because fleets of several players can meet there.
      *
      * @param Coordinate $coordinates
-     * @param bool $lock Reserve it until the end of the transaction, for places where several fleets meet.
      */
-    public function loadOrCreateForCoordinates(Coordinate $coordinates, bool $lock = false): void
+    public function loadOrCreateForCoordinates(Coordinate $coordinates): void
     {
         $debrisField = DebrisField::where('galaxy', $coordinates->galaxy)
             ->where('system', $coordinates->system)
             ->where('planet', $coordinates->position)
-            ->when($lock, fn (Builder $query) => $query->lockForUpdate())
+            ->lockForUpdate()
             ->first();
 
         if (!$debrisField) {
@@ -168,6 +167,15 @@ class DebrisFieldService
      */
     public function save(): void
     {
+        if (!$this->debrisField->exists) {
+            // Another battle can have left the first wreckage here in the meantime.
+            $resources = $this->getResources();
+            $place = $this->debrisField->only(['galaxy', 'system', 'planet']);
+            DebrisField::insertOrIgnore([...$place, 'metal' => 0, 'crystal' => 0, 'deuterium' => 0, 'created_at' => now(), 'updated_at' => now()]);
+            $this->debrisField = DebrisField::where($place)->lockForUpdate()->firstOrFail();
+            $this->appendResources($resources);
+        }
+
         $this->debrisField->save();
     }
 

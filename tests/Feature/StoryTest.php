@@ -204,6 +204,17 @@ class StoryTest extends IsolatedAccountTestCase
         $pay('research_lab', 1);
         $get($story->reward('laboratory'));
         $pay('energy_technology', 1);
+
+        // From here on, Materials and Components come with time. Fuel hardly does, so there has to be
+        // enough of it for everything until the first Supply Ship.
+        $have = [PHP_INT_MAX, PHP_INT_MAX, $have[2]];
+        $get(['deuterium' => $story->reward('chapter-2')['deuterium']]);
+        $pay('robot_factory', 2);
+        $pay('shipyard', 1);
+        $get(['deuterium' => $story->reward('arsenal')['deuterium']]);
+        $pay('combustion_drive', 1);
+        $pay('shipyard', 2);
+        $pay('combustion_drive', 2);
     }
 
     /**
@@ -241,7 +252,7 @@ class StoryTest extends IsolatedAccountTestCase
         $this->assertSame([true, true], [$chapter['done'], $chapter['waiting']]);
         $this->assertSame($before, $this->stock());
         $this->claim('chapter-2')->assertOk();
-        $this->assertSame([$before[0] + 1300, $before[1] + 600, $before[2] + 600], $this->stock());
+        $this->assertSame([$before[0] + 2000, $before[1] + 600, $before[2] + 600], $this->stock());
         $this->assertSame(1, $this->items('newtron', 'bronze'));
         $this->assertSame('A growing base', $this->story()['last'][2]['name']);
     }

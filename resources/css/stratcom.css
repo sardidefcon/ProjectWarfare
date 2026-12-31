@@ -6604,6 +6604,14 @@ body {
     }
 }
 
+/* Phone held sideways: the order is a narrow column, so the note goes over the buttons that need all of it */
+@media (max-height: 500px) and (min-width: 760px) {
+    .sc :is(.paper .sign:has(> p + .two):not(:has(.three)), .exchange .paper .sign) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
+    }
+}
+
 /* Administration: its pages on top, the parts of each one on the left and what is changed on paper */
 .sc {
     .fleet.admin {

@@ -144,6 +144,9 @@ class CommanderTest extends IsolatedAccountTestCase
         $story = resolve(StoryService::class);
         StoryStep::insert(array_map(fn (string $step): array => ['user_id' => $this->currentUserId, 'step' => $step, 'done_at' => 1, 'rewarded' => true], [...array_keys($story->objectives()), ...array_map(fn (int|string $chapter): string => "chapter-{$chapter}", array_keys(config('story.chapters')))]));
         $this->get('/resources')->assertOk();
+        // The week starts when the player collects the reward.
+        $this->assertDatabaseHas('users', ['id' => $this->currentUserId, 'class_change_until' => null]);
+        $this->postJson('/rewards/claim', ['step' => 'end'])->assertOk();
         $until = $this->user()->class_change_until;
         $this->assertNotNull($until);
         $this->assertEqualsWithDelta(7 * 86400, (int)$until->timestamp - (int)Date::now()->timestamp, 5);

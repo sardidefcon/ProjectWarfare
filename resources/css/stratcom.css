@@ -4051,165 +4051,8 @@ body {
     }
 }
 
-/* Captain Varga: what she says, the chapters and their objectives */
+/* The steps of a mission order */
 .sc {
-    .tag.varga {
-        outline: 2px solid var(--sand);
-        outline-offset: -2px;
-    }
-
-    .campaign .parts .plate[aria-pressed="true"] {
-        box-shadow: inset 0 0 0 3px var(--sand);
-    }
-
-    .guide {
-        display: grid;
-        grid-template-columns: 112px minmax(0, 1fr);
-        border-radius: 4px;
-        background: #1b1d17;
-        box-shadow: 0 0 0 1px #0d0e0a, 0 2px 6px #0006;
-        overflow: hidden;
-
-        img {
-            width: 112px;
-            height: 100%;
-            min-height: 112px;
-            object-fit: cover;
-            object-position: 50% 20%;
-        }
-
-        div {
-            align-self: center;
-            padding: 10px 16px;
-        }
-
-        b {
-            color: var(--sand);
-        }
-
-        p {
-            font-size: 18px;
-            line-height: 1.3;
-        }
-
-        p + p {
-            margin-top: 6px;
-        }
-    }
-
-    .chapters {
-        display: grid;
-        grid-template-columns: repeat(9, minmax(0, 1fr));
-        gap: 6px;
-        margin-top: 8px;
-
-        button {
-            display: grid;
-            place-items: center;
-            align-content: center;
-            min-height: 58px;
-            border-radius: 4px;
-            background: #1b1d17;
-            box-shadow: 0 0 0 1px #0d0e0a;
-        }
-
-        button:hover {
-            background: #2a2d24;
-        }
-
-        b {
-            font-size: 22px;
-            line-height: 1.1;
-        }
-
-        small {
-            font-size: 15px;
-            color: var(--dim);
-        }
-
-        .done small {
-            color: #7dbb5f;
-        }
-
-        .ic {
-            width: 18px;
-            height: 18px;
-        }
-
-        [aria-pressed="true"] {
-            background: #45463a;
-            box-shadow: 0 0 0 2px var(--sand);
-        }
-    }
-
-    .task.objective {
-        grid-template: "image name prize" auto "image count prize" auto / 64px minmax(0, 1fr) auto;
-        min-height: 62px;
-
-        .tx {
-            padding-block: 6px;
-        }
-
-        .count {
-            color: var(--dim);
-        }
-
-        .count:empty {
-            display: none;
-        }
-
-        .prize {
-            flex-wrap: wrap;
-            justify-content: end;
-            gap: 2px 12px;
-        }
-
-        em img {
-            width: 26px;
-            height: 26px;
-            object-fit: contain;
-        }
-
-        &:not(.done) :is(.tx, .prize) {
-            grid-row: 1/3;
-            align-self: center;
-        }
-    }
-
-    .prizes {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 6px 16px;
-        padding: 10px 14px;
-        border: 1px solid #8b7434;
-        border-radius: 4px;
-        background: #2a230f;
-
-        span {
-            flex: 1 1 180px;
-        }
-
-        em {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-style: normal;
-            font-weight: 700;
-            color: var(--sand);
-        }
-
-        img {
-            width: 28px;
-            height: 28px;
-            object-fit: contain;
-        }
-
-        &.done em {
-            opacity: .5;
-        }
-    }
-
     .doc ol {
         margin: 10px 0 0;
         padding-left: 22px;
@@ -4217,35 +4060,6 @@ body {
 
         li + li {
             margin-top: 5px;
-        }
-    }
-}
-
-/* On phones there is no room for the rewards next to the name */
-@media (max-width: 759px) {
-    .sc {
-        .guide {
-            grid-template-columns: 84px minmax(0, 1fr);
-
-            img {
-                width: 84px;
-            }
-
-            div {
-                padding: 8px 12px;
-            }
-
-            p {
-                font-size: 17px;
-            }
-        }
-
-        .chapters {
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-
-            button {
-                min-height: 50px;
-            }
         }
     }
 }
@@ -7340,5 +7154,1234 @@ body {
     .sc .chart-tools {
         bottom: 76px;
         grid-auto-flow: column;
+    }
+}
+
+/* ---------- Captain Varga ---------- */
+
+/* Rewards of her missions, wherever they are */
+.sc {
+    .prizes-of {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
+
+        em {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-style: normal;
+            font-weight: 700;
+            color: var(--sand);
+        }
+
+        img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+    }
+
+    .go.claim {
+        position: relative;
+        isolation: isolate;
+        width: auto;
+        min-height: 44px;
+        padding: 0 16px;
+        overflow: hidden;
+        font-size: 18px;
+
+        &::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0 auto 0 -60%;
+            width: 40%;
+            background: linear-gradient(100deg, #fff0, #ffffff8c, #fff0);
+            animation: shine 2.8s ease-in-out infinite;
+        }
+    }
+
+    .sign .go.claim {
+        width: 100%;
+        min-height: 52px;
+        font-size: 20px;
+    }
+}
+
+@keyframes shine {
+    45%,
+    100% {
+        left: 120%;
+    }
+}
+
+.loot,
+.loot-figure {
+    position: fixed;
+    z-index: 30;
+    pointer-events: none;
+}
+
+.loot {
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px #000a);
+}
+
+.loot-figure {
+    font: 700 24px/1 "Saira Condensed", "Arial Narrow", Arial, sans-serif;
+    color: #ffe08a;
+    text-shadow: 0 0 6px #000, 0 2px 3px #000;
+    white-space: nowrap;
+}
+
+/* Her button in the top bar */
+.sc .me .quests {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--sand), 0 0 0 4px #0d0e0a;
+
+    img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: 50% 12%;
+    }
+
+    &[aria-expanded="true"] {
+        box-shadow: 0 0 0 3px var(--go), 0 0 0 5px #0d0e0a;
+    }
+
+    &.ready::before {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: 50%;
+        border: 3px solid #ffd36b;
+        animation: ping 2s ease-out infinite;
+    }
+}
+
+@keyframes ping {
+    70%,
+    100% {
+        opacity: 0;
+        transform: scale(1.45);
+    }
+}
+
+/* What is left to do, always at hand */
+#sc-quests {
+    grid-area: 3/1;
+    z-index: 4;
+    align-self: start;
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(330px, calc(100% - 24px));
+    max-height: calc(100% - 100px);
+    margin: 12px calc(12px + var(--sr)) 0 0;
+    padding: 0 0 8px;
+    border-radius: 5px;
+    background: #171913f0;
+    box-shadow: 0 0 0 1px #0d0e0a, inset 0 1px 0 #ffffff1a, 0 8px 26px #000b;
+
+    &[hidden],
+    #sc-app:has(#sc-sheet:not([hidden])) & {
+        display: none;
+    }
+
+    .room-of {
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #666 transparent;
+    }
+
+    header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 4px 8px 10px;
+        border-radius: 5px 5px 0 0;
+        background: linear-gradient(90deg, #4b4a37, #2b2d24);
+
+        img {
+            flex: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: 50% 12%;
+            box-shadow: 0 0 0 2px var(--sand);
+        }
+
+        span {
+            flex: 1;
+        }
+
+        small {
+            display: block;
+            font-size: 14px;
+            line-height: 1.1;
+            color: var(--sand);
+        }
+
+        b {
+            font-size: 20px;
+            line-height: 1.1;
+        }
+
+        button {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            color: var(--dim);
+        }
+    }
+
+    .steps {
+        display: flex;
+        gap: 3px;
+        padding: 0 10px;
+        margin-top: 8px;
+
+        i {
+            flex: 1;
+            height: 5px;
+            border-radius: 1px;
+            background: #000a;
+        }
+
+        .on {
+            background: var(--sand);
+        }
+    }
+
+    h3 {
+        margin: 10px 12px 2px;
+        font-size: 16px;
+        color: var(--sand);
+    }
+
+    ul {
+        margin: 0;
+        padding: 6px 8px 0;
+        list-style: none;
+    }
+
+    li {
+        border-radius: 4px;
+        line-height: 1.15;
+
+        a {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 44px;
+            padding: 4px 6px;
+            border-radius: 4px;
+        }
+
+        a:hover {
+            background: #ffffff12;
+        }
+
+        span {
+            flex: 1;
+        }
+
+        a > .ic {
+            flex: none;
+            width: 20px;
+            height: 20px;
+            color: var(--dim);
+        }
+
+        a > i {
+            flex: none;
+            width: 10px;
+            height: 10px;
+            margin: 0 5px 0 4px;
+            border: 2px solid var(--dim);
+            transform: rotate(45deg);
+        }
+
+        b {
+            font-weight: 500;
+        }
+
+        > img,
+        a > img {
+            flex: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 3px;
+            object-fit: cover;
+        }
+    }
+
+    .next {
+        margin-bottom: 4px;
+        background: #35372c;
+        box-shadow: inset 3px 0 0 var(--go);
+
+        b {
+            display: block;
+            font-weight: 700;
+        }
+    }
+
+    .ready {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 5px;
+        padding: 6px;
+        background: #3a2f12;
+        box-shadow: inset 0 0 0 1px #a88a3c;
+
+        b {
+            display: block;
+            font-weight: 700;
+        }
+
+        .claim {
+            flex: none;
+            padding: 0 12px;
+        }
+    }
+
+    .done {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+        color: #96957f;
+
+        .ic {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            color: #7dbb5f;
+        }
+    }
+
+    > .plate {
+        flex: none;
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        margin: 0 8px;
+    }
+}
+
+/* Varga on the radio, and her welcome */
+#sc-talk {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    padding: calc(16px + var(--st)) calc(16px + var(--sr)) calc(24px + var(--sb)) calc(16px + var(--sl));
+    background: linear-gradient(0deg, #0b0c09e6, #0b0c0959 55%, #0b0c0940);
+    animation: come-in .35s ease-out;
+    transition: opacity .35s;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &.leaving {
+        opacity: 0;
+    }
+
+    .box {
+        position: relative;
+        display: grid;
+        grid-template: "face speech" auto "face answers" auto / 150px minmax(0, 1fr);
+        gap: 12px 20px;
+        width: min(860px, 100%);
+        padding: 18px 20px 18px 18px;
+        border-radius: 6px;
+        background: #1a1c16f5;
+        box-shadow: 0 0 0 1px #0d0e0a, inset 0 0 0 2px #d8c59266, 0 14px 50px #000c;
+    }
+
+    .face {
+        grid-area: face;
+        align-self: start;
+        width: auto;
+        height: auto;
+        padding: 5px;
+        background: #f3f1e6;
+        box-shadow: 0 3px 10px #0009;
+        transform: rotate(-1.5deg);
+
+        img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+        }
+    }
+
+    .speech {
+        grid-area: speech;
+        position: relative;
+    }
+
+    .who {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 4px;
+        font-size: 18px;
+        color: var(--sand);
+    }
+
+    .waves {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        height: 16px;
+
+        i {
+            width: 3px;
+            height: 4px;
+            border-radius: 1px;
+            background: var(--go);
+        }
+    }
+
+    &.speaking .waves i {
+        animation: voice .5s ease-in-out infinite alternate;
+
+        &:nth-child(2) {
+            animation-delay: -.35s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: -.15s;
+        }
+
+        &:nth-child(4) {
+            animation-delay: -.45s;
+        }
+    }
+
+    .words {
+        margin: 0;
+        font-size: 21px;
+        line-height: 1.38;
+    }
+
+    .unsaid {
+        opacity: 0;
+    }
+
+    .spoken {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .answers {
+        grid-area: answers;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-height: 64px;
+
+        button {
+            display: block;
+            flex: 1 1 250px;
+            min-height: 52px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-align: start;
+            animation: come-in .3s ease-out;
+        }
+
+        b {
+            display: block;
+            font-size: 20px;
+            line-height: 1.15;
+        }
+
+        small {
+            display: block;
+            font-size: 16px;
+            line-height: 1.2;
+        }
+
+        > :only-child {
+            flex: 0 1 auto;
+            margin-left: auto;
+            min-width: 170px;
+            text-align: center;
+        }
+    }
+
+    .skip {
+        position: absolute;
+        top: calc(16px + var(--st));
+        right: calc(16px + var(--sr));
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        padding: 0 10px 0 16px;
+    }
+
+    .scene-of-varga {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        background: linear-gradient(#14160f8c, #14160f8c), url(/img/bases/temperate/1/resources/background.webp) 0 40%/cover;
+
+        img {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: max(62%, 100vh);
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 18%;
+            mask-image: linear-gradient(90deg, #0000, #000 45%);
+            transform-origin: 60% 35%;
+            animation: look 26s ease-in-out infinite alternate;
+        }
+
+        /* Fog that drifts over the harbor */
+        i {
+            position: absolute;
+            inset: 20% -60%;
+            background: radial-gradient(closest-side, #cbb78a2e, #cbb78a00) 0 0/46% 100%;
+            animation: drift 38s linear infinite;
+        }
+
+        i + i {
+            inset: 45% -60% 0;
+            background-size: 32% 100%;
+            animation-duration: 24s;
+            animation-direction: reverse;
+        }
+    }
+
+    &.welcome {
+        background: linear-gradient(0deg, #0b0c09f2, #0b0c0933 55%, #0b0c0900);
+        animation-duration: .9s;
+
+        .face {
+            display: none;
+        }
+
+        .box {
+            grid-template: "speech" auto "answers" auto / minmax(0, 1fr);
+            justify-self: center;
+        }
+
+        .words {
+            font-size: 24px;
+            min-height: 4.2em;
+        }
+    }
+}
+
+@keyframes come-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes voice {
+    to {
+        height: 16px;
+    }
+}
+
+@keyframes look {
+    to {
+        transform: scale(1.09) translateX(-1%);
+    }
+}
+
+@keyframes drift {
+    to {
+        transform: translateX(33%);
+    }
+}
+
+/* A mission of the day or of the week whose reward is waiting */
+.sc {
+    .collectable {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        padding-right: 10px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #2c2410, #4c3c14);
+        box-shadow: inset 0 0 0 1px #a88a3c, 0 2px 6px #0006;
+
+        .task {
+            background: none;
+            box-shadow: none;
+        }
+
+        .task[aria-pressed="true"] {
+            box-shadow: none;
+        }
+
+        &:has([aria-pressed="true"]) {
+            box-shadow: inset 0 0 0 3px var(--sand), 0 0 0 1px #0d0e0a;
+        }
+
+        .tx small {
+            color: #ffd36b;
+        }
+    }
+
+    .prizes-of .ic {
+        width: 20px;
+        height: 20px;
+        color: var(--sand);
+    }
+
+    .parts em {
+        display: inline-grid;
+        place-items: center;
+        min-width: 22px;
+        height: 22px;
+        margin-left: 6px;
+        padding: 0 5px;
+        border-radius: 11px;
+        background: #ffd36b;
+        color: #1d1405;
+        font: 700 15px/1 "Saira Condensed", "Arial Narrow", Arial, sans-serif;
+    }
+}
+
+.loot.merits {
+    color: #ffe08a;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The log: each chapter is a scene, and the campaign a course on a chart */
+.sc .fleet.market.story {
+    grid-template-rows: auto auto minmax(0, 1fr);
+
+    .saga {
+        position: relative;
+        grid-column: 1/-1;
+        border-bottom: 1px solid #0d0e0a;
+        box-shadow: 0 4px 14px #0008;
+        z-index: 1;
+    }
+
+    .parts {
+        position: absolute;
+        inset: 0 auto auto 0;
+        z-index: 2;
+        width: min(380px, 100%);
+        margin: 0;
+        padding: 10px 14px;
+        background: none;
+        box-shadow: none;
+    }
+
+    .parts .plate[aria-pressed="true"] {
+        box-shadow: inset 0 0 0 3px var(--sand);
+    }
+
+    .episode {
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        align-items: end;
+        min-height: 188px;
+        padding: 64px 300px 14px 18px;
+        background: linear-gradient(90deg, #11130df2 12%, #11130db3 48%, #11130d26 78%), var(--im) center 42%/cover;
+
+        > div {
+            position: relative;
+            max-width: 800px;
+            text-shadow: 0 1px 4px #000;
+        }
+
+        small {
+            font-size: 17px;
+            color: var(--sand);
+        }
+
+        h1 {
+            margin: 0;
+            font: 400 38px/1.05 "Saira Stencil One", Impact, sans-serif;
+        }
+    }
+
+    .varga {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 340px;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 16%;
+        mask-image: linear-gradient(90deg, #0000, #000 42%);
+    }
+
+    .mute .varga {
+        display: none;
+    }
+
+    blockquote {
+        margin: 7px 0 0;
+        padding-left: 12px;
+        border-left: 3px solid var(--go);
+
+        p {
+            margin: 0;
+            font-size: 18px;
+            line-height: 1.3;
+        }
+
+        p + p {
+            margin-top: 5px;
+        }
+
+        cite {
+            font-size: 15px;
+            font-style: normal;
+            color: var(--sand);
+        }
+    }
+
+    .route {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        height: 84px;
+        background: linear-gradient(#1a2a30b8, #1a2a30b8), url(/img/interface/world.webp) center 62%/cover;
+        box-shadow: inset 0 0 0 1px #0d0e0a, inset 0 6px 14px #0007;
+
+        > svg {
+            position: absolute;
+            inset: 0 0 24px;
+            width: 100%;
+            height: calc(100% - 24px);
+        }
+
+        > svg path {
+            fill: none;
+            stroke: #e9e2c8b3;
+            stroke-width: 2;
+            stroke-dasharray: 3 7;
+            stroke-linecap: round;
+            vector-effect: non-scaling-stroke;
+        }
+
+        > svg .sailed {
+            stroke: var(--go);
+            stroke-width: 3;
+            stroke-dasharray: none;
+        }
+
+        button {
+            position: relative;
+        }
+
+        b {
+            position: absolute;
+            left: 50%;
+            top: calc((100% - 24px) * var(--y) / 100);
+            translate: -50% -50%;
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #23271d;
+            box-shadow: 0 0 0 2px #e9e2c8b3, 0 2px 8px #000a;
+            font-size: 18px;
+        }
+
+        .ic {
+            width: 19px;
+            height: 19px;
+        }
+
+        button:hover b {
+            background: #4a4d3c;
+        }
+
+        .done b {
+            background: var(--go2);
+            box-shadow: 0 0 0 2px #ffd9a0, 0 2px 8px #000a;
+            color: #1d1405;
+        }
+
+        [aria-pressed="true"] b {
+            width: 42px;
+            height: 42px;
+            box-shadow: 0 0 0 3px var(--light), 0 0 0 6px #0d0e0a99, 0 0 18px 5px #ffe3a066;
+        }
+
+        /* A reward to collect */
+        i {
+            position: absolute;
+            z-index: 1;
+            left: calc(50% + 9px);
+            top: calc((100% - 24px) * var(--y) / 100 - 21px);
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #ffd36b;
+            box-shadow: 0 0 0 2px #0d0e0a, 0 0 10px 3px #ffd36b99;
+        }
+
+        button > span {
+            position: absolute;
+            inset: auto 2px 4px;
+            overflow: hidden;
+            font-size: 15px;
+            line-height: 18px;
+            text-align: center;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-shadow: 0 1px 3px #000, 0 0 5px #000;
+            color: #dcd8c4;
+        }
+
+        [aria-pressed="true"] > span {
+            color: #fff;
+            font-weight: 700;
+        }
+    }
+
+    .missions-of {
+        display: grid;
+        gap: 6px;
+    }
+
+    .mission,
+    .chest {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 60px;
+        padding-right: 10px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #1b1d17, #272a21);
+        box-shadow: 0 0 0 1px #0d0e0a, 0 2px 6px #0006;
+        overflow: hidden;
+    }
+
+    .brief {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        align-self: stretch;
+        text-align: start;
+        line-height: 1.2;
+
+        > img {
+            flex: none;
+            width: 82px;
+            height: 60px;
+            object-fit: cover;
+            mask-image: linear-gradient(90deg, #000 70%, #0000);
+        }
+
+        b {
+            font-size: 18px;
+        }
+    }
+
+    .mission:hover {
+        background: linear-gradient(90deg, #25271f, #35382d);
+    }
+
+    .mission.on {
+        box-shadow: inset 0 0 0 3px var(--sand), 0 0 0 1px #0d0e0a;
+    }
+
+    .mission.ready {
+        background: linear-gradient(90deg, #2c2410, #4c3c14);
+    }
+
+    :is(.mission, .chest).done :is(.brief, .prizes-of) {
+        opacity: .5;
+    }
+
+    .ahead {
+        flex: none;
+        color: var(--dim);
+        font-weight: 700;
+    }
+
+    .got {
+        flex: none;
+        display: grid;
+        justify-items: center;
+        color: #7dbb5f;
+
+        small {
+            font-size: 14px;
+            line-height: 1;
+        }
+    }
+
+    .chest {
+        min-height: 64px;
+        padding: 8px 12px 8px 98px;
+        background: linear-gradient(90deg, #2a230f00, #2a230f 26%, #3b3115), url(/img/interface/headers/campaign.webp) -70px 22%/330px, #2a230f;
+        box-shadow: inset 0 0 0 1px #8b7434, 0 2px 6px #0006;
+
+        > span:first-child {
+            flex: 1;
+        }
+
+        b {
+            font-size: 18px;
+        }
+
+        &.ready {
+            box-shadow: inset 0 0 0 2px #ffd36b, 0 0 16px #ffd36b40;
+        }
+    }
+
+    .chest .prizes-of img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .tuned {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 12px 0 0;
+        color: var(--dim);
+
+        img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        span {
+            flex: 1;
+        }
+
+        .plate {
+            min-height: 44px;
+            padding: 0 14px;
+        }
+    }
+
+    .snapshot {
+        position: relative;
+        align-self: start;
+        margin: 4px 4px 8px;
+        padding: 7px 7px 20px;
+        background: #f3f1e6;
+        box-shadow: 0 4px 12px #0007;
+        transform: rotate(-1.2deg);
+
+        img {
+            width: 100%;
+            aspect-ratio: 3/2;
+            object-fit: cover;
+        }
+
+        /* The tape that holds it */
+        &::before {
+            content: "";
+            position: absolute;
+            top: -9px;
+            left: 50%;
+            width: 92px;
+            height: 22px;
+            background: #d9cc9ccc;
+            box-shadow: 0 1px 3px #0004;
+            transform: translateX(-50%) rotate(1.5deg);
+        }
+    }
+
+    .stamped {
+        position: absolute;
+        right: 10px;
+        bottom: 30px;
+        padding: 2px 12px;
+        border: 4px solid #2f6b2c;
+        border-radius: 4px;
+        background: #f3f1e6c7;
+        color: #2f6b2c;
+        font: 400 24px/1.2 "Saira Stencil One", Impact, sans-serif;
+        text-transform: uppercase;
+        transform: rotate(-9deg);
+    }
+
+    .stencil {
+        margin: 0 0 2px;
+        font: 400 16px/1.2 "Saira Stencil One", Impact, sans-serif;
+        color: #8a5a12;
+    }
+
+    .stencil + h2 {
+        margin-top: 0;
+        font-size: 22px;
+    }
+
+    .paid {
+        opacity: .55;
+    }
+}
+
+.sc .campaign .parts .plate[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 3px var(--sand);
+}
+
+@media (max-width: 1199px), (max-height: 619px) {
+    .sc .fleet.market.story {
+        .episode {
+            min-height: 180px;
+            padding-right: 210px;
+        }
+
+        .varga {
+            width: 250px;
+        }
+    }
+}
+
+@media (max-width: 759px) {
+    #sc-quests {
+        position: fixed;
+        top: calc(var(--top) + var(--st));
+        left: 0;
+        right: 0;
+        width: auto;
+        max-height: 62vh;
+        margin: 6px 8px;
+    }
+
+    .sc .me .quests {
+        width: 42px;
+        height: 42px;
+        margin-right: 2px;
+    }
+
+    #sc-talk {
+        padding-inline: 10px;
+        padding-bottom: calc(14px + var(--sb));
+
+        .box {
+            grid-template: "face speech" auto "answers answers" auto / 84px minmax(0, 1fr);
+            gap: 12px;
+            padding: 14px;
+        }
+
+        .words {
+            font-size: 19px;
+        }
+
+        &.welcome .words {
+            font-size: 21px;
+            min-height: 7em;
+        }
+
+        .answers {
+            min-height: 60px;
+        }
+
+        .answers :only-child {
+            flex: 1;
+        }
+
+        .scene-of-varga img {
+            width: 100%;
+            height: 78%;
+            object-position: 50% 0;
+            mask-image: linear-gradient(0deg, #0000, #000 30%);
+        }
+    }
+
+    .sc .fleet.market.story {
+        .parts {
+            position: relative;
+            width: 100%;
+            padding: 8px 10px;
+        }
+
+        .episode {
+            min-height: 0;
+            padding: 84px 12px 12px;
+            background: linear-gradient(0deg, #11130df7 38%, #11130d80 75%, #11130d59), var(--im) center 0/auto 230px no-repeat, #11130d;
+
+            h1 {
+                font-size: 30px;
+            }
+        }
+
+        .episode.mute {
+            padding-top: 60px;
+        }
+
+        .varga {
+            top: 0;
+            bottom: auto;
+            width: 210px;
+            height: 210px;
+            object-position: 50% 0;
+            mask-image: linear-gradient(90deg, #0000, #000 45%), linear-gradient(0deg, #0000, #000 45%);
+            mask-composite: intersect;
+        }
+
+        .route {
+            height: 74px;
+
+            > svg {
+                inset: 0;
+                height: 100%;
+            }
+
+            b {
+                top: calc(100% * var(--y) / 100);
+                width: 31px;
+                height: 31px;
+            }
+
+            i {
+                top: calc(100% * var(--y) / 100 - 21px);
+            }
+
+            [aria-pressed="true"] b {
+                width: 37px;
+                height: 37px;
+            }
+
+            button > span {
+                display: none;
+            }
+        }
+
+        .brief > img {
+            width: 66px;
+        }
+
+        .got small {
+            display: none;
+        }
+
+        .snapshot img {
+            aspect-ratio: 16/9;
+        }
+    }
+}
+
+/* Phones on their side */
+@media (max-height: 500px) and (min-width: 560px) {
+    #sc-quests {
+        max-height: calc(100% - 20px);
+        margin-top: 8px;
+    }
+
+    .sc .me .quests {
+        width: 40px;
+        height: 40px;
+    }
+
+    #sc-talk {
+        padding-block: 10px;
+
+        .box {
+            grid-template-columns: 96px minmax(0, 1fr);
+            gap: 8px 16px;
+            padding: 12px 14px;
+        }
+
+        &.welcome .words {
+            min-height: 2.8em;
+            font-size: 20px;
+        }
+
+        .answers {
+            min-height: 52px;
+        }
+    }
+
+    /* Her face stays in sight, next to what she says */
+    #sc-talk.welcome {
+        justify-items: start;
+
+        .box {
+            justify-self: start;
+            width: 58%;
+        }
+
+        .answers button {
+            flex-basis: 100%;
+        }
+    }
+
+    /* Too low for a scene over a list: all of it scrolls */
+    .sc .fleet.market.story {
+        grid-template-rows: auto auto auto;
+        align-content: start;
+        overflow: auto;
+        overscroll-behavior: contain;
+
+        .yard,
+        .paper .doc {
+            overflow: visible;
+        }
+
+        .paper {
+            align-self: start;
+            max-height: none;
+        }
+    }
+
+    .sc .fleet.market.story .episode {
+        min-height: 130px;
+        padding-top: 58px;
+
+        h1 {
+            font-size: 28px;
+        }
+
+        blockquote p {
+            font-size: 16px;
+        }
+
+        cite {
+            display: none;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #sc-talk,
+    #sc-talk *,
+    .sc .me .quests::before,
+    .sc .go.claim::after {
+        animation: none !important;
     }
 }

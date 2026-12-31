@@ -332,15 +332,20 @@ const VIEWS = {
     },
 };
 
+/** The campaign and its missions of the day and of the week. */
+function tabs() {
+    const { done, total } = store.state.market.missions;
+
+    return story.parts(`${done}/${total}`);
+}
+
 /** What goes over the list: the parts of the screen, or what it is for. */
 function top() {
     if (screen === 'shop') return shopParts();
     const use = `<p class="use">${t(`${screen}_use`)}</p>`;
     if (screen !== 'campaign') return use;
 
-    const { done, total } = store.state.market.missions;
-
-    return `${story.parts(`${done}/${total}`)}${story.isShown() ? '' : use}`;
+    return story.isShown() ? '' : `${tabs()}${use}`;
 }
 
 /** Below the list on narrow screens, where it could go unnoticed. */
@@ -351,8 +356,9 @@ function showPaper() {
 
 function markup() {
     const { list, paper, signature } = VIEWS[screen];
+    const isStory = screen === 'campaign' && story.isShown();
 
-    return `<div class="fleet trade market staff ${screen}">${marketBar(screen, SCREENS)}
+    return `<div class="fleet trade market staff ${screen} ${isStory ? 'story' : ''}">${marketBar(screen, SCREENS)}${isStory ? story.hero(tabs()) : ''}
         <div class="yard">${top()}<div class="sellers">${list()}</div></div>
         <section class="paper" aria-label="${t(screen)}"><div class="doc">${paper()}</div><div class="sign">${signature()}</div></section></div>`;
 }

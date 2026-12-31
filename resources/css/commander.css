@@ -299,7 +299,6 @@
     }
 }
 
-/* Upright tablets and small windows: the papers go on top, lying down. */
 /* The classes need the room more than the papers do. */
 @media (min-width: 1001px) {
     #sc-app .creation.step-2 .desk-top {
@@ -308,6 +307,7 @@
     }
 }
 
+/* Upright tablets and small windows: the papers go on top, lying down. */
 @media (max-width: 1000px) {
     #sc-app .creation {
         .desk-top {

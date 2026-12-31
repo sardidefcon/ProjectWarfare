@@ -43,7 +43,7 @@ El orden importa.
 
 1. `stratcom preset 2027-01-15`: ajustes de la beta y día de apertura. Tiene que ser antes de que haya bases, porque cambia el tamaño del mundo. Se puede repetir para cambiar solo el día.
 2. **Tu cuenta**, desde la web. La primera que se registra es la del administrador.
-3. `stratcom mail`: datos de Brevo, que se escriben en el servidor. Antes hay que verificar el dominio en Brevo, con los registros que da para Cloudflare. Después, `stratcom mail-test tu@correo`. Es la clave SMTP, no la de API. Si no llega nada, comprueba en Brevo (Security > Authorized IPs) que la dirección del servidor está autorizada.
+3. `stratcom mail`: datos de Brevo, que se escriben en el servidor. Antes hay que verificar el dominio en Brevo, con los registros que da para Cloudflare. Sin eso, Brevo acepta los correos pero no los entrega. Después, `stratcom mail-test tu@correo`. Es la clave SMTP, no la de API. Si no llega nada, comprueba en Brevo (Security > Authorized IPs) que la dirección del servidor está autorizada.
 4. `stratcom backup-setup`: datos de Cloudflare R2. Hace falta un bucket privado y un token de lectura y escritura solo para ese bucket. Después, `stratcom restore-test` recupera la última copia en una base aparte y la compara con el juego.
 5. **Aviso legal, privacidad y condiciones**, en Administración > Reglas.
 6. `stratcom start-world`, el día de la apertura o poco antes: piratas, clasificación y jugadores simulados. Hasta entonces el mundo está quieto, para que los jugadores simulados no lleven semanas de ventaja. Antes tiene que existir tu cuenta.

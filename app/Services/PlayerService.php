@@ -714,15 +714,17 @@ class PlayerService
             // Attempt to acquire a lock on the row for this planet. This is to prevent
             // race conditions when multiple requests are updating the fleet missions for the
             // same planet and potentially doing double insertions or overwriting each other's changes.
+            // The bases of others where fleets arrive are reserved too, because they also change.
             $planetIds = $this->planets->allIds();
-            $planetMissionUpdateLock = Planet::whereIn('id', $planetIds)
-                ->lockForUpdate()
-                ->get();
+            $fleetMissionService = resolve(FleetMissionService::class, ['player' => $this]);
+            $arrived = $fleetMissionService->getArrivedMissionsByPlanetIds($planetIds);
+            $fleetMissionService->lockBases([...$planetIds, ...$arrived->pluck('planet_id_from'), ...$arrived->pluck('planet_id_to')]);
 
-            if ($planetMissionUpdateLock->count() === count($planetIds)) {
+            if (Planet::whereIn('id', $planetIds)->count() === count($planetIds)) {
                 try {
-                    $fleetMissionService = resolve(FleetMissionService::class, ['player' => $this]);
-                    $missions = $fleetMissionService->getArrivedMissionsByPlanetIds($planetIds);
+                    // Read again, because another request can have handled some while this one waited. A fleet
+                    // that arrived in between waits for the next request: its other base isn't reserved.
+                    $missions = $fleetMissionService->getArrivedMissionsByPlanetIds($planetIds)->whereIn('id', $arrived->modelKeys());
 
                     foreach ($missions as $mission) {
                         // Fleets of several players meet at a platform. Always reserve it before
@@ -760,7 +762,7 @@ class PlayerService
             } else {
                 throw new Exception('Could not acquire update fleet mission planet lock.');
             }
-        }, 3);
+        }, 5);
     }
 
     /**

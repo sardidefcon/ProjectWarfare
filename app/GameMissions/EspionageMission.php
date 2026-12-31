@@ -163,11 +163,8 @@ class EspionageMission extends GameMission
             $battleResult->attackerPlanetId = $mission->planet_id_from;
 
             // Create or append debris field.
-            // TODO: we could change this debris field append logic to do everything in a single query to
-            // prevent race conditions. Check this later when looking into reducing chance of race conditions occurring.
-            // (This TODO is copied from AttackMission.php for consistency)
             $debrisFieldService = resolve(DebrisFieldService::class);
-            $debrisFieldService->loadOrCreateForCoordinates($target_planet->getPlanetCoordinates(), $isPlatform);
+            $debrisFieldService->loadOrCreateForCoordinates($target_planet->getPlanetCoordinates());
 
             // Add debris to the field
             $debrisFieldService->appendResources($battleResult->debris);

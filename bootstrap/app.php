@@ -10,6 +10,7 @@ use OGame\Http\Middleware\CheckEmailConfirmed;
 use OGame\Http\Middleware\CheckFirstLogin;
 use OGame\Http\Middleware\GlobalGame;
 use OGame\Http\Middleware\Locale;
+use OGame\Http\Middleware\OneOrderAtATime;
 use OGame\Http\Middleware\ServerTiming;
 use OGame\Http\Middleware\TranslateAnswers;
 
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'globalgame' => GlobalGame::class,
             'locale' => Locale::class,
+            'oneorder' => OneOrderAtATime::class,
             'admin' => Admin::class,
             'answers' => AnswerOrders::class,
             'firstlogin' => CheckFirstLogin::class,

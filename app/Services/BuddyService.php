@@ -4,6 +4,7 @@ namespace OGame\Services;
 
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use OGame\GameMessages\BuddyRemoved;
 use OGame\GameMessages\BuddyRequestAccepted;
 use OGame\GameMessages\BuddyRequestReceived;
@@ -163,33 +164,38 @@ class BuddyService
             throw new Exception(__('t_buddies.error.cannot_send_to_user'));
         }
 
-        // Check if there's already a pending or accepted request between these users
-        $existingRequest = BuddyRequest::where(function ($query) use ($senderId, $receiverId) {
-            $query->where('sender_user_id', $senderId)
-                ->where('receiver_user_id', $receiverId);
-        })
-        ->orWhere(function ($query) use ($senderId, $receiverId) {
-            $query->where('sender_user_id', $receiverId)
-                ->where('receiver_user_id', $senderId);
-        })
-        ->whereIn('status', [BuddyRequest::STATUS_PENDING, BuddyRequest::STATUS_ACCEPTED])
-        ->first();
+        $buddyRequest = DB::transaction(function () use ($senderId, $receiverId, $message): BuddyRequest {
+            // Both can be asking each other at the same time.
+            User::whereIn('id', [$senderId, $receiverId])->orderBy('id')->lockForUpdate()->pluck('id');
 
-        if ($existingRequest) {
-            if ($existingRequest->isAccepted()) {
-                throw new Exception(__('t_buddies.error.already_buddies'));
+            // Check if there's already a pending or accepted request between these users
+            $existingRequest = BuddyRequest::where(function ($query) use ($senderId, $receiverId) {
+                $query->where('sender_user_id', $senderId)
+                    ->where('receiver_user_id', $receiverId);
+            })
+            ->orWhere(function ($query) use ($senderId, $receiverId) {
+                $query->where('sender_user_id', $receiverId)
+                    ->where('receiver_user_id', $senderId);
+            })
+            ->whereIn('status', [BuddyRequest::STATUS_PENDING, BuddyRequest::STATUS_ACCEPTED])
+            ->first();
+
+            if ($existingRequest) {
+                if ($existingRequest->isAccepted()) {
+                    throw new Exception(__('t_buddies.error.already_buddies'));
+                }
+                throw new Exception(__('t_buddies.error.request_exists'));
             }
-            throw new Exception(__('t_buddies.error.request_exists'));
-        }
 
-        // Create the buddy request
-        $buddyRequest = BuddyRequest::create([
-            'sender_user_id' => $senderId,
-            'receiver_user_id' => $receiverId,
-            'status' => BuddyRequest::STATUS_PENDING,
-            'message' => $message,
-            'viewed' => false,
-        ]);
+            // Create the buddy request
+            return BuddyRequest::create([
+                'sender_user_id' => $senderId,
+                'receiver_user_id' => $receiverId,
+                'status' => BuddyRequest::STATUS_PENDING,
+                'message' => $message,
+                'viewed' => false,
+            ]);
+        });
 
         // Send a system message to the receiver
         $receiverPlayer = app(PlayerService::class, ['player_id' => $receiver->id]);

@@ -85,6 +85,8 @@ if [ ! -f "$CONFIG/server.env" ]; then
         "$DOMAIN" "$BRANCH" "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > "$CONFIG/server.env"
 fi
 umask 022
+# Some test machines have a program of their own in 127.0.0.2:443.
+[ -z "$TEST" ] || grep -q '^BIND_ADDRESS=' "$CONFIG/server.env" || echo 'BIND_ADDRESS=127.0.0.1' >> "$CONFIG/server.env"
 sed -i "s|^BRANCH=.*|BRANCH=$BRANCH|" "$CONFIG/server.env"
 mkdir -p "$CONFIG/web"
 [ -z "$TEST" ] || echo 'tls internal' > "$CONFIG/web/tls.caddy"
@@ -100,6 +102,7 @@ systemctl enable --now stratcom-backup.timer
 step "Installed"
 # The website needs a moment for its certificate.
 for _ in $(seq 18); do
+    [ -z "$TEST" ] || break
     curl -sf -o /dev/null -m 10 "https://$DOMAIN/up" && break
     sleep 5
 done

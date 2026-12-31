@@ -51,7 +51,7 @@ jobs:
           [ "$(code https://stratcom.test/build/manifest.json)" = 401 ]
           [ "$(code https://www.stratcom.test/)" = 301 ]
           [ "$(code http://stratcom.test/)" = 308 ]
-          [ "$(sudo docker ps --format '{{.Ports}}' | grep -o '0.0.0.0:[0-9]*' | sort -u | xargs)" = "0.0.0.0:443 0.0.0.0:80" ]
+          [ "$(sudo docker ps --format '{{.Ports}}' | grep -oE '[0-9.]+:[0-9]+->' | sort -u | xargs)" = "127.0.0.1:443-> 127.0.0.1:80->" ]
           sudo docker exec -u www-data stratcom-app-1 test -f bootstrap/cache/config.php
           [ -z "$(sudo git -C /opt/stratcom status --porcelain)" ]
 

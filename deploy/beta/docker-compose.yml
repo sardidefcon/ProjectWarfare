@@ -85,8 +85,8 @@ services:
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?}
     ports:
-      - "0.0.0.0:80:80"
-      - "0.0.0.0:443:443"
+      - "${BIND_ADDRESS:-0.0.0.0}:80:80"
+      - "${BIND_ADDRESS:-0.0.0.0}:443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /etc/stratcom/web:/etc/caddy/server:ro

@@ -15,7 +15,8 @@ fail() { printf 'STOPPED: %s\n' "$*" >&2; exit 1; }
 . "$CONFIG/server.env"
 
 compose() { docker compose -p stratcom --env-file "$CONFIG/server.env" -f "$HOME_DIR/deploy/beta/docker-compose.yml" "$@"; }
-artisan() { compose exec -T -u www-data app php artisan "$@"; }
+# "tinker" writes in the home folder, and the one of www-data is closed to it.
+artisan() { compose exec -T -u www-data -e HOME=/tmp app php artisan "$@"; }
 # The variables are those of the container.
 # shellcheck disable=SC2016
 query() { compose exec -T db sh -c 'MYSQL_PWD=$MARIADB_ROOT_PASSWORD exec mariadb -uroot -N -B laravel' <<< "$1"; }
@@ -168,7 +169,9 @@ mail)
 
 mail-test)
     [[ ${2:-} =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$ ]] || fail "Write an address: stratcom mail-test your@address"
-    artisan tinker --execute "Illuminate\\Support\\Facades\\Mail::raw('The email of Stratcom works.', fn (\$m) => \$m->to('$2')->subject('Stratcom')); echo 'Sent.';"
+    sent=$(artisan tinker --execute "Illuminate\\Support\\Facades\\Mail::raw('The email of Stratcom works.', fn (\$m) => \$m->to('$2')->subject('Stratcom')); echo 'Sent.';" 2>&1 || true)
+    [[ $sent == *Sent.* ]] || fail "The email was not sent."$'\n'"$sent"
+    echo "Sent. If it does not arrive in a few minutes, look in the spam folder and in the log of the provider."
     ;;
 
 backup-setup)

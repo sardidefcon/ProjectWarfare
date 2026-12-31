@@ -36,6 +36,8 @@ jobs:
         run: |
           git config --global --add safe.directory '*'
           git switch -c beta-test
+          # A real server has no special permissions in /opt.
+          sudo setfacl -R -b -k /opt 2> /dev/null || true
           echo "127.0.0.1 stratcom.test www.stratcom.test" | sudo tee -a /etc/hosts
           sudo git config --global --add safe.directory '*'
           sudo STRATCOM_TEST=1 STRATCOM_REPOSITORY="$PWD" bash deploy/beta/install.sh stratcom.test beta-test
@@ -69,7 +71,10 @@ jobs:
           sudo stratcom start-world
           sudo stratcom artisan ogamex:simulated-players 5
 
+          sudo stratcom mail-test someone@example.com
+          [ ! -e /opt/stratcom/.config ]
           printf 'someone@example.com\nxsmtpsib-abc&d|e\n' | sudo stratcom mail
+          if sudo stratcom mail-test someone@example.com; then exit 1; fi
           sudo grep -Fx 'MAIL_PASSWORD="xsmtpsib-abc&d|e"' /opt/stratcom/.env
           sudo stratcom artisan config:show mail.mailers.smtp.password | grep -F 'xsmtpsib-abc&d|e'
 

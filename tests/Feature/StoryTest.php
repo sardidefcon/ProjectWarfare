@@ -71,6 +71,32 @@ class StoryTest extends IsolatedAccountTestCase
     }
 
     /**
+     * Test that the first page of a new player is the campaign, only once, or the class when there is no campaign.
+     */
+    public function testFirstPage(): void
+    {
+        // The first page is only decided outside of the tests.
+        app()->detectEnvironment(fn (): string => 'local');
+
+        foreach (['/rewards' => true, '/characterclass' => false] as $page => $enabled) {
+            config(['story.enabled' => $enabled]);
+            User::whereKey($this->currentUserId)->update(['first_login' => true]);
+            $this->actingAs(User::findOrFail($this->currentUserId));
+            $this->get('/resources')->assertRedirect($page);
+            $this->actingAs(User::findOrFail($this->currentUserId));
+            $this->get('/resources')->assertOk();
+        }
+
+        // Whoever opens the campaign first is not sent back to it later.
+        config(['story.enabled' => true]);
+        User::whereKey($this->currentUserId)->update(['first_login' => true]);
+        $this->actingAs(User::findOrFail($this->currentUserId));
+        $this->get('/rewards')->assertOk();
+        $this->actingAs(User::findOrFail($this->currentUserId));
+        $this->get('/resources')->assertOk();
+    }
+
+    /**
      * Test that a server can go without the campaign.
      */
     public function testServersCanTurnItOff(): void

@@ -105,4 +105,7 @@ jobs:
 
       - name: Messages
         if: failure()
-        run: sudo stratcom logs; sudo stratcom status
+        run: |
+          sudo ss -tnap '( sport = :80 or sport = :443 )'
+          sudo stratcom logs
+          sudo stratcom status

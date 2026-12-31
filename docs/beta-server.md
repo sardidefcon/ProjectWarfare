@@ -12,9 +12,17 @@ Cómo se instala y se maneja el servidor de la beta. Todo está en `deploy/beta`
 
 ## 1. Dominio
 
-En Cloudflare, dos registros DNS de tipo A, `@` y `www`, con la dirección IPv4 del servidor y la nube en **gris** ("DNS only"). No añadas registros AAAA (IPv6).
+En Cloudflare, para el dominio:
 
-La nube gris es a propósito. Varias operadoras españolas bloquean direcciones de Cloudflare en días de fútbol, y con la nube naranja el juego caería con ellas. Si hay un ataque se puede poner en naranja sin tocar el servidor: ya sabe leer la dirección real de cada jugador detrás de Cloudflare. En ese caso, el modo de https de Cloudflare tiene que ser "Full (strict)".
+1. **DNS > Records**: dos registros de tipo A, `@` y `www`, con la dirección IPv4 del servidor y la nube naranja ("Proxied"). No añadas registros AAAA (IPv6).
+2. **SSL/TLS > Overview > Configure**: modo **Full (strict)**. Con "Flexible" la web entra en un bucle de redirecciones.
+3. **SSL/TLS > Edge Certificates**: **Always Use HTTPS** desactivado. El servidor ya pasa todo a https, y activado puede impedir que se cree o se renueve el certificado.
+
+Hasta que el servidor está instalado y tiene certificado, la web da error. Es normal.
+
+### Quitar la nube naranja
+
+Varias operadoras españolas bloquean direcciones de Cloudflare en días de fútbol. Si el juego deja de abrirse a parte de los jugadores, sobre todo en fin de semana y no con datos de otra compañía, cambia los dos registros a "DNS only" (nube gris). Surte efecto en unos minutos y en el servidor no hay que tocar nada: el certificado es el mismo y la dirección de cada jugador se lee bien de las dos formas. Se pierde la protección de Cloudflare ante ataques hasta que se vuelva a poner en naranja.
 
 ## 2. Instalar
 
